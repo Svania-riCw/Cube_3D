@@ -75,8 +75,9 @@ let playTimer = null;
 
 // Live camera state
 let latestCamStatus = null;
-let lastProcessedAutoSeq = 0;
+let lastProcessedAutoSeq = null; // initialized from first /api/status so fresh tabs don't replay stale events
 let togglingAutoscan = false;
+let lastWarpedRefreshTs = 0;
 
 // DOM elements
 const el = {
@@ -337,13 +338,20 @@ function render2DNet() {
   }
 }
 
-// Camera status polling
+// Camera status polling (skips when tab is hidden to avoid wasting connections)
 async function pollStatus() {
+  if (document.hidden) return;
   try {
     const res = await fetch('/api/status');
     const status = await res.json();
     latestCamStatus = status;
     renderCameraStatus(status);
+    // Refresh tiny warped preview via short-lived HTTP request instead of holding a 2nd infinite MJPEG socket
+    const now = Date.now();
+    if (status.camera_running && status.camera_ok && now - lastWarpedRefreshTs >= 250) {
+      lastWarpedRefreshTs = now;
+      el.warpedFeed.src = `/api/warped_latest.jpg?t=${now}`;
+    }
   } catch {
     el.camBadge.className = 'badge badge-err';
     el.camBadge.textContent = '离线';
@@ -424,12 +432,16 @@ function renderCameraStatus(s) {
     : (s.stability_progress || 0);
   el.stabilityBarFill.style.width = `${Math.round(prog * 100)}%`;
 
-  // Consume auto-scan events
-  if (Array.isArray(s.auto_events) && s.auto_event_seq > lastProcessedAutoSeq) {
-    const newEvents = s.auto_events.filter((ev) => ev.seq > lastProcessedAutoSeq);
-    lastProcessedAutoSeq = s.auto_event_seq;
-    for (const ev of newEvents) {
-      applyAutoScanEvent(ev);
+  // Consume auto-scan events (initialize baseline seq on first poll so fresh tabs start clean)
+  if (typeof s.auto_event_seq === 'number') {
+    if (lastProcessedAutoSeq === null) {
+      lastProcessedAutoSeq = s.auto_event_seq;
+    } else if (Array.isArray(s.auto_events) && s.auto_event_seq > lastProcessedAutoSeq) {
+      const newEvents = s.auto_events.filter((ev) => ev.seq > lastProcessedAutoSeq);
+      lastProcessedAutoSeq = s.auto_event_seq;
+      for (const ev of newEvents) {
+        applyAutoScanEvent(ev);
+      }
     }
   }
 
@@ -1094,8 +1106,29 @@ if (_isPreviewMode) {
     }
   });
 } else {
-  el.videoFeed.src = '/api/video_feed';
-  el.warpedFeed.src = '/api/warped_feed';
+  const connectStream = () => {
+    el.videoFeed.src = `/api/video_feed?t=${Date.now()}`;
+    el.warpedFeed.src = `/api/warped_latest.jpg?t=${Date.now()}`;
+  };
+  const disconnectStream = () => {
+    el.videoFeed.removeAttribute('src');
+    el.videoFeed.src = '';
+  };
+
+  if (!document.hidden) {
+    connectStream();
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      // Release MJPEG socket immediately when switching tabs so Chrome's 6-connection pool never stalls!
+      disconnectStream();
+    } else {
+      connectStream();
+      pollStatus();
+    }
+  });
+  window.addEventListener('beforeunload', disconnectStream);
+
   pollStatus();
-  setInterval(pollStatus, 150);
+  setInterval(pollStatus, 180);
 }

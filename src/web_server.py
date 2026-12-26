@@ -94,6 +94,19 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             self._stream_mjpeg(self.server.scanner.get_warped_jpeg)
             return
 
+        if path == '/api/warped_latest.jpg':
+            jpg = self.server.scanner.get_warped_jpeg()
+            if jpg is None:
+                self.send_error(HTTPStatus.NOT_FOUND, 'No warped frame yet')
+                return
+            self.send_response(HTTPStatus.OK)
+            self.send_header('Content-Type', 'image/jpeg')
+            self.send_header('Content-Length', str(len(jpg)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(jpg)
+            return
+
         if path.startswith('/api/textures/') and path.endswith('.jpg'):
             face = path[len('/api/textures/'):-4].upper()
             tex_bytes = self.server.scanner.get_face_texture_jpeg(face)
