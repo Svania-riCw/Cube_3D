@@ -32,6 +32,19 @@ const MANUAL_MOVES = ['U', "U'", 'D', "D'", 'R', "R'", 'L', "L'", 'F', "F'", 'B'
 const ICON_PAUSE = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 const ICON_PLAY = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
 const ICON_EYE = '<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+const ICON_CW = '<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>';
+const ICON_CCW = '<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>';
+const ICON_180 = '<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>';
+const ICON_CHECK = '<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+
+const FACE_SHORT_ZH = {
+  U: '顶面',
+  D: '底面',
+  R: '右面',
+  L: '左面',
+  F: '正面',
+  B: '背面',
+};
 
 // Build an empty unscanned cube where the 6 fixed center stickers already have their colors
 function createEmptyState() {
@@ -105,9 +118,9 @@ const el = {
   stageBar: document.getElementById('stage-bar'),
   stepSpotlight: document.getElementById('step-spotlight'),
   stepNotation: document.getElementById('step-notation'),
+  stepDirIcon: document.getElementById('step-dir-icon'),
+  stepFaceShort: document.getElementById('step-face-short'),
   stepProgress: document.getElementById('step-progress'),
-  stepZh: document.getElementById('step-zh'),
-  stepStageTip: document.getElementById('step-stage-tip'),
   playerControls: document.getElementById('player-controls'),
   btnStepStart: document.getElementById('btn-step-start'),
   btnStepPrev: document.getElementById('btn-step-prev'),
@@ -601,10 +614,8 @@ function clearSolutionUI() {
   currentStepIndex = 0;
   el.solverAlert.classList.add('hidden');
   el.stageBar.classList.add('hidden');
-  el.stepSpotlight.classList.add('hidden');
   el.playerControls.classList.add('hidden');
   el.movePills.classList.add('hidden');
-  el.stepStageTip.classList.add('hidden');
 }
 
 function showSolverAlert(msg, type = 'error') {
@@ -645,7 +656,6 @@ async function handleSolve({ autoTriggered = false, fromState = null } = {}) {
   currentStepIndex = 0;
 
   el.stageBar.classList.toggle('hidden', solutionStages.length === 0);
-  el.stepSpotlight.classList.remove('hidden');
   el.playerControls.classList.remove('hidden');
   el.movePills.classList.remove('hidden');
 
@@ -672,12 +682,12 @@ function renderStageBar() {
     } else if (currentStepIndex >= st.start_index && currentStepIndex < st.end_index) {
       btn.classList.add('current');
     }
-    const countLabel = st.move_count === 0 ? '完成' : `${st.move_count} 步`;
+    const countLabel = st.move_count === 0 ? '0' : String(st.move_count);
     btn.innerHTML = `
-      <span class="stage-name">${st.id}. ${st.title}</span>
+      <span class="stage-name">${st.title}</span>
       <span class="stage-count">${countLabel}</span>
     `;
-    btn.title = `${st.title}：${st.tip}`;
+    btn.title = `${st.id}. ${st.title}（${st.move_count} 步）${st.tip ? '：' + st.tip : ''}`;
     btn.addEventListener('click', () => jumpToStep(st.start_index));
     el.stageBar.appendChild(btn);
   }
@@ -693,7 +703,8 @@ function renderMovePills() {
       lastStageId = step.stage_id;
       const div = document.createElement('span');
       div.className = 'stage-divider';
-      div.textContent = `${step.stage_id}.${step.stage_title}`;
+      div.textContent = String(step.stage_id);
+      div.title = `${step.stage_id}. ${step.stage_title}`;
       el.movePills.appendChild(div);
     }
 
@@ -715,39 +726,35 @@ function renderMovePills() {
   }
 }
 
+function formatMoveCompact(notation) {
+  const face = notation[0];
+  const suf = notation.slice(1);
+  const label = FACE_SHORT_ZH[face] || face;
+  if (suf === '2') return { icon: ICON_180, text: `${label} 180°` };
+  if (suf === "'") return { icon: ICON_CCW, text: `${label} 90°` };
+  return { icon: ICON_CW, text: `${label} 90°` };
+}
+
 function renderStepSpotlight() {
   if (solutionSteps.length === 0) return;
 
-  let activeStageStep = null;
-  if (currentStepIndex === 0) {
-    activeStageStep = solutionSteps[0];
-    el.stepNotation.textContent = solutionSteps[0].notation;
-    const stagePrefix = activeStageStep.stage_id
-      ? `${activeStageStep.stage_id}/7 ${activeStageStep.stage_title} · `
-      : '';
-    el.stepProgress.textContent = `${stagePrefix}1 / ${solutionSteps.length}`;
-    el.stepZh.textContent = solutionSteps[0].zh;
-  } else if (currentStepIndex >= solutionSteps.length) {
+  if (currentStepIndex >= solutionSteps.length) {
     el.stepNotation.textContent = 'OK';
+    el.stepDirIcon.innerHTML = ICON_CHECK;
+    el.stepFaceShort.textContent = '复原';
     el.stepProgress.textContent = `${solutionSteps.length} / ${solutionSteps.length}`;
-    el.stepZh.textContent = '已完成复原';
+    el.stepSpotlight.title = '已完成复原';
   } else {
-    const prev = solutionSteps[currentStepIndex - 1];
-    const next = solutionSteps[currentStepIndex];
-    activeStageStep = prev;
-    const stagePrefix = prev.stage_id
-      ? `${prev.stage_id}/7 ${prev.stage_title} · `
-      : '';
-    el.stepNotation.textContent = prev.notation;
-    el.stepProgress.textContent = `${stagePrefix}${currentStepIndex} / ${solutionSteps.length} · 下一步 ${next.notation}`;
-    el.stepZh.textContent = prev.zh;
-  }
-
-  if (activeStageStep && activeStageStep.stage_tip) {
-    el.stepStageTip.textContent = activeStageStep.stage_tip;
-    el.stepStageTip.classList.remove('hidden');
-  } else {
-    el.stepStageTip.classList.add('hidden');
+    const active = currentStepIndex === 0
+      ? solutionSteps[0]
+      : solutionSteps[currentStepIndex - 1];
+    const mv = formatMoveCompact(active.notation);
+    el.stepNotation.textContent = active.notation;
+    el.stepDirIcon.innerHTML = mv.icon;
+    el.stepFaceShort.textContent = mv.text;
+    const shownIdx = currentStepIndex === 0 ? 1 : currentStepIndex;
+    el.stepProgress.textContent = `${shownIdx} / ${solutionSteps.length}`;
+    el.stepSpotlight.title = active.zh;
   }
 
   renderStageBar();

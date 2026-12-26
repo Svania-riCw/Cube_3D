@@ -768,14 +768,14 @@ kbd {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .stage-pill {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
   padding: 6px 8px;
   border-radius: 9px;
   background: var(--bg);
@@ -783,7 +783,6 @@ kbd {
   color: var(--text-secondary);
   cursor: pointer;
   transition: all 0.14s ease;
-  text-align: left;
 }
 
 .stage-pill:hover {
@@ -798,12 +797,13 @@ kbd {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  width: 100%;
 }
 
 .stage-pill .stage-count {
   font-size: 0.68rem;
+  font-family: ui-monospace, SFMono-Regular, monospace;
   color: var(--muted);
+  flex-shrink: 0;
 }
 
 .stage-pill.done {
@@ -827,19 +827,12 @@ kbd {
   color: #1F5168;
 }
 
-.step-stage-tip {
-  margin-top: 4px;
-  font-size: 0.76rem;
-  color: var(--text-secondary);
-  line-height: 1.4;
-}
-
 .alert {
   padding: 9px 12px;
   border-radius: 9px;
   font-size: 0.82rem;
   line-height: 1.45;
-  margin-bottom: 12px;
+  margin-bottom: 10px;
 }
 
 .alert-error {
@@ -854,52 +847,72 @@ kbd {
   color: var(--ok-text);
 }
 
-.step-spotlight {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 11px 13px;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #D6EAF0, #EEF8FB);
-  border: 1px solid var(--sky);
-  margin-bottom: 12px;
-}
-
-.step-badge {
-  min-width: 54px;
-  height: 48px;
-  border-radius: 10px;
-  background: var(--bg);
-  border: 1px solid var(--sky);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.38rem;
-  font-weight: 800;
-  color: #1F6E94;
-  font-family: ui-monospace, SFMono-Regular, monospace;
-}
-
-.step-progress {
-  font-size: 0.76rem;
-  color: #2B6B8A;
-  font-weight: 600;
-  margin-bottom: 2px;
-}
-
-.step-zh {
-  font-size: 0.94rem;
-  font-weight: 700;
-  color: var(--text);
-}
-
-.player-controls {
+/* Unified Compact Step + Playback Strip */
+.player-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, #D6EAF0, #EEF8FB);
+  border: 1px solid var(--sky);
+  margin-bottom: 10px;
+}
+
+.step-compact {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 148px;
+}
+
+.step-badge {
+  min-width: 42px;
+  height: 36px;
+  border-radius: 9px;
+  background: var(--bg);
+  border: 1px solid var(--sky);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #1F6E94;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+}
+
+.step-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.step-dir-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text);
+}
+
+.step-dir-icon {
+  display: inline-flex;
+  align-items: center;
+  color: #1F6E94;
+}
+
+.step-face-short {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.step-progress {
+  font-size: 0.72rem;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  color: #2B6B8A;
+  font-weight: 600;
 }
 
 .player-buttons {
@@ -912,13 +925,13 @@ kbd {
   display: flex;
   align-items: center;
   gap: 7px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-family: ui-monospace, SFMono-Regular, monospace;
   color: var(--text-secondary);
 }
 
 .speed-control input[type="range"] {
-  width: 92px;
+  width: 84px;
   accent-color: #4BA8D1;
 }
 
@@ -926,10 +939,10 @@ kbd {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-bottom: 12px;
+  gap: 5px;
+  margin-bottom: 11px;
   padding: 9px;
-  max-height: 130px;
+  max-height: 124px;
   overflow-y: auto;
   background: #F4F9FB;
   border-radius: 10px;
@@ -937,10 +950,16 @@ kbd {
 }
 
 .stage-divider {
-  font-size: 0.70rem;
-  font-weight: 700;
-  padding: 4px 7px;
-  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 24px;
+  padding: 0 6px;
+  font-size: 0.68rem;
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-weight: 800;
+  border-radius: 999px;
   background: var(--mist);
   color: #1F5770;
   border: 1px solid var(--sky);

@@ -181,21 +181,22 @@
 
         <div id="solver-alert" class="alert hidden"></div>
 
-        <!-- 7-Stage Progress Bar (LBL Mode) -->
+        <!-- 7-Stage Compact Progress Bar (LBL Mode) -->
         <div id="stage-bar" class="stage-bar hidden"></div>
 
-        <!-- Current Step Spotlight -->
-        <div id="step-spotlight" class="step-spotlight hidden">
-          <div class="step-badge" id="step-notation">—</div>
-          <div class="step-info">
-            <div class="step-progress" id="step-progress"></div>
-            <div class="step-zh" id="step-zh"></div>
-            <div class="step-stage-tip hidden" id="step-stage-tip"></div>
+        <!-- Unified Compact Step Indicator + Playback Controls -->
+        <div id="player-controls" class="player-bar hidden">
+          <div id="step-spotlight" class="step-compact">
+            <div class="step-badge" id="step-notation">—</div>
+            <div class="step-meta">
+              <div class="step-dir-row">
+                <span id="step-dir-icon" class="step-dir-icon" aria-hidden="true"></span>
+                <span id="step-face-short" class="step-face-short"></span>
+              </div>
+              <div class="step-progress" id="step-progress">0 / 0</div>
+            </div>
           </div>
-        </div>
 
-        <!-- Icon-Driven Playback Controls -->
-        <div id="player-controls" class="player-controls hidden">
           <div class="player-buttons">
             <button id="btn-step-start" class="btn btn-secondary btn-icon" title="起点" aria-label="回到起点">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
@@ -213,6 +214,7 @@
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
             </button>
           </div>
+
           <label class="speed-control" title="动画速度">
             <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="2"/></svg>
             <input id="speed-slider" type="range" min="0.4" max="2.5" step="0.1" value="1.0" />
