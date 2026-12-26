@@ -10,10 +10,18 @@ Headless OpenCV CV Pipeline for Cube 3D:
 """
 
 import json
+import os
 import threading
 import time
 import cv2
 import numpy as np
+
+try:
+    import torch
+    from ultralytics import YOLO
+except Exception:
+    torch = None
+    YOLO = None
 
 from colordetection import color_detector
 from color_solver import solve_global_colors
@@ -50,6 +58,9 @@ WARP_SIZE = 240
 DST_QUAD = np.array(
     [[0, 0], [WARP_SIZE, 0], [WARP_SIZE, WARP_SIZE], [0, WARP_SIZE]],
     dtype=np.float32,
+)
+DEFAULT_YOLO_WEIGHTS = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), '..', 'models', 'cube_pose_best.pt')
 )
 
 
@@ -91,6 +102,15 @@ class CameraScanner:
         self._prev_flow_pts = None
         self._last_cube_bbox = None  # (x1, y1, x2, y2)
 
+        # YOLOv8-pose 4-corner detector (optional GPU-accelerated primary detector)
+        self._yolo = None
+        self._yolo_device = 'cpu'
+        self.yolo_available = False
+        self.detector_mode = 'opencv'
+        self.yolo_conf = 0.0
+        self.detect_latency_ms = 0.0
+        self._init_yolo()
+
         self._acc_flow_dx = 0.0
         self._acc_flow_dy = 0.0
         self._live_flow_vec = (0.0, 0.0)
@@ -115,6 +135,55 @@ class CameraScanner:
 
         # Init idle warped placeholder
         self._latest_warped_jpeg = self._encode_idle_warped()
+
+    def _init_yolo(self):
+        if YOLO is None or not os.path.exists(DEFAULT_YOLO_WEIGHTS):
+            return
+        try:
+            self._yolo = YOLO(DEFAULT_YOLO_WEIGHTS)
+            self._yolo_device = 0 if (torch is not None and torch.cuda.is_available()) else 'cpu'
+            # Warmup once on dummy frame so first webcam frame is instant
+            dummy = np.zeros((480, 640, 3), dtype=np.uint8)
+            self._yolo.predict(dummy, imgsz=640, conf=0.45, device=self._yolo_device, verbose=False)
+            self.yolo_available = True
+            self.detector_mode = 'yolo'
+        except Exception:
+            self._yolo = None
+            self.yolo_available = False
+            self.detector_mode = 'opencv'
+
+    def set_detector_mode(self, mode):
+        with self._lock:
+            if mode == 'yolo' and self.yolo_available:
+                self.detector_mode = 'yolo'
+            else:
+                self.detector_mode = 'opencv'
+            self._average_sticker_colors.clear()
+            self._stable_frames = 0
+        return self.get_status()
+
+    def _detect_with_yolo(self, frame):
+        """Predict 4 ordered front-face corners (TL, TR, BR, BL) via YOLOv8n-pose."""
+        if self._yolo is None:
+            return None, None, 0.0
+        res = self._yolo.predict(
+            frame, imgsz=640, conf=0.45, device=self._yolo_device, verbose=False
+        )[0]
+        if res.boxes is None or len(res.boxes) == 0 or res.keypoints is None:
+            return None, None, 0.0
+
+        best_i = int(res.boxes.conf.argmax().item())
+        conf = float(res.boxes.conf[best_i].item())
+        kps = res.keypoints.xy[best_i].cpu().numpy()[:4].astype(np.float32)
+
+        # Basic geometric sanity check on predicted quad
+        area = float(cv2.contourArea(kps.astype(np.int32)))
+        if area < 3500.0:
+            return None, None, 0.0
+
+        H = cv2.getPerspectiveTransform(kps, DST_QUAD)
+        warped = cv2.warpPerspective(frame, H, (WARP_SIZE, WARP_SIZE))
+        return warped, kps, conf
 
     def _encode_idle_warped(self):
         canvas = np.full((WARP_SIZE, WARP_SIZE, 3), (20, 27, 44), dtype=np.uint8)
@@ -570,33 +639,65 @@ class CameraScanner:
             for (p0, p1) in self._live_flow_segments:
                 cv2.arrowedLine(vis, p0, p1, (255, 220, 40), 2, tipLength=0.35)
 
-        if len(contours) == 9:
-            # Draw outer Homography quadrilateral
-            if self.show_cv_overlay and quad is not None:
-                pts = quad.astype(np.int32).reshape((-1, 1, 2))
-                cv2.polylines(vis, [pts], True, (255, 200, 60), 2, cv2.LINE_AA)
+        if quad is not None:
+            # Draw outer Homography quadrilateral + 3x3 perspective grid
+            pts = quad.astype(np.int32).reshape((-1, 1, 2))
+            cv2.polylines(vis, [pts], True, (80, 240, 110), 2, cv2.LINE_AA)
 
-            if self.calibrate_mode:
-                (x, y, w, h) = contours[4]
-                cv2.rectangle(vis, (x, y), (x + w, y + h), (255, 220, 40), 3)
-            else:
-                for idx, (x, y, w, h) in enumerate(contours):
-                    box_color = (255, 210, 40) if (idx == 4 and reconstructed_center) else STICKER_CONTOUR_COLOR
-                    cv2.rectangle(vis, (x, y), (x + w, y + h), box_color, 2)
-                    cname = self.preview_colors[idx]
-                    badge_bgr = COLOR_BGR_DISPLAY.get(cname, (180, 180, 180))
-                    cv2.rectangle(vis, (x + 3, y + 3), (x + 15, y + 15), (20, 20, 20), -1)
-                    cv2.rectangle(vis, (x + 4, y + 4), (x + 14, y + 14), badge_bgr, -1)
+            if self.detector_mode == 'yolo' and len(contours) != 9:
+                # Project 3x3 grid and color badges from rectified space back onto the real cube
+                H_inv = cv2.getPerspectiveTransform(DST_QUAD, quad)
+                step = WARP_SIZE / 3.0
+                for i in (1, 2):
+                    line_v = np.array([[[i * step, 0]], [[i * step, WARP_SIZE]]], dtype=np.float32)
+                    line_h = np.array([[[0, i * step]], [[WARP_SIZE, i * step]]], dtype=np.float32)
+                    pv = cv2.perspectiveTransform(line_v, H_inv).reshape(-1, 2).astype(np.int32)
+                    ph = cv2.perspectiveTransform(line_h, H_inv).reshape(-1, 2).astype(np.int32)
+                    cv2.line(vis, tuple(pv[0]), tuple(pv[1]), (60, 220, 100), 1, cv2.LINE_AA)
+                    cv2.line(vis, tuple(ph[0]), tuple(ph[1]), (60, 220, 100), 1, cv2.LINE_AA)
 
-                # Auto-scan stability lock progress bar above quad
-                if self.auto_scan_mode and self._stable_frames > 0 and quad is not None:
-                    prog = min(1.0, self._stable_frames / float(self._stable_target_frames))
-                    bx1 = int(min(quad[:, 0]))
-                    bx2 = int(max(quad[:, 0]))
-                    by = max(12, int(min(quad[:, 1])) - 12)
-                    cv2.rectangle(vis, (bx1, by - 6), (bx2, by), (30, 40, 60), -1)
-                    fill_x = bx1 + int((bx2 - bx1) * prog)
-                    cv2.rectangle(vis, (bx1, by - 6), (fill_x, by), (110, 235, 130), -1)
+                # Draw 4 YOLO keypoints (TL=red, TR=green, BR=blue, BL=yellow)
+                kp_cols = [(50, 60, 245), (60, 235, 90), (245, 110, 40), (30, 225, 250)]
+                for k in range(4):
+                    cv2.circle(vis, (int(quad[k, 0]), int(quad[k, 1])), 5, kp_cols[k], -1, cv2.LINE_AA)
+
+                if not self.calibrate_mode:
+                    centers_w = np.array(
+                        [[[(c + 0.5) * step, (r + 0.5) * step]] for r in range(3) for c in range(3)],
+                        dtype=np.float32,
+                    )
+                    centers_img = cv2.perspectiveTransform(centers_w, H_inv).reshape(-1, 2).astype(np.int32)
+                    for idx, (cx, cy) in enumerate(centers_img):
+                        cname = self.preview_colors[idx]
+                        badge_bgr = COLOR_BGR_DISPLAY.get(cname, (180, 180, 180))
+                        cv2.circle(vis, (int(cx), int(cy)), 7, (15, 23, 42), -1, cv2.LINE_AA)
+                        cv2.circle(vis, (int(cx), int(cy)), 5, badge_bgr, -1, cv2.LINE_AA)
+                else:
+                    center_w = np.array([[[WARP_SIZE / 2.0, WARP_SIZE / 2.0]]], dtype=np.float32)
+                    c_img = cv2.perspectiveTransform(center_w, H_inv).reshape(2).astype(np.int32)
+                    cv2.circle(vis, (int(c_img[0]), int(c_img[1])), 18, (255, 220, 40), 3, cv2.LINE_AA)
+            elif len(contours) == 9:
+                if self.calibrate_mode:
+                    (x, y, w, h) = contours[4]
+                    cv2.rectangle(vis, (x, y), (x + w, y + h), (255, 220, 40), 3)
+                else:
+                    for idx, (x, y, w, h) in enumerate(contours):
+                        box_color = (255, 210, 40) if (idx == 4 and reconstructed_center) else STICKER_CONTOUR_COLOR
+                        cv2.rectangle(vis, (x, y), (x + w, y + h), box_color, 2)
+                        cname = self.preview_colors[idx]
+                        badge_bgr = COLOR_BGR_DISPLAY.get(cname, (180, 180, 180))
+                        cv2.rectangle(vis, (x + 3, y + 3), (x + 15, y + 15), (20, 20, 20), -1)
+                        cv2.rectangle(vis, (x + 4, y + 4), (x + 14, y + 14), badge_bgr, -1)
+
+            # Auto-scan stability lock progress bar above quad
+            if not self.calibrate_mode and self.auto_scan_mode and self._stable_frames > 0:
+                prog = min(1.0, self._stable_frames / float(self._stable_target_frames))
+                bx1 = int(min(quad[:, 0]))
+                bx2 = int(max(quad[:, 0]))
+                by = max(12, int(min(quad[:, 1])) - 12)
+                cv2.rectangle(vis, (bx1, by - 6), (bx2, by), (30, 40, 60), -1)
+                fill_x = bx1 + int((bx2 - bx1) * prog)
+                cv2.rectangle(vis, (bx1, by - 6), (fill_x, by), (110, 235, 130), -1)
         else:
             fh, fw = vis.shape[:2]
             size = 210
@@ -661,25 +762,51 @@ class CameraScanner:
                 continue
 
             gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            blurred = cv2.blur(gray, (3, 3))
-            canny = cv2.Canny(blurred, 30, 60, 3)
-            kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (9, 9))
-            dilated = cv2.dilate(canny, kernel)
+            t0 = time.perf_counter()
 
-            contours, reconstructed = self._find_contours(dilated)
+            with self._lock:
+                mode = self.detector_mode
+
+            contours = []
+            reconstructed = False
+            warped = None
+            quad = None
+            conf = 0.0
+
+            if mode == 'yolo' and self.yolo_available:
+                warped, quad, conf = self._detect_with_yolo(frame)
+            else:
+                blurred = cv2.blur(gray, (3, 3))
+                canny = cv2.Canny(blurred, 30, 60, 3)
+                kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (9, 9))
+                dilated = cv2.dilate(canny, kernel)
+                contours, reconstructed = self._find_contours(dilated)
+                if len(contours) == 9:
+                    warped, quad = self._compute_homography_warp(frame, contours)
+
+            detect_ms = (time.perf_counter() - t0) * 1000.0
 
             with self._lock:
                 self._latest_frame = frame
                 self._latest_contours = contours
                 self.reconstructed_center = reconstructed
+                self.yolo_conf = conf
+                self.detect_latency_ms = detect_ms
 
-                # Always update Lucas-Kanade optical flow
+                # Update bbox for optical flow tracking from quad or contours
+                if quad is not None:
+                    fh, fw = gray.shape[:2]
+                    pad = 16
+                    self._last_cube_bbox = (
+                        max(0, int(quad[:, 0].min()) - pad),
+                        max(0, int(quad[:, 1].min()) - pad),
+                        min(fw, int(quad[:, 0].max()) + pad),
+                        min(fh, int(quad[:, 1].max()) + pad),
+                    )
                 self._update_optical_flow(gray, contours)
 
-                quad = None
-                if len(contours) == 9:
+                if quad is not None and warped is not None:
                     self.detected = True
-                    warped, quad = self._compute_homography_warp(frame, contours)
                     self._latest_warped = warped
                     self._latest_quad = quad
                     if not self.calibrate_mode:
@@ -747,7 +874,11 @@ class CameraScanner:
                     else None
                 ),
                 'calibrated_colors': calibrated_hex,
-                # Phase 1 + 2 CV telemetry
+                # Phase 1 + 2 + YOLO CV telemetry
+                'detector_mode': self.detector_mode,
+                'yolo_available': self.yolo_available,
+                'yolo_conf': round(self.yolo_conf, 2),
+                'detect_latency_ms': round(self.detect_latency_ms, 1),
                 'auto_scan_mode': self.auto_scan_mode,
                 'stability_progress': round(min(1.0, self._stable_frames / float(self._stable_target_frames)), 2),
                 'last_flow_dir': self.last_flow_dir,

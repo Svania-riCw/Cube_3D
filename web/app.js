@@ -70,6 +70,7 @@ const el = {
   logoHint: document.getElementById('logo-hint'),
   warpedFeed: document.getElementById('warped-feed'),
   btnAutoscan: document.getElementById('btn-autoscan'),
+  btnDetectorMode: document.getElementById('btn-detector-mode'),
   flowDirText: document.getElementById('flow-dir-text'),
   stabilityBarFill: document.getElementById('stability-bar-fill'),
   cvTopoNote: document.getElementById('cv-topo-note'),
@@ -369,7 +370,9 @@ function renderCameraStatus(s) {
 
   if (s.detected) {
     el.camBadge.className = 'badge badge-ok';
-    el.camBadge.textContent = '已锁定 9 宫格';
+    el.camBadge.textContent = s.detector_mode === 'yolo'
+      ? `YOLO ${Math.round((s.yolo_conf || 0) * 100)}% · ${s.detect_latency_ms}ms`
+      : `OpenCV · ${s.detect_latency_ms}ms`;
   } else {
     el.camBadge.className = 'badge badge-warn';
     el.camBadge.textContent = '等待魔方入镜';
@@ -377,7 +380,16 @@ function renderCameraStatus(s) {
 
   el.logoHint.classList.toggle('hidden', !(s.detected && s.reconstructed_center));
 
-  // CV Pipeline Telemetry (Homography + Optical Flow + Auto-Scan + Global Color)
+  // CV Pipeline Telemetry (YOLO / OpenCV + Homography + Optical Flow + Auto-Scan)
+  if (s.detector_mode === 'yolo') {
+    el.btnDetectorMode.classList.remove('opencv');
+    el.btnDetectorMode.textContent = '🧠 YOLO';
+  } else {
+    el.btnDetectorMode.classList.add('opencv');
+    el.btnDetectorMode.textContent = '📐 OpenCV';
+  }
+  el.btnDetectorMode.disabled = !s.yolo_available;
+
   if (!togglingAutoscan) {
     const on = Boolean(s.auto_scan_mode);
     el.btnAutoscan.classList.toggle('active', on);
@@ -837,6 +849,14 @@ el.btnAutoscan.addEventListener('click', async () => {
   } finally {
     togglingAutoscan = false;
   }
+});
+
+el.btnDetectorMode.addEventListener('click', async () => {
+  const nextMode = (latestCamStatus && latestCamStatus.detector_mode === 'yolo') ? 'opencv' : 'yolo';
+  const s = await apiPost('/api/detector/mode', { mode: nextMode });
+  latestCamStatus = s;
+  renderCameraStatus(s);
+  showToast(nextMode === 'yolo' ? '🧠 已切换为 YOLOv8-pose (GPU 4角点检测)' : '📐 已切换为传统 OpenCV Canny 轮廓检测');
 });
 
 el.btnGlobalColor.addEventListener('click', () => handleGlobalColorOptimize({ autoSolve: true }));

@@ -141,6 +141,12 @@ venv/
 ENV/
 env.bak/
 venv.bak/
+
+# YOLO training datasets & scratch runs
+datasets/
+runs/
+*.pt
+!models/*.pt
 pythonenv*
 
 # Spyder project settings
@@ -236,3 +242,6 @@ $RECYCLE.BIN/
 
 # Local History for Visual Studio Code
 .history/
+
+!scripts/
+!scripts/*.py

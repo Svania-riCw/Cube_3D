@@ -138,6 +138,11 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             self._send_json(scanner.reset_scan_session())
             return
 
+        if path == '/api/detector/mode':
+            mode = payload.get('mode', 'yolo')
+            self._send_json(scanner.set_detector_mode(mode))
+            return
+
         if path == '/api/global_color_optimize':
             # Physics-guided dual-pass selection: evaluate both raw CIE Lab and
             # neutral-white-balanced CIE Lab with 6x9 Hungarian + 4^6 orientation CSP,
