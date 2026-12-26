@@ -400,6 +400,8 @@ export class RubiksCube3D {
       this.camTargetPos = new THREE.Vector3(4.5, 3.6, 5.4);
     } else if (preset === 'back') {
       this.camTargetPos = new THREE.Vector3(-4.6, -2.8, -5.5);
+    } else if (preset === 'bottom') {
+      this.camTargetPos = new THREE.Vector3(4.5, -4.6, 5.4);
     }
   }
 

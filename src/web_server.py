@@ -16,6 +16,7 @@ from cube_model import (
     validate_and_solve,
 )
 from cv_engine import CameraScanner
+from lbl_solver import solve_lbl
 
 WEB_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'web'))
 
@@ -142,7 +143,14 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
 
         if path == '/api/solve':
             state = payload.get('state', '')
-            self._send_json(validate_and_solve(state))
+            method = payload.get('method', 'lbl')
+            if method == 'kociemba':
+                res = validate_and_solve(state)
+                res['method'] = 'kociemba'
+                res['stages'] = []
+                self._send_json(res)
+            else:
+                self._send_json(solve_lbl(state))
             return
 
         if path == '/api/scramble':

@@ -123,6 +123,7 @@
           </div>
           <div class="camera-view-btns">
             <button id="btn-view-front" class="btn btn-xs btn-secondary">正面视角</button>
+            <button id="btn-view-bottom" class="btn btn-xs btn-secondary">仰视底面</button>
             <button id="btn-view-back" class="btn btn-xs btn-secondary">背面视角</button>
           </div>
         </div>
@@ -141,13 +142,22 @@
       <div class="card solver-card">
         <div class="solver-top">
           <div class="solver-title-group">
-            <h2>3. Kociemba 算法求解与动画还原</h2>
+            <h2>3. 算法求解与 3D 动画还原</h2>
             <span id="solution-summary" class="muted-small">扫完 6 面或打乱魔方后点击求解</span>
           </div>
-          <button id="btn-solve" class="btn btn-accent">⚡ 一键求解魔方</button>
+          <div class="solver-controls-right">
+            <div class="method-switch" role="group" aria-label="求解算法">
+              <button id="btn-method-lbl" class="method-btn active" data-method="lbl" title="新手七步层先法，分阶段带口诀讲解，最易理解">🎓 层先法</button>
+              <button id="btn-method-kociemba" class="method-btn" data-method="kociemba" title="Kociemba 二阶段算法，约 20 步极速最短解">⚡ 最短解</button>
+            </div>
+            <button id="btn-solve" class="btn btn-accent">⚡ 一键求解</button>
+          </div>
         </div>
 
         <div id="solver-alert" class="alert hidden"></div>
+
+        <!-- 7-Stage Progress Bar (LBL Mode) -->
+        <div id="stage-bar" class="stage-bar hidden"></div>
 
         <!-- Current Step Spotlight -->
         <div id="step-spotlight" class="step-spotlight hidden">
@@ -155,6 +165,7 @@
           <div class="step-info">
             <div class="step-progress" id="step-progress">准备就绪</div>
             <div class="step-zh" id="step-zh">点击「播放」或「下一步」开始 3D 动画演示</div>
+            <div class="step-stage-tip hidden" id="step-stage-tip"></div>
           </div>
         </div>
 

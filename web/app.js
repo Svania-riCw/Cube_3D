@@ -45,8 +45,10 @@ let scannedFaces = new Set();
 let selectedBrush = null; // null = view/orbit only, or 'U'|'R'|'F'|'D'|'L'|'B'
 
 // Solver playback state
+let solverMethod = 'lbl'; // 'lbl' (层先法) | 'kociemba' (最短解)
 let solutionBaseState = null;
 let solutionSteps = [];
+let solutionStages = [];
 let currentStepIndex = 0; // 0 = scrambled start, solutionSteps.length = solved
 let isPlaying = false;
 let playTimer = null;
@@ -82,17 +84,22 @@ const el = {
   cubeContainer: document.getElementById('cube-3d-container'),
   brushPalette: document.getElementById('brush-palette'),
   btnViewFront: document.getElementById('btn-view-front'),
+  btnViewBottom: document.getElementById('btn-view-bottom'),
   btnViewBack: document.getElementById('btn-view-back'),
   btnScramble: document.getElementById('btn-scramble'),
   btnResetEmpty: document.getElementById('btn-reset-empty'),
   btnResetSolved: document.getElementById('btn-reset-solved'),
+  btnMethodLbl: document.getElementById('btn-method-lbl'),
+  btnMethodKociemba: document.getElementById('btn-method-kociemba'),
   btnSolve: document.getElementById('btn-solve'),
   solutionSummary: document.getElementById('solution-summary'),
   solverAlert: document.getElementById('solver-alert'),
+  stageBar: document.getElementById('stage-bar'),
   stepSpotlight: document.getElementById('step-spotlight'),
   stepNotation: document.getElementById('step-notation'),
   stepProgress: document.getElementById('step-progress'),
   stepZh: document.getElementById('step-zh'),
+  stepStageTip: document.getElementById('step-stage-tip'),
   playerControls: document.getElementById('player-controls'),
   btnStepStart: document.getElementById('btn-step-start'),
   btnStepPrev: document.getElementById('btn-step-prev'),
@@ -446,11 +453,14 @@ async function handleCaptureFace() {
 function clearSolutionUI() {
   solutionBaseState = null;
   solutionSteps = [];
+  solutionStages = [];
   currentStepIndex = 0;
   el.solverAlert.classList.add('hidden');
+  el.stageBar.classList.add('hidden');
   el.stepSpotlight.classList.add('hidden');
   el.playerControls.classList.add('hidden');
   el.movePills.classList.add('hidden');
+  el.stepStageTip.classList.add('hidden');
   el.solutionSummary.textContent = '扫完 6 面或打乱魔方后点击求解';
   updateGlobalPill();
 }
@@ -461,11 +471,12 @@ function showSolverAlert(msg, type = 'error') {
   el.solverAlert.classList.remove('hidden');
 }
 
-async function handleSolve({ autoTriggered = false } = {}) {
+async function handleSolve({ autoTriggered = false, fromState = null } = {}) {
   stopPlayback();
   el.solverAlert.classList.add('hidden');
 
-  const data = await apiPost('/api/solve', { state: cubeState });
+  const targetState = fromState || cubeState;
+  const data = await apiPost('/api/solve', { state: targetState, method: solverMethod });
   if (!data.ok) {
     showSolverAlert(data.error || '求解失败', 'error');
     if (autoTriggered) {
@@ -480,43 +491,100 @@ async function handleSolve({ autoTriggered = false } = {}) {
     return;
   }
 
-  solutionBaseState = cubeState;
+  solutionBaseState = targetState;
+  cubeState = targetState;
   solutionSteps = data.steps;
+  solutionStages = data.stages || [];
   currentStepIndex = 0;
 
-  el.solutionSummary.textContent = `求解成功！共 ${data.count} 步（Kociemba 二阶段算法）`;
+  const methodLabel = solverMethod === 'lbl'
+    ? '层先法 · 新手七步分阶段教学'
+    : 'Kociemba 二阶段极速最短解';
+  el.solutionSummary.textContent = `求解成功！共 ${data.count} 步（${methodLabel}）`;
+  el.stageBar.classList.toggle('hidden', solutionStages.length === 0);
   el.stepSpotlight.classList.remove('hidden');
   el.playerControls.classList.remove('hidden');
   el.movePills.classList.remove('hidden');
 
   cube3d.setState(solutionBaseState);
   cube3d.setView('front');
+  render2DNet();
+  renderColorCounts();
+  renderStageBar();
   renderMovePills();
   renderStepSpotlight();
   updateGlobalPill();
-  showToast(`求解完成，共 ${data.count} 步！点击播放即可观看 3D 复原动画`);
+  showToast(`已生成${solverMethod === 'lbl' ? '层先法' : '最短解'}方案，共 ${data.count} 步！`);
+}
+
+function renderStageBar() {
+  if (solutionStages.length === 0) {
+    el.stageBar.innerHTML = '';
+    return;
+  }
+  el.stageBar.innerHTML = '';
+  for (const st of solutionStages) {
+    const btn = document.createElement('button');
+    btn.className = 'stage-pill';
+    if (st.move_count === 0 || currentStepIndex >= st.end_index) {
+      btn.classList.add('done');
+    } else if (currentStepIndex >= st.start_index && currentStepIndex < st.end_index) {
+      btn.classList.add('current');
+    }
+    const countLabel = st.move_count === 0 ? '已完成' : `${st.move_count} 步`;
+    btn.innerHTML = `
+      <span class="stage-name">${st.id}. ${st.title}</span>
+      <span class="stage-count">${countLabel}</span>
+    `;
+    btn.title = `${st.title}：${st.tip}（点击跳转到本阶段起点）`;
+    btn.addEventListener('click', () => jumpToStep(st.start_index));
+    el.stageBar.appendChild(btn);
+  }
 }
 
 function renderMovePills() {
   el.movePills.innerHTML = '';
+  let lastStageId = null;
+  let activeEl = null;
+
   solutionSteps.forEach((step, idx) => {
+    if (step.stage_id && step.stage_id !== lastStageId) {
+      lastStageId = step.stage_id;
+      const div = document.createElement('span');
+      div.className = 'stage-divider';
+      div.textContent = `${step.stage_id}.${step.stage_title}`;
+      el.movePills.appendChild(div);
+    }
+
     const btn = document.createElement('button');
     btn.className = 'move-pill';
     if (idx < currentStepIndex) btn.classList.add('done');
-    if (idx === currentStepIndex) btn.classList.add('current');
+    if (idx === currentStepIndex) {
+      btn.classList.add('current');
+      activeEl = btn;
+    }
     btn.textContent = step.notation;
     btn.title = `第 ${step.index} 步：${step.zh}`;
     btn.addEventListener('click', () => jumpToStep(idx + 1));
     el.movePills.appendChild(btn);
   });
+
+  if (activeEl) {
+    activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
 }
 
 function renderStepSpotlight() {
   if (solutionSteps.length === 0) return;
 
+  let activeStageStep = null;
   if (currentStepIndex === 0) {
+    activeStageStep = solutionSteps[0];
     el.stepNotation.textContent = solutionSteps[0].notation;
-    el.stepProgress.textContent = `准备开始 · 下一动作为第 1 / ${solutionSteps.length} 步`;
+    const stagePrefix = activeStageStep.stage_id
+      ? `阶段 ${activeStageStep.stage_id}/7 · ${activeStageStep.stage_title} · `
+      : '';
+    el.stepProgress.textContent = `${stagePrefix}准备开始（第 1 / ${solutionSteps.length} 步）`;
     el.stepZh.textContent = solutionSteps[0].zh;
   } else if (currentStepIndex >= solutionSteps.length) {
     el.stepNotation.textContent = '✓';
@@ -525,11 +593,23 @@ function renderStepSpotlight() {
   } else {
     const prev = solutionSteps[currentStepIndex - 1];
     const next = solutionSteps[currentStepIndex];
+    activeStageStep = prev;
+    const stagePrefix = prev.stage_id
+      ? `阶段 ${prev.stage_id}/7 · ${prev.stage_title} · `
+      : '';
     el.stepNotation.textContent = prev.notation;
-    el.stepProgress.textContent = `已执行第 ${currentStepIndex} / ${solutionSteps.length} 步 · 下一步：${next.notation}`;
+    el.stepProgress.textContent = `${stagePrefix}已执行第 ${currentStepIndex} / ${solutionSteps.length} 步 · 下一步：${next.notation}`;
     el.stepZh.textContent = prev.zh;
   }
 
+  if (activeStageStep && activeStageStep.stage_tip) {
+    el.stepStageTip.textContent = `💡 ${activeStageStep.stage_tip}`;
+    el.stepStageTip.classList.remove('hidden');
+  } else {
+    el.stepStageTip.classList.add('hidden');
+  }
+
+  renderStageBar();
   el.btnStepPrev.disabled = currentStepIndex <= 0;
   el.btnStepStart.disabled = currentStepIndex <= 0;
   el.btnStepNext.disabled = currentStepIndex >= solutionSteps.length;
@@ -681,8 +761,25 @@ el.btnResetSolved.addEventListener('click', () => {
   showToast('已重置为复原状态');
 });
 
+function setSolverMethod(method) {
+  if (solverMethod === method) return;
+  solverMethod = method;
+  el.btnMethodLbl.classList.toggle('active', method === 'lbl');
+  el.btnMethodKociemba.classList.toggle('active', method === 'kociemba');
+
+  // If already solved or 6 faces filled, re-solve immediately from base state for instant comparison
+  const base = solutionBaseState || (!cubeState.includes('?') ? cubeState : null);
+  if (base && base !== SOLVED_STATE) {
+    handleSolve({ fromState: base });
+  }
+}
+
+el.btnMethodLbl.addEventListener('click', () => setSolverMethod('lbl'));
+el.btnMethodKociemba.addEventListener('click', () => setSolverMethod('kociemba'));
+
 el.btnSolve.addEventListener('click', () => handleSolve());
 el.btnViewFront.addEventListener('click', () => cube3d.setView('front'));
+el.btnViewBottom.addEventListener('click', () => cube3d.setView('bottom'));
 el.btnViewBack.addEventListener('click', () => cube3d.setView('back'));
 
 el.btnStepStart.addEventListener('click', () => jumpToStep(0));
