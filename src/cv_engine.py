@@ -175,7 +175,7 @@ class CameraScanner:
         self._stable_frames = 0
         self._steady_bgr_samples = []  # rolling raw BGRs over steady frames for temporal median
         self._miss_frames = 0
-        self._stable_target_frames = 4  # ~0.13s snappy lock with 4-frame temporal median
+        self._stable_target_frames = 3  # ~0.10s instant handheld lock with 3-frame temporal median
         self._capture_flash_until = 0.0
         self._last_single_auto_ts = {}  # face_char -> timestamp cooldown
         self._suspect_face = None       # set by Joint MAP solver if 1 face needs a cleaner re-flash
@@ -326,11 +326,16 @@ class CameraScanner:
 
         med_de = float(np.median(des))
         med_std = float(np.median(stds)) if stds else 0.0
-        # Reject textured non-cube surfaces (faces/glasses/posters) & poor palette matches
-        if med_std > 28.0:
+        # Combined face/clutter rejection:
+        #   - Real cube (even shaded or glossy): med_std ~ 8..25 OR med_de ~ 6..25 (never BOTH high)
+        #   - Human face w/ glasses / poster   : med_std ~ 35..55 AND med_de ~ 25..45
+        if med_std > 35.0:
             return False
-        if not self.calibrate_mode and med_de > 21.0:
-            return False
+        if not self.calibrate_mode:
+            if med_de > 30.0:
+                return False
+            if med_std > 25.0 and med_de > 19.0:
+                return False
 
         # Secondary skin-tone rejection for smooth bare skin (forehead/cheek/palm)
         ycc = cv2.cvtColor(warped, cv2.COLOR_BGR2YCrCb)
@@ -341,11 +346,11 @@ class CameraScanner:
             & (ycc[:, :, 2] >= 77) & (ycc[:, :, 2] <= 127)
             & (hsv[:, :, 1] >= 18) & (hsv[:, :, 1] <= 118)
         )
-        if float(np.mean(skin)) > 0.38 and med_de > 14.0:
+        if float(np.mean(skin)) > 0.45 and med_de > 18.0:
             return False
         return True
 
-    def _detect_with_yolo(self, frame, conf_thresh=0.52):
+    def _detect_with_yolo(self, frame, conf_thresh=0.42):
         """Predict 4 ordered front-face corners (TL, TR, BR, BL) via YOLOv8n-pose."""
         if self._yolo is None:
             return None, None, 0.0
@@ -361,7 +366,7 @@ class CameraScanner:
             conf = float(res.boxes.conf[idx].item())
             kps = res.keypoints.xy[idx].cpu().numpy()[:4].astype(np.float32)
             area = float(cv2.contourArea(kps.astype(np.int32)))
-            if area < 4200.0:
+            if area < 3200.0:
                 continue
             H = cv2.getPerspectiveTransform(kps, DST_QUAD)
             warped = cv2.warpPerspective(frame, H, (WARP_SIZE, WARP_SIZE))
@@ -703,9 +708,9 @@ class CameraScanner:
         self.preview_raw_bgrs = raw_bgrs
 
     def _quad_quality(self, quad):
-        """Measure geometric cleanliness of detected 4-corner quad (reject oblique mid-turn frames)."""
+        """Measure geometric cleanliness of detected 4-corner quad (tolerant of casual handheld tilt)."""
         area = float(cv2.contourArea(quad.astype(np.int32)))
-        if area < 5200.0:
+        if area < 3400.0:
             return 0.0, False
         edges = [
             float(np.linalg.norm(quad[(i + 1) % 4] - quad[i]))
@@ -715,10 +720,10 @@ class CameraScanner:
         if max_e < 1e-3:
             return 0.0, False
         squareness = min_e / max_e
-        if squareness < 0.62:
+        if squareness < 0.50:
             return 0.0, False
         conf_term = self.yolo_conf if self.detector_mode == 'yolo' else 0.85
-        size_term = min(1.0, area / 24000.0)
+        size_term = min(1.0, area / 20000.0)
         q = 0.50 * squareness + 0.35 * conf_term + 0.15 * size_term
         return round(float(q), 3), True
 
@@ -745,15 +750,13 @@ class CameraScanner:
             self._steady_bgr_samples.clear()
             return
 
-        # Gate 1: Reject oblique/mid-turn quads or low-confidence detections
-        if self.detector_mode == 'yolo' and self.yolo_conf < 0.45:
-            self._stable_frames = 0
-            self._steady_bgr_samples.clear()
+        # Gate 1: Reject extreme mid-turn quads or low-confidence detections
+        if self.detector_mode == 'yolo' and self.yolo_conf < 0.36:
+            self._stable_frames = max(0, self._stable_frames - 1)
             return
         quad_q, geom_ok = self._quad_quality(quad)
         if not geom_ok:
-            self._stable_frames = 0
-            self._steady_bgr_samples.clear()
+            self._stable_frames = max(0, self._stable_frames - 1)
             return
 
         # Gate 2: Decide whether this face needs capture (new, suspect re-flash, or cleaner upgrade)
@@ -782,7 +785,7 @@ class CameraScanner:
         is_steady = False
         if self._prev_stable_quad is not None and self._stable_center_color == center_color:
             mean_shift = float(np.mean(np.linalg.norm(quad - self._prev_stable_quad, axis=1)))
-            if mean_shift < 12.0:
+            if mean_shift < 18.0:
                 is_steady = True
 
         self._prev_stable_quad = quad
@@ -792,8 +795,12 @@ class CameraScanner:
             self._stable_frames += 1
             self._steady_bgr_samples.append(list(self.preview_raw_bgrs))
         else:
-            self._stable_frames = 1
-            self._steady_bgr_samples = [list(self.preview_raw_bgrs)]
+            # Gentle decay on slight hand tremor instead of hard reset
+            self._stable_frames = max(1, self._stable_frames - 1)
+            if not self._steady_bgr_samples or self._stable_frames <= 1:
+                self._steady_bgr_samples = [list(self.preview_raw_bgrs)]
+            else:
+                self._steady_bgr_samples.append(list(self.preview_raw_bgrs))
 
         if self._stable_frames < self._stable_target_frames:
             return
@@ -1230,9 +1237,9 @@ class CameraScanner:
                 conf = 0.0
 
                 if mode == 'triface' and self.triface_available and not self.calibrate_mode:
-                    triface_warped, kps7, conf = self._detect_with_triface_yolo(frame, conf_thresh=0.50)
+                    triface_warped, kps7, conf = self._detect_with_triface_yolo(frame, conf_thresh=0.45)
                 elif mode == 'yolo' and self.yolo_available:
-                    thresh = 0.42 if was_tracking else 0.54
+                    thresh = 0.34 if was_tracking else 0.42
                     warped, quad, conf = self._detect_with_yolo(frame, conf_thresh=thresh)
                 else:
                     blurred = cv2.blur(gray, (3, 3))
