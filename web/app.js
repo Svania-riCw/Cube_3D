@@ -410,12 +410,19 @@ function renderCameraStatus(s) {
   el.btnArToggle.classList.toggle('active', arActive);
   el.btnArToggle.textContent = arActive ? '🥽 AR 引导中（点此关闭）' : '🥽 实时 AR 引导';
 
-  // Show live AR closed-loop match feedback in CV note strip when AR mode is active
-  if (arActive && s.ar_match_info && s.ar_match_info.hint) {
-    el.cvTopoNote.textContent = s.ar_match_info.hint;
-    el.cvTopoNote.title = s.ar_match_info.hint;
-    if (typeof s.ar_match_info.progress === 'number') {
-      el.stabilityBarFill.style.width = `${Math.round(s.ar_match_info.progress * 100)}%`;
+  // Show live AR closed-loop match feedback & explicit face-orientation guidance when AR mode is active
+  if (arActive) {
+    if (s.ar_match_info && s.ar_match_info.hint) {
+      el.cvTopoNote.textContent = s.ar_match_info.hint;
+      el.cvTopoNote.title = s.ar_match_info.hint;
+      if (typeof s.ar_match_info.progress === 'number') {
+        el.stabilityBarFill.style.width = `${Math.round(s.ar_match_info.progress * 100)}%`;
+      }
+    } else if (s.ar_notation) {
+      const recFace = s.ar_notation[0] === 'B' ? '红面（白面朝上）' : '绿面（白面朝上）';
+      const msg = `🥽 请将【${recFace}】对准镜头，按 3D 箭头执行 ${s.ar_notation}`;
+      el.cvTopoNote.textContent = msg;
+      el.cvTopoNote.title = msg;
     }
   }
 

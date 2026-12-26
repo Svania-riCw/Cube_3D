@@ -19,7 +19,7 @@ import time
 import cv2
 import numpy as np
 
-from cube_model import COLOR_TO_FACE, FACE_ORDER, apply_moves
+from cube_model import COLOR_NAME_ZH, COLOR_TO_FACE, FACE_ORDER, MOVE_MANUAL_ZH, apply_moves
 from cube_topology import CANON_UP, FACE_NORMALS, _cross, _dot
 
 CUBE_HALF_MM = 28.0
@@ -409,10 +409,13 @@ class ARGuideTracker:
         pre_v = self.states_timeline[self.step_index][offset:offset + 9]
         post_v = self.states_timeline[self.step_index + 1][offset:offset + 9]
 
+        # Recommended face to show camera for the current move
+        cur_mv = self.current_notation
+        rec_face_zh = '红面（白面朝上）' if cur_mv and cur_mv[0] == 'B' else '绿面（白面朝上）'
+
         # Which stickers on the currently visible face V actually change under this move?
         changed_idx = [i for i in range(9) if pre_v[i] != post_v[i]]
         if not changed_idx:
-            # This move is on the opposite face (or only changes stickers outside V)
             self._match_frames = 0
             self.last_match_info = {
                 'visible_face': visible_face,
@@ -420,7 +423,7 @@ class ARGuideTracker:
                 'changed_hits': 0,
                 'changed_total': 0,
                 'total_hits': 0,
-                'hint': f'当前看着 {visible_face} 面无法观察 {self.current_notation} 变化，请把魔方转到相邻面（如 R/L/U/D）或按 → 确认',
+                'hint': f'⚠️ 当前对准【{COLOR_NAME_ZH[visible_face]}面】，看不到 {cur_mv} 变化！请转到【{rec_face_zh}】朝向镜头',
             }
             return False
 
@@ -429,8 +432,6 @@ class ARGuideTracker:
         pre_changed_hits = sum(1 for i in changed_idx if obs_v[i] == pre_v[i])
         total_hits = sum(1 for a, b in zip(obs_v, post_v) if a == b)
 
-        # Require >= 67% of the changed stickers to match post_v (e.g., >=2/3 or >=6/8),
-        # >= 7/9 overall match, and strictly better match to post_v than pre_v!
         needed_changed = max(1, math.ceil(len(changed_idx) * 0.67))
         matched = (
             changed_hits >= needed_changed
@@ -445,7 +446,7 @@ class ARGuideTracker:
             'changed_total': len(changed_idx),
             'total_hits': total_hits,
             'progress': round(min(1.0, (self._match_frames + (1 if matched else 0)) / float(self._match_target)), 2),
-            'hint': f'AR 正在盯住 {visible_face} 面（变动格匹配 {changed_hits}/{len(changed_idx)}，整面 {total_hits}/9）',
+            'hint': f'✅ 盯着【{COLOR_NAME_ZH[visible_face]}面】执行 {cur_mv}（{MOVE_MANUAL_ZH.get(cur_mv, "")}）· 匹配 {changed_hits}/{len(changed_idx)}',
         }
 
         if matched:

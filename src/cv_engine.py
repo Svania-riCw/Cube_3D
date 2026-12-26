@@ -135,6 +135,11 @@ class CameraScanner:
         self._stable_target_frames = 8  # ~0.28s handheld steady lock
         self._capture_flash_until = 0.0
 
+        # Tracking-by-Detection: keep 4 corners alive via Optical Flow during brief hand occlusion
+        self._tracked_quad = None
+        self._track_lost_frames = 0
+        self._max_track_hold_frames = 18  # ~0.6s occlusion bridge
+
         # Topology tracking across auto-scanned faces
         self._last_captured_face = None
         self._first_face_anchored = False
@@ -173,12 +178,12 @@ class CameraScanner:
             self._stable_frames = 0
         return self.get_status()
 
-    def _detect_with_yolo(self, frame):
+    def _detect_with_yolo(self, frame, conf_thresh=0.35):
         """Predict 4 ordered front-face corners (TL, TR, BR, BL) via YOLOv8n-pose."""
         if self._yolo is None:
             return None, None, 0.0
         res = self._yolo.predict(
-            frame, imgsz=640, conf=0.45, device=self._yolo_device, verbose=False
+            frame, imgsz=640, conf=conf_thresh, device=self._yolo_device, verbose=False
         )[0]
         if res.boxes is None or len(res.boxes) == 0 or res.keypoints is None:
             return None, None, 0.0
@@ -189,7 +194,7 @@ class CameraScanner:
 
         # Basic geometric sanity check on predicted quad
         area = float(cv2.contourArea(kps.astype(np.int32)))
-        if area < 3500.0:
+        if area < 3000.0:
             return None, None, 0.0
 
         H = cv2.getPerspectiveTransform(kps, DST_QUAD)
@@ -809,6 +814,7 @@ class CameraScanner:
 
             with self._lock:
                 mode = self.detector_mode
+                was_tracking = self._tracked_quad is not None
 
             contours = []
             reconstructed = False
@@ -817,7 +823,9 @@ class CameraScanner:
             conf = 0.0
 
             if mode == 'yolo' and self.yolo_available:
-                warped, quad, conf = self._detect_with_yolo(frame)
+                # Hysteresis confidence: 0.40 to acquire, 0.20 to maintain lock when hands grip cube
+                thresh = 0.20 if was_tracking else 0.40
+                warped, quad, conf = self._detect_with_yolo(frame, conf_thresh=thresh)
             else:
                 blurred = cv2.blur(gray, (3, 3))
                 canny = cv2.Canny(blurred, 30, 60, 3)
@@ -848,12 +856,38 @@ class CameraScanner:
                     )
                 self._update_optical_flow(gray, contours)
 
+                # Tracking-by-Detection: smooth active quad, or bridge brief hand occlusion via Optical Flow!
+                is_occluded_bridge = False
+                if quad is not None:
+                    if self._tracked_quad is not None:
+                        shift = float(np.mean(np.linalg.norm(quad - self._tracked_quad, axis=1)))
+                        if shift < 35.0:
+                            quad = (0.65 * quad + 0.35 * self._tracked_quad).astype(np.float32)
+                    self._tracked_quad = quad.copy()
+                    self._track_lost_frames = 0
+                elif self._tracked_quad is not None and self._track_lost_frames < self._max_track_hold_frames:
+                    # Propagate last known 4 corners with Lucas-Kanade optical flow while hands grip cube
+                    fdx, fdy = self._live_flow_vec
+                    fh, fw = frame.shape[:2]
+                    propagated = self._tracked_quad + np.array([[fdx, fdy]], dtype=np.float32)
+                    propagated[:, 0] = np.clip(propagated[:, 0], 0, fw - 1)
+                    propagated[:, 1] = np.clip(propagated[:, 1], 0, fh - 1)
+                    self._tracked_quad = propagated
+                    self._track_lost_frames += 1
+                    quad = propagated
+                    H_prop = cv2.getPerspectiveTransform(quad, DST_QUAD)
+                    warped = cv2.warpPerspective(frame, H_prop, (WARP_SIZE, WARP_SIZE))
+                    is_occluded_bridge = True
+                else:
+                    self._tracked_quad = None
+                    self._track_lost_frames = 0
+
                 if quad is not None and warped is not None:
-                    self.detected = True
+                    self.detected = not is_occluded_bridge
                     self._latest_warped = warped
                     self._latest_quad = quad
                     self.latest_pose = estimate_cube_pose(quad, self._cam_K, self._cam_dist)
-                    if not self.calibrate_mode:
+                    if not self.calibrate_mode and not is_occluded_bridge:
                         self._update_preview(warped, reconstructed)
                         if self.ar_guide.active:
                             self.ar_guide.check_completion(self.preview_colors)
@@ -867,7 +901,6 @@ class CameraScanner:
                     self.detected = False
                     self._latest_quad = None
                     self.latest_pose = None
-                    # Allow up to 3 brief blink frames before resetting handheld stability
                     self._miss_frames += 1
                     if self._miss_frames > 3:
                         self._stable_frames = 0
