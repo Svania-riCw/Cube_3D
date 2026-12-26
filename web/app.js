@@ -31,6 +31,9 @@ const MANUAL_MOVES = ['U', "U'", 'D', "D'", 'R', "R'", 'L', "L'", 'F', "F'", 'B'
 
 const ICON_PAUSE = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
 const ICON_PLAY = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+const ICON_CTRL_PAUSE = '<svg class="ico ico-ctrl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+const ICON_CTRL_PLAY = '<svg class="ico ico-ctrl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>';
+const ICON_CTRL_SOLVE = '<svg class="ico ico-ctrl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>';
 const ICON_EYE = '<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 const ICON_CW = '<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><polyline points="21 3 21 8 16 8"/></svg>';
 const ICON_CCW = '<svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>';
@@ -113,7 +116,6 @@ const el = {
   btnResetSolved: document.getElementById('btn-reset-solved'),
   btnMethodToggle: document.getElementById('btn-method-toggle'),
   methodToggleLabel: document.getElementById('method-toggle-label'),
-  btnSolve: document.getElementById('btn-solve'),
   solverAlert: document.getElementById('solver-alert'),
   stageBar: document.getElementById('stage-bar'),
   stepSpotlight: document.getElementById('step-spotlight'),
@@ -125,6 +127,8 @@ const el = {
   btnStepStart: document.getElementById('btn-step-start'),
   btnStepPrev: document.getElementById('btn-step-prev'),
   btnPlayPause: document.getElementById('btn-play-pause'),
+  playPauseIcon: document.getElementById('play-pause-icon'),
+  playPauseLabel: document.getElementById('play-pause-label'),
   btnStepNext: document.getElementById('btn-step-next'),
   btnStepEnd: document.getElementById('btn-step-end'),
   speedSlider: document.getElementById('speed-slider'),
@@ -614,8 +618,14 @@ function clearSolutionUI() {
   currentStepIndex = 0;
   el.solverAlert.classList.add('hidden');
   el.stageBar.classList.add('hidden');
-  el.playerControls.classList.add('hidden');
+  el.stepSpotlight.classList.add('hidden');
   el.movePills.classList.add('hidden');
+  el.btnStepStart.disabled = true;
+  el.btnStepPrev.disabled = true;
+  el.btnStepNext.disabled = true;
+  el.btnStepEnd.disabled = true;
+  el.playPauseIcon.innerHTML = ICON_CTRL_SOLVE;
+  el.playPauseLabel.textContent = '求解';
 }
 
 function showSolverAlert(msg, type = 'error') {
@@ -656,7 +666,7 @@ async function handleSolve({ autoTriggered = false, fromState = null } = {}) {
   currentStepIndex = 0;
 
   el.stageBar.classList.toggle('hidden', solutionStages.length === 0);
-  el.playerControls.classList.remove('hidden');
+  el.stepSpotlight.classList.remove('hidden');
   el.movePills.classList.remove('hidden');
 
   cube3d.setState(solutionBaseState);
@@ -762,7 +772,8 @@ function renderStepSpotlight() {
   el.btnStepStart.disabled = currentStepIndex <= 0;
   el.btnStepNext.disabled = currentStepIndex >= solutionSteps.length;
   el.btnStepEnd.disabled = currentStepIndex >= solutionSteps.length;
-  el.btnPlayPause.innerHTML = isPlaying ? ICON_PAUSE : ICON_PLAY;
+  el.playPauseIcon.innerHTML = isPlaying ? ICON_CTRL_PAUSE : ICON_CTRL_PLAY;
+  el.playPauseLabel.textContent = isPlaying ? '暂停' : '播放';
 }
 
 async function stepForward() {
@@ -944,7 +955,6 @@ function toggleSolverMethod() {
 
 el.btnMethodToggle.addEventListener('click', toggleSolverMethod);
 
-el.btnSolve.addEventListener('click', () => handleSolve());
 el.btnViewFront.addEventListener('click', () => cube3d.setView('front'));
 el.btnViewBottom.addEventListener('click', () => cube3d.setView('bottom'));
 el.btnViewBack.addEventListener('click', () => cube3d.setView('back'));
@@ -956,7 +966,13 @@ el.btnStepNext.addEventListener('click', () => {
   stopPlayback();
   stepForward();
 });
-el.btnPlayPause.addEventListener('click', () => togglePlay());
+el.btnPlayPause.addEventListener('click', () => {
+  if (solutionSteps.length === 0) {
+    handleSolve();
+  } else {
+    togglePlay();
+  }
+});
 
 el.speedSlider.addEventListener('input', () => {
   const val = parseFloat(el.speedSlider.value);
@@ -1010,6 +1026,7 @@ window.addEventListener('keydown', (e) => {
 initLivePreviewGrid();
 initBrushPalette();
 initManualTurnButtons();
+clearSolutionUI();
 syncCubeViews();
 pollStatus();
 setInterval(pollStatus, 150);

@@ -172,10 +172,6 @@
               <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
               <span id="method-toggle-label">层先法</span>
             </button>
-            <button id="btn-solve" class="btn btn-accent">
-              <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-              <span>求解</span>
-            </button>
           </div>
         </div>
 
@@ -184,9 +180,9 @@
         <!-- 7-Stage Compact Progress Bar (LBL Mode) -->
         <div id="stage-bar" class="stage-bar hidden"></div>
 
-        <!-- Unified Compact Step Indicator + Playback Controls -->
-        <div id="player-controls" class="player-bar hidden">
-          <div id="step-spotlight" class="step-compact">
+        <!-- Prominent Unified Step Indicator + Labeled Playback Controller -->
+        <div id="player-controls" class="player-bar">
+          <div id="step-spotlight" class="step-compact hidden">
             <div class="step-badge" id="step-notation">—</div>
             <div class="step-meta">
               <div class="step-dir-row">
@@ -198,20 +194,27 @@
           </div>
 
           <div class="player-buttons">
-            <button id="btn-step-start" class="btn btn-secondary btn-icon" title="起点" aria-label="回到起点">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            <button id="btn-step-start" class="btn btn-secondary btn-ctrl" disabled title="回到起点">
+              <svg class="ico ico-ctrl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+              <span class="ctrl-label">起点</span>
             </button>
-            <button id="btn-step-prev" class="btn btn-secondary btn-icon" title="上一步 (←)" aria-label="上一步">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="15 18 9 12 15 6"/></svg>
+            <button id="btn-step-prev" class="btn btn-secondary btn-ctrl" disabled title="上一步 (←)">
+              <svg class="ico ico-ctrl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="15 18 9 12 15 6"/></svg>
+              <span class="ctrl-label">上一步</span>
             </button>
-            <button id="btn-play-pause" class="btn btn-primary btn-play" title="播放 / 暂停" aria-label="播放或暂停">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <button id="btn-play-pause" class="btn btn-primary btn-ctrl btn-ctrl-main" title="求解 / 播放 / 暂停">
+              <span id="play-pause-icon" class="ctrl-icon-slot">
+                <svg class="ico ico-ctrl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              </span>
+              <span id="play-pause-label" class="ctrl-label">求解</span>
             </button>
-            <button id="btn-step-next" class="btn btn-secondary btn-icon" title="下一步 (→)" aria-label="下一步">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="9 18 15 12 9 6"/></svg>
+            <button id="btn-step-next" class="btn btn-secondary btn-ctrl" disabled title="下一步 (→)">
+              <svg class="ico ico-ctrl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="9 18 15 12 9 6"/></svg>
+              <span class="ctrl-label">下一步</span>
             </button>
-            <button id="btn-step-end" class="btn btn-secondary btn-icon" title="终点" aria-label="跳到终点">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            <button id="btn-step-end" class="btn btn-secondary btn-ctrl" disabled title="跳到终点">
+              <svg class="ico ico-ctrl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+              <span class="ctrl-label">终点</span>
             </button>
           </div>
 
