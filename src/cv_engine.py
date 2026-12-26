@@ -45,8 +45,10 @@ from triface_engine import (
     TRIFACE_INDICES,
     TRIFACE_WIRE_EDGES,
     TextureBufferPool,
+    assess_face_occlusion,
     estimate_triface_pose_7pt,
     infer_triface_orientations,
+    infer_triface_orientations_partial,
     rotate_texture_cw90,
     warp_three_faces,
 )
@@ -139,6 +141,14 @@ class CameraScanner:
         self.triface_preview_bgrs = {}
         self.triface_chirality_ok = False
         self.triface_faces = {'top': None, 'left': None, 'right': None}
+        self.triface_clean = {'top': False, 'left': False, 'right': False}
+        self.triface_quality = {'top': 0.0, 'left': 0.0, 'right': 0.0}
+        self._triface_topo = {'ok': False}
+        self._triface_prev_kps7 = None
+        self._triface_stable_sig = None
+        self._triface_stable_frames = 0
+        self._triface_last_auto_ts = 0.0
+        self._face_capture_quality = {}  # 'U'..'B' -> quality score of stored face
 
         # Direction 2: Multi-frame de-glare/de-occlusion texture fusion & canonical real UV textures
         self._texture_pool = TextureBufferPool(maxlen=7)
@@ -241,6 +251,11 @@ class CameraScanner:
         if warped_dict is None:
             return None, None, 0.0
         return warped_dict, kps7, conf
+
+    def _get_fused_or(self, pool_key, fallback):
+        """Safe helper avoiding numpy array boolean truthiness crash (`arr or fallback`)."""
+        fused = self._texture_pool.get_fused(pool_key)
+        return fused if fused is not None else fallback
 
     def _store_canonical_face_texture(self, face_char, fused_warped, rot_cw90=0):
         """Rotate fused 240x240 clean photo texture to canonical URFDLB orientation and encode."""
@@ -687,7 +702,7 @@ class CameraScanner:
             self._captured_unrotated[face_char] = (raw_bgrs, stickers)
             self._captured_raw_bgr[face_char] = raw_bgrs
             self._captured_colors[face_char] = stickers
-            fused_tex = self._texture_pool.get_fused(f'single_{face_char}') or self._latest_warped
+            fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
             self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
             self._last_captured_face = face_char
             self._first_face_anchored = False
@@ -702,7 +717,7 @@ class CameraScanner:
                     oriented_stickers = rotate_grid_3x3(stickers, rot_cw90)
                     self._captured_raw_bgr[face_char] = oriented_bgrs
                     self._captured_colors[face_char] = oriented_stickers
-                    fused_tex = self._texture_pool.get_fused(f'single_{face_char}') or self._latest_warped
+                    fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
                     self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=rot_cw90)
 
                     # Retroactively orient the very first face if it wasn't anchored yet!
@@ -728,7 +743,7 @@ class CameraScanner:
                 # Non-adjacent jump or missing flow: store with rot=0 and inform user
                 self._captured_raw_bgr[face_char] = raw_bgrs
                 self._captured_colors[face_char] = stickers
-                fused_tex = self._texture_pool.get_fused(f'single_{face_char}') or self._latest_warped
+                fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
                 self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
                 self._last_captured_face = face_char
                 note = f'已自动录入 {face_char} 面（未检测到相邻 90° 光流，按正立方向写入）'
@@ -753,10 +768,84 @@ class CameraScanner:
         if len(self._auto_events) > 20:
             self._auto_events.pop(0)
 
+    def _process_triface_auto_scan(self, kps7):
+        """
+        Automatic stability-based 2-of-3 or 3-of-3 face capture in Tri-Face mode!
+        If fingers cover 1 of the 3 visible faces, automatically skips the occluded face
+        and captures the 2 clean faces with mathematically exact 3D canonical orientation.
+        """
+        if not self.auto_scan_mode or self.calibrate_mode:
+            self._triface_stable_frames = 0
+            return
+
+        topo = self._triface_topo
+        if not topo or not topo.get('ok'):
+            self._triface_stable_frames = 0
+            self._triface_prev_kps7 = None
+            return
+
+        cap_slots = topo.get('capture_slots', [])
+        full_faces = topo.get('faces', {})
+        if len(cap_slots) < 2:
+            self._triface_stable_frames = 0
+            return
+
+        new_or_better = [
+            s for s in cap_slots
+            if (
+                full_faces[s] not in self._captured_raw_bgr
+                or self.triface_quality.get(s, 0.0) > self._face_capture_quality.get(full_faces[s], 0.0) + 0.15
+            )
+        ]
+        if not new_or_better:
+            self._triface_stable_frames = 0
+            return
+
+        if time.time() - self._triface_last_auto_ts < 1.1:
+            self._triface_stable_frames = 0
+            return
+
+        sig = tuple((s, full_faces[s]) for s in cap_slots)
+        if self._triface_prev_kps7 is not None and sig == self._triface_stable_sig:
+            kp_shift = float(np.mean(np.linalg.norm(kps7 - self._triface_prev_kps7, axis=1)))
+            if kp_shift < 10.0:
+                self._triface_stable_frames += 1
+            else:
+                self._triface_stable_frames = 1
+        else:
+            self._triface_stable_frames = 1
+            self._triface_stable_sig = sig
+        self._triface_prev_kps7 = kps7.copy()
+
+        target = 7  # ~0.28s steady hold
+        if self._triface_stable_frames < target:
+            return
+
+        self._triface_stable_frames = 0
+        self._triface_last_auto_ts = time.time()
+        res = self._capture_triface_locked(auto_triggered=True)
+        if not res.get('ok'):
+            return
+
+        self._auto_event_seq += 1
+        self._auto_events.append({
+            'seq': self._auto_event_seq,
+            'mode': 'triface',
+            'faces': res['faces'],
+            'skipped_slots': res.get('skipped_slots', []),
+            'note': res.get('note', ''),
+            'raw_faces_count': res['raw_faces_count'],
+            'texture_version': res['texture_version'],
+        })
+        if len(self._auto_events) > 20:
+            self._auto_events.pop(0)
+
     def _draw_triface_overlay(self, vis, kps7):
-        """Draw 7-vertex isometric wireframe, 3-face perspective grids, and 27 color dots."""
+        """Draw 7-vertex isometric wireframe, per-face occlusion color coding, and auto-lock bar."""
         pts = kps7.astype(np.int32)
-        wire_col = (70, 240, 120) if self.triface_chirality_ok else (50, 200, 255)
+        topo = self._triface_topo or {}
+        cap_slots = set(topo.get('capture_slots', []))
+        wire_col = (70, 240, 120) if topo.get('ok') else (50, 200, 255)
         for a, b in TRIFACE_WIRE_EDGES:
             cv2.line(vis, tuple(pts[a]), tuple(pts[b]), wire_col, 2, cv2.LINE_AA)
 
@@ -767,14 +856,18 @@ class CameraScanner:
         )
         for slot_name, idxs in TRIFACE_INDICES.items():
             q = kps7[idxs].astype(np.float32)
+            is_clean = self.triface_clean.get(slot_name, False)
+            slot_col = (70, 240, 120) if (is_clean and slot_name in cap_slots) else (
+                (60, 165, 255) if not is_clean else (180, 195, 215)
+            )
             H_inv = cv2.getPerspectiveTransform(DST_QUAD, q)
             for i in (1, 2):
                 lv = np.array([[[i * step, 0]], [[i * step, WARP_SIZE]]], dtype=np.float32)
                 lh = np.array([[[0, i * step]], [[WARP_SIZE, i * step]]], dtype=np.float32)
                 pv = cv2.perspectiveTransform(lv, H_inv).reshape(-1, 2).astype(np.int32)
                 ph = cv2.perspectiveTransform(lh, H_inv).reshape(-1, 2).astype(np.int32)
-                cv2.line(vis, tuple(pv[0]), tuple(pv[1]), wire_col, 1, cv2.LINE_AA)
-                cv2.line(vis, tuple(ph[0]), tuple(ph[1]), wire_col, 1, cv2.LINE_AA)
+                cv2.line(vis, tuple(pv[0]), tuple(pv[1]), slot_col, 1, cv2.LINE_AA)
+                cv2.line(vis, tuple(ph[0]), tuple(ph[1]), slot_col, 1, cv2.LINE_AA)
 
             c_img = cv2.perspectiveTransform(centers_w, H_inv).reshape(-1, 2).astype(np.int32)
             cols_9 = self.triface_preview_colors.get(slot_name, ['white'] * 9)
@@ -784,7 +877,10 @@ class CameraScanner:
                 cv2.circle(vis, (int(cx), int(cy)), r_dot + 2, (15, 23, 42), -1, cv2.LINE_AA)
                 cv2.circle(vis, (int(cx), int(cy)), r_dot, bgr, -1, cv2.LINE_AA)
 
-        # Draw 7 keypoints
+            if not is_clean:
+                cx, cy = int(c_img[4][0]), int(c_img[4][1])
+                cv2.putText(vis, 'SKIP', (cx - 20, cy + 5), cv2.FONT_HERSHEY_SIMPLEX, 0.52, (40, 140, 255), 2, cv2.LINE_AA)
+
         kp_cols = [
             (255, 255, 255), (50, 60, 245), (60, 235, 90), (245, 130, 40),
             (30, 225, 250), (235, 70, 220), (245, 220, 50),
@@ -792,11 +888,21 @@ class CameraScanner:
         for k in range(7):
             cv2.circle(vis, (int(pts[k, 0]), int(pts[k, 1])), 5, kp_cols[k], -1, cv2.LINE_AA)
 
-        # Top badge showing detected 3 faces & chirality status
-        tf = self.triface_faces
-        badge = f"3-FACE: T={tf['top'] or '?'} L={tf['left'] or '?'} R={tf['right'] or '?'}"
-        cv2.rectangle(vis, (12, 12), (265, 42), (15, 23, 42), -1)
-        cv2.rectangle(vis, (12, 12), (265, 42), wire_col, 1)
+        if self.auto_scan_mode and self._triface_stable_frames > 0:
+            prog = min(1.0, self._triface_stable_frames / 7.0)
+            bx1, bx2 = int(min(pts[:, 0])), int(max(pts[:, 0]))
+            by = max(48, int(min(pts[:, 1])) - 10)
+            cv2.rectangle(vis, (bx1, by - 7), (bx2, by), (30, 40, 60), -1)
+            cv2.rectangle(vis, (bx1, by - 7), (bx1 + int((bx2 - bx1) * prog), by), (80, 240, 130), -1)
+
+        tf = topo.get('faces', self.triface_faces) if topo.get('ok') else self.triface_faces
+        t_tag = f"{tf.get('top') or '?'}{'' if self.triface_clean.get('top') else '*'}"
+        l_tag = f"{tf.get('left') or '?'}{'' if self.triface_clean.get('left') else '*'}"
+        r_tag = f"{tf.get('right') or '?'}{'' if self.triface_clean.get('right') else '*'}"
+        n_clean = len(cap_slots)
+        badge = f"3D({n_clean} OK): T={t_tag} L={l_tag} R={r_tag}"
+        cv2.rectangle(vis, (12, 12), (285, 42), (15, 23, 42), -1)
+        cv2.rectangle(vis, (12, 12), (285, 42), wire_col, 1)
         cv2.putText(vis, badge, (20, 33), cv2.FONT_HERSHEY_SIMPLEX, 0.56, wire_col, 2, cv2.LINE_AA)
         return vis
 
@@ -976,165 +1082,177 @@ class CameraScanner:
             with self._lock:
                 if not self._running:
                     break
-            ok, frame = cam.read()
-            if not ok or frame is None:
-                time.sleep(0.05)
-                continue
+            try:
+                ok, frame = cam.read()
+                if not ok or frame is None:
+                    time.sleep(0.05)
+                    continue
 
-            gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
-            t0 = time.perf_counter()
+                gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+                t0 = time.perf_counter()
 
-            with self._lock:
-                mode = self.detector_mode
-                was_tracking = self._tracked_quad is not None
+                with self._lock:
+                    mode = self.detector_mode
+                    was_tracking = self._tracked_quad is not None
 
-            contours = []
-            reconstructed = False
-            warped = None
-            quad = None
-            kps7 = None
-            triface_warped = None
-            conf = 0.0
+                contours = []
+                reconstructed = False
+                warped = None
+                quad = None
+                kps7 = None
+                triface_warped = None
+                conf = 0.0
 
-            if mode == 'triface' and self.triface_available and not self.calibrate_mode:
-                triface_warped, kps7, conf = self._detect_with_triface_yolo(frame, conf_thresh=0.35)
-            elif mode == 'yolo' and self.yolo_available:
-                thresh = 0.20 if was_tracking else 0.40
-                warped, quad, conf = self._detect_with_yolo(frame, conf_thresh=thresh)
-            else:
-                blurred = cv2.blur(gray, (3, 3))
-                canny = cv2.Canny(blurred, 30, 60, 3)
-                kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (9, 9))
-                dilated = cv2.dilate(canny, kernel)
-                contours, reconstructed = self._find_contours(dilated)
-                if len(contours) == 9:
-                    warped, quad = self._compute_homography_warp(frame, contours)
-
-            detect_ms = (time.perf_counter() - t0) * 1000.0
-
-            with self._lock:
-                self._latest_frame = frame
-                self._latest_contours = contours
-                self.reconstructed_center = reconstructed
-                self.yolo_conf = conf
-                self.detect_latency_ms = detect_ms
-
-                # === Branch A: 7-Keypoint 3-Face Simultaneous Isometric Detection ===
                 if mode == 'triface' and self.triface_available and not self.calibrate_mode:
-                    self._latest_kps7 = kps7
-                    self._latest_quad = None
-                    if kps7 is not None and triface_warped is not None:
-                        self.detected = True
-                        self._latest_triface_warped = triface_warped
-                        self.latest_pose = estimate_triface_pose_7pt(kps7, self._cam_K, self._cam_dist)
+                    triface_warped, kps7, conf = self._detect_with_triface_yolo(frame, conf_thresh=0.35)
+                elif mode == 'yolo' and self.yolo_available:
+                    thresh = 0.20 if was_tracking else 0.40
+                    warped, quad, conf = self._detect_with_yolo(frame, conf_thresh=thresh)
+                else:
+                    blurred = cv2.blur(gray, (3, 3))
+                    canny = cv2.Canny(blurred, 30, 60, 3)
+                    kernel = cv2.getStructuringElement(cv2.MORPH_RECT, (9, 9))
+                    dilated = cv2.dilate(canny, kernel)
+                    contours, reconstructed = self._find_contours(dilated)
+                    if len(contours) == 9:
+                        warped, quad = self._compute_homography_warp(frame, contours)
 
-                        for slot_name in ('top', 'left', 'right'):
-                            w_img = triface_warped[slot_name]
-                            self._texture_pool.push(f'tri_{slot_name}', w_img)
-                            bgrs_9 = [self._extract_warped_cell_bgr(w_img, i, False) for i in range(9)]
-                            cols_9 = [color_detector.get_closest_color(b)['color_name'] for b in bgrs_9]
-                            self.triface_preview_bgrs[slot_name] = bgrs_9
-                            self.triface_preview_colors[slot_name] = cols_9
+                detect_ms = (time.perf_counter() - t0) * 1000.0
 
-                        t_f = COLOR_TO_FACE.get(self.triface_preview_colors['top'][4])
-                        l_f = COLOR_TO_FACE.get(self.triface_preview_colors['left'][4])
-                        r_f = COLOR_TO_FACE.get(self.triface_preview_colors['right'][4])
-                        self.triface_faces = {'top': t_f, 'left': l_f, 'right': r_f}
-                        topo = infer_triface_orientations(t_f, l_f, r_f) if (t_f and l_f and r_f) else {'ok': False}
-                        self.triface_chirality_ok = bool(topo.get('ok'))
-                        self.preview_colors = list(self.triface_preview_colors['left'])
+                with self._lock:
+                    self._latest_frame = frame
+                    self._latest_contours = contours
+                    self.reconstructed_center = reconstructed
+                    self.yolo_conf = conf
+                    self.detect_latency_ms = detect_ms
 
-                        collage = self._draw_triface_warped_collage(triface_warped)
-                        ok_w, buf_w = cv2.imencode('.jpg', collage, [int(cv2.IMWRITE_JPEG_QUALITY), 86])
+                    # === Branch A: 7-Keypoint 3-Face Occlusion-Aware Auto-Scan ===
+                    if mode == 'triface' and self.triface_available and not self.calibrate_mode:
+                        self._latest_kps7 = kps7
+                        self._latest_quad = None
+                        if kps7 is not None and triface_warped is not None:
+                            self.detected = True
+                            self._latest_triface_warped = triface_warped
+                            self.latest_pose = estimate_triface_pose_7pt(kps7, self._cam_K, self._cam_dist)
+
+                            for slot_name in ('top', 'left', 'right'):
+                                w_img = triface_warped[slot_name]
+                                self._texture_pool.push(f'tri_{slot_name}', w_img)
+                                bgrs_9 = [self._extract_warped_cell_bgr(w_img, i, False) for i in range(9)]
+                                cols_9 = [color_detector.get_closest_color(b)['color_name'] for b in bgrs_9]
+                                occ = assess_face_occlusion(w_img, bgrs_9, color_detector)
+                                self.triface_preview_bgrs[slot_name] = bgrs_9
+                                self.triface_preview_colors[slot_name] = cols_9
+                                self.triface_clean[slot_name] = occ['clean']
+                                self.triface_quality[slot_name] = occ['quality']
+
+                            t_f = COLOR_TO_FACE.get(self.triface_preview_colors['top'][4])
+                            l_f = COLOR_TO_FACE.get(self.triface_preview_colors['left'][4])
+                            r_f = COLOR_TO_FACE.get(self.triface_preview_colors['right'][4])
+                            self.triface_faces = {'top': t_f, 'left': l_f, 'right': r_f}
+                            topo = infer_triface_orientations_partial(
+                                self.triface_faces, self.triface_clean, self.triface_quality
+                            )
+                            self._triface_topo = topo
+                            self.triface_chirality_ok = bool(topo.get('ok'))
+                            preview_slot = (topo.get('capture_slots') or ['top'])[0]
+                            self.preview_colors = list(self.triface_preview_colors[preview_slot])
+
+                            self._process_triface_auto_scan(kps7)
+
+                            collage = self._draw_triface_warped_collage(triface_warped)
+                            ok_w, buf_w = cv2.imencode('.jpg', collage, [int(cv2.IMWRITE_JPEG_QUALITY), 86])
+                            if ok_w:
+                                self._latest_warped_jpeg = buf_w.tobytes()
+                        else:
+                            self.detected = False
+                            self.latest_pose = None
+                            self.triface_chirality_ok = False
+                            self._triface_topo = {'ok': False}
+                            self._triface_stable_frames = 0
+                            self._texture_pool.clear('tri_top')
+                            self._texture_pool.clear('tri_left')
+                            self._texture_pool.clear('tri_right')
+
+                        vis = self._draw_overlay(frame, [], None, False)
+                        ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
+                        if ok_jpg:
+                            self._latest_jpeg = buf.tobytes()
+                        time.sleep(0.025)
+                        continue
+
+                    self._latest_kps7 = None
+
+                    if quad is not None:
+                        fh, fw = gray.shape[:2]
+                        pad = 16
+                        self._last_cube_bbox = (
+                            max(0, int(quad[:, 0].min()) - pad),
+                            max(0, int(quad[:, 1].min()) - pad),
+                            min(fw, int(quad[:, 0].max()) + pad),
+                            min(fh, int(quad[:, 1].max()) + pad),
+                        )
+                    self._update_optical_flow(gray, contours)
+
+                    is_occluded_bridge = False
+                    if quad is not None:
+                        if self._tracked_quad is not None:
+                            shift = float(np.mean(np.linalg.norm(quad - self._tracked_quad, axis=1)))
+                            if shift < 35.0:
+                                quad = (0.65 * quad + 0.35 * self._tracked_quad).astype(np.float32)
+                        self._tracked_quad = quad.copy()
+                        self._track_lost_frames = 0
+                    elif self._tracked_quad is not None and self._track_lost_frames < self._max_track_hold_frames:
+                        fdx, fdy = self._live_flow_vec
+                        fh, fw = frame.shape[:2]
+                        propagated = self._tracked_quad + np.array([[fdx, fdy]], dtype=np.float32)
+                        propagated[:, 0] = np.clip(propagated[:, 0], 0, fw - 1)
+                        propagated[:, 1] = np.clip(propagated[:, 1], 0, fh - 1)
+                        self._tracked_quad = propagated
+                        self._track_lost_frames += 1
+                        quad = propagated
+                        H_prop = cv2.getPerspectiveTransform(quad, DST_QUAD)
+                        warped = cv2.warpPerspective(frame, H_prop, (WARP_SIZE, WARP_SIZE))
+                        is_occluded_bridge = True
+                    else:
+                        self._tracked_quad = None
+                        self._track_lost_frames = 0
+
+                    if quad is not None and warped is not None:
+                        self.detected = not is_occluded_bridge
+                        self._latest_warped = warped
+                        self._latest_quad = quad
+                        self.latest_pose = estimate_cube_pose(quad, self._cam_K, self._cam_dist)
+                        if not self.calibrate_mode and not is_occluded_bridge:
+                            self._update_preview(warped, reconstructed)
+                            cur_fc = COLOR_TO_FACE.get(self.preview_colors[4])
+                            if cur_fc:
+                                self._texture_pool.push(f'single_{cur_fc}', warped)
+                            if self.live_tracker.active:
+                                self.live_tracker.update(self.preview_colors, self.preview_raw_bgrs)
+                            elif self.ar_guide.active:
+                                self.ar_guide.check_completion(self.preview_colors)
+                            else:
+                                self._process_auto_scan(quad)
+                        warped_vis = self._draw_warped_overlay(warped)
+                        ok_w, buf_w = cv2.imencode('.jpg', warped_vis, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
                         if ok_w:
                             self._latest_warped_jpeg = buf_w.tobytes()
                     else:
                         self.detected = False
+                        self._latest_quad = None
                         self.latest_pose = None
-                        self.triface_chirality_ok = False
-                        self._texture_pool.clear('tri_top')
-                        self._texture_pool.clear('tri_left')
-                        self._texture_pool.clear('tri_right')
+                        self._miss_frames += 1
+                        if self._miss_frames > 3:
+                            self._stable_frames = 0
 
-                    vis = self._draw_overlay(frame, [], None, False)
+                    vis = self._draw_overlay(frame, contours, quad, reconstructed)
                     ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
                     if ok_jpg:
                         self._latest_jpeg = buf.tobytes()
-                    time.sleep(0.025)
-                    continue
-
-                self._latest_kps7 = None
-
-                # Update bbox for optical flow tracking from quad or contours
-                if quad is not None:
-                    fh, fw = gray.shape[:2]
-                    pad = 16
-                    self._last_cube_bbox = (
-                        max(0, int(quad[:, 0].min()) - pad),
-                        max(0, int(quad[:, 1].min()) - pad),
-                        min(fw, int(quad[:, 0].max()) + pad),
-                        min(fh, int(quad[:, 1].max()) + pad),
-                    )
-                self._update_optical_flow(gray, contours)
-
-                # Tracking-by-Detection: smooth active quad, or bridge brief hand occlusion via Optical Flow!
-                is_occluded_bridge = False
-                if quad is not None:
-                    if self._tracked_quad is not None:
-                        shift = float(np.mean(np.linalg.norm(quad - self._tracked_quad, axis=1)))
-                        if shift < 35.0:
-                            quad = (0.65 * quad + 0.35 * self._tracked_quad).astype(np.float32)
-                    self._tracked_quad = quad.copy()
-                    self._track_lost_frames = 0
-                elif self._tracked_quad is not None and self._track_lost_frames < self._max_track_hold_frames:
-                    # Propagate last known 4 corners with Lucas-Kanade optical flow while hands grip cube
-                    fdx, fdy = self._live_flow_vec
-                    fh, fw = frame.shape[:2]
-                    propagated = self._tracked_quad + np.array([[fdx, fdy]], dtype=np.float32)
-                    propagated[:, 0] = np.clip(propagated[:, 0], 0, fw - 1)
-                    propagated[:, 1] = np.clip(propagated[:, 1], 0, fh - 1)
-                    self._tracked_quad = propagated
-                    self._track_lost_frames += 1
-                    quad = propagated
-                    H_prop = cv2.getPerspectiveTransform(quad, DST_QUAD)
-                    warped = cv2.warpPerspective(frame, H_prop, (WARP_SIZE, WARP_SIZE))
-                    is_occluded_bridge = True
-                else:
-                    self._tracked_quad = None
-                    self._track_lost_frames = 0
-
-                if quad is not None and warped is not None:
-                    self.detected = not is_occluded_bridge
-                    self._latest_warped = warped
-                    self._latest_quad = quad
-                    self.latest_pose = estimate_cube_pose(quad, self._cam_K, self._cam_dist)
-                    if not self.calibrate_mode and not is_occluded_bridge:
-                        self._update_preview(warped, reconstructed)
-                        cur_fc = COLOR_TO_FACE.get(self.preview_colors[4])
-                        if cur_fc:
-                            self._texture_pool.push(f'single_{cur_fc}', warped)
-                        if self.live_tracker.active:
-                            self.live_tracker.update(self.preview_colors, self.preview_raw_bgrs)
-                        elif self.ar_guide.active:
-                            self.ar_guide.check_completion(self.preview_colors)
-                        else:
-                            self._process_auto_scan(quad)
-                    warped_vis = self._draw_warped_overlay(warped)
-                    ok_w, buf_w = cv2.imencode('.jpg', warped_vis, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
-                    if ok_w:
-                        self._latest_warped_jpeg = buf_w.tobytes()
-                else:
-                    self.detected = False
-                    self._latest_quad = None
-                    self.latest_pose = None
-                    self._miss_frames += 1
-                    if self._miss_frames > 3:
-                        self._stable_frames = 0
-
-                vis = self._draw_overlay(frame, contours, quad, reconstructed)
-                ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
-                if ok_jpg:
-                    self._latest_jpeg = buf.tobytes()
+            except Exception:
+                import traceback
+                traceback.print_exc()
 
             time.sleep(0.025)
 
@@ -1190,7 +1308,11 @@ class CameraScanner:
                 'yolo_available': self.yolo_available,
                 'triface_available': self.triface_available,
                 'triface_chirality_ok': self.triface_chirality_ok,
-                'triface_faces': dict(self.triface_faces),
+                'triface_faces': dict(self._triface_topo.get('faces', self.triface_faces) if self._triface_topo.get('ok') else self.triface_faces),
+                'triface_clean': dict(self.triface_clean),
+                'triface_capture_slots': list(self._triface_topo.get('capture_slots', [])),
+                'triface_skipped_slots': list(self._triface_topo.get('skipped_slots', [])),
+                'triface_stability_progress': round(min(1.0, self._triface_stable_frames / 7.0), 2),
                 'captured_textures': sorted(self.face_textures_jpeg.keys()),
                 'texture_version': self.texture_version,
                 'yolo_conf': round(self.yolo_conf, 2),
@@ -1276,6 +1398,10 @@ class CameraScanner:
             self._captured_unrotated.clear()
             self._face_textures_bgr.clear()
             self.face_textures_jpeg.clear()
+            self._face_capture_quality.clear()
+            self._triface_stable_frames = 0
+            self._triface_prev_kps7 = None
+            self._triface_stable_sig = None
             self._texture_pool.clear()
             self.texture_version += 1
             self._acc_flow_dx = 0.0
@@ -1297,7 +1423,7 @@ class CameraScanner:
             if face_char:
                 self._captured_raw_bgr[face_char] = raw_bgrs
                 self._captured_colors[face_char] = stickers
-                fused_tex = self._texture_pool.get_fused(f'single_{face_char}') or self._latest_warped
+                fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
                 self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
                 self._last_captured_face = face_char
                 self._first_face_anchored = True
@@ -1320,27 +1446,27 @@ class CameraScanner:
         with self._lock:
             return self._capture_triface_locked()
 
-    def _capture_triface_locked(self):
-        """Capture all 3 simultaneously visible faces with multi-frame de-glare texture fusion + 3D chirality alignment."""
+    def _capture_triface_locked(self, auto_triggered=False):
+        """Capture all unoccluded visible faces (2-of-3 or 3-of-3) with multi-frame de-glare fusion + 3D chirality."""
         if not self.detected or not self._latest_triface_warped:
-            return {'ok': False, 'error': '未锁定到 3 面斜角魔方，请将魔方斜举（同时露出顶面+左面+右面）并保持稳定。'}
+            return {'ok': False, 'error': '未锁定到 3 面斜角魔方，请将魔方斜举并保持稳定。'}
 
-        t_f = self.triface_faces.get('top')
-        l_f = self.triface_faces.get('left')
-        r_f = self.triface_faces.get('right')
-        topo = infer_triface_orientations(t_f, l_f, r_f) if (t_f and l_f and r_f) else {
-            'ok': False, 'error': '未能识别全部 3 个可见面的中心块颜色，请微调光线或先做一次 6 色校准。'
-        }
+        topo = infer_triface_orientations_partial(
+            self.triface_faces, self.triface_clean, self.triface_quality
+        )
         if not topo.get('ok'):
-            return {'ok': False, 'error': topo.get('error', '三面手性校验失败')}
+            return {'ok': False, 'error': topo.get('error', '至少需要 2 个未被手遮挡的相邻面')}
 
+        cap_slots = topo['capture_slots']
+        skipped_slots = topo.get('skipped_slots', [])
+        full_faces = topo['faces']
         captured_list = []
-        slot_to_face = {'top': t_f, 'left': l_f, 'right': r_f}
-        for slot_name, face_char in slot_to_face.items():
-            rot_cw90 = topo['rotations'][slot_name]
-            fused_tex = self._texture_pool.get_fused(f'tri_{slot_name}') or self._latest_triface_warped[slot_name]
 
-            # Extract cleaner de-glared colors from the multi-frame fused texture!
+        for slot_name in cap_slots:
+            face_char = full_faces[slot_name]
+            rot_cw90 = topo['rotations'][slot_name]
+            fused_tex = self._get_fused_or(f'tri_{slot_name}', self._latest_triface_warped[slot_name])
+
             raw_bgrs = [self._extract_warped_cell_bgr(fused_tex, i, False) for i in range(9)]
             stickers = [color_detector.get_closest_color(b)['color_name'] for b in raw_bgrs]
 
@@ -1348,6 +1474,7 @@ class CameraScanner:
             oriented_stickers = rotate_grid_3x3(stickers, rot_cw90)
             self._captured_raw_bgr[face_char] = oriented_bgrs
             self._captured_colors[face_char] = oriented_stickers
+            self._face_capture_quality[face_char] = self.triface_quality.get(slot_name, 0.8)
             self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=rot_cw90)
             captured_list.append({
                 'slot': slot_name,
@@ -1357,10 +1484,21 @@ class CameraScanner:
             })
 
         self._capture_flash_until = time.time() + 0.55
+        slot_zh = {'top': '顶面', 'left': '左面', 'right': '右面'}
+        cap_desc = '+'.join(f"{c['face']}" for c in captured_list)
+        if skipped_slots:
+            skip_desc = '、'.join(slot_zh.get(s, s) for s in skipped_slots)
+            note = f"💎 已自动录入无遮挡的 {len(captured_list)} 面（{cap_desc}），自动跳过被手遮挡的{skip_desc}！"
+        else:
+            note = f"💎 已自动录入全部 3 面（{cap_desc}）+ 多帧去反光 UV 贴图！"
+
         return {
             'ok': True,
             'mode': 'triface',
+            'auto': auto_triggered,
             'faces': captured_list,
+            'skipped_slots': skipped_slots,
+            'note': note,
             'raw_faces_count': len(self._captured_raw_bgr),
             'texture_version': self.texture_version,
         }

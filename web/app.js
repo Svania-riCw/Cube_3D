@@ -444,7 +444,7 @@ function renderCameraStatus(s) {
     const on = Boolean(s.auto_scan_mode);
     el.btnAutoscan.classList.toggle('active', on);
     el.btnAutoscan.textContent = s.detector_mode === 'triface'
-      ? '💎 2拍三面模式 (按空格录3面)'
+      ? (on ? '🤖 多面自动填表：已开启' : '🤖 多面自动填表：已关闭')
       : (on ? '🤖 自动旋转填表：已开启' : '🤖 自动旋转填表：已关闭');
   }
   if (s.pose) {
@@ -488,14 +488,19 @@ function renderCameraStatus(s) {
 
   if (s.detector_mode === 'triface') {
     const tf = s.triface_faces || {};
-    if (s.detected && tf.top && tf.left && tf.right) {
-      el.flowDirText.textContent = s.triface_chirality_ok
-        ? `顶=${tf.top} 左=${tf.left} 右=${tf.right} · 右手系 ✓`
-        : `顶=${tf.top} 左=${tf.left} 右=${tf.right} · 中心色待校准`;
+    const cap = Array.isArray(s.triface_capture_slots) ? s.triface_capture_slots : [];
+    const skip = Array.isArray(s.triface_skipped_slots) ? s.triface_skipped_slots : [];
+    const slotZh = { top: '顶', left: '左', right: '右' };
+    if (s.detected && s.triface_chirality_ok && cap.length >= 2) {
+      const okNames = cap.map((k) => `${slotZh[k]}=${tf[k]}`).join(' ');
+      const skipTxt = skip.length ? ` · ✋跳过${skip.map((k) => slotZh[k]).join('/')}` : ' · 3面全净 ✓';
+      el.flowDirText.textContent = `${okNames}${skipTxt}`;
+    } else if (s.detected) {
+      el.flowDirText.textContent = '请至少露出 2 个无手指遮挡的面';
     } else {
-      el.flowDirText.textContent = '斜举魔方露出 3 个相邻面';
+      el.flowDirText.textContent = '斜举魔方露出 2~3 个相邻面（停顿自动录入）';
     }
-    el.stabilityBarFill.style.width = s.detected && s.triface_chirality_ok ? '100%' : '0%';
+    el.stabilityBarFill.style.width = `${Math.round((s.triface_stability_progress || 0) * 100)}%`;
   } else {
     el.flowDirText.textContent = s.last_flow_dir_zh || '静止 / 等待旋转';
     el.stabilityBarFill.style.width = `${Math.round((s.stability_progress || 0) * 100)}%`;
@@ -554,11 +559,16 @@ function renderCameraStatus(s) {
 
     if (s.detector_mode === 'triface') {
       const tf = s.triface_faces || {};
-      if (s.detected && tf.top && tf.left && tf.right) {
-        const mark = s.triface_chirality_ok ? '✅ 手性通过，按空格录入 3 面' : '⚠️ 中心色异常，微调角度';
-        el.liveFaceLabel.textContent = `3面：顶${tf.top} / 左${tf.left} / 右${tf.right} · ${mark}`;
+      const cap = Array.isArray(s.triface_capture_slots) ? s.triface_capture_slots : [];
+      const skip = Array.isArray(s.triface_skipped_slots) ? s.triface_skipped_slots : [];
+      if (s.detected && s.triface_chirality_ok && cap.length >= 2) {
+        const facesStr = cap.map((k) => tf[k]).join('+');
+        const skipStr = skip.length ? '（遮挡面自动跳过）' : '（3面全净）';
+        el.liveFaceLabel.textContent = `锁定 ${facesStr} ${skipStr} · 停顿自动录`;
+      } else if (s.detected) {
+        el.liveFaceLabel.textContent = '手遮挡了超过 1 个面，稍微换个手指捏法即可';
       } else {
-        el.liveFaceLabel.textContent = '把魔方斜举（同时露出顶/左/右 3 面）';
+        el.liveFaceLabel.textContent = '斜举魔方露出 2~3 面，停顿 0.3 秒自动录入';
       }
     } else if (s.detected) {
       const centerFace = COLOR_TO_FACE[s.preview_colors[4]] || '?';
@@ -574,6 +584,44 @@ async function applyAutoScanEvent(ev) {
   clearSolutionUI();
 
   const arr = cubeState.split('');
+
+  if (ev.mode === 'triface' && Array.isArray(ev.faces)) {
+    for (const item of ev.faces) {
+      const faceIdx = FACE_ORDER.indexOf(item.face);
+      if (faceIdx < 0) continue;
+      item.stickers.forEach((cname, i) => {
+        arr[faceIdx * 9 + i] = COLOR_TO_FACE[cname] || '?';
+      });
+      arr[faceIdx * 9 + 4] = item.face;
+      scannedFaces.add(item.face);
+    }
+    cubeState = arr.join('');
+    if (typeof ev.texture_version === 'number') {
+      lastTextureVersion = ev.texture_version;
+      for (const item of ev.faces) {
+        if (!capturedTextureFaces.includes(item.face)) {
+          capturedTextureFaces.push(item.face);
+        }
+        cube3d.setFaceTexture(item.face, `/api/textures/${item.face}.jpg?v=${ev.texture_version}`);
+      }
+      if (!textureModeEnabled) {
+        textureModeEnabled = true;
+        cube3d.setTextureMode(true);
+      }
+      updateTextureButtonUI();
+    }
+    syncCubeViews();
+
+    if (ev.note) {
+      el.cvTopoNote.textContent = ev.note;
+      el.cvTopoNote.title = ev.note;
+      showToast(ev.note);
+    }
+    if (ev.raw_faces_count >= 6 && !cubeState.includes('?')) {
+      await handleGlobalColorOptimize({ autoSolve: true });
+    }
+    return;
+  }
 
   // Apply retroactive orientation fix to Face 1 if anchored by Face 2
   if (ev.retro_face && Array.isArray(ev.retro_stickers)) {

@@ -20,6 +20,8 @@ from cube_topology import (
     cam_up_to_rot_cw90,
 )
 
+NORMAL_TO_FACE = {v: k for k, v in FACE_NORMALS.items()}
+
 WARP_SIZE = 240
 DST_QUAD = np.array(
     [[0, 0], [WARP_SIZE, 0], [WARP_SIZE, WARP_SIZE], [0, WARP_SIZE]],
@@ -88,11 +90,157 @@ def infer_triface_orientations(top_face, left_face, right_face):
 
     return {
         'ok': True,
+        'capture_slots': ['top', 'left', 'right'],
+        'faces': {'top': top_face, 'left': left_face, 'right': right_face},
         'rotations': {
             'top':   cam_up_to_rot_cw90(top_face, _neg(n_l)),
             'left':  cam_up_to_rot_cw90(left_face, n_t),
             'right': cam_up_to_rot_cw90(right_face, n_t),
         },
+        'skipped_slots': [],
+    }
+
+
+def assess_face_occlusion(warped_bgr, cell_bgrs, color_detector):
+    """
+    Detect whether a rectified 240x240 face is partially occluded by fingers/hand.
+    Carefully distinguishes human skin (moderate saturation + YCrCb skin range + high dE)
+    from vivid orange/red Rubik's stickers so clean faces are never falsely rejected.
+    Returns dict: {clean, quality, occluded_cells, mean_de, max_de}.
+    """
+    if warped_bgr is None or len(cell_bgrs) != 9:
+        return {'clean': False, 'quality': 0.0, 'occluded_cells': list(range(9)), 'mean_de': 99.0, 'max_de': 99.0}
+
+    step = WARP_SIZE // 3
+    margin = int(step * 0.22)
+    ycrcb = cv2.cvtColor(warped_bgr, cv2.COLOR_BGR2YCrCb)
+    hsv = cv2.cvtColor(warped_bgr, cv2.COLOR_BGR2HSV)
+
+    occluded_cells = []
+    des = []
+    for idx in range(9):
+        r, c = divmod(idx, 3)
+        y1, y2 = r * step + margin, (r + 1) * step - margin
+        x1, x2 = c * step + margin, (c + 1) * step - margin
+
+        match = color_detector.get_closest_color(cell_bgrs[idx])
+        de = float(match.get('distance', 0.0))
+        des.append(de)
+
+        patch_ycc = ycrcb[y1:y2, x1:x2]
+        patch_hsv = hsv[y1:y2, x1:x2]
+        Y = patch_ycc[:, :, 0]
+        Cr = patch_ycc[:, :, 1]
+        Cb = patch_ycc[:, :, 2]
+        S = patch_hsv[:, :, 1]
+        V = patch_hsv[:, :, 2]
+
+        # Skin signature: warm YCrCb + moderate saturation (excludes vivid orange/red stickers with S > 115)
+        skin_mask = (Y > 55) & (Cr >= 133) & (Cr <= 172) & (Cb >= 80) & (Cb <= 126) & (S >= 22) & (S <= 112)
+        skin_ratio = float(np.mean(skin_mask))
+        dark_ratio = float(np.mean(V < 32))
+
+        # Flag cell as occluded if strong skin+mismatch, extreme color distance, or deep dark cover
+        is_cell_occluded = (
+            (skin_ratio > 0.36 and de > 14.0)
+            or (de > 30.0)
+            or (dark_ratio > 0.65)
+        )
+        if is_cell_occluded:
+            occluded_cells.append(idx)
+
+    mean_de = float(np.mean(des)) if des else 99.0
+    max_de = float(np.max(des)) if des else 99.0
+    clean = len(occluded_cells) == 0
+    quality = max(0.0, min(1.0, (1.0 - len(occluded_cells) / 9.0) * max(0.1, 1.0 - mean_de / 45.0)))
+    return {
+        'clean': clean,
+        'quality': round(quality, 3),
+        'occluded_cells': occluded_cells,
+        'mean_de': round(mean_de, 1),
+        'max_de': round(max_de, 1),
+    }
+
+
+def infer_triface_orientations_partial(faces_dict, clean_map, quality_map=None):
+    """
+    Hand-occlusion-tolerant 3D chirality solver!
+    - If all 3 visible faces are clean and satisfy n_top x n_left == n_right: returns all 3 faces.
+    - If 1 face is covered by fingers (only 2 clean faces), uses 3D right-handed cross product
+      (n_t x n_l = n_r, n_l x n_r = n_t, n_r x n_t = n_l) to UNIQUELY deduce the 3rd face and
+      the exact canonical 90-deg orientation of the 2 clean faces, skipping the occluded face!
+    """
+    quality_map = quality_map or {'top': 1.0, 'left': 1.0, 'right': 1.0}
+    t_f = faces_dict.get('top')
+    l_f = faces_dict.get('left')
+    r_f = faces_dict.get('right')
+
+    clean_slots = [s for s in ('top', 'left', 'right') if clean_map.get(s) and faces_dict.get(s) in FACE_NORMALS]
+
+    # Case 1: All 3 faces clean & valid right-handed triple
+    if len(clean_slots) == 3:
+        full = infer_triface_orientations(t_f, l_f, r_f)
+        if full.get('ok'):
+            return full
+
+    # Case 2: Try 2-face adjacent pairs (prefer pairs where both are clean, ranked by quality)
+    pair_specs = [
+        ('top', 'left', 'right'),
+        ('top', 'right', 'left'),
+        ('left', 'right', 'top'),
+    ]
+    candidates = []
+    for s1, s2, missing in pair_specs:
+        f1, f2 = faces_dict.get(s1), faces_dict.get(s2)
+        if f1 not in FACE_NORMALS or f2 not in FACE_NORMALS or f1 == f2:
+            continue
+        both_clean = bool(clean_map.get(s1) and clean_map.get(s2))
+        if not both_clean:
+            continue
+
+        n1, n2 = FACE_NORMALS[f1], FACE_NORMALS[f2]
+        if (s1, s2) == ('top', 'left'):
+            n_t, n_l = n1, n2
+            n_r = _cross(n_t, n_l)
+            deduced_f = NORMAL_TO_FACE.get(n_r)
+            full_faces = {'top': f1, 'left': f2, 'right': deduced_f}
+        elif (s1, s2) == ('top', 'right'):
+            n_t, n_r = n1, n2
+            n_l = _cross(n_r, n_t)
+            deduced_f = NORMAL_TO_FACE.get(n_l)
+            full_faces = {'top': f1, 'left': deduced_f, 'right': f2}
+        else:  # ('left', 'right')
+            n_l, n_r = n1, n2
+            n_t = _cross(n_l, n_r)
+            deduced_f = NORMAL_TO_FACE.get(n_t)
+            full_faces = {'top': deduced_f, 'left': f1, 'right': f2}
+
+        if deduced_f is None:
+            continue  # Opposite faces (e.g. U & D) cannot be adjacent on a corner
+
+        score = quality_map.get(s1, 0.5) + quality_map.get(s2, 0.5)
+        candidates.append((score, [s1, s2], [missing], full_faces, n_t, n_l))
+
+    if candidates:
+        candidates.sort(key=lambda x: x[0], reverse=True)
+        _score, cap_slots, skipped, full_faces, n_t, n_l = candidates[0]
+        return {
+            'ok': True,
+            'capture_slots': cap_slots,
+            'skipped_slots': skipped,
+            'faces': full_faces,
+            'rotations': {
+                'top':   cam_up_to_rot_cw90(full_faces['top'], _neg(n_l)),
+                'left':  cam_up_to_rot_cw90(full_faces['left'], n_t),
+                'right': cam_up_to_rot_cw90(full_faces['right'], n_t),
+            },
+        }
+
+    return {
+        'ok': False,
+        'capture_slots': [],
+        'skipped_slots': [s for s in ('top', 'left', 'right') if not clean_map.get(s)],
+        'error': '需要至少 2 个未被手指遮挡的相邻面（可微调拿法，让大拇指只扶底角或背面）',
     }
 
 
