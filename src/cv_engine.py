@@ -175,7 +175,7 @@ class CameraScanner:
         self._stable_frames = 0
         self._steady_bgr_samples = []  # rolling raw BGRs over steady frames for temporal median
         self._miss_frames = 0
-        self._stable_target_frames = 3  # ~0.10s instant handheld lock with 3-frame temporal median
+        self._stable_target_frames = 5  # ~0.22s crisp lock with 5-frame temporal median (zero motion blur)
         self._capture_flash_until = 0.0
         self._last_single_auto_ts = {}  # face_char -> timestamp cooldown
         self._suspect_face = None       # set by Joint MAP solver if 1 face needs a cleaner re-flash
@@ -302,51 +302,39 @@ class CameraScanner:
 
     def _is_valid_cube_patch(self, warped):
         """
-        Fast (~0.25ms) Rubik's-vs-Face/Background verifier on the 240x240 rectified patch.
-        Rejects false positives on human faces, glasses, clothing, or cluttered backgrounds:
-          - Real cube stickers are uniform solid patches (median cell std ~ 6..18) matching
-            the 6 cube colors (median CIEDE2000 dE ~ 4..15).
-          - Faces/glasses/posters have high internal texture std (~ 32..55) and poor palette fit (dE > 22).
+        Lighting-invariant Rubik's-vs-Face/Background verifier (~0.15ms).
+        Does NOT depend on a stale calibrated color palette (so evening/dim lighting
+        never slows down detection!).
+        - Real cube stickers have smooth uniform interiors (median cell std ~ 6..18).
+        - Human faces / glasses / cluttered backgrounds have busy internal texture (std ~ 35..55).
         """
         if warped is None or warped.shape[0] < 120:
             return False
 
         step = WARP_SIZE // 3
-        margin = int(step * 0.22)
-        des = []
+        margin = int(step * 0.24)
         stds = []
         for idx in range(9):
+            if idx == 4:
+                continue  # Exclude center cell (brand logos like GAN have higher internal std)
             r, c = divmod(idx, 3)
             patch = warped[r * step + margin:(r + 1) * step - margin, c * step + margin:(c + 1) * step - margin]
-            flat = patch.reshape(-1, 3)
-            med = tuple(float(v) for v in np.median(flat, axis=0))
-            des.append(float(color_detector.get_closest_color(med)['distance']))
-            if idx != 4:  # Exclude center cell because brand logos (e.g. GAN) increase center std
-                stds.append(float(np.mean(np.std(flat, axis=0))))
+            stds.append(float(np.mean(np.std(patch.reshape(-1, 3), axis=0))))
 
-        med_de = float(np.median(des))
         med_std = float(np.median(stds)) if stds else 0.0
-        # Combined face/clutter rejection:
-        #   - Real cube (even shaded or glossy): med_std ~ 8..25 OR med_de ~ 6..25 (never BOTH high)
-        #   - Human face w/ glasses / poster   : med_std ~ 35..55 AND med_de ~ 25..45
-        if med_std > 35.0:
+        if med_std > 31.0:
             return False
-        if not self.calibrate_mode:
-            if med_de > 30.0:
-                return False
-            if med_std > 25.0 and med_de > 19.0:
-                return False
 
-        # Secondary skin-tone rejection for smooth bare skin (forehead/cheek/palm)
+        # Secondary bare-skin rejection (e.g. close-up forehead/cheek/palm filling the box)
         ycc = cv2.cvtColor(warped, cv2.COLOR_BGR2YCrCb)
         hsv = cv2.cvtColor(warped, cv2.COLOR_BGR2HSV)
         skin = (
-            (ycc[:, :, 0] > 50)
-            & (ycc[:, :, 1] >= 133) & (ycc[:, :, 1] <= 173)
-            & (ycc[:, :, 2] >= 77) & (ycc[:, :, 2] <= 127)
-            & (hsv[:, :, 1] >= 18) & (hsv[:, :, 1] <= 118)
+            (ycc[:, :, 0] > 55)
+            & (ycc[:, :, 1] >= 133) & (ycc[:, :, 1] <= 172)
+            & (ycc[:, :, 2] >= 78) & (ycc[:, :, 2] <= 126)
+            & (hsv[:, :, 1] >= 20) & (hsv[:, :, 1] <= 112)
         )
-        if float(np.mean(skin)) > 0.45 and med_de > 18.0:
+        if float(np.mean(skin)) > 0.55:
             return False
         return True
 
@@ -685,17 +673,23 @@ class CameraScanner:
         self._live_flow_segments = segments
 
     def _update_preview(self, warped, reconstructed_center):
-        max_rounds = 6
-        updated_names = list(self.preview_colors)
+        max_rounds = 3
         raw_bgrs = []
+        cur_names = []
 
         for idx in range(9):
             avg_bgr = self._extract_warped_cell_bgr(warped, idx, reconstructed_center)
             raw_bgrs.append(avg_bgr)
-            color_name = color_detector.get_closest_color(avg_bgr)['color_name']
+            cur_names.append(color_detector.get_closest_color(avg_bgr)['color_name'])
 
+        # Flush stale rolling color history the instant the visible face changes!
+        if cur_names[4] != self.preview_colors[4]:
+            self._average_sticker_colors.clear()
+
+        updated_names = list(self.preview_colors)
+        for idx in range(9):
             hist = self._average_sticker_colors.setdefault(idx, [])
-            hist.append(color_name)
+            hist.append(cur_names[idx])
             if len(hist) > max_rounds:
                 hist.pop(0)
 
@@ -708,9 +702,9 @@ class CameraScanner:
         self.preview_raw_bgrs = raw_bgrs
 
     def _quad_quality(self, quad):
-        """Measure geometric cleanliness of detected 4-corner quad (tolerant of casual handheld tilt)."""
+        """Measure geometric cleanliness of detected 4-corner quad (reject oblique mid-turn frames)."""
         area = float(cv2.contourArea(quad.astype(np.int32)))
-        if area < 3400.0:
+        if area < 4000.0:
             return 0.0, False
         edges = [
             float(np.linalg.norm(quad[(i + 1) % 4] - quad[i]))
@@ -720,7 +714,7 @@ class CameraScanner:
         if max_e < 1e-3:
             return 0.0, False
         squareness = min_e / max_e
-        if squareness < 0.50:
+        if squareness < 0.58:
             return 0.0, False
         conf_term = self.yolo_conf if self.detector_mode == 'yolo' else 0.85
         size_term = min(1.0, area / 20000.0)
@@ -759,33 +753,28 @@ class CameraScanner:
             self._stable_frames = max(0, self._stable_frames - 1)
             return
 
-        # Gate 2: Decide whether this face needs capture (new, suspect re-flash, or cleaner upgrade)
+        # Gate 2: Don't repeatedly re-trigger on the EXACT same face still held in front of camera;
+        # turning to ANY other face (or pulling away >0.5s) immediately allows clean capture/update!
         now = time.time()
-        already_have = face_char in self._captured_raw_bgr
         is_suspect = (self._suspect_face == face_char)
-        prev_q = self._face_capture_quality.get(face_char, 0.0)
-        cooldown_ok = (now - self._last_single_auto_ts.get(face_char, 0.0)) > 1.4
-
-        if already_have and not is_suspect:
-            if not cooldown_ok or quad_q < prev_q + 0.14:
-                self._stable_frames = 0
-                self._steady_bgr_samples.clear()
-                if face_char == self._last_captured_face:
-                    self._acc_flow_dx = 0.0
-                    self._acc_flow_dy = 0.0
-                    self.last_flow_dir = None
-                self._prev_stable_quad = quad
-                return
-        elif already_have and is_suspect and not cooldown_ok:
+        if face_char == self._last_captured_face and not is_suspect:
+            self._stable_frames = 0
+            self._steady_bgr_samples.clear()
+            self._acc_flow_dx = 0.0
+            self._acc_flow_dy = 0.0
+            self.last_flow_dir = None
+            self._prev_stable_quad = quad
+            return
+        if is_suspect and (now - self._last_single_auto_ts.get(face_char, 0.0)) < 1.0:
             self._stable_frames = 0
             self._steady_bgr_samples.clear()
             return
 
-        # Gate 3: Measure handheld corner stability & collect temporal BGR samples
+        # Gate 3: Measure crisp handheld stability & collect temporal BGR samples
         is_steady = False
         if self._prev_stable_quad is not None and self._stable_center_color == center_color:
             mean_shift = float(np.mean(np.linalg.norm(quad - self._prev_stable_quad, axis=1)))
-            if mean_shift < 18.0:
+            if mean_shift < 10.5:
                 is_steady = True
 
         self._prev_stable_quad = quad
@@ -795,12 +784,8 @@ class CameraScanner:
             self._stable_frames += 1
             self._steady_bgr_samples.append(list(self.preview_raw_bgrs))
         else:
-            # Gentle decay on slight hand tremor instead of hard reset
-            self._stable_frames = max(1, self._stable_frames - 1)
-            if not self._steady_bgr_samples or self._stable_frames <= 1:
-                self._steady_bgr_samples = [list(self.preview_raw_bgrs)]
-            else:
-                self._steady_bgr_samples.append(list(self.preview_raw_bgrs))
+            self._stable_frames = 1
+            self._steady_bgr_samples = [list(self.preview_raw_bgrs)]
 
         if self._stable_frames < self._stable_target_frames:
             return
@@ -1378,6 +1363,10 @@ class CameraScanner:
                         self._miss_frames += 1
                         if self._miss_frames > 3:
                             self._stable_frames = 0
+                            self._steady_bgr_samples.clear()
+                        if self._miss_frames > 12:
+                            # User pulled cube away for >0.5s -> allow re-capturing same face if needed
+                            self._last_captured_face = None
 
                     vis = self._draw_overlay(frame, contours, quad, reconstructed)
                     ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
