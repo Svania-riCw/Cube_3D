@@ -17,6 +17,7 @@ from cube_model import (
 )
 from cv_engine import CameraScanner
 from lbl_solver import solve_lbl
+from orientation_solver import solve_face_orientations
 
 WEB_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'web'))
 
@@ -139,7 +140,18 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
 
         if path == '/api/global_color_optimize':
             use_wb = bool(payload.get('use_white_balance', True))
-            self._send_json(scanner.run_global_color_optimization(use_white_balance=use_wb))
+            res = scanner.run_global_color_optimization(use_white_balance=use_wb)
+            if res.get('ok'):
+                align = solve_face_orientations(res['state'])
+                res['orientation_alignment'] = align
+                if align.get('ok'):
+                    res['state'] = align['state']
+            self._send_json(res)
+            return
+
+        if path == '/api/align_orientations':
+            state = payload.get('state', '')
+            self._send_json(solve_face_orientations(state))
             return
 
         if path == '/api/calibrate/start':
@@ -161,13 +173,31 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         if path == '/api/solve':
             state = payload.get('state', '')
             method = payload.get('method', 'lbl')
-            if method == 'kociemba':
-                res = validate_and_solve(state)
-                res['method'] = 'kociemba'
-                res['stages'] = []
-                self._send_json(res)
-            else:
-                self._send_json(solve_lbl(state))
+
+            def _do_solve(s):
+                if method == 'kociemba':
+                    r = validate_and_solve(s)
+                    r['method'] = 'kociemba'
+                    r['stages'] = []
+                    return r
+                return solve_lbl(s)
+
+            res = _do_solve(state)
+            # If 6x9 counts are valid but current face rotations are unsolvable,
+            # automatically search 4^6 face rotations via CSP + Rubik's Group Theory!
+            if not res.get('ok') and isinstance(state, str) and len(state) == 54:
+                counts = res.get('color_counts', {})
+                if counts and all(counts.get(f) == 9 for f in 'URFDLB'):
+                    align = solve_face_orientations(state)
+                    if align.get('ok'):
+                        res = _do_solve(align['state'])
+                        res['auto_aligned'] = True
+                        res['aligned_state'] = align['state']
+                        res['aligned_rotations'] = align['rotations']
+                        res['changed_faces'] = align['changed_faces']
+                        res['num_valid_candidates'] = align['num_valid_candidates']
+                        res['checked_nodes'] = align['checked_nodes']
+            self._send_json(res)
             return
 
         if path == '/api/scramble':

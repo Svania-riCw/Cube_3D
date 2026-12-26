@@ -498,17 +498,27 @@ async function handleGlobalColorOptimize({ autoSolve = false } = {}) {
   scannedFaces = new Set(FACE_ORDER);
   syncCubeViews();
 
+  const align = res.orientation_alignment;
+  const parts = [];
   if (res.correction_count > 0) {
     const sample = res.corrections.slice(0, 3).map((c) => c.desc).join('；');
-    el.globalColorBanner.textContent =
-      `✨ 白平衡 + 6×9 匈牙利全局指派已自动修正 ${res.correction_count} 处色差歧义` +
-      `（${sample}${res.correction_count > 3 ? '…' : ''}）· 总色差 ΔE: ${res.greedy_total_de} → ${res.global_total_de}`;
+    parts.push(
+      `✨ 白平衡 + 6×9 匈牙利全局配色已修正 ${res.correction_count} 处色差歧义（${sample}${res.correction_count > 3 ? '…' : ''}）`
+    );
   } else {
-    el.globalColorBanner.textContent =
-      `✅ 白平衡 + 6×9 匈牙利全局配色验证通过（与局部识别完全一致，总色差 ΔE: ${res.global_total_de}）`;
+    parts.push(`✅ 白平衡 + 6×9 全局配色验证通过（总 ΔE: ${res.global_total_de}）`);
   }
+  if (align && align.ok && align.changed_faces && align.changed_faces.length > 0) {
+    const rotDesc = align.changed_faces
+      .map((f) => `${f}:${align.rotations[f] * 90}°`)
+      .join(', ');
+    parts.push(
+      `🧭 4⁶ 约束求解自动旋转对齐了 ${align.changed_faces.length} 个面（${rotDesc}，搜索 ${align.checked_nodes} 节点，唯一解=${align.num_valid_candidates}）`
+    );
+  }
+  el.globalColorBanner.textContent = parts.join(' ｜ ');
   el.globalColorBanner.classList.remove('hidden');
-  showToast(`全局 6×9 配色完成，修正 ${res.correction_count} 格！`);
+  showToast(`全局 6×9 配色与朝向对齐完成！`);
 
   if (autoSolve) {
     await handleSolve({ autoTriggered: true });
@@ -591,16 +601,29 @@ async function handleSolve({ autoTriggered = false, fromState = null } = {}) {
   }
 
   if (data.already_solved) {
+    if (data.auto_aligned && data.aligned_state) {
+      cubeState = data.aligned_state;
+      syncCubeViews();
+    }
     clearSolutionUI();
     showSolverAlert('🎉 魔方当前已经处于完全复原状态！', 'success');
     return;
   }
 
-  solutionBaseState = targetState;
-  cubeState = targetState;
+  const effectiveState = (data.auto_aligned && data.aligned_state) ? data.aligned_state : targetState;
+  solutionBaseState = effectiveState;
+  cubeState = effectiveState;
   solutionSteps = data.steps;
   solutionStages = data.stages || [];
   currentStepIndex = 0;
+
+  if (data.auto_aligned && data.changed_faces && data.changed_faces.length > 0) {
+    const rotDesc = data.changed_faces.map((f) => `${f}:${data.aligned_rotations[f] * 90}°`).join(', ');
+    showSolverAlert(
+      `🧭 检测到部分扫描面存在 90°/180° 旋转偏差：4⁶ 群论约束求解器已自动对齐 ${data.changed_faces.length} 个面（${rotDesc}），仅搜索 ${data.checked_nodes} 节点即在 4096 种组合中锁定物理可解状态！`,
+      'success'
+    );
+  }
 
   const methodLabel = solverMethod === 'lbl'
     ? '层先法 · 新手七步分阶段教学'
