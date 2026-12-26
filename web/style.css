@@ -329,6 +329,127 @@ kbd {
   flex-wrap: wrap;
 }
 
+/* CV Pipeline Monitor Strip */
+.cv-pipeline-strip {
+  display: flex;
+  gap: 11px;
+  align-items: stretch;
+  padding: 9px 10px;
+  border-radius: 10px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(59, 130, 246, 0.28);
+  margin-bottom: 10px;
+}
+
+.warped-box {
+  position: relative;
+  width: 82px;
+  height: 82px;
+  flex-shrink: 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(96, 165, 250, 0.45);
+  background: #0b1120;
+}
+
+.warped-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.warped-tag {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-align: center;
+  padding: 2px 0;
+  background: rgba(15, 23, 42, 0.85);
+  color: #93c5fd;
+}
+
+.cv-telemetry {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.autoscan-row {
+  display: flex;
+  align-items: center;
+}
+
+.toggle-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #e2e8f0;
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-label input[type="checkbox"] {
+  accent-color: var(--primary);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+}
+
+.telemetry-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+}
+
+.telemetry-val {
+  color: #fde047;
+  font-weight: 600;
+}
+
+.stability-bar-wrap {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+.stability-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3b82f6, #10b981);
+  transition: width 0.12s linear;
+}
+
+.cv-topo-note {
+  font-size: 0.72rem;
+  color: #93c5fd;
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.global-color-banner {
+  font-size: 0.76rem;
+  line-height: 1.45;
+  padding: 7px 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  background: rgba(16, 185, 129, 0.13);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  color: #a7f3d0;
+}
+
 /* Scan Controls */
 .scan-controls {
   display: flex;

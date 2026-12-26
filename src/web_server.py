@@ -54,7 +54,7 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         raw = self.rfile.read(length)
         return json.loads(raw.decode('utf-8'))
 
-    def _stream_mjpeg(self):
+    def _stream_mjpeg(self, frame_getter):
         self.send_response(HTTPStatus.OK)
         self.send_header('Age', '0')
         self.send_header('Cache-Control', 'no-cache, private')
@@ -62,10 +62,9 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         self.send_header('Content-Type', 'multipart/x-mixed-replace; boundary=frame')
         self.end_headers()
 
-        scanner = self.server.scanner
         try:
             while True:
-                frame = scanner.get_jpeg_frame()
+                frame = frame_getter()
                 if frame is None:
                     time.sleep(0.08)
                     continue
@@ -84,7 +83,11 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         path = parsed.path
 
         if path == '/api/video_feed':
-            self._stream_mjpeg()
+            self._stream_mjpeg(self.server.scanner.get_jpeg_frame)
+            return
+
+        if path == '/api/warped_feed':
+            self._stream_mjpeg(self.server.scanner.get_warped_jpeg)
             return
 
         if path == '/api/status':
@@ -123,6 +126,20 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
 
         if path == '/api/capture':
             self._send_json(scanner.capture_face())
+            return
+
+        if path == '/api/autoscan/toggle':
+            enabled = bool(payload.get('enabled', False))
+            self._send_json(scanner.set_auto_scan(enabled))
+            return
+
+        if path == '/api/autoscan/reset':
+            self._send_json(scanner.reset_scan_session())
+            return
+
+        if path == '/api/global_color_optimize':
+            use_wb = bool(payload.get('use_white_balance', True))
+            self._send_json(scanner.run_global_color_optimization(use_white_balance=use_wb))
             return
 
         if path == '/api/calibrate/start':

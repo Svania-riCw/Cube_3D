@@ -71,6 +71,30 @@
           </div>
         </div>
 
+        <!-- CV Pipeline Live Monitor: Homography Rectification + Optical Flow Auto-Scan -->
+        <div class="cv-pipeline-strip">
+          <div class="warped-box" title="Homography 单应性透视矫正正视图 (240×240)">
+            <img id="warped-feed" src="/api/warped_feed" alt="Homography 透视矫正视图" />
+            <span class="warped-tag">透视矫正 H</span>
+          </div>
+          <div class="cv-telemetry">
+            <div class="autoscan-row">
+              <label class="toggle-label" title="开启后只需在镜头前自由旋转魔方，光流自动判断方向与朝向并免空格录入">
+                <input id="chk-autoscan" type="checkbox" />
+                <span>🤖 自由旋转自动扫描（光流追踪）</span>
+              </label>
+            </div>
+            <div class="telemetry-line">
+              <span class="muted-small">光流追踪：</span>
+              <span id="flow-dir-text" class="telemetry-val">静止 / 等待旋转</span>
+            </div>
+            <div class="stability-bar-wrap" title="自动录入稳定进度">
+              <div id="stability-bar-fill" class="stability-bar-fill"></div>
+            </div>
+            <div id="cv-topo-note" class="cv-topo-note">开启自动扫描后，可任意面起手、自由旋转 90° 自动填表</div>
+          </div>
+        </div>
+
         <!-- Live 3x3 Preview + Capture Button -->
         <div id="scan-controls" class="scan-controls">
           <div class="live-preview-box">
@@ -106,9 +130,10 @@
       <div class="card net-card">
         <div class="card-header">
           <h2>2. 2D 展开图与色块校验</h2>
-          <span class="muted-small">支持直接点击改色</span>
+          <button id="btn-global-color" class="btn btn-xs btn-secondary" disabled title="使用白平衡 + 匈牙利算法 (6×9 约束) 全局消除橙/红光照误判">✨ 全局 6×9 配色优化</button>
         </div>
 
+        <div id="global-color-banner" class="global-color-banner hidden"></div>
         <div id="color-count-bar" class="color-count-bar"></div>
         <div id="net-2d" class="net-2d"></div>
       </div>

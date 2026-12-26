@@ -55,6 +55,7 @@ let playTimer = null;
 
 // Live camera state
 let latestCamStatus = null;
+let lastProcessedAutoSeq = 0;
 
 // DOM elements
 const el = {
@@ -66,6 +67,13 @@ const el = {
   videoPlaceholder: document.getElementById('video-placeholder'),
   videoPlaceholderText: document.getElementById('video-placeholder-text'),
   logoHint: document.getElementById('logo-hint'),
+  warpedFeed: document.getElementById('warped-feed'),
+  chkAutoscan: document.getElementById('chk-autoscan'),
+  flowDirText: document.getElementById('flow-dir-text'),
+  stabilityBarFill: document.getElementById('stability-bar-fill'),
+  cvTopoNote: document.getElementById('cv-topo-note'),
+  btnGlobalColor: document.getElementById('btn-global-color'),
+  globalColorBanner: document.getElementById('global-color-banner'),
   calibratePanel: document.getElementById('calibrate-panel'),
   calibratePrompt: document.getElementById('calibrate-prompt'),
   calibrateProgress: document.getElementById('calibrate-progress'),
@@ -368,6 +376,21 @@ function renderCameraStatus(s) {
 
   el.logoHint.classList.toggle('hidden', !(s.detected && s.reconstructed_center));
 
+  // CV Pipeline Telemetry (Homography + Optical Flow + Auto-Scan + Global Color)
+  el.chkAutoscan.checked = Boolean(s.auto_scan_mode);
+  el.flowDirText.textContent = s.last_flow_dir_zh || '静止 / 等待旋转';
+  el.stabilityBarFill.style.width = `${Math.round((s.stability_progress || 0) * 100)}%`;
+  el.btnGlobalColor.disabled = (s.raw_faces_count || 0) < 6;
+
+  // Consume any newly arrived auto-scan capture events
+  if (Array.isArray(s.auto_events) && s.auto_event_seq > lastProcessedAutoSeq) {
+    const newEvents = s.auto_events.filter((ev) => ev.seq > lastProcessedAutoSeq);
+    lastProcessedAutoSeq = s.auto_event_seq;
+    for (const ev of newEvents) {
+      applyAutoScanEvent(ev);
+    }
+  }
+
   // Calibration status
   if (s.calibrate_mode) {
     el.calibratePanel.classList.remove('hidden');
@@ -415,6 +438,79 @@ function renderCameraStatus(s) {
   }
 }
 
+async function applyAutoScanEvent(ev) {
+  stopPlayback();
+  clearSolutionUI();
+
+  const arr = cubeState.split('');
+
+  // Apply retroactive orientation fix to Face 1 if anchored by Face 2
+  if (ev.retro_face && Array.isArray(ev.retro_stickers)) {
+    const rIdx = FACE_ORDER.indexOf(ev.retro_face);
+    if (rIdx >= 0) {
+      ev.retro_stickers.forEach((cname, i) => {
+        arr[rIdx * 9 + i] = COLOR_TO_FACE[cname] || '?';
+      });
+      arr[rIdx * 9 + 4] = ev.retro_face;
+    }
+  }
+
+  // Apply newly auto-scanned face
+  const faceIdx = FACE_ORDER.indexOf(ev.face);
+  if (faceIdx >= 0) {
+    ev.stickers.forEach((cname, i) => {
+      arr[faceIdx * 9 + i] = COLOR_TO_FACE[cname] || '?';
+    });
+    arr[faceIdx * 9 + 4] = ev.face;
+    scannedFaces.add(ev.face);
+  }
+
+  cubeState = arr.join('');
+  syncCubeViews();
+
+  if (ev.note) {
+    el.cvTopoNote.textContent = ev.note;
+    el.cvTopoNote.title = ev.note;
+    showToast(ev.note);
+  }
+
+  // When all 6 faces are captured, automatically run Global 6x9 Lab Color Optimization & Solve!
+  if (ev.raw_faces_count >= 6 && !cubeState.includes('?')) {
+    await handleGlobalColorOptimize({ autoSolve: true });
+  }
+}
+
+async function handleGlobalColorOptimize({ autoSolve = false } = {}) {
+  const res = await apiPost('/api/global_color_optimize', { use_white_balance: true });
+  if (!res.ok) {
+    showToast(res.error || '全局配色需要全部 6 面原始采样数据');
+    return false;
+  }
+
+  stopPlayback();
+  clearSolutionUI();
+  cubeState = res.state;
+  scannedFaces = new Set(FACE_ORDER);
+  syncCubeViews();
+
+  if (res.correction_count > 0) {
+    const sample = res.corrections.slice(0, 3).map((c) => c.desc).join('；');
+    el.globalColorBanner.textContent =
+      `✨ 白平衡 + 6×9 匈牙利全局指派已自动修正 ${res.correction_count} 处色差歧义` +
+      `（${sample}${res.correction_count > 3 ? '…' : ''}）· 总色差 ΔE: ${res.greedy_total_de} → ${res.global_total_de}`;
+  } else {
+    el.globalColorBanner.textContent =
+      `✅ 白平衡 + 6×9 匈牙利全局配色验证通过（与局部识别完全一致，总色差 ΔE: ${res.global_total_de}）`;
+  }
+  el.globalColorBanner.classList.remove('hidden');
+  showToast(`全局 6×9 配色完成，修正 ${res.correction_count} 格！`);
+
+  if (autoSolve) {
+    await handleSolve({ autoTriggered: true });
+  }
+  return true;
+}
+
 async function handleCaptureFace() {
   const data = await apiPost('/api/capture');
   if (!data.ok) {
@@ -443,9 +539,13 @@ async function handleCaptureFace() {
   syncCubeViews();
   showToast(`已录入 ${FACE_META[faceChar].faceLabel}！`);
 
-  // If all 6 faces are now filled, automatically try solving
+  // If all 6 faces are now filled, automatically run Global 6x9 Lab optimization if raw data available, then solve
   if (!cubeState.includes('?')) {
-    await handleSolve({ autoTriggered: true });
+    if ((data.raw_faces_count || 0) >= 6) {
+      await handleGlobalColorOptimize({ autoSolve: true });
+    } else {
+      await handleSolve({ autoTriggered: true });
+    }
   }
 }
 
@@ -696,6 +796,15 @@ async function togglePlay() {
 // Button bindings
 el.btnCapture.addEventListener('click', handleCaptureFace);
 
+el.chkAutoscan.addEventListener('change', async () => {
+  const enabled = el.chkAutoscan.checked;
+  const s = await apiPost('/api/autoscan/toggle', { enabled });
+  renderCameraStatus(s);
+  showToast(enabled ? '🤖 已开启自由旋转自动扫描（光流追踪）' : '已切换为手动空格录入模式');
+});
+
+el.btnGlobalColor.addEventListener('click', () => handleGlobalColorOptimize({ autoSolve: true }));
+
 el.btnCamToggle.addEventListener('click', async () => {
   if (latestCamStatus && latestCamStatus.camera_running) {
     await apiPost('/api/camera/stop');
@@ -751,8 +860,11 @@ el.btnScramble.addEventListener('click', async () => {
   }
 });
 
-el.btnResetEmpty.addEventListener('click', () => {
+el.btnResetEmpty.addEventListener('click', async () => {
   setFullCubeState(createEmptyState(), { markAllScanned: false });
+  el.globalColorBanner.classList.add('hidden');
+  el.cvTopoNote.textContent = '已重置扫描会话，可任意面起手重新扫描';
+  await apiPost('/api/autoscan/reset');
   showToast('已清空，可以重新扫描 6 个面');
 });
 

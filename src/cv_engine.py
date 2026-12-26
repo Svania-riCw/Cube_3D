@@ -1,15 +1,31 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Headless OpenCV webcam scanner, contour detector (including logo centers), and color calibration."""
+"""
+Headless OpenCV CV Pipeline for Cube 3D:
+  - Scale- & tilt-tolerant 3x3 contour detection (+ 8-outer-sticker GAN logo center reconstruction)
+  - Homography perspective rectification (240x240 fronto-parallel warp)
+  - Glare-resistant sticker color extraction + raw BGR preservation for global 6x9 Lab optimization
+  - Lucas-Kanade sparse optical flow tracking for free-rotation face transitions
+  - Automatic stability-triggered face capture + 3D topology relative orientation alignment
+"""
 
+import json
 import threading
 import time
 import cv2
 import numpy as np
 
 from colordetection import color_detector
+from color_solver import solve_global_colors
 from config import config
 from constants import CUBE_PALETTE, STICKER_CONTOUR_COLOR
+from cube_model import COLOR_TO_FACE
+from cube_topology import (
+    are_adjacent,
+    classify_flow_direction,
+    infer_transition_orientations,
+    rotate_grid_3x3,
+)
 
 CALIBRATION_ORDER = ['green', 'red', 'blue', 'orange', 'white', 'yellow']
 
@@ -22,9 +38,23 @@ COLOR_BGR_DISPLAY = {
     'yellow': (20, 225, 250),
 }
 
+FLOW_DIR_ZH = {
+    'LEFT':  '← 左滑（新面来自右侧）',
+    'RIGHT': '→ 右滑（新面来自左侧）',
+    'UP':    '↑ 上滑（新面来自底侧）',
+    'DOWN':  '↓ 下滑（新面来自顶侧）',
+    None:    '静止 / 等待旋转',
+}
+
+WARP_SIZE = 240
+DST_QUAD = np.array(
+    [[0, 0], [WARP_SIZE, 0], [WARP_SIZE, WARP_SIZE], [0, WARP_SIZE]],
+    dtype=np.float32,
+)
+
 
 class CameraScanner:
-    """Thread-safe OpenCV webcam scanner for the web application."""
+    """Thread-safe OpenCV webcam scanner with Homography, Optical Flow, and Auto-Scan."""
 
     def __init__(self, camera_index=0):
         self.camera_index = camera_index
@@ -39,16 +69,59 @@ class CameraScanner:
         self.reconstructed_center = False
 
         self._latest_jpeg = None
+        self._latest_warped_jpeg = None
         self._latest_frame = None
+        self._latest_warped = None
         self._latest_contours = []
+        self._latest_quad = None
 
         self._average_sticker_colors = {}
         self.preview_colors = ['white'] * 9
+        self.preview_raw_bgrs = [(240.0, 240.0, 240.0)] * 9
 
-        # Calibration workflow state
+        # Calibration state
         self.calibrate_mode = False
         self.calibrate_index = 0
         self.calibrated_colors = {}
+
+        # Optical flow & free-rotation auto-scan state
+        self.auto_scan_mode = False
+        self.show_cv_overlay = True
+        self._prev_gray = None
+        self._prev_flow_pts = None
+        self._last_cube_bbox = None  # (x1, y1, x2, y2)
+
+        self._acc_flow_dx = 0.0
+        self._acc_flow_dy = 0.0
+        self._live_flow_vec = (0.0, 0.0)
+        self._live_flow_segments = []  # list of ((x1,y1), (x2,y2))
+        self.last_flow_dir = None
+
+        self._prev_stable_quad = None
+        self._stable_center_color = None
+        self._stable_frames = 0
+        self._stable_target_frames = 12  # ~0.4s steady lock
+
+        # Topology tracking across auto-scanned faces
+        self._last_captured_face = None
+        self._first_face_anchored = False
+        self._captured_raw_bgr = {}     # face_char ('U'..'B') -> 9 raw BGR tuples (canonical orientation)
+        self._captured_colors = {}      # face_char -> 9 color names (canonical orientation)
+        self._captured_unrotated = {}   # face_char -> (raw_bgrs, colors) before retroactive anchor
+        self._auto_event_seq = 0
+        self._auto_events = []          # monotonic event log for frontend sync
+
+        # Init idle warped placeholder
+        self._latest_warped_jpeg = self._encode_idle_warped()
+
+    def _encode_idle_warped(self):
+        canvas = np.full((WARP_SIZE, WARP_SIZE, 3), (20, 27, 44), dtype=np.uint8)
+        step = WARP_SIZE // 3
+        for i in range(1, 3):
+            cv2.line(canvas, (i * step, 0), (i * step, WARP_SIZE), (55, 68, 92), 1)
+            cv2.line(canvas, (0, i * step), (WARP_SIZE, i * step), (55, 68, 92), 1)
+        ok, buf = cv2.imencode('.jpg', canvas, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
+        return buf.tobytes() if ok else None
 
     def start(self):
         with self._lock:
@@ -87,11 +160,14 @@ class CameraScanner:
         return cam
 
     def _find_contours(self, dilated_frame):
-        """Find 9 sticker contours (with 8-outer-sticker fallback for logo/circular center caps)."""
+        """
+        Scale- & tilt-tolerant 3x3 sticker contour detection, including
+        8-outer-sticker reconstruction for circular/logo center caps (e.g. GAN).
+        """
         contours, _ = cv2.findContours(dilated_frame, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
         final_contours = []
 
-        # Step 1: Filter square-ish contours
+        # Step 1: Filter square/parallelogram-ish sticker contours across wide scale range
         for contour in contours:
             perimeter = cv2.arcLength(contour, True)
             approx = cv2.approxPolyDP(contour, 0.1 * perimeter, True)
@@ -99,13 +175,16 @@ class CameraScanner:
                 area = cv2.contourArea(contour)
                 (x, y, w, h) = cv2.boundingRect(approx)
                 ratio = w / float(h) if h else 0
-                if 0.8 <= ratio <= 1.2 and 28 <= w <= 70 and area / (w * h) > 0.4:
+                if 0.68 <= ratio <= 1.45 and 22 <= w <= 130 and 22 <= h <= 130 and area / (w * h) > 0.4:
                     final_contours.append((x, y, w, h))
 
         if len(final_contours) < 8:
             return [], False
 
-        # Step 2 & 3: Standard 9-neighbor detection around center sticker
+        # Prefer larger foreground cube stickers over tiny background patterns
+        final_contours.sort(key=lambda c: c[2] * c[3], reverse=True)
+
+        # Step 2 & 3: Standard 9-neighbor detection around center sticker (with tilt/scale tolerance)
         found = False
         reconstructed = False
         matched_group = []
@@ -114,35 +193,40 @@ class CameraScanner:
             (x, y, w, h) = contour
             center_x = x + w / 2.0
             center_y = y + h / 2.0
-            radius = 1.5
-            neighbor_positions = [
-                (center_x - w * radius, center_y - h * radius),
-                (center_x,              center_y - h * radius),
-                (center_x + w * radius, center_y - h * radius),
-                (center_x - w * radius, center_y),
-                (center_x,              center_y),
-                (center_x + w * radius, center_y),
-                (center_x - w * radius, center_y + h * radius),
-                (center_x,              center_y + h * radius),
-                (center_x + w * radius, center_y + h * radius),
-            ]
-            neighbors = []
-            for (x3, y3) in neighbor_positions:
-                hit = None
-                for cand in final_contours:
-                    (x2, y2, w2, h2) = cand
-                    if x2 < x3 < x2 + w2 and y2 < y3 < y2 + h2:
-                        hit = cand
+            # Try typical sticker pitch factors (tight speedcubes ~1.35 to wider gaps ~1.55)
+            for radius in (1.42, 1.55, 1.28):
+                neighbor_positions = [
+                    (center_x - w * radius, center_y - h * radius),
+                    (center_x,              center_y - h * radius),
+                    (center_x + w * radius, center_y - h * radius),
+                    (center_x - w * radius, center_y),
+                    (center_x,              center_y),
+                    (center_x + w * radius, center_y),
+                    (center_x - w * radius, center_y + h * radius),
+                    (center_x,              center_y + h * radius),
+                    (center_x + w * radius, center_y + h * radius),
+                ]
+                neighbors = []
+                for (x3, y3) in neighbor_positions:
+                    hit = None
+                    for cand in final_contours:
+                        (x2, y2, w2, h2) = cand
+                        if not (0.68 <= w2 / float(w) <= 1.45 and 0.68 <= h2 / float(h) <= 1.45):
+                            continue
+                        if x2 < x3 < x2 + w2 and y2 < y3 < y2 + h2:
+                            hit = cand
+                            break
+                    if hit is None or hit in neighbors:
                         break
-                if hit is None or hit in neighbors:
+                    neighbors.append(hit)
+                if len(neighbors) == 9:
+                    found = True
+                    matched_group = neighbors
                     break
-                neighbors.append(hit)
-            if len(neighbors) == 9:
-                found = True
-                matched_group = neighbors
+            if found:
                 break
 
-        # Step 3b: Fallback for faces with logo/circular center (e.g. GAN white center)
+        # Step 3b: Tilt-aware 8-outer-sticker reconstruction (handles logo/circular center + tilt!)
         if not found:
             for i, (x1, y1, w1, h1) in enumerate(final_contours):
                 cx1, cy1 = x1 + w1 / 2.0, y1 + h1 / 2.0
@@ -154,9 +238,9 @@ class CameraScanner:
                     dx = cx2 - cx1
                     avg_w = (w1 + w2) / 2.0
                     avg_h = (h1 + h2) / 2.0
-                    if not (2.2 * avg_h <= dy <= 3.8 * avg_h and abs(dx) <= 1.2 * avg_w):
+                    if not (2.0 * avg_h <= dy <= 4.0 * avg_h and abs(dx) <= 1.6 * avg_w):
                         continue
-                    if not (0.7 <= w1 / float(w2) <= 1.3 and 0.7 <= h1 / float(h2) <= 1.3):
+                    if not (0.7 <= w1 / float(w2) <= 1.4 and 0.7 <= h1 / float(h2) <= 1.4):
                         continue
 
                     center_x = (cx1 + cx2) / 2.0
@@ -209,54 +293,142 @@ class CameraScanner:
         bottom_row = sorted(y_sorted[6:9], key=lambda item: item[0])
         return top_row + middle_row + bottom_row, reconstructed
 
-    def _extract_sticker_bgr(self, frame, contour, index, reconstructed_center):
-        """Extract glare-resistant BGR color for a sticker (handling logo centers cleanly)."""
-        (x, y, w, h) = contour
-        fh, fw = frame.shape[:2]
+    def _compute_homography_warp(self, frame, contours):
+        """
+        Compute the 4-corner perspective quad from the 4 corner stickers (TL, TR, BR, BL)
+        and warp the cube face to a 240x240 fronto-parallel rectified image via Homography.
+        """
+        tl = contours[0]  # (x, y, w, h)
+        tr = contours[2]
+        bl = contours[6]
+        br = contours[8]
 
-        if index == 4 and reconstructed_center:
-            y1, y2 = max(0, y), min(fh, y + h)
-            x1, x2 = max(0, x), min(fw, x + w)
-            roi = frame[y1:y2, x1:x2]
-            rh, rw = roi.shape[:2]
-            if rh > 4 and rw > 4:
-                yy, xx = np.ogrid[:rh, :rw]
-                r = min(rw, rh) / 2.0
-                dist = np.sqrt((xx - rw / 2.0) ** 2 + (yy - rh / 2.0) ** 2)
-                circle_pixels = np.float32(roi[dist <= 0.85 * r])
-                if len(circle_pixels) > 0:
-                    luma = circle_pixels.mean(axis=1)
+        src_quad = np.array([
+            [tl[0],         tl[1]],
+            [tr[0] + tr[2], tr[1]],
+            [br[0] + br[2], br[1] + br[3]],
+            [bl[0],         bl[1] + bl[3]],
+        ], dtype=np.float32)
+
+        H = cv2.getPerspectiveTransform(src_quad, DST_QUAD)
+        warped = cv2.warpPerspective(frame, H, (WARP_SIZE, WARP_SIZE))
+        return warped, src_quad
+
+    def _extract_warped_cell_bgr(self, warped, idx, reconstructed_center):
+        """Extract glare-resistant BGR from cell `idx` (0..8) of the 240x240 rectified face."""
+        cell = WARP_SIZE // 3  # 80px
+        r, c = divmod(idx, 3)
+        y1, y2 = r * cell, (r + 1) * cell
+        x1, x2 = c * cell, (c + 1) * cell
+        patch = warped[y1:y2, x1:x2]
+
+        if idx == 4:
+            yy, xx = np.ogrid[:cell, :cell]
+            rad = cell / 2.0
+            dist = np.sqrt((xx - rad) ** 2 + (yy - rad) ** 2)
+            circle_pixels = np.float32(patch[dist <= 0.82 * rad])
+            if len(circle_pixels) >= 16:
+                luma = circle_pixels.mean(axis=1)
+                spread = float(np.percentile(luma, 90) - np.percentile(luma, 20))
+                p85 = float(np.percentile(luma, 85))
+                # Trigger logo-aware sampling when center was reconstructed OR shows high-contrast printed logo on bright cap
+                if reconstructed_center or (spread > 42.0 and p85 > 160.0):
                     bright = circle_pixels[luma >= np.percentile(luma, 60)]
                     if len(bright) > 0:
                         return tuple(float(v) for v in bright.mean(axis=0))
 
-        # Inner ROI trimmed away from black sticker borders
-        pad_y = max(4, int(h * 0.2))
-        pad_x = max(4, int(w * 0.25))
-        y1, y2 = max(0, y + pad_y), min(fh, y + h - pad_y)
-        x1, x2 = max(0, x + pad_x), min(fw, x + w - pad_x)
-        roi = frame[y1:y2, x1:x2]
-        if roi.size == 0:
-            return (255.0, 255.0, 255.0)
-
+        # Inner 44x44 region away from inter-sticker black gaps
+        margin = 18
+        roi = patch[margin:cell - margin, margin:cell - margin]
         pixels = np.float32(roi.reshape(-1, 3))
         if len(pixels) >= 16:
-            # Trim top 15% (specular glare) and bottom 10% (shadows/dust)
+            # Trim top 15% specular glare & bottom 10% shadow/noise
             luma = pixels.mean(axis=1)
             lo = np.percentile(luma, 10)
             hi = np.percentile(luma, 85)
             mid = pixels[(luma >= lo) & (luma <= hi)]
             if len(mid) > 0:
                 return tuple(float(v) for v in mid.mean(axis=0))
-
         return tuple(float(v) for v in pixels.mean(axis=0))
 
-    def _update_preview(self, frame, contours, reconstructed_center):
+    def _update_optical_flow(self, gray, contours):
+        """
+        Track sparse Lucas-Kanade optical flow across the cube region to measure
+        exact 2D motion direction during free-hand cube rotations.
+        """
+        fh, fw = gray.shape[:2]
+        if len(contours) == 9:
+            xs = [c[0] for c in contours] + [c[0] + c[2] for c in contours]
+            ys = [c[1] for c in contours] + [c[1] + c[3] for c in contours]
+            pad = 16
+            self._last_cube_bbox = (
+                max(0, min(xs) - pad),
+                max(0, min(ys) - pad),
+                min(fw, max(xs) + pad),
+                min(fh, max(ys) + pad),
+            )
+
+        segments = []
+        frame_dx, frame_dy = 0.0, 0.0
+
+        if self._prev_gray is not None and self._prev_flow_pts is not None and len(self._prev_flow_pts) >= 4:
+            nxt_pts, status, _err = cv2.calcOpticalFlowPyrLK(
+                self._prev_gray,
+                gray,
+                self._prev_flow_pts,
+                None,
+                winSize=(21, 21),
+                maxLevel=3,
+                criteria=(cv2.TERM_CRITERIA_EPS | cv2.TERM_CRITERIA_COUNT, 15, 0.03),
+            )
+            if nxt_pts is not None and status is not None:
+                good_old = self._prev_flow_pts[status.ravel() == 1].reshape(-1, 2)
+                good_new = nxt_pts[status.ravel() == 1].reshape(-1, 2)
+                if len(good_old) >= 4:
+                    diffs = good_new - good_old
+                    # Use median displacement to reject outliers / background fingers
+                    med_dx = float(np.median(diffs[:, 0]))
+                    med_dy = float(np.median(diffs[:, 1]))
+                    mag = float(np.hypot(med_dx, med_dy))
+                    # Ignore tiny camera jitter (< 1.4 px) and huge tracking glitches (> 65 px)
+                    if 1.4 <= mag <= 65.0:
+                        frame_dx, frame_dy = med_dx, med_dy
+                        # Only accumulate flow when cube is NOT locked on the same already-captured face
+                        self._acc_flow_dx += med_dx
+                        self._acc_flow_dy += med_dy
+                        cand_dir = classify_flow_direction(self._acc_flow_dx, self._acc_flow_dy, min_mag=14.0)
+                        if cand_dir is not None:
+                            self.last_flow_dir = cand_dir
+
+                    for p0, p1 in zip(good_old[::2], good_new[::2]):
+                        if np.hypot(p1[0] - p0[0], p1[1] - p0[1]) >= 2.0:
+                            segments.append(((int(p0[0]), int(p0[1])), (int(p1[0]), int(p1[1]))))
+
+        # Reseed tracking grid inside cube bbox (or center region) every frame for crisp flow
+        bbox = self._last_cube_bbox or (fw // 4, fh // 4, (3 * fw) // 4, (3 * fh) // 4)
+        bx1, by1, bx2, by2 = bbox
+        mask = np.zeros_like(gray)
+        mask[by1:by2, bx1:bx2] = 255
+        pts = cv2.goodFeaturesToTrack(gray, maxCorners=36, qualityLevel=0.04, minDistance=12, mask=mask)
+        if pts is None or len(pts) < 6:
+            # Deterministic 5x5 grid fallback inside bbox
+            gx = np.linspace(bx1 + 10, max(bx1 + 11, bx2 - 10), 5)
+            gy = np.linspace(by1 + 10, max(by1 + 11, by2 - 10), 5)
+            pts = np.array([[[x, y]] for y in gy for x in gx], dtype=np.float32)
+
+        self._prev_gray = gray.copy()
+        self._prev_flow_pts = pts
+        self._live_flow_vec = (frame_dx, frame_dy)
+        self._live_flow_segments = segments
+
+    def _update_preview(self, warped, reconstructed_center):
         max_rounds = 6
         updated_names = list(self.preview_colors)
+        raw_bgrs = []
 
-        for idx, contour in enumerate(contours):
-            avg_bgr = self._extract_sticker_bgr(frame, contour, idx, reconstructed_center)
+        for idx in range(9):
+            avg_bgr = self._extract_warped_cell_bgr(warped, idx, reconstructed_center)
+            raw_bgrs.append(avg_bgr)
             color_name = color_detector.get_closest_color(avg_bgr)['color_name']
 
             hist = self._average_sticker_colors.setdefault(idx, [])
@@ -264,17 +436,138 @@ class CameraScanner:
             if len(hist) > max_rounds:
                 hist.pop(0)
 
-            # Mode over sliding window for rock-solid stability
             counts = {}
             for c in hist:
                 counts[c] = counts.get(c, 0) + 1
             updated_names[idx] = max(counts, key=counts.get)
 
         self.preview_colors = updated_names
+        self.preview_raw_bgrs = raw_bgrs
 
-    def _draw_overlay(self, frame, contours, reconstructed_center):
+    def _process_auto_scan(self, quad):
+        """Stability meter + automatic face capture + 3D topology orientation alignment."""
+        if not self.auto_scan_mode or self.calibrate_mode:
+            self._stable_frames = 0
+            return
+
+        center_color = self.preview_colors[4]
+        face_char = COLOR_TO_FACE.get(center_color)
+        if not face_char:
+            self._stable_frames = 0
+            return
+
+        # If still viewing the face we JUST auto-captured, keep flow accumulator clean at 0
+        if face_char == self._last_captured_face:
+            self._stable_frames = 0
+            self._acc_flow_dx *= 0.4
+            self._acc_flow_dy *= 0.4
+            self._prev_stable_quad = quad
+            return
+
+        # Measure corner stability between consecutive frames
+        is_steady = False
+        if self._prev_stable_quad is not None and self._stable_center_color == center_color:
+            shift = float(np.max(np.linalg.norm(quad - self._prev_stable_quad, axis=1)))
+            if shift < 7.5:
+                is_steady = True
+
+        self._prev_stable_quad = quad
+        self._stable_center_color = center_color
+
+        if is_steady:
+            self._stable_frames += 1
+        else:
+            self._stable_frames = 1
+
+        if self._stable_frames < self._stable_target_frames:
+            return
+
+        # Stability threshold reached -> AUTO-CAPTURE!
+        self._stable_frames = 0
+        raw_bgrs = list(self.preview_raw_bgrs)
+        stickers = list(self.preview_colors)
+        rot_cw90 = 0
+        note = ''
+        retro_face = None
+        retro_stickers = None
+        flow_used = classify_flow_direction(self._acc_flow_dx, self._acc_flow_dy, min_mag=12.0) or self.last_flow_dir
+
+        if self._last_captured_face is None:
+            # First face scanned: temporarily store as rot=0 until 2nd adjacent face anchors 3D orientation
+            self._captured_unrotated[face_char] = (raw_bgrs, stickers)
+            self._captured_raw_bgr[face_char] = raw_bgrs
+            self._captured_colors[face_char] = stickers
+            self._last_captured_face = face_char
+            self._first_face_anchored = False
+            note = f'已自动录入第 1 面 ({face_char})，请自由旋转 90° 展示任意相邻面'
+        else:
+            prev_face = self._last_captured_face
+            if are_adjacent(prev_face, face_char) and flow_used is not None:
+                topo = infer_transition_orientations(prev_face, face_char, flow_used)
+                if topo['ok']:
+                    rot_cw90 = topo['new_rot_cw90']
+                    oriented_bgrs = rotate_grid_3x3(raw_bgrs, rot_cw90)
+                    oriented_stickers = rotate_grid_3x3(stickers, rot_cw90)
+                    self._captured_raw_bgr[face_char] = oriented_bgrs
+                    self._captured_colors[face_char] = oriented_stickers
+
+                    # Retroactively orient the very first face if it wasn't anchored yet!
+                    if not self._first_face_anchored and prev_face in self._captured_unrotated:
+                        prev_raw, prev_stk = self._captured_unrotated[prev_face]
+                        prev_rot = topo['prev_rot_cw90']
+                        self._captured_raw_bgr[prev_face] = rotate_grid_3x3(prev_raw, prev_rot)
+                        self._captured_colors[prev_face] = rotate_grid_3x3(prev_stk, prev_rot)
+                        self._first_face_anchored = True
+                        if prev_rot != 0:
+                            retro_face = prev_face
+                            retro_stickers = list(self._captured_colors[prev_face])
+                    else:
+                        self._first_face_anchored = True
+
+                    self._last_captured_face = face_char
+                    note = f'光流 {flow_used} → 自动推导朝向（旋转 {rot_cw90 * 90}°）并录入 {face_char} 面'
+                    stickers = oriented_stickers
+            else:
+                # Non-adjacent jump or missing flow: store with rot=0 and inform user
+                self._captured_raw_bgr[face_char] = raw_bgrs
+                self._captured_colors[face_char] = stickers
+                self._last_captured_face = face_char
+                note = f'已自动录入 {face_char} 面（未检测到相邻 90° 光流，按正立方向写入）'
+
+        # Reset flow accumulator for the next turn
+        self._acc_flow_dx = 0.0
+        self._acc_flow_dy = 0.0
+        self.last_flow_dir = None
+
+        self._auto_event_seq += 1
+        self._auto_events.append({
+            'seq': self._auto_event_seq,
+            'face': face_char,
+            'stickers': list(stickers),
+            'rot_cw90': rot_cw90,
+            'flow_dir': flow_used,
+            'note': note,
+            'retro_face': retro_face,
+            'retro_stickers': retro_stickers,
+            'raw_faces_count': len(self._captured_raw_bgr),
+        })
+        if len(self._auto_events) > 20:
+            self._auto_events.pop(0)
+
+    def _draw_overlay(self, frame, contours, quad, reconstructed_center):
         vis = frame.copy()
+
+        # Draw optical flow motion arrows when moving
+        if self.show_cv_overlay and self._live_flow_segments:
+            for (p0, p1) in self._live_flow_segments:
+                cv2.arrowedLine(vis, p0, p1, (255, 220, 40), 2, tipLength=0.35)
+
         if len(contours) == 9:
+            # Draw outer Homography quadrilateral
+            if self.show_cv_overlay and quad is not None:
+                pts = quad.astype(np.int32).reshape((-1, 1, 2))
+                cv2.polylines(vis, [pts], True, (255, 200, 60), 2, cv2.LINE_AA)
+
             if self.calibrate_mode:
                 (x, y, w, h) = contours[4]
                 cv2.rectangle(vis, (x, y), (x + w, y + h), (255, 220, 40), 3)
@@ -282,13 +575,21 @@ class CameraScanner:
                 for idx, (x, y, w, h) in enumerate(contours):
                     box_color = (255, 210, 40) if (idx == 4 and reconstructed_center) else STICKER_CONTOUR_COLOR
                     cv2.rectangle(vis, (x, y), (x + w, y + h), box_color, 2)
-                    # Draw small color badge in top-left of each detected sticker
                     cname = self.preview_colors[idx]
                     badge_bgr = COLOR_BGR_DISPLAY.get(cname, (180, 180, 180))
                     cv2.rectangle(vis, (x + 3, y + 3), (x + 15, y + 15), (20, 20, 20), -1)
                     cv2.rectangle(vis, (x + 4, y + 4), (x + 14, y + 14), badge_bgr, -1)
+
+                # Auto-scan stability lock progress bar above quad
+                if self.auto_scan_mode and self._stable_frames > 0 and quad is not None:
+                    prog = min(1.0, self._stable_frames / float(self._stable_target_frames))
+                    bx1 = int(min(quad[:, 0]))
+                    bx2 = int(max(quad[:, 0]))
+                    by = max(12, int(min(quad[:, 1])) - 12)
+                    cv2.rectangle(vis, (bx1, by - 6), (bx2, by), (30, 40, 60), -1)
+                    fill_x = bx1 + int((bx2 - bx1) * prog)
+                    cv2.rectangle(vis, (bx1, by - 6), (fill_x, by), (110, 235, 130), -1)
         else:
-            # Subtle centering guide box when cube not yet locked
             fh, fw = vis.shape[:2]
             size = 210
             x1, y1 = (fw - size) // 2, (fh - size) // 2
@@ -303,6 +604,21 @@ class CameraScanner:
             ]:
                 cv2.line(vis, (px, py), (px + dx * corner, py), guide_color, 2)
                 cv2.line(vis, (px, py), (px, py + dy * corner), guide_color, 2)
+        return vis
+
+    def _draw_warped_overlay(self, warped):
+        vis = warped.copy()
+        step = WARP_SIZE // 3
+        for i in range(1, 3):
+            cv2.line(vis, (i * step, 0), (i * step, WARP_SIZE), (15, 23, 42), 2)
+            cv2.line(vis, (0, i * step), (WARP_SIZE, i * step), (15, 23, 42), 2)
+        for idx, cname in enumerate(self.preview_colors):
+            r, c = divmod(idx, 3)
+            cx = c * step + step // 2
+            cy = r * step + step // 2
+            bgr = COLOR_BGR_DISPLAY.get(cname, (180, 180, 180))
+            cv2.circle(vis, (cx, cy), 10, (15, 23, 42), -1, cv2.LINE_AA)
+            cv2.circle(vis, (cx, cy), 8, bgr, -1, cv2.LINE_AA)
         return vis
 
     def _loop(self):
@@ -338,14 +654,29 @@ class CameraScanner:
                 self._latest_frame = frame
                 self._latest_contours = contours
                 self.reconstructed_center = reconstructed
+
+                # Always update Lucas-Kanade optical flow
+                self._update_optical_flow(gray, contours)
+
+                quad = None
                 if len(contours) == 9:
                     self.detected = True
+                    warped, quad = self._compute_homography_warp(frame, contours)
+                    self._latest_warped = warped
+                    self._latest_quad = quad
                     if not self.calibrate_mode:
-                        self._update_preview(frame, contours, reconstructed)
+                        self._update_preview(warped, reconstructed)
+                        self._process_auto_scan(quad)
+                    warped_vis = self._draw_warped_overlay(warped)
+                    ok_w, buf_w = cv2.imencode('.jpg', warped_vis, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
+                    if ok_w:
+                        self._latest_warped_jpeg = buf_w.tobytes()
                 else:
                     self.detected = False
+                    self._stable_frames = 0
+                    self._latest_quad = None
 
-                vis = self._draw_overlay(frame, contours, reconstructed)
+                vis = self._draw_overlay(frame, contours, quad, reconstructed)
                 ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
                 if ok_jpg:
                     self._latest_jpeg = buf.tobytes()
@@ -360,6 +691,10 @@ class CameraScanner:
     def get_jpeg_frame(self):
         with self._lock:
             return self._latest_jpeg
+
+    def get_warped_jpeg(self):
+        with self._lock:
+            return self._latest_warped_jpeg
 
     def get_status(self):
         with self._lock:
@@ -391,20 +726,70 @@ class CameraScanner:
                     else None
                 ),
                 'calibrated_colors': calibrated_hex,
+                # Phase 1 + 2 CV telemetry
+                'auto_scan_mode': self.auto_scan_mode,
+                'stability_progress': round(min(1.0, self._stable_frames / float(self._stable_target_frames)), 2),
+                'last_flow_dir': self.last_flow_dir,
+                'last_flow_dir_zh': FLOW_DIR_ZH.get(self.last_flow_dir, FLOW_DIR_ZH[None]),
+                'acc_flow': [round(self._acc_flow_dx, 1), round(self._acc_flow_dy, 1)],
+                'last_captured_face': self._last_captured_face,
+                'raw_faces_count': len(self._captured_raw_bgr),
+                'raw_faces': sorted(self._captured_raw_bgr.keys()),
+                'auto_event_seq': self._auto_event_seq,
+                'auto_events': list(self._auto_events[-6:]),
             }
+
+    def set_auto_scan(self, enabled):
+        with self._lock:
+            self.auto_scan_mode = bool(enabled)
+            self._stable_frames = 0
+            self._acc_flow_dx = 0.0
+            self._acc_flow_dy = 0.0
+            self.last_flow_dir = None
+        return self.get_status()
+
+    def reset_scan_session(self):
+        with self._lock:
+            self._last_captured_face = None
+            self._first_face_anchored = False
+            self._captured_raw_bgr.clear()
+            self._captured_colors.clear()
+            self._captured_unrotated.clear()
+            self._acc_flow_dx = 0.0
+            self._acc_flow_dy = 0.0
+            self.last_flow_dir = None
+            self._stable_frames = 0
+        return self.get_status()
 
     def capture_face(self):
         with self._lock:
             if not self.detected:
                 return {'ok': False, 'error': '当前画面未锁定到魔方 9 宫格，请将魔方正对摄像头并保持稳定。'}
             stickers = list(self.preview_colors)
+            raw_bgrs = list(self.preview_raw_bgrs)
             center_color = stickers[4]
+            face_char = COLOR_TO_FACE.get(center_color)
+            if face_char:
+                self._captured_raw_bgr[face_char] = raw_bgrs
+                self._captured_colors[face_char] = stickers
+                self._last_captured_face = face_char
+                self._first_face_anchored = True
+                self._acc_flow_dx = 0.0
+                self._acc_flow_dy = 0.0
+                self.last_flow_dir = None
             return {
                 'ok': True,
                 'center_color': center_color,
+                'face': face_char,
                 'stickers': stickers,
                 'reconstructed_center': self.reconstructed_center,
+                'raw_faces_count': len(self._captured_raw_bgr),
             }
+
+    def run_global_color_optimization(self, use_white_balance=True):
+        with self._lock:
+            raw_copy = {k: list(v) for k, v in self._captured_raw_bgr.items()}
+        return solve_global_colors(raw_copy, use_white_balance=use_white_balance)
 
     def start_calibration(self):
         with self._lock:
@@ -424,15 +809,14 @@ class CameraScanner:
         with self._lock:
             if not self.calibrate_mode:
                 return {'ok': False, 'error': '当前未处于校准模式'}
-            if not self.detected or len(self._latest_contours) != 9 or self._latest_frame is None:
+            if not self.detected or self._latest_warped is None:
                 return {'ok': False, 'error': '未检测到魔方，请将对应颜色的中心块对准镜头后再采样'}
             if self.calibrate_index >= len(CALIBRATION_ORDER):
                 return {'ok': False, 'error': '已完成全部 6 色校准'}
 
             target_color = CALIBRATION_ORDER[self.calibrate_index]
-            avg_bgr = self._extract_sticker_bgr(
-                self._latest_frame,
-                self._latest_contours[4],
+            avg_bgr = self._extract_warped_cell_bgr(
+                self._latest_warped,
                 4,
                 self.reconstructed_center,
             )
@@ -459,7 +843,6 @@ class CameraScanner:
             if CUBE_PALETTE in config.settings:
                 del config.settings[CUBE_PALETTE]
                 with open(config.settings_file, 'w') as f:
-                    import json
                     json.dump(config.settings, f)
             self._average_sticker_colors.clear()
         return self.get_status()
