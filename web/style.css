@@ -386,22 +386,21 @@ kbd {
   align-items: center;
 }
 
-.toggle-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 0.8rem;
-  font-weight: 700;
-  color: #e2e8f0;
-  cursor: pointer;
-  user-select: none;
+.btn-autoscan {
+  width: 100%;
+  justify-content: center;
+  background: rgba(148, 163, 184, 0.16);
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  color: #cbd5e1;
+  font-size: 0.78rem;
+  padding: 5px 10px;
 }
 
-.toggle-label input[type="checkbox"] {
-  accent-color: var(--primary);
-  width: 15px;
-  height: 15px;
-  cursor: pointer;
+.btn-autoscan.active {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(16, 185, 129, 0.65);
+  color: #6ee7b7;
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
 }
 
 .telemetry-line {

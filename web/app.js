@@ -56,6 +56,7 @@ let playTimer = null;
 // Live camera state
 let latestCamStatus = null;
 let lastProcessedAutoSeq = 0;
+let togglingAutoscan = false;
 
 // DOM elements
 const el = {
@@ -68,7 +69,7 @@ const el = {
   videoPlaceholderText: document.getElementById('video-placeholder-text'),
   logoHint: document.getElementById('logo-hint'),
   warpedFeed: document.getElementById('warped-feed'),
-  chkAutoscan: document.getElementById('chk-autoscan'),
+  btnAutoscan: document.getElementById('btn-autoscan'),
   flowDirText: document.getElementById('flow-dir-text'),
   stabilityBarFill: document.getElementById('stability-bar-fill'),
   cvTopoNote: document.getElementById('cv-topo-note'),
@@ -377,7 +378,11 @@ function renderCameraStatus(s) {
   el.logoHint.classList.toggle('hidden', !(s.detected && s.reconstructed_center));
 
   // CV Pipeline Telemetry (Homography + Optical Flow + Auto-Scan + Global Color)
-  el.chkAutoscan.checked = Boolean(s.auto_scan_mode);
+  if (!togglingAutoscan) {
+    const on = Boolean(s.auto_scan_mode);
+    el.btnAutoscan.classList.toggle('active', on);
+    el.btnAutoscan.textContent = on ? '🤖 自动旋转填表：已开启' : '🤖 自动旋转填表：已关闭';
+  }
   el.flowDirText.textContent = s.last_flow_dir_zh || '静止 / 等待旋转';
   el.stabilityBarFill.style.width = `${Math.round((s.stability_progress || 0) * 100)}%`;
   el.btnGlobalColor.disabled = (s.raw_faces_count || 0) < 6;
@@ -796,11 +801,19 @@ async function togglePlay() {
 // Button bindings
 el.btnCapture.addEventListener('click', handleCaptureFace);
 
-el.chkAutoscan.addEventListener('change', async () => {
-  const enabled = el.chkAutoscan.checked;
-  const s = await apiPost('/api/autoscan/toggle', { enabled });
-  renderCameraStatus(s);
-  showToast(enabled ? '🤖 已开启自由旋转自动扫描（光流追踪）' : '已切换为手动空格录入模式');
+el.btnAutoscan.addEventListener('click', async () => {
+  togglingAutoscan = true;
+  const nextEnabled = !(latestCamStatus && latestCamStatus.auto_scan_mode);
+  el.btnAutoscan.classList.toggle('active', nextEnabled);
+  el.btnAutoscan.textContent = nextEnabled ? '🤖 自动旋转填表：已开启' : '🤖 自动旋转填表：已关闭';
+  try {
+    const s = await apiPost('/api/autoscan/toggle', { enabled: nextEnabled });
+    latestCamStatus = s;
+    renderCameraStatus(s);
+    showToast(nextEnabled ? '🤖 已开启自由旋转自动填表：每面停顿 0.3 秒自动录入' : '已关闭自动填表，切换为手动空格录入');
+  } finally {
+    togglingAutoscan = false;
+  }
 });
 
 el.btnGlobalColor.addEventListener('click', () => handleGlobalColorOptimize({ autoSolve: true }));

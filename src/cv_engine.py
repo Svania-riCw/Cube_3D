@@ -85,7 +85,7 @@ class CameraScanner:
         self.calibrated_colors = {}
 
         # Optical flow & free-rotation auto-scan state
-        self.auto_scan_mode = False
+        self.auto_scan_mode = True
         self.show_cv_overlay = True
         self._prev_gray = None
         self._prev_flow_pts = None
@@ -100,7 +100,9 @@ class CameraScanner:
         self._prev_stable_quad = None
         self._stable_center_color = None
         self._stable_frames = 0
-        self._stable_target_frames = 12  # ~0.4s steady lock
+        self._miss_frames = 0
+        self._stable_target_frames = 8  # ~0.28s handheld steady lock
+        self._capture_flash_until = 0.0
 
         # Topology tracking across auto-scanned faces
         self._last_captured_face = None
@@ -393,12 +395,13 @@ class CameraScanner:
                     # Ignore tiny camera jitter (< 1.4 px) and huge tracking glitches (> 65 px)
                     if 1.4 <= mag <= 65.0:
                         frame_dx, frame_dy = med_dx, med_dy
-                        # Only accumulate flow when cube is NOT locked on the same already-captured face
-                        self._acc_flow_dx += med_dx
-                        self._acc_flow_dy += med_dy
-                        cand_dir = classify_flow_direction(self._acc_flow_dx, self._acc_flow_dy, min_mag=14.0)
-                        if cand_dir is not None:
-                            self.last_flow_dir = cand_dir
+                        # Only accumulate rotation flow AFTER at least 1 face has been captured
+                        if self._last_captured_face is not None:
+                            self._acc_flow_dx = self._acc_flow_dx * 0.94 + med_dx
+                            self._acc_flow_dy = self._acc_flow_dy * 0.94 + med_dy
+                            cand_dir = classify_flow_direction(self._acc_flow_dx, self._acc_flow_dy, min_mag=12.0)
+                            if cand_dir is not None:
+                                self.last_flow_dir = cand_dir
 
                     for p0, p1 in zip(good_old[::2], good_new[::2]):
                         if np.hypot(p1[0] - p0[0], p1[1] - p0[1]) >= 2.0:
@@ -445,11 +448,13 @@ class CameraScanner:
         self.preview_raw_bgrs = raw_bgrs
 
     def _process_auto_scan(self, quad):
-        """Stability meter + automatic face capture + 3D topology orientation alignment."""
+        """Handheld-friendly stability meter + automatic face capture + 3D topology alignment."""
         if not self.auto_scan_mode or self.calibrate_mode:
             self._stable_frames = 0
+            self._miss_frames = 0
             return
 
+        self._miss_frames = 0
         center_color = self.preview_colors[4]
         face_char = COLOR_TO_FACE.get(center_color)
         if not face_char:
@@ -459,16 +464,17 @@ class CameraScanner:
         # If still viewing the face we JUST auto-captured, keep flow accumulator clean at 0
         if face_char == self._last_captured_face:
             self._stable_frames = 0
-            self._acc_flow_dx *= 0.4
-            self._acc_flow_dy *= 0.4
+            self._acc_flow_dx = 0.0
+            self._acc_flow_dy = 0.0
+            self.last_flow_dir = None
             self._prev_stable_quad = quad
             return
 
-        # Measure corner stability between consecutive frames
+        # Measure handheld corner stability between consecutive frames (tolerant of natural tremor)
         is_steady = False
         if self._prev_stable_quad is not None and self._stable_center_color == center_color:
-            shift = float(np.max(np.linalg.norm(quad - self._prev_stable_quad, axis=1)))
-            if shift < 7.5:
+            mean_shift = float(np.mean(np.linalg.norm(quad - self._prev_stable_quad, axis=1)))
+            if mean_shift < 15.0:
                 is_steady = True
 
         self._prev_stable_quad = quad
@@ -477,13 +483,15 @@ class CameraScanner:
         if is_steady:
             self._stable_frames += 1
         else:
-            self._stable_frames = 1
+            # Gentle decay instead of hard reset on slight hand movement
+            self._stable_frames = max(1, self._stable_frames - 1)
 
         if self._stable_frames < self._stable_target_frames:
             return
 
         # Stability threshold reached -> AUTO-CAPTURE!
         self._stable_frames = 0
+        self._capture_flash_until = time.time() + 0.45
         raw_bgrs = list(self.preview_raw_bgrs)
         stickers = list(self.preview_colors)
         rot_cw90 = 0
@@ -604,6 +612,11 @@ class CameraScanner:
             ]:
                 cv2.line(vis, (px, py), (px + dx * corner, py), guide_color, 2)
                 cv2.line(vis, (px, py), (px, py + dy * corner), guide_color, 2)
+        # Draw brief emerald border flash on successful auto-capture
+        if time.time() < self._capture_flash_until:
+            fh, fw = vis.shape[:2]
+            cv2.rectangle(vis, (4, 4), (fw - 5, fh - 5), (80, 235, 130), 8)
+
         return vis
 
     def _draw_warped_overlay(self, warped):
@@ -619,6 +632,11 @@ class CameraScanner:
             bgr = COLOR_BGR_DISPLAY.get(cname, (180, 180, 180))
             cv2.circle(vis, (cx, cy), 10, (15, 23, 42), -1, cv2.LINE_AA)
             cv2.circle(vis, (cx, cy), 8, bgr, -1, cv2.LINE_AA)
+        # Draw brief emerald border flash on successful auto-capture
+        if time.time() < self._capture_flash_until:
+            fh, fw = vis.shape[:2]
+            cv2.rectangle(vis, (4, 4), (fw - 5, fh - 5), (80, 235, 130), 8)
+
         return vis
 
     def _loop(self):
@@ -673,8 +691,11 @@ class CameraScanner:
                         self._latest_warped_jpeg = buf_w.tobytes()
                 else:
                     self.detected = False
-                    self._stable_frames = 0
                     self._latest_quad = None
+                    # Allow up to 3 brief blink frames before resetting handheld stability
+                    self._miss_frames += 1
+                    if self._miss_frames > 3:
+                        self._stable_frames = 0
 
                 vis = self._draw_overlay(frame, contours, quad, reconstructed)
                 ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
