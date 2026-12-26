@@ -1,0 +1,432 @@
+/* ==========================================================================
+   Theme 1: Animated Pixel Art (Super Mario x Stardew Valley)
+   Sky, Pixel Clouds, Rolling Green Hills, Wooden Parchment Frames
+   ========================================================================== */
+
+:root {
+  --bg: #5C94FC;
+  --sky: #FFD43B;
+  --mist: #FFE8B6;
+  --slate: #7A461C;
+
+  --panel: #FFF3D2;
+  --panel-soft: #FDE5AE;
+  --border: #4A240B;
+  --border-strong: #3A1A06;
+
+  --text: #3A1D0A;
+  --text-secondary: #683B1A;
+  --muted: #8C582B;
+
+  --primary: #FFD43B;
+  --primary-hover: #FFBF00;
+  --accent: #38B000;
+
+  --ok-bg: #D9F7BE;
+  --ok-border: #389E0D;
+  --ok-text: #1B5E20;
+  --warn-bg: #FFF1B8;
+  --warn-border: #D48806;
+  --warn-text: #7C4A03;
+  --danger-bg: #FFD6D6;
+  --danger-border: #CF1322;
+  --danger-text: #820014;
+
+  --radius: 0px;
+}
+
+@keyframes pixelCloudDrift {
+  0%   { background-position: 0 0, 0 bottom, 0 0; }
+  100% { background-position: 640px 0, 0 bottom, 0 0; }
+}
+
+body {
+  font-family: "Fixed", "Go Mono", "DejaVu Sans Mono", "Noto Sans CJK SC", monospace;
+  color: var(--text);
+  image-rendering: pixelated;
+  /* Layered pixel-art sky + animated pixel clouds + Mario/Stardew hills, trees, flowers & grass turf */
+  background-color: #6BB4FF;
+  background-image:
+    /* Layer 1: Drifting Pixel Clouds (tileable 640x240) */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='220' shape-rendering='crispEdges'%3E%3Cg fill='%23ffffff'%3E%3Crect x='48' y='28' width='40' height='12'/%3E%3Crect x='36' y='40' width='68' height='16'/%3E%3Crect x='24' y='56' width='92' height='16'/%3E%3Crect x='32' y='72' width='76' height='8' fill='%23d4ecff'/%3E%3Crect x='272' y='16' width='52' height='12'/%3E%3Crect x='256' y='28' width='88' height='16'/%3E%3Crect x='244' y='44' width='112' height='16'/%3E%3Crect x='252' y='60' width='96' height='8' fill='%23d4ecff'/%3E%3Crect x='496' y='42' width='36' height='12'/%3E%3Crect x='484' y='54' width='64' height='14'/%3E%3Crect x='474' y='68' width='84' height='14'/%3E%3Crect x='482' y='82' width='68' height='8' fill='%23d4ecff'/%3E%3C/g%3E%3C/svg%3E"),
+    /* Layer 2: Bottom Pixel Rolling Hills, Mario Pipe/Blocks, Stardew Flowers & Grass/Dirt Ground */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='180' shape-rendering='crispEdges'%3E%3C!-- Distant Hills --%3E%3Crect x='0' y='92' width='640' height='88' fill='%2359b83c'/%3E%3Crect x='40' y='68' width='112' height='24' fill='%2359b83c'/%3E%3Crect x='64' y='52' width='64' height='16' fill='%2359b83c'/%3E%3Crect x='76' y='44' width='40' height='8' fill='%2377d654'/%3E%3Crect x='360' y='60' width='144' height='32' fill='%2359b83c'/%3E%3Crect x='388' y='40' width='88' height='20' fill='%2359b83c'/%3E%3Crect x='408' y='28' width='48' height='12' fill='%2377d654'/%3E%3C!-- Pixel Pine Trees --%3E%3Crect x='212' y='84' width='12' height='24' fill='%236d3e18'/%3E%3Crect x='196' y='64' width='44' height='20' fill='%23237a2b'/%3E%3Crect x='204' y='48' width='28' height='16' fill='%232e9638'/%3E%3Crect x='212' y='36' width='12' height='12' fill='%2343b549'/%3E%3Crect x='552' y='84' width='12' height='24' fill='%236d3e18'/%3E%3Crect x='536' y='64' width='44' height='20' fill='%23237a2b'/%3E%3Crect x='544' y='48' width='28' height='16' fill='%232e9638'/%3E%3Crect x='552' y='36' width='12' height='12' fill='%2343b549'/%3E%3C!-- Mario Question Block --%3E%3Crect x='288' y='34' width='28' height='28' fill='%234a240b'/%3E%3Crect x='291' y='37' width='22' height='22' fill='%23f8b800'/%3E%3Crect x='291' y='37' width='22' height='3' fill='%23ffe680'/%3E%3Crect x='298' y='42' width='8' height='4' fill='%234a240b'/%3E%3Crect x='302' y='46' width='4' height='4' fill='%234a240b'/%3E%3Crect x='300' y='52' width='4' height='4' fill='%234a240b'/%3E%3C!-- Foreground Bright Grass Turf --%3E%3Crect x='0' y='108' width='640' height='16' fill='%233eb524'/%3E%3Crect x='0' y='108' width='640' height='4' fill='%2378e64c'/%3E%3Crect x='0' y='124' width='640' height='6' fill='%23267a16'/%3E%3C!-- Cute Stardew Pixel Flowers --%3E%3Crect x='110' y='102' width='6' height='6' fill='%23ff5a5f'/%3E%3Crect x='112' y='104' width='2' height='2' fill='%23ffe600'/%3E%3Crect x='324' y='102' width='6' height='6' fill='%23ffe600'/%3E%3Crect x='326' y='104' width='2' height='2' fill='%23ffffff'/%3E%3Crect x='474' y='102' width='6' height='6' fill='%23ff85c0'/%3E%3Crect x='476' y='104' width='2' height='2' fill='%23ffe600'/%3E%3C!-- Mario Dirt Brick Ground --%3E%3Crect x='0' y='130' width='640' height='50' fill='%23c86c28'/%3E%3Crect x='0' y='130' width='640' height='4' fill='%23e39046'/%3E%3Cg fill='%238c4314'%3E%3Crect x='0' y='152' width='640' height='3'/%3E%3Crect x='32' y='130' width='3' height='22'/%3E%3Crect x='96' y='130' width='3' height='22'/%3E%3Crect x='160' y='130' width='3' height='22'/%3E%3Crect x='224' y='130' width='3' height='22'/%3E%3Crect x='288' y='130' width='3' height='22'/%3E%3Crect x='352' y='130' width='3' height='22'/%3E%3Crect x='416' y='130' width='3' height='22'/%3E%3Crect x='480' y='130' width='3' height='22'/%3E%3Crect x='544' y='130' width='3' height='22'/%3E%3Crect x='608' y='130' width='3' height='22'/%3E%3Crect x='64' y='155' width='3' height='25'/%3E%3Crect x='192' y='155' width='3' height='25'/%3E%3Crect x='320' y='155' width='3' height='25'/%3E%3Crect x='448' y='155' width='3' height='25'/%3E%3Crect x='576' y='155' width='3' height='25'/%3E%3C/g%3E%3C/svg%3E"),
+    /* Layer 3: Crisp Mario Sky Gradient */
+    linear-gradient(180deg, #4B8DF8 0%, #7AC2FF 58%, #BAE2FF 100%);
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  background-position: 0 24px, 0 bottom, 0 0;
+  background-attachment: fixed;
+  animation: pixelCloudDrift 36s linear infinite;
+}
+
+/* Stardew Wooden Topbar */
+.topbar {
+  background: #8B4E1E;
+  backdrop-filter: none;
+  border-bottom: 4px solid #3E1C07;
+  box-shadow:
+    inset 0 3px 0 #C98241,
+    inset 0 -3px 0 #5C300E,
+    0 5px 0 rgba(35, 16, 5, 0.3);
+  padding: 11px 22px;
+}
+
+.brand h1 {
+  color: #FFF3D2;
+  font-size: 1.18rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 #3E1C07;
+}
+
+.brand-icon {
+  border-radius: 0;
+  border: 3px solid #3E1C07;
+  background: #2C1506;
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.35);
+}
+
+.brand-icon span { border-radius: 0; }
+
+.workspace {
+  gap: 18px;
+  padding: 18px 22px 46px;
+}
+
+/* Stardew Valley Carved Wood & Parchment Dialogue Cards */
+.card {
+  background: #FFF3D2;
+  border: 4px solid #4A240B;
+  border-radius: 0;
+  padding: 16px;
+  box-shadow:
+    inset 0 0 0 3px #C67D3B,
+    inset 0 0 0 6px #F6C57A,
+    6px 6px 0 rgba(36, 17, 6, 0.34);
+}
+
+.card-header {
+  border-bottom: 3px dashed #D8A25E;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.card-header h2, .solver-top h2 {
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #4A240B;
+  text-shadow: 1px 1px 0 #FFE6A7;
+}
+
+.ico-title {
+  color: #B85D19;
+}
+
+/* Chunky Pixel Buttons */
+.btn {
+  border-radius: 0;
+  border: 3px solid #4A240B;
+  font-family: inherit;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background: #FDE5AE;
+  color: #3A1D0A;
+  box-shadow:
+    inset -2px -2px 0 #D89F4E,
+    inset 2px 2px 0 #FFF8E1,
+    3px 3px 0 rgba(48, 22, 6, 0.42);
+  transition: transform 0.06s steps(2), box-shadow 0.06s steps(2);
+}
+
+.btn:hover:not(:disabled) {
+  background: #FFE082;
+  transform: translate(-1px, -1px);
+  box-shadow:
+    inset -2px -2px 0 #D4942A,
+    inset 2px 2px 0 #FFFDF0,
+    4px 4px 0 rgba(48, 22, 6, 0.48);
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: inset 2px 2px 0 #C48B3B, 1px 1px 0 rgba(48, 22, 6, 0.45);
+}
+
+.btn-primary,
+.btn-ctrl-main {
+  background: #FBD000;
+  color: #3A1D0A;
+  border-color: #4A240B;
+  box-shadow:
+    inset -3px -3px 0 #D49B00,
+    inset 3px 3px 0 #FFF59D,
+    3px 3px 0 #4A240B;
+}
+
+.btn-primary:hover:not(:disabled),
+.btn-ctrl-main:hover:not(:disabled) {
+  background: #FFE033;
+}
+
+.btn-secondary {
+  background: #F6D59C;
+  border-color: #4A240B;
+  color: #3A1D0A;
+}
+
+.btn-ghost {
+  background: #FDEBC8;
+  border-color: #4A240B;
+  color: #4A240B;
+}
+
+.topbar .btn {
+  background: #F8D89B;
+  border-color: #3E1C07;
+  color: #3E1C07;
+}
+
+.topbar .btn-secondary {
+  background: #67C23A;
+  color: #FFFFFF;
+  text-shadow: 1px 1px 0 #1F5B0D;
+  box-shadow:
+    inset -2px -2px 0 #3D8B1C,
+    inset 2px 2px 0 #A5E87D,
+    3px 3px 0 #261004;
+}
+
+.badge {
+  border-radius: 0;
+  border: 2px solid #4A240B;
+  font-weight: 800;
+}
+
+.badge-warn {
+  background: #FBD000;
+  color: #3A1D0A;
+}
+
+.badge-ok {
+  background: #52C41A;
+  color: #FFFFFF;
+}
+
+kbd {
+  border-radius: 0;
+  border: 2px solid #4A240B;
+  background: #FFF8E1;
+  color: #4A240B;
+}
+
+/* Video & Telemetry */
+.video-wrap {
+  border-radius: 0;
+  border: 4px solid #4A240B;
+  box-shadow: 3px 3px 0 rgba(48, 22, 6, 0.35);
+}
+
+.cv-pipeline-strip {
+  border-radius: 0;
+  background: #F7DFAF;
+  border: 3px solid #4A240B;
+  box-shadow: inset 2px 2px 0 #FFF3D2;
+}
+
+.warped-box {
+  border-radius: 0;
+  border: 3px solid #4A240B;
+}
+
+.btn-autoscan.active {
+  background: #52C41A;
+  color: #FFFFFF;
+  text-shadow: 1px 1px 0 #1F5B0D;
+  box-shadow: inset -2px -2px 0 #34840E, inset 2px 2px 0 #95E86A, 2px 2px 0 #4A240B;
+}
+
+.btn-detector {
+  background: #4DA6FF;
+  color: #FFFFFF;
+  text-shadow: 1px 1px 0 #1B4E8A;
+  box-shadow: inset -2px -2px 0 #2374C7, inset 2px 2px 0 #99CEFF, 2px 2px 0 #4A240B;
+}
+
+.stability-bar-wrap {
+  border-radius: 0;
+  height: 8px;
+  background: #6B3C17;
+  border: 2px solid #3A1A06;
+}
+
+.stability-bar-fill {
+  background: repeating-linear-gradient(90deg, #52C41A 0 8px, #73D13D 8px 16px);
+}
+
+.mini-grid-3x3,
+.net-face {
+  border-radius: 0;
+  border: 3px solid #4A240B;
+  background: #3A1D0A;
+}
+
+.mini-cell,
+.net-sticker {
+  border-radius: 0;
+}
+
+.count-chip {
+  border-radius: 0;
+  border: 2px solid #4A240B;
+  background: #FFF8E3;
+}
+
+.count-chip.exact {
+  background: #D9F7BE;
+  border-color: #237804;
+  color: #1B5E20;
+}
+
+/* 3D Stage: Outdoor Mario Pixel Sky & Meadow Arena */
+.cube-3d-container {
+  border-radius: 0;
+  border: 4px solid #4A240B;
+  background-color: #7CC4FF;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='120' shape-rendering='crispEdges'%3E%3Crect x='28' y='24' width='34' height='10' fill='%23ffffff'/%3E%3Crect x='18' y='34' width='56' height='12' fill='%23ffffff'/%3E%3Crect x='24' y='46' width='44' height='6' fill='%23d8eeff'/%3E%3Crect x='346' y='16' width='40' height='10' fill='%23ffffff'/%3E%3Crect x='334' y='26' width='66' height='12' fill='%23ffffff'/%3E%3Crect x='342' y='38' width='50' height='6' fill='%23d8eeff'/%3E%3C/svg%3E"),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='64' shape-rendering='crispEdges'%3E%3Crect x='0' y='22' width='480' height='42' fill='%2343b533'/%3E%3Crect x='0' y='22' width='480' height='5' fill='%2380eb57'/%3E%3Crect x='46' y='14' width='6' height='8' fill='%23ff5a5f'/%3E%3Crect x='190' y='15' width='6' height='7' fill='%23ffe600'/%3E%3Crect x='392' y='14' width='6' height='8' fill='%23ff85c0'/%3E%3Crect x='0' y='44' width='480' height='20' fill='%23c86c28'/%3E%3Crect x='0' y='44' width='480' height='4' fill='%23e8964a'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, #5C94FC 0%, #98D2FF 78%, #C4E7FF 100%);
+  background-repeat: repeat-x, repeat-x, no-repeat;
+  background-position: 0 12px, 0 bottom, 0 0;
+  box-shadow: inset 0 0 0 3px #D49A48;
+}
+
+.stage-floating-views {
+  border-radius: 0;
+  background: #FFF3D2;
+  border: 3px solid #4A240B;
+  box-shadow: 3px 3px 0 rgba(48, 22, 6, 0.4);
+}
+
+.btn-view {
+  border: none;
+  box-shadow: none;
+  background: transparent;
+}
+
+.btn-view:hover {
+  background: #FBD000;
+  transform: none;
+  box-shadow: none;
+}
+
+.brush-icon-wrap,
+.brush-btn {
+  border-radius: 0;
+  border: 2px solid #4A240B;
+}
+
+.brush-btn .dot {
+  border-radius: 0;
+}
+
+.brush-btn.active {
+  background: #FBD000;
+  box-shadow: 2px 2px 0 #4A240B;
+}
+
+/* Solver & 5-Key Arcade Controller */
+.stage-pill {
+  border-radius: 0;
+  border: 3px solid #4A240B;
+  background: #FFF8E3;
+  box-shadow: 2px 2px 0 rgba(48, 22, 6, 0.3);
+}
+
+.stage-pill.current {
+  background: #FBD000;
+  border-color: #4A240B;
+  color: #3A1D0A;
+  box-shadow: inset -2px -2px 0 #D49B00, inset 2px 2px 0 #FFF59D, 3px 3px 0 #4A240B;
+}
+
+.stage-pill.done {
+  background: #B7EB8F;
+  border-color: #237804;
+  color: #135200;
+}
+
+.player-bar {
+  border-radius: 0;
+  background: #F6D59C;
+  border: 3px solid #4A240B;
+  box-shadow: inset 2px 2px 0 #FFF3D2, inset -2px -2px 0 #CF9B52;
+}
+
+.step-badge {
+  border-radius: 0;
+  border: 3px solid #4A240B;
+  background: #E52521;
+  color: #FFFFFF;
+  text-shadow: 2px 2px 0 #7C0A02;
+  box-shadow: inset 2px 2px 0 #FF6B66, 2px 2px 0 #4A240B;
+}
+
+.step-dir-icon,
+.step-progress {
+  color: #8C3B0C;
+}
+
+.btn-ctrl {
+  border-radius: 0;
+  background: #FFF8E3;
+  border: 3px solid #4A240B;
+}
+
+.btn-ctrl-main {
+  background: #FBD000;
+  color: #3A1D0A;
+}
+
+.move-pills {
+  border-radius: 0;
+  background: #FCEAC6;
+  border: 3px solid #4A240B;
+}
+
+.stage-divider {
+  border-radius: 0;
+  background: #E52521;
+  color: #FFFFFF;
+  border: 2px solid #4A240B;
+}
+
+.move-pill {
+  border-radius: 0;
+  border: 2px solid #4A240B;
+  background: #FFFDF5;
+  color: #3A1D0A;
+}
+
+.move-pill.current {
+  background: #FBD000;
+  border-color: #4A240B;
+  color: #3A1D0A;
+  box-shadow: 2px 2px 0 #4A240B;
+}
+
+.turn-btn {
+  border-radius: 0;
+  border: 2px solid #4A240B;
+  background: #FFF8E3;
+  box-shadow: 2px 2px 0 rgba(48, 22, 6, 0.35);
+}
+
+.turn-btn:hover {
+  background: #FBD000;
+}
+
+.speed-control input[type="range"] {
+  accent-color: #E52521;
+}

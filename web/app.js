@@ -1023,10 +1023,79 @@ window.addEventListener('keydown', (e) => {
 });
 
 // Boot
+const _urlParams = new URLSearchParams(window.location.search);
+const _isPreviewMode = _urlParams.get('preview') === '1';
 initLivePreviewGrid();
 initBrushPalette();
 initManualTurnButtons();
 clearSolutionUI();
 syncCubeViews();
-pollStatus();
-setInterval(pollStatus, 150);
+if (_isPreviewMode) {
+  // Clean static showcase mode (zero MJPEG sockets -> instant crisp multi-theme rendering)
+  const previewCamSvg = "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 240'>
+      <defs>
+        <linearGradient id='g' x1='0' y1='0' x2='1' y2='1'>
+          <stop offset='0%' stop-color='#26333d'/>
+          <stop offset='100%' stop-color='#18222a'/>
+        </linearGradient>
+      </defs>
+      <rect width='320' height='240' fill='url(#g)'/>
+      <g transform='translate(100,60)'>
+        <rect x='0' y='0' width='120' height='120' rx='8' fill='#10171d' stroke='#4ade80' stroke-width='2.5'/>
+        <rect x='8' y='8' width='32' height='32' rx='4' fill='#f8fafc'/>
+        <rect x='44' y='8' width='32' height='32' rx='4' fill='#ef4444'/>
+        <rect x='80' y='8' width='32' height='32' rx='4' fill='#2563eb'/>
+        <rect x='8' y='44' width='32' height='32' rx='4' fill='#f97316'/>
+        <rect x='44' y='44' width='32' height='32' rx='4' fill='#16a34a'/>
+        <rect x='80' y='44' width='32' height='32' rx='4' fill='#facc15'/>
+        <rect x='8' y='80' width='32' height='32' rx='4' fill='#2563eb'/>
+        <rect x='44' y='80' width='32' height='32' rx='4' fill='#f8fafc'/>
+        <rect x='80' y='80' width='32' height='32' rx='4' fill='#ef4444'/>
+        <circle cx='0' cy='0' r='4' fill='#ef4444'/>
+        <circle cx='120' cy='0' r='4' fill='#4ade80'/>
+        <circle cx='120' cy='120' r='4' fill='#38bdf8'/>
+        <circle cx='0' cy='120' r='4' fill='#facc15'/>
+      </g>
+    </svg>`
+  );
+  const previewWarpSvg = "data:image/svg+xml," + encodeURIComponent(
+    `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'>
+      <rect width='96' height='96' fill='#10171d'/>
+      <rect x='4' y='4' width='26' height='26' rx='3' fill='#f8fafc'/>
+      <rect x='35' y='4' width='26' height='26' rx='3' fill='#ef4444'/>
+      <rect x='66' y='4' width='26' height='26' rx='3' fill='#2563eb'/>
+      <rect x='4' y='35' width='26' height='26' rx='3' fill='#f97316'/>
+      <rect x='35' y='35' width='26' height='26' rx='3' fill='#16a34a'/>
+      <rect x='66' y='35' width='26' height='26' rx='3' fill='#facc15'/>
+      <rect x='4' y='66' width='26' height='26' rx='3' fill='#2563eb'/>
+      <rect x='35' y='66' width='26' height='26' rx='3' fill='#f8fafc'/>
+      <rect x='66' y='66' width='26' height='26' rx='3' fill='#ef4444'/>
+    </svg>`
+  );
+  el.videoFeed.src = previewCamSvg;
+  el.warpedFeed.src = previewWarpSvg;
+  el.videoPlaceholder.classList.add('hidden');
+  el.camBadge.className = 'badge badge-ok';
+  el.camBadge.textContent = 'YOLO 92% · 6.1ms';
+  el.poseText.textContent = '28.4cm · -12°/18°/2°';
+  el.stabilityBarFill.style.width = '82%';
+  el.btnCapture.disabled = false;
+  const demoColors = ['white', 'red', 'blue', 'orange', 'green', 'yellow', 'blue', 'white', 'red'];
+  const cells = el.livePreviewGrid.children;
+  demoColors.forEach((cname, i) => {
+    const fc = COLOR_TO_FACE[cname] || '?';
+    if (cells[i]) cells[i].style.background = FACE_META[fc].css;
+  });
+  apiPost('/api/scramble', { length: 18 }).then((data) => {
+    if (data && data.ok) {
+      setFullCubeState(data.state, { markAllScanned: true });
+      handleSolve();
+    }
+  });
+} else {
+  el.videoFeed.src = '/api/video_feed';
+  el.warpedFeed.src = '/api/warped_feed';
+  pollStatus();
+  setInterval(pollStatus, 150);
+}

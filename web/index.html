@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cube 3D</title>
   <link rel="stylesheet" href="./style.css" />
+  <script>
+    (function () {
+      const t = new URLSearchParams(window.location.search).get('theme');
+      if (t && ['pixel', 'apple', 'y2k'].includes(t)) {
+        const link = document.createElement('link');
+        link.rel = 'stylesheet';
+        link.href = `./themes/${t}.css?v=${Date.now()}`;
+        document.head.appendChild(link);
+      }
+    })();
+  </script>
   <script type="importmap">
     {
       "imports": {
@@ -59,7 +70,7 @@
         </div>
 
         <div class="video-wrap">
-          <img id="video-feed" src="/api/video_feed" alt="摄像头实时画面" />
+          <img id="video-feed" alt="摄像头实时画面" />
           <div id="video-placeholder" class="video-placeholder hidden">
             <p id="video-placeholder-text">摄像头已暂停</p>
             <button id="btn-cam-resume" class="btn btn-primary btn-sm">开启摄像头</button>
@@ -84,7 +95,7 @@
         <!-- Compact CV Telemetry Strip -->
         <div class="cv-pipeline-strip">
           <div class="warped-box" title="透视矫正视图">
-            <img id="warped-feed" src="/api/warped_feed" alt="透视矫正" />
+            <img id="warped-feed" alt="透视矫正" />
           </div>
           <div class="cv-telemetry">
             <div class="autoscan-row">

@@ -1,0 +1,484 @@
+/* ==========================================================================
+   Theme 3: Y2K Warm-White Skeuomorphic Music Player
+   Inspiration: 2000s iPod / Sony MiniDisc / Braun Hi-Fi Warm-Ivory Hardware
+   ========================================================================== */
+
+:root {
+  --bg: #EFE9DD;
+  --sky: #D97236;
+  --mist: #E7DFCF;
+  --slate: #A59A88;
+
+  --panel: #F8F4EC;
+  --panel-soft: #F1EADF;
+  --border: #CFC5B4;
+  --border-strong: #B8AC99;
+
+  --text: #322C24;
+  --text-secondary: #62584B;
+  --muted: #847868;
+
+  --primary: #F6F1E7;
+  --primary-hover: #FFFDF8;
+  --accent: #D96B27;
+
+  --lcd-bg-top: #CFD8BE;
+  --lcd-bg-bot: #DCE4CB;
+  --lcd-ink: #273221;
+  --lcd-muted: #4E5E45;
+
+  --ok-bg: #DCE6CB;
+  --ok-border: #8FA376;
+  --ok-text: #27391E;
+  --warn-bg: #EFE3C8;
+  --warn-border: #C4A975;
+  --warn-text: #6B4D18;
+  --danger-bg: #F3DCD6;
+  --danger-border: #C88A7E;
+  --danger-text: #7F2B1D;
+
+  --radius: 18px;
+}
+
+body {
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  color: var(--text);
+  /* Warm ivory brushed desk surface with subtle physical micro-grain */
+  background-color: #EAE3D5;
+  background-image:
+    radial-gradient(circle at 25% 15%, rgba(255, 252, 245, 0.85) 0%, rgba(234, 227, 213, 0) 58%),
+    repeating-linear-gradient(0deg, rgba(120, 102, 78, 0.018) 0 1px, transparent 1px 3px),
+    linear-gradient(160deg, #F4EFE5 0%, #E7DFD0 100%);
+}
+
+/* Molded Hi-Fi Faceplate Topbar */
+.topbar {
+  background: linear-gradient(180deg, #FCF9F2 0%, #EFE8DB 100%);
+  backdrop-filter: none;
+  border-bottom: 1px solid #C8BEB0;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 3px 10px rgba(84, 68, 46, 0.10);
+  padding: 11px 24px;
+}
+
+.brand-icon {
+  background: linear-gradient(145deg, #4A4238, #2B251F);
+  border: 1px solid #8A7F70;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.25),
+    0 2px 4px rgba(58, 46, 30, 0.25);
+}
+
+.brand h1 {
+  font-family: "Go Mono", "DejaVu Sans Mono", monospace;
+  font-size: 1.06rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #3A332A;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+/* Molded Warm-Cream Polycarbonate Hardware Modules */
+.card {
+  background: linear-gradient(155deg, #FCF9F2 0%, #F3EDE2 58%, #EAE2D4 100%);
+  border: 1px solid #C9BFAE;
+  border-radius: 18px;
+  padding: 16px 17px;
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.92),
+    inset 0 -2px 4px rgba(154, 138, 116, 0.22),
+    0 10px 26px rgba(82, 66, 44, 0.13),
+    0 2px 4px rgba(82, 66, 44, 0.08);
+  position: relative;
+}
+
+/* Subtle Hi-Fi Speaker Grille Micro-Dots on Card Headers */
+.card-header {
+  border-bottom: 1px solid rgba(154, 138, 116, 0.28);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
+  padding-bottom: 9px;
+  margin-bottom: 12px;
+}
+
+.card-header h2, .solver-top h2 {
+  font-size: 0.90rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #463E34;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.ico-title {
+  color: #B8652B;
+}
+
+/* Tactile Skeuomorphic Extruded Plastic/Champagne Buttons */
+.btn {
+  border-radius: 10px;
+  border: 1px solid #C2B6A4;
+  background: linear-gradient(180deg, #FFFDF8 0%, #EFE8DC 55%, #E3D9C8 100%);
+  color: #3A3229;
+  font-weight: 600;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 1px rgba(138, 122, 98, 0.22),
+    0 3px 6px rgba(84, 68, 46, 0.14),
+    0 1px 2px rgba(84, 68, 46, 0.10);
+  transition: all 0.08s ease;
+}
+
+.btn:hover:not(:disabled) {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F6F0E6 55%, #EAE1D2 100%);
+  border-color: #B0A28D;
+}
+
+.btn:active:not(:disabled) {
+  background: linear-gradient(180deg, #DFD5C4 0%, #EFE8DC 100%);
+  box-shadow:
+    inset 0 2px 4px rgba(82, 66, 44, 0.26),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+  transform: translateY(1px);
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #FFFDF9 0%, #F4ECE0 52%, #E5DAC7 100%);
+  border-color: #B9A992;
+  color: #2D251C;
+}
+
+.btn-secondary {
+  background: linear-gradient(180deg, #FAF6EE 0%, #E9E0D1 100%);
+  border-color: #C4B8A6;
+  color: #423A30;
+}
+
+.btn-ghost {
+  background: linear-gradient(180deg, #FBF8F1 0%, #ECE4D7 100%);
+  border-color: #CCC1B0;
+  color: #544B40;
+}
+
+kbd {
+  background: #E8DFCF;
+  border: 1px solid #C2B6A4;
+  color: #5C5245;
+  box-shadow: inset 0 1px 2px rgba(84, 68, 46, 0.15);
+}
+
+/* Warm Pilot LED Badges */
+.badge {
+  font-family: "Go Mono", "DejaVu Sans Mono", monospace;
+  font-size: 0.70rem;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 2px rgba(60, 50, 35, 0.18), 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.badge-warn {
+  background: linear-gradient(180deg, #E8DFCB 0%, #F3ECDC 100%);
+  color: #6B5020;
+  border: 1px solid #C2B08A;
+}
+
+.badge-ok {
+  background: linear-gradient(180deg, #D0DFBC 0%, #DFEBD0 100%);
+  color: #25401C;
+  border: 1px solid #8DA374;
+}
+
+/* Recessed Beveled Video Window */
+.video-wrap {
+  border-radius: 12px;
+  border: 2px solid #BFB3A0;
+  box-shadow:
+    inset 0 2px 6px rgba(56, 46, 32, 0.35),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+  background: #D6CEBF;
+}
+
+/* Recessed Backlit Sage-Green Y2K LCD Telemetry Strip */
+.cv-pipeline-strip {
+  border-radius: 11px;
+  background:
+    repeating-linear-gradient(0deg, rgba(39, 50, 33, 0.045) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--lcd-bg-top) 0%, var(--lcd-bg-bot) 100%);
+  border: 2px solid #ABA18E;
+  box-shadow:
+    inset 0 2px 7px rgba(48, 56, 40, 0.35),
+    inset 0 0 12px rgba(176, 194, 146, 0.45),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+  padding: 9px 10px;
+}
+
+.warped-box {
+  border-radius: 7px;
+  border: 1px solid #7C876E;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.btn-autoscan {
+  font-family: "Go Mono", "DejaVu Sans Mono", monospace;
+}
+
+.btn-autoscan.active {
+  background: linear-gradient(180deg, #E6D8C0 0%, #F5EFE2 100%);
+  border-color: #A7987E;
+  color: #2D251C;
+  box-shadow:
+    inset 0 2px 4px rgba(84, 68, 46, 0.24),
+    0 1px 0 rgba(255, 255, 255, 0.7);
+}
+
+.btn-autoscan.active .ico {
+  color: #D96B27;
+}
+
+.pose-val {
+  color: var(--lcd-ink);
+  font-family: "Go Mono", "DejaVu Sans Mono", monospace;
+  font-weight: 700;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+
+.muted-ico {
+  color: var(--lcd-muted);
+}
+
+.stability-bar-wrap {
+  height: 7px;
+  border-radius: 3px;
+  background: rgba(39, 50, 33, 0.16);
+  border: 1px solid rgba(39, 50, 33, 0.22);
+}
+
+.stability-bar-fill {
+  background: repeating-linear-gradient(90deg, #324229 0 6px, transparent 6px 8px);
+}
+
+.mini-grid-3x3,
+.net-face {
+  background: linear-gradient(145deg, #423B32, #2A241E);
+  border: 1px solid #A89C89;
+  border-radius: 8px;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.count-chip {
+  background: linear-gradient(180deg, #FAF6EE 0%, #EAE1D2 100%);
+  border: 1px solid #C6BA9F;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(82, 66, 44, 0.10);
+  color: #4A4136;
+}
+
+.count-chip.exact {
+  background: linear-gradient(180deg, #EDF3E2 0%, #DCE6CC 100%);
+  border-color: #9EB288;
+  color: #2B4020;
+}
+
+/* 3D Cube Acrylic CD-Window Stage */
+.cube-3d-container {
+  border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 35%, #FFFDF8 0%, #F1EAE0 62%, #DDD3C2 100%);
+  border: 2px solid #BFB3A0;
+  box-shadow:
+    inset 0 3px 14px rgba(84, 68, 46, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.8),
+    0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.stage-floating-views {
+  background: linear-gradient(180deg, #FCF9F2 0%, #EAE1D2 100%);
+  border: 1px solid #C2B6A4;
+  border-radius: 999px;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 3px 8px rgba(84, 68, 46, 0.15);
+}
+
+.btn-view {
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: #5A5043;
+}
+
+.btn-view:hover {
+  background: linear-gradient(180deg, #DFD5C4 0%, #EFE8DC 100%);
+  box-shadow: inset 0 1px 3px rgba(84, 68, 46, 0.22);
+  color: #2B241C;
+}
+
+.brush-icon-wrap {
+  background: linear-gradient(180deg, #EFE7D9 0%, #E1D6C4 100%);
+  border: 1px solid #BFB3A0;
+  color: #5A4E40;
+  box-shadow: inset 0 1px 2px rgba(84, 68, 46, 0.18);
+}
+
+.brush-btn {
+  background: linear-gradient(180deg, #FFFDF8 0%, #E7DEC9 100%);
+  border: 1px solid #BEB29F;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 4px rgba(84, 68, 46, 0.14);
+}
+
+.brush-btn.active {
+  background: linear-gradient(180deg, #DFD5C4 0%, #F2EBDF 100%);
+  border-color: #D96B27;
+  box-shadow: inset 0 2px 4px rgba(84, 68, 46, 0.25), 0 0 0 2px rgba(217, 107, 39, 0.25);
+}
+
+/* Y2K Tactile Music Player Deck & LCD Transport */
+.stage-pill {
+  background: linear-gradient(180deg, #FCF9F2 0%, #ECE4D6 100%);
+  border: 1px solid #C5B9A7;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 2px 4px rgba(84, 68, 46, 0.10);
+  color: #5A5043;
+}
+
+.stage-pill.current {
+  background: linear-gradient(180deg, #D0DBBF 0%, #DEE7CF 100%);
+  border-color: #8EA178;
+  color: var(--lcd-ink);
+  box-shadow: inset 0 2px 4px rgba(48, 56, 40, 0.24), 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.stage-pill.current .stage-count {
+  color: var(--lcd-muted);
+}
+
+/* Recessed Hardware Control Well */
+.player-bar {
+  background: linear-gradient(180deg, #E2D9C9 0%, #EDE6D9 100%);
+  border: 1px solid #B8AC98;
+  border-radius: 15px;
+  padding: 13px 15px;
+  box-shadow:
+    inset 0 2px 6px rgba(82, 66, 44, 0.22),
+    0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* Step Readout as Miniature Glowing Backlit LCD Screen */
+.step-compact {
+  background:
+    repeating-linear-gradient(0deg, rgba(39, 50, 33, 0.045) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, var(--lcd-bg-top) 0%, var(--lcd-bg-bot) 100%);
+  border: 2px solid #9E9481;
+  border-radius: 10px;
+  padding: 6px 11px 6px 7px;
+  box-shadow:
+    inset 0 2px 6px rgba(46, 54, 38, 0.36),
+    0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.step-badge {
+  background: rgba(39, 50, 33, 0.10);
+  border: 1px solid rgba(39, 50, 33, 0.22);
+  border-radius: 6px;
+  color: var(--lcd-ink);
+  font-family: "Go Mono", "DejaVu Sans Mono", monospace;
+  height: 38px;
+  min-width: 40px;
+}
+
+.step-face-short,
+.step-dir-icon {
+  color: var(--lcd-ink);
+}
+
+.step-progress {
+  color: var(--lcd-muted);
+  font-family: "Go Mono", "DejaVu Sans Mono", monospace;
+}
+
+/* Sculpted Mechanical iPod / CD-Deck Transport Keys */
+.btn-ctrl {
+  border-radius: 13px;
+  background: linear-gradient(180deg, #FFFDF9 0%, #F1EAE0 50%, #E1D7C6 100%);
+  border: 1px solid #BDB09C;
+  color: #3A3229;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -2px 2px rgba(138, 122, 98, 0.20),
+    0 4px 8px rgba(82, 66, 44, 0.18),
+    0 1px 2px rgba(82, 66, 44, 0.12);
+}
+
+.btn-ctrl-main {
+  border-radius: 999px;
+  background: linear-gradient(180deg, #FFFDF9 0%, #F5EDE0 48%, #E4D7C3 100%);
+  border: 1px solid #B6A48B;
+  color: #2A2219;
+  position: relative;
+  box-shadow:
+    inset 0 2px 2px rgba(255, 255, 255, 0.98),
+    inset 0 -3px 5px rgba(154, 134, 108, 0.26),
+    0 5px 12px rgba(82, 66, 44, 0.22);
+}
+
+/* Warm Braun/Y2K Amber Power LED Dot on Main Play/Solve Button */
+.btn-ctrl-main::after {
+  content: "";
+  position: absolute;
+  top: 7px;
+  right: 12px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #E06D2B;
+  box-shadow: 0 0 6px rgba(224, 109, 43, 0.85);
+}
+
+.btn-ctrl-main .ico-ctrl {
+  color: #C95B1E;
+}
+
+/* Recessed LCD Playlist Box for Move Pills */
+.move-pills {
+  background:
+    repeating-linear-gradient(0deg, rgba(39, 50, 33, 0.04) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, #D3DCC4 0%, #E0E7D2 100%);
+  border: 2px solid #A99F8C;
+  border-radius: 11px;
+  box-shadow:
+    inset 0 2px 7px rgba(48, 56, 40, 0.32),
+    0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+.stage-divider {
+  background: #3B4932;
+  color: #E3ECD4;
+  border-color: #2A3523;
+}
+
+.move-pill {
+  background: rgba(255, 253, 245, 0.55);
+  border-color: rgba(39, 50, 33, 0.22);
+  color: var(--lcd-ink);
+  font-family: "Go Mono", "DejaVu Sans Mono", monospace;
+}
+
+.move-pill.current {
+  background: #2C3825;
+  border-color: #1F281A;
+  color: #E5EED6;
+  box-shadow: 0 2px 5px rgba(39, 50, 33, 0.35);
+}
+
+.turn-btn {
+  background: linear-gradient(180deg, #FFFDF8 0%, #EBE3D5 100%);
+  border: 1px solid #C4B8A6;
+  color: #3A3229;
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 2px 4px rgba(82, 66, 44, 0.14);
+}
+
+.turn-btn:hover {
+  background: linear-gradient(180deg, #FFFFFF 0%, #F4ECE0 100%);
+  border-color: #D96B27;
+  color: #C4561A;
+}
+
+.speed-control input[type="range"] {
+  accent-color: #D96B27;
+}
