@@ -16,6 +16,7 @@ from cube_model import (
     validate_and_solve,
 )
 from cv_engine import CameraScanner
+from joint_cube_solver import solve_cube_joint_map
 from lbl_solver import solve_lbl
 from orientation_solver import solve_face_orientations
 
@@ -192,42 +193,23 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             return
 
         if path == '/api/global_color_optimize':
-            # Physics-guided dual-pass selection: evaluate both raw CIE Lab and
-            # neutral-white-balanced CIE Lab with 6x9 Hungarian + 4^6 orientation CSP,
-            # automatically picking the pass that yields a physically solvable cube!
-            res_raw = scanner.run_global_color_optimization(use_white_balance=False)
-            res_wb = scanner.run_global_color_optimization(use_white_balance=True)
-
-            if not res_raw.get('ok'):
-                self._send_json(res_raw)
+            # Joint Self-Calibrating Color-Swap + 4^6 Orientation MAP Solver!
+            # Automatically resolves arbitrary 0/90/180/270 face rotations AND rescues
+            # up to 4 misclassified stickers (orange<->red, white<->yellow) via Rubik's Group ECC.
+            raw_copy = scanner.get_raw_bgr_snapshot()
+            chosen = solve_cube_joint_map(raw_copy, time_budget_s=0.55)
+            if not chosen.get('ok'):
+                self._send_json(chosen)
                 return
 
-            align_raw = solve_face_orientations(res_raw['state'])
-            align_wb = solve_face_orientations(res_wb['state']) if res_wb.get('ok') else {'ok': False}
-
-            if align_wb.get('ok') and not align_raw.get('ok'):
-                chosen, chosen_align = res_wb, align_wb
-                chosen['used_white_balance'] = True
-            elif align_raw.get('ok') and not align_wb.get('ok'):
-                chosen, chosen_align = res_raw, align_raw
-                chosen['used_white_balance'] = False
-            elif align_wb.get('ok') and align_raw.get('ok'):
-                # Both physically valid: prefer lower CIEDE2000 cost
-                if res_wb['global_total_de'] < res_raw['global_total_de']:
-                    chosen, chosen_align = res_wb, align_wb
-                    chosen['used_white_balance'] = True
-                else:
-                    chosen, chosen_align = res_raw, align_raw
-                    chosen['used_white_balance'] = False
-            else:
-                chosen, chosen_align = res_raw, align_raw
-                chosen['used_white_balance'] = False
-
-            chosen['orientation_alignment'] = chosen_align
+            chosen_align = chosen.get('orientation_alignment', {})
             if chosen_align.get('ok'):
-                chosen['state'] = chosen_align['state']
+                scanner.set_suspect_face(None)
                 if chosen_align.get('changed_faces'):
                     scanner.rotate_captured_textures(chosen_align.get('rotations', {}))
+            else:
+                scanner.set_suspect_face(chosen.get('suspect_face'))
+
             chosen['texture_version'] = scanner.texture_version
             self._send_json(chosen)
             return

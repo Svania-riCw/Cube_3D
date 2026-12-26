@@ -666,25 +666,42 @@ async function handleGlobalColorOptimize({ autoSolve = false } = {}) {
 
   const align = res.orientation_alignment;
   const parts = [];
-  if (res.correction_count > 0) {
-    const sample = res.corrections.slice(0, 3).map((c) => c.desc).join('；');
-    parts.push(
-      `✨ 白平衡 + 6×9 匈牙利全局配色已修正 ${res.correction_count} 处色差歧义（${sample}${res.correction_count > 3 ? '…' : ''}）`
-    );
+  if (align && align.ok) {
+    if (res.ecc_rescued) {
+      parts.push(
+        `🛡️ 魔方群论纠错已自动修正色差歧义（${res.ecc_kind}，遍历 ${res.ecc_tested} 候选，耗时 ${res.elapsed_ms}ms）`
+      );
+    } else if (res.correction_count > 0) {
+      const sample = res.corrections.slice(0, 3).map((c) => c.desc).join('；');
+      parts.push(
+        `✨ 6×9 匈牙利全局配色已修正 ${res.correction_count} 处色差（${sample}${res.correction_count > 3 ? '…' : ''}）`
+      );
+    } else {
+      parts.push(`✅ 6×9 全局配色验证通过（${res.elapsed_ms || 0}ms）`);
+    }
+    if (align.changed_faces && align.changed_faces.length > 0) {
+      const rotDesc = align.changed_faces
+        .map((f) => `${f}:${align.rotations[f] * 90}°`)
+        .join(', ');
+      parts.push(
+        `🧭 4⁶ 朝向推理自动对齐了 ${align.changed_faces.length} 个面（${rotDesc}）`
+      );
+    }
+    el.globalColorBanner.textContent = parts.join(' ｜ ');
+    el.globalColorBanner.classList.remove('hidden');
+    showToast(`🎉 已自动推理出完整 54 格物理可解状态！`);
   } else {
-    parts.push(`✅ 白平衡 + 6×9 全局配色验证通过（总 ΔE: ${res.global_total_de}）`);
+    const suspect = res.suspect_face;
+    const tip = (align && align.error)
+      || (suspect ? `请把【${FACE_META[suspect].faceLabel}】再正对镜头停半秒，系统会自动覆盖并重新推理！` : '存在较多反光/遮挡误差，请重新晃一下可疑面');
+    el.globalColorBanner.textContent = `🔍 ${tip}`;
+    el.globalColorBanner.classList.remove('hidden');
+    showToast(tip);
+    if (autoSolve) {
+      showSolverAlert(`🔍 ${tip}`, 'error');
+      return false;
+    }
   }
-  if (align && align.ok && align.changed_faces && align.changed_faces.length > 0) {
-    const rotDesc = align.changed_faces
-      .map((f) => `${f}:${align.rotations[f] * 90}°`)
-      .join(', ');
-    parts.push(
-      `🧭 4⁶ 约束求解自动旋转对齐了 ${align.changed_faces.length} 个面（${rotDesc}，搜索 ${align.checked_nodes} 节点，唯一解=${align.num_valid_candidates}）`
-    );
-  }
-  el.globalColorBanner.textContent = parts.join(' ｜ ');
-  el.globalColorBanner.classList.remove('hidden');
-  showToast(`全局 6×9 配色与朝向对齐完成！`);
 
   if (autoSolve) {
     await handleSolve({ autoTriggered: true });

@@ -63,7 +63,28 @@ def _apply_white_balance(bgr_list_54, white_bgr):
     return adapted, gains.tolist()
 
 
-def solve_global_colors(raw_bgr_by_face, use_white_balance=True, refine_iters=3):
+def _chroma_weighted_de(lab1, lab2):
+    """
+    Illumination-robust perceptual color distance:
+    Under uneven indoor lighting, face tilt changes L* (brightness) strongly while
+    preserving chromaticity (a*, b*). Down-weighting L* difference when both stickers
+    are chromatic (high C*) cleanly separates Red vs Orange even across shaded faces,
+    while preserving full L* contrast for White (low C*).
+    """
+    l1, a1, b1 = lab1
+    l2, a2, b2 = lab2
+    c1 = (a1 * a1 + b1 * b1) ** 0.5
+    c2 = (a2 * a2 + b2 * b2) ** 0.5
+    if c1 > 22.0 and c2 > 22.0:
+        # Both chromatic (R, L, F, B, D): suppress lighting-induced L* drift
+        dl = (l1 - l2) * 0.40
+        da = a1 - a2
+        db = b1 - b2
+        return float((dl * dl + da * da + db * db) ** 0.5)
+    return float(ciede2000(lab1, lab2))
+
+
+def solve_global_colors(raw_bgr_by_face, use_white_balance=True, refine_iters=3, chroma_robust=False):
     """
     Globally assign 54 raw BGR sticker readings to URFDLB using 6x9 constrained
     Hungarian optimization in CIE Lab (CIEDE2000) space.
@@ -96,8 +117,15 @@ def solve_global_colors(raw_bgr_by_face, use_white_balance=True, refine_iters=3)
     labs = [bgr2lab(bgr) for bgr in norm_54]
 
     # Center indices for U, R, F, D, L, B
+    # Note: U center often has a colored brand logo (e.g. blue GAN logo), so anchor U
+    # using our logo-free neutral white estimate instead of raw slot 4!
     center_slots = {f: i * 9 + 4 for i, f in enumerate(FACE_ORDER)}
     center_labs = {f: labs[center_slots[f]] for f in FACE_ORDER}
+    wb_white_bgr = (
+        tuple(float(np.clip(white_anchor[i] * gains[i], 0.0, 255.0)) for i in range(3))
+        if use_white_balance else white_anchor
+    )
+    center_labs['U'] = bgr2lab(wb_white_bgr)
 
     non_center_slots = [idx for idx in range(54) if idx % 9 != 4]
 
@@ -106,12 +134,14 @@ def solve_global_colors(raw_bgr_by_face, use_white_balance=True, refine_iters=3)
     for f, cslot in center_slots.items():
         greedy_arr[cslot] = f
 
+    dist_fn = _chroma_weighted_de if chroma_robust else ciede2000
+
     greedy_total_de = 0.0
     for slot in non_center_slots:
         best_f = None
         best_d = 1e9
         for f in FACE_ORDER:
-            d = ciede2000(labs[slot], center_labs[f])
+            d = dist_fn(labs[slot], center_labs[f])
             if d < best_d:
                 best_d = d
                 best_f = f
@@ -133,7 +163,7 @@ def solve_global_colors(raw_bgr_by_face, use_white_balance=True, refine_iters=3)
         for r, slot in enumerate(non_center_slots):
             lab_s = labs[slot]
             for c_idx, f in enumerate(FACE_ORDER):
-                d = ciede2000(lab_s, centroids[f])
+                d = dist_fn(lab_s, centroids[f])
                 # Fill all 8 capacity columns for color f
                 cost_matrix[r, c_idx * 8:(c_idx + 1) * 8] = d
 
@@ -186,6 +216,13 @@ def solve_global_colors(raw_bgr_by_face, use_white_balance=True, refine_iters=3)
     greedy_counts = {f: greedy_state.count(f) for f in FACE_ORDER}
     global_counts = {f: global_state.count(f) for f in FACE_ORDER}
 
+    # Compute final 48x6 cost matrix against refined centroids (for Joint MAP K-best swap search)
+    cost_48x6 = np.zeros((48, 6), dtype=np.float64)
+    for r, slot in enumerate(non_center_slots):
+        lab_s = labs[slot]
+        for c_idx, f in enumerate(FACE_ORDER):
+            cost_48x6[r, c_idx] = dist_fn(lab_s, centroids[f])
+
     return {
         'ok': True,
         'state': global_state,
@@ -197,4 +234,6 @@ def solve_global_colors(raw_bgr_by_face, use_white_balance=True, refine_iters=3)
         'greedy_total_de': round(greedy_total_de, 2),
         'global_total_de': round(global_total_de, 2),
         'wb_gains_bgr': [round(g, 3) for g in gains],
+        'cost_48x6': cost_48x6,
+        'non_center_slots': non_center_slots,
     }

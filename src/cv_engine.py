@@ -173,9 +173,12 @@ class CameraScanner:
         self._prev_stable_quad = None
         self._stable_center_color = None
         self._stable_frames = 0
+        self._steady_bgr_samples = []  # rolling raw BGRs over steady frames for temporal median
         self._miss_frames = 0
-        self._stable_target_frames = 8  # ~0.28s handheld steady lock
+        self._stable_target_frames = 6  # ~0.20s handheld steady lock with temporal median
         self._capture_flash_until = 0.0
+        self._last_single_auto_ts = {}  # face_char -> timestamp cooldown
+        self._suspect_face = None       # set by Joint MAP solver if 1 face needs a cleaner re-flash
 
         # Tracking-by-Detection: keep 4 corners alive via Optical Flow during brief hand occlusion
         self._tracked_quad = None
@@ -215,7 +218,10 @@ class CameraScanner:
                 self._yolo_triface = YOLO(DEFAULT_TRIFACE_WEIGHTS)
                 self._yolo_triface.predict(dummy, imgsz=640, conf=0.45, device=self._yolo_device, verbose=False)
                 self.triface_available = True
-                self.detector_mode = 'triface'
+                # Keep single-face YOLO as rock-solid default for hands-free free-spin scanning;
+                # users can switch to 3-face mode anytime via the mode button!
+                if not self.yolo_available:
+                    self.detector_mode = 'triface'
             except Exception:
                 self._yolo_triface = None
                 self.triface_available = False
@@ -644,10 +650,38 @@ class CameraScanner:
         self.preview_colors = updated_names
         self.preview_raw_bgrs = raw_bgrs
 
+    def _quad_quality(self, quad):
+        """Measure geometric cleanliness of detected 4-corner quad (reject oblique mid-turn frames)."""
+        area = float(cv2.contourArea(quad.astype(np.int32)))
+        if area < 5200.0:
+            return 0.0, False
+        edges = [
+            float(np.linalg.norm(quad[(i + 1) % 4] - quad[i]))
+            for i in range(4)
+        ]
+        min_e, max_e = min(edges), max(edges)
+        if max_e < 1e-3:
+            return 0.0, False
+        squareness = min_e / max_e
+        if squareness < 0.62:
+            return 0.0, False
+        conf_term = self.yolo_conf if self.detector_mode == 'yolo' else 0.85
+        size_term = min(1.0, area / 24000.0)
+        q = 0.50 * squareness + 0.35 * conf_term + 0.15 * size_term
+        return round(float(q), 3), True
+
     def _process_auto_scan(self, quad):
-        """Handheld-friendly stability meter + automatic face capture + 3D topology alignment."""
+        """
+        Free-Spin Quality-Gated Auto-Collector:
+        Let the user casually spin the cube in ANY order and ANY 90-deg hand rotation!
+          - Rejects oblique mid-turn frames (squareness < 0.62 or small area).
+          - Accumulates 6 steady frames (~0.20s) and computes per-sticker temporal MEDIAN BGR
+            to eliminate motion blur, flicker, and momentary glare.
+          - Automatically upgrades any suspect face flagged by the Joint MAP solver.
+        """
         if not self.auto_scan_mode or self.calibrate_mode or self.ar_guide.active or self.live_tracker.active:
             self._stable_frames = 0
+            self._steady_bgr_samples.clear()
             self._miss_frames = 0
             return
 
@@ -656,22 +690,47 @@ class CameraScanner:
         face_char = COLOR_TO_FACE.get(center_color)
         if not face_char:
             self._stable_frames = 0
+            self._steady_bgr_samples.clear()
             return
 
-        # If still viewing the face we JUST auto-captured, keep flow accumulator clean at 0
-        if face_char == self._last_captured_face:
+        # Gate 1: Reject oblique/mid-turn quads or low-confidence detections
+        if self.detector_mode == 'yolo' and self.yolo_conf < 0.45:
             self._stable_frames = 0
-            self._acc_flow_dx = 0.0
-            self._acc_flow_dy = 0.0
-            self.last_flow_dir = None
-            self._prev_stable_quad = quad
+            self._steady_bgr_samples.clear()
+            return
+        quad_q, geom_ok = self._quad_quality(quad)
+        if not geom_ok:
+            self._stable_frames = 0
+            self._steady_bgr_samples.clear()
             return
 
-        # Measure handheld corner stability between consecutive frames (tolerant of natural tremor)
+        # Gate 2: Decide whether this face needs capture (new, suspect re-flash, or cleaner upgrade)
+        now = time.time()
+        already_have = face_char in self._captured_raw_bgr
+        is_suspect = (self._suspect_face == face_char)
+        prev_q = self._face_capture_quality.get(face_char, 0.0)
+        cooldown_ok = (now - self._last_single_auto_ts.get(face_char, 0.0)) > 1.4
+
+        if already_have and not is_suspect:
+            if not cooldown_ok or quad_q < prev_q + 0.14:
+                self._stable_frames = 0
+                self._steady_bgr_samples.clear()
+                if face_char == self._last_captured_face:
+                    self._acc_flow_dx = 0.0
+                    self._acc_flow_dy = 0.0
+                    self.last_flow_dir = None
+                self._prev_stable_quad = quad
+                return
+        elif already_have and is_suspect and not cooldown_ok:
+            self._stable_frames = 0
+            self._steady_bgr_samples.clear()
+            return
+
+        # Gate 3: Measure handheld corner stability & collect temporal BGR samples
         is_steady = False
         if self._prev_stable_quad is not None and self._stable_center_color == center_color:
             mean_shift = float(np.mean(np.linalg.norm(quad - self._prev_stable_quad, axis=1)))
-            if mean_shift < 15.0:
+            if mean_shift < 12.0:
                 is_steady = True
 
         self._prev_stable_quad = quad
@@ -679,18 +738,25 @@ class CameraScanner:
 
         if is_steady:
             self._stable_frames += 1
+            self._steady_bgr_samples.append(list(self.preview_raw_bgrs))
         else:
-            # Gentle decay instead of hard reset on slight hand movement
-            self._stable_frames = max(1, self._stable_frames - 1)
+            self._stable_frames = 1
+            self._steady_bgr_samples = [list(self.preview_raw_bgrs)]
 
         if self._stable_frames < self._stable_target_frames:
             return
 
-        # Stability threshold reached -> AUTO-CAPTURE!
+        # Stability threshold reached -> compute per-sticker temporal MEDIAN BGR!
+        arr_samples = np.array(self._steady_bgr_samples[-self._stable_target_frames:], dtype=np.float64)
+        med_bgrs = np.median(arr_samples, axis=0)
+        raw_bgrs = [(float(b), float(g), float(r)) for b, g, r in med_bgrs]
+        stickers = [color_detector.get_closest_color(bgr)['color_name'] for bgr in raw_bgrs]
+        stickers[4] = center_color
+
         self._stable_frames = 0
-        self._capture_flash_until = time.time() + 0.45
-        raw_bgrs = list(self.preview_raw_bgrs)
-        stickers = list(self.preview_colors)
+        self._steady_bgr_samples.clear()
+        self._last_single_auto_ts[face_char] = now
+        self._capture_flash_until = now + 0.45
         rot_cw90 = 0
         note = ''
         retro_face = None
@@ -698,19 +764,19 @@ class CameraScanner:
         flow_used = classify_flow_direction(self._acc_flow_dx, self._acc_flow_dy, min_mag=12.0) or self.last_flow_dir
 
         if self._last_captured_face is None:
-            # First face scanned: temporarily store as rot=0 until 2nd adjacent face anchors 3D orientation
             self._captured_unrotated[face_char] = (raw_bgrs, stickers)
             self._captured_raw_bgr[face_char] = raw_bgrs
             self._captured_colors[face_char] = stickers
+            self._face_capture_quality[face_char] = quad_q
             fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
             self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
             self._texture_pool.clear(f'single_{face_char}')
             self._last_captured_face = face_char
             self._first_face_anchored = False
-            note = f'已自动录入第 1 面 ({face_char})，请自由旋转 90° 展示任意相邻面'
+            note = f'已自动录入第 1/6 面 ({face_char})，随便转动展示其余面即可'
         else:
             prev_face = self._last_captured_face
-            if are_adjacent(prev_face, face_char) and flow_used is not None:
+            if are_adjacent(prev_face, face_char) and flow_used is not None and not is_suspect:
                 topo = infer_transition_orientations(prev_face, face_char, flow_used)
                 if topo['ok']:
                     rot_cw90 = topo['new_rot_cw90']
@@ -718,11 +784,11 @@ class CameraScanner:
                     oriented_stickers = rotate_grid_3x3(stickers, rot_cw90)
                     self._captured_raw_bgr[face_char] = oriented_bgrs
                     self._captured_colors[face_char] = oriented_stickers
+                    self._face_capture_quality[face_char] = quad_q
                     fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
                     self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=rot_cw90)
                     self._texture_pool.clear(f'single_{face_char}')
 
-                    # Retroactively orient the very first face if it wasn't anchored yet!
                     if not self._first_face_anchored and prev_face in self._captured_unrotated:
                         prev_raw, prev_stk = self._captured_unrotated[prev_face]
                         prev_rot = topo['prev_rot_cw90']
@@ -739,19 +805,24 @@ class CameraScanner:
                         self._first_face_anchored = True
 
                     self._last_captured_face = face_char
-                    note = f'光流 {flow_used} → 自动推导朝向（旋转 {rot_cw90 * 90}°）并录入 {face_char} 面'
+                    n_done = len(self._captured_raw_bgr)
+                    note = f'已自动录入 {face_char} 面（{n_done}/6），扫齐后自动全局推理朝向与纠错'
                     stickers = oriented_stickers
             else:
-                # Non-adjacent jump or missing flow: store with rot=0 and inform user
                 self._captured_raw_bgr[face_char] = raw_bgrs
                 self._captured_colors[face_char] = stickers
+                self._face_capture_quality[face_char] = quad_q
                 fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
                 self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
                 self._texture_pool.clear(f'single_{face_char}')
                 self._last_captured_face = face_char
-                note = f'已自动录入 {face_char} 面（未检测到相邻 90° 光流，按正立方向写入）'
+                n_done = len(self._captured_raw_bgr)
+                if is_suspect:
+                    self._suspect_face = None
+                    note = f'✅ 已刷新【{face_char}】面采样，正在自动重新推理 54 格状态...'
+                else:
+                    note = f'已自动录入 {face_char} 面（{n_done}/6），任意方向继续转动即可'
 
-        # Reset flow accumulator for the next turn
         self._acc_flow_dx = 0.0
         self._acc_flow_dy = 0.0
         self.last_flow_dir = None
@@ -1402,6 +1473,9 @@ class CameraScanner:
             self._face_textures_bgr.clear()
             self.face_textures_jpeg.clear()
             self._face_capture_quality.clear()
+            self._last_single_auto_ts.clear()
+            self._suspect_face = None
+            self._steady_bgr_samples.clear()
             self._triface_stable_frames = 0
             self._triface_prev_kps7 = None
             self._triface_stable_sig = None
@@ -1508,9 +1582,16 @@ class CameraScanner:
             'texture_version': self.texture_version,
         }
 
-    def run_global_color_optimization(self, use_white_balance=True):
+    def get_raw_bgr_snapshot(self):
         with self._lock:
-            raw_copy = {k: list(v) for k, v in self._captured_raw_bgr.items()}
+            return {k: list(v) for k, v in self._captured_raw_bgr.items()}
+
+    def set_suspect_face(self, face_char):
+        with self._lock:
+            self._suspect_face = face_char
+
+    def run_global_color_optimization(self, use_white_balance=True):
+        raw_copy = self.get_raw_bgr_snapshot()
         return solve_global_colors(raw_copy, use_white_balance=use_white_balance)
 
     def start_calibration(self):
