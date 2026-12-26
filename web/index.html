@@ -5,14 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cube 3D</title>
   <link rel="stylesheet" href="./style.css" />
+  <link id="theme-stylesheet" rel="stylesheet" href="./themes/pixel.css" />
   <script>
     (function () {
       const t = new URLSearchParams(window.location.search).get('theme');
-      if (t && ['pixel', 'apple', 'y2k'].includes(t)) {
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
+      const link = document.getElementById('theme-stylesheet');
+      if (t === 'default') {
+        link.remove();
+      } else if (t && ['pixel', 'apple', 'y2k'].includes(t)) {
         link.href = `./themes/${t}.css?v=${Date.now()}`;
-        document.head.appendChild(link);
       }
     })();
   </script>
