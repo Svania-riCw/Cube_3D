@@ -6,9 +6,12 @@
 
 - **端到端网页体验**：无需先在 OpenCV 弹窗扫描再回终端看文字，扫描每一面后右侧 **3D 立体魔方**实时填色。
 - **核心计算机视觉（CV）流水线**：
-  - **Homography 单应性透视矫正**：尺度与倾斜鲁棒的 3×3 网格检测（自动兼容 GAN 等带 Logo 圆形中心块），实时把倾斜魔方面通过 `cv2.getPerspectiveTransform` / `cv2.warpPerspective` 拉平为 240×240 正视图再采样，并支持网页实时预览。
-  - **Lucas-Kanade 稀疏光流 + 3D 刚体拓扑自动填表**：开启「自由旋转自动扫描」后，光流实时追踪手部转动方向，静止自动录入，并通过刚体三维法向量叉积唯一推算两面相对朝向（自动旋转 0°/90°/180°/270° 对齐，甚至在扫第 2 面时反向回溯矫正第 1 面朝向），无需死记扫描顺序。
-  - **白平衡（White-Patch）+ 6×9 匈牙利全局配色优化**：利用白色中心块做色温归一化后，在 CIE Lab / CIEDE2000 空间通过 `scipy.optimize.linear_sum_assignment` 求解 48×48 最小总色差全局指派（严格满足每色 9 格约束），从算法层面解决橙/红混淆。
+  - **YOLOv8n-pose 4 角点检测（GPU 实时 149+ FPS，支持与传统 OpenCV 一键切换对比）**：用域随机化 3D 合成数据集训练的轻量级 4 关键点检测模型（`models/cube_pose_best.pt`，6.4 MB），兼容黑边、无贴纸、GAN 圆形 Logo 与杂乱背景。
+  - **Homography 单应性透视矫正**：根据 4 个角点实时通过 `cv2.getPerspectiveTransform` / `cv2.warpPerspective` 拉平为 240×240 正视图再采样，并支持逆投影网格叠加与网页实时预览。
+  - **6DoF `solvePnP`（IPPE + LM）+ 实时 3D AR 复原引导**：支持棋盘格相机标定（`scripts/calibrate_camera.py`），实时估计魔方三维姿态 $(R, t)$，通过 `cv2.projectPoints` 直接在真魔方视频表面绘制 3D 线框、坐标轴与动态转动箭头，并支持**闭环视觉检测拧完自动跳下一步**。
+  - **Lucas-Kanade 稀疏光流 + `$4^6$` 几何 CSP 自由旋转填表**：光流实时在线对齐朝向，6 面扫齐后由 `$4^6$` 群论约束回溯求解器在 ~15ms 内 100% 唯一锁定 6 面朝向。
+  - **无 Logo 白平衡（White-Patch）+ 6×9 匈牙利全局配色优化**：通过 `scipy.optimize.linear_sum_assignment` 严格满足每色 9 格约束，并与物理可解性双路闭环优选。
+  - **可复现消融实验与报告图表**：一键运行 `python3 scripts/benchmark_cv_ablation.py` 自动产出对比表与图表至 `reports/`。
 - **网页内引导式 6 色校准**：一键按 `C` 依次采样绿/红/蓝/橙/白/黄，自动保存至 `~/.config/qbr/settings.json`，有效解决灯光下橙色与红色混淆问题。
 - **Three.js 交互式 3D 魔方（含 Canvas 2D 降级渲染）**：
   - 鼠标拖拽 360° 旋转视角、滚轮缩放、一键切换正面/背面视角。

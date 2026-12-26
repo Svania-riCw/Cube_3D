@@ -87,6 +87,10 @@
               </button>
             </div>
             <div class="telemetry-line">
+              <span class="muted-small">6DoF 姿态：</span>
+              <span id="pose-text" class="telemetry-val pose-val">等待 PnP 锁定</span>
+            </div>
+            <div class="telemetry-line">
               <span class="muted-small">光流追踪：</span>
               <span id="flow-dir-text" class="telemetry-val">静止 / 等待旋转</span>
             </div>
@@ -204,6 +208,7 @@
             <button id="btn-play-pause" class="btn btn-primary btn-sm" title="播放 / 暂停">▶ 播放复原</button>
             <button id="btn-step-next" class="btn btn-secondary btn-sm" title="下一步 (→)">下一步 ▶</button>
             <button id="btn-step-end" class="btn btn-secondary btn-sm" title="直接跳到最终复原状态">终点 ⏭</button>
+            <button id="btn-ar-toggle" class="btn btn-ar btn-sm" title="在实时摄像头真魔方上叠加 3D AR 转动箭头，拧完自动检测并跳下一步">🥽 实时 AR 引导</button>
           </div>
           <label class="speed-control">
             <span>动画速度</span>

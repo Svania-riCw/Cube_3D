@@ -143,6 +143,22 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             self._send_json(scanner.set_detector_mode(mode))
             return
 
+        if path == '/api/ar/start':
+            base_state = payload.get('base_state', '')
+            moves = payload.get('moves', [])
+            step_index = int(payload.get('step_index', 0))
+            self._send_json(scanner.start_ar_guide(base_state, moves, step_index))
+            return
+
+        if path == '/api/ar/sync':
+            step_index = int(payload.get('step_index', 0))
+            self._send_json(scanner.sync_ar_step(step_index))
+            return
+
+        if path == '/api/ar/stop':
+            self._send_json(scanner.stop_ar_guide())
+            return
+
         if path == '/api/global_color_optimize':
             # Physics-guided dual-pass selection: evaluate both raw CIE Lab and
             # neutral-white-balanced CIE Lab with 6x9 Hungarian + 4^6 orientation CSP,

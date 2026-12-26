@@ -56,6 +56,8 @@ let playTimer = null;
 // Live camera state
 let latestCamStatus = null;
 let lastProcessedAutoSeq = 0;
+let lastProcessedArSeq = 0;
+let arActive = false;
 let togglingAutoscan = false;
 
 // DOM elements
@@ -71,6 +73,7 @@ const el = {
   warpedFeed: document.getElementById('warped-feed'),
   btnAutoscan: document.getElementById('btn-autoscan'),
   btnDetectorMode: document.getElementById('btn-detector-mode'),
+  poseText: document.getElementById('pose-text'),
   flowDirText: document.getElementById('flow-dir-text'),
   stabilityBarFill: document.getElementById('stability-bar-fill'),
   cvTopoNote: document.getElementById('cv-topo-note'),
@@ -116,6 +119,7 @@ const el = {
   btnPlayPause: document.getElementById('btn-play-pause'),
   btnStepNext: document.getElementById('btn-step-next'),
   btnStepEnd: document.getElementById('btn-step-end'),
+  btnArToggle: document.getElementById('btn-ar-toggle'),
   speedSlider: document.getElementById('speed-slider'),
   speedLabel: document.getElementById('speed-label'),
   movePills: document.getElementById('move-pills'),
@@ -395,6 +399,26 @@ function renderCameraStatus(s) {
     el.btnAutoscan.classList.toggle('active', on);
     el.btnAutoscan.textContent = on ? '🤖 自动旋转填表：已开启' : '🤖 自动旋转填表：已关闭';
   }
+  if (s.pose) {
+    const [p, y, r] = s.pose.euler_deg;
+    el.poseText.textContent = `Z=${s.pose.distance_cm}cm · P/Y/R ${p}°/${y}°/${r}° · 误差 ${s.pose.reproj_err_px}px`;
+  } else {
+    el.poseText.textContent = '等待 PnP 锁定';
+  }
+
+  arActive = Boolean(s.ar_active);
+  el.btnArToggle.classList.toggle('active', arActive);
+  el.btnArToggle.textContent = arActive ? '🥽 AR 引导中（点此关闭）' : '🥽 实时 AR 引导';
+
+  // Closed-loop AR auto-step completion sync
+  if (arActive && s.ar_step_event_seq > lastProcessedArSeq) {
+    lastProcessedArSeq = s.ar_step_event_seq;
+    if (s.ar_step_index > currentStepIndex && s.ar_step_index <= solutionSteps.length) {
+      stepForward();
+      showToast(`✅ AR 视觉检测到动作完成！自动进入第 ${s.ar_step_index + 1} 步`);
+    }
+  }
+
   el.flowDirText.textContent = s.last_flow_dir_zh || '静止 / 等待旋转';
   el.stabilityBarFill.style.width = `${Math.round((s.stability_progress || 0) * 100)}%`;
   el.btnGlobalColor.disabled = (s.raw_faces_count || 0) < 6;
@@ -578,6 +602,10 @@ async function handleCaptureFace() {
 
 // Solver & Playback logic
 function clearSolutionUI() {
+  if (arActive) {
+    arActive = false;
+    apiPost('/api/ar/stop').catch(() => {});
+  }
   solutionBaseState = null;
   solutionSteps = [];
   solutionStages = [];
@@ -750,6 +778,9 @@ function renderStepSpotlight() {
   }
 
   renderStageBar();
+  if (arActive && solutionSteps.length > 0) {
+    apiPost('/api/ar/sync', { step_index: currentStepIndex }).catch(() => {});
+  }
   el.btnStepPrev.disabled = currentStepIndex <= 0;
   el.btnStepStart.disabled = currentStepIndex <= 0;
   el.btnStepNext.disabled = currentStepIndex >= solutionSteps.length;
@@ -958,6 +989,29 @@ el.btnStepNext.addEventListener('click', () => {
   stepForward();
 });
 el.btnPlayPause.addEventListener('click', () => togglePlay());
+
+el.btnArToggle.addEventListener('click', async () => {
+  if (solutionSteps.length === 0 || !solutionBaseState) {
+    showToast('请先求解魔方，再开启实时 AR 引导');
+    return;
+  }
+  if (arActive) {
+    const s = await apiPost('/api/ar/stop');
+    renderCameraStatus(s);
+    showToast('已关闭实时 AR 引导');
+  } else {
+    stopPlayback();
+    const moves = solutionSteps.map((st) => st.notation);
+    const s = await apiPost('/api/ar/start', {
+      base_state: solutionBaseState,
+      moves,
+      step_index: currentStepIndex,
+    });
+    lastProcessedArSeq = s.ar_step_event_seq || 0;
+    renderCameraStatus(s);
+    showToast('🥽 已开启实时 AR 引导：请将绿面对准镜头、白面朝上跟随 3D 箭头转动！');
+  }
+});
 
 el.speedSlider.addEventListener('input', () => {
   const val = parseFloat(el.speedSlider.value);

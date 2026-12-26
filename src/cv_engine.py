@@ -23,6 +23,12 @@ except Exception:
     torch = None
     YOLO = None
 
+from ar_guide import (
+    ARGuideTracker,
+    draw_ar_overlay,
+    estimate_cube_pose,
+    load_camera_intrinsics,
+)
 from colordetection import color_detector
 from color_solver import solve_global_colors
 from config import config
@@ -110,6 +116,11 @@ class CameraScanner:
         self.yolo_conf = 0.0
         self.detect_latency_ms = 0.0
         self._init_yolo()
+
+        # 6DoF PnP Pose & Real-Time AR Move Guidance
+        self._cam_K, self._cam_dist, self.has_camera_calib = load_camera_intrinsics(640, 480)
+        self.latest_pose = None
+        self.ar_guide = ARGuideTracker()
 
         self._acc_flow_dx = 0.0
         self._acc_flow_dy = 0.0
@@ -518,7 +529,7 @@ class CameraScanner:
 
     def _process_auto_scan(self, quad):
         """Handheld-friendly stability meter + automatic face capture + 3D topology alignment."""
-        if not self.auto_scan_mode or self.calibrate_mode:
+        if not self.auto_scan_mode or self.calibrate_mode or self.ar_guide.active:
             self._stable_frames = 0
             self._miss_frames = 0
             return
@@ -713,6 +724,19 @@ class CameraScanner:
             ]:
                 cv2.line(vis, (px, py), (px + dx * corner, py), guide_color, 2)
                 cv2.line(vis, (px, py), (px, py + dy * corner), guide_color, 2)
+        # Draw 3D AR wireframe, RGB axes, and animated move arrow when AR mode is active
+        if self.ar_guide.active and self.latest_pose and self.latest_pose.get('ok'):
+            vis = draw_ar_overlay(
+                vis,
+                self.latest_pose,
+                self.ar_guide.current_notation,
+                self.ar_guide.step_index,
+                len(self.ar_guide.moves),
+                self._cam_K,
+                self._cam_dist,
+                step_completed_flash=(time.time() < self.ar_guide.flash_until),
+            )
+
         # Draw brief emerald border flash on successful auto-capture
         if time.time() < self._capture_flash_until:
             fh, fw = vis.shape[:2]
@@ -733,6 +757,19 @@ class CameraScanner:
             bgr = COLOR_BGR_DISPLAY.get(cname, (180, 180, 180))
             cv2.circle(vis, (cx, cy), 10, (15, 23, 42), -1, cv2.LINE_AA)
             cv2.circle(vis, (cx, cy), 8, bgr, -1, cv2.LINE_AA)
+        # Draw 3D AR wireframe, RGB axes, and animated move arrow when AR mode is active
+        if self.ar_guide.active and self.latest_pose and self.latest_pose.get('ok'):
+            vis = draw_ar_overlay(
+                vis,
+                self.latest_pose,
+                self.ar_guide.current_notation,
+                self.ar_guide.step_index,
+                len(self.ar_guide.moves),
+                self._cam_K,
+                self._cam_dist,
+                step_completed_flash=(time.time() < self.ar_guide.flash_until),
+            )
+
         # Draw brief emerald border flash on successful auto-capture
         if time.time() < self._capture_flash_until:
             fh, fw = vis.shape[:2]
@@ -809,9 +846,13 @@ class CameraScanner:
                     self.detected = True
                     self._latest_warped = warped
                     self._latest_quad = quad
+                    self.latest_pose = estimate_cube_pose(quad, self._cam_K, self._cam_dist)
                     if not self.calibrate_mode:
                         self._update_preview(warped, reconstructed)
-                        self._process_auto_scan(quad)
+                        if self.ar_guide.active:
+                            self.ar_guide.check_completion(self.preview_colors)
+                        else:
+                            self._process_auto_scan(quad)
                     warped_vis = self._draw_warped_overlay(warped)
                     ok_w, buf_w = cv2.imencode('.jpg', warped_vis, [int(cv2.IMWRITE_JPEG_QUALITY), 85])
                     if ok_w:
@@ -819,6 +860,7 @@ class CameraScanner:
                 else:
                     self.detected = False
                     self._latest_quad = None
+                    self.latest_pose = None
                     # Allow up to 3 brief blink frames before resetting handheld stability
                     self._miss_frames += 1
                     if self._miss_frames > 3:
@@ -874,11 +916,25 @@ class CameraScanner:
                     else None
                 ),
                 'calibrated_colors': calibrated_hex,
-                # Phase 1 + 2 + YOLO CV telemetry
+                # Phase 1 + 2 + YOLO + 6DoF AR telemetry
                 'detector_mode': self.detector_mode,
                 'yolo_available': self.yolo_available,
                 'yolo_conf': round(self.yolo_conf, 2),
                 'detect_latency_ms': round(self.detect_latency_ms, 1),
+                'has_camera_calib': self.has_camera_calib,
+                'pose': (
+                    {
+                        'euler_deg': self.latest_pose['euler_deg'],
+                        'distance_cm': self.latest_pose['distance_cm'],
+                        'reproj_err_px': self.latest_pose['reproj_err_px'],
+                    }
+                    if self.latest_pose and self.latest_pose.get('ok')
+                    else None
+                ),
+                'ar_active': self.ar_guide.active,
+                'ar_step_index': self.ar_guide.step_index,
+                'ar_notation': self.ar_guide.current_notation,
+                'ar_step_event_seq': self.ar_guide.step_event_seq,
                 'auto_scan_mode': self.auto_scan_mode,
                 'stability_progress': round(min(1.0, self._stable_frames / float(self._stable_target_frames)), 2),
                 'last_flow_dir': self.last_flow_dir,
@@ -890,6 +946,21 @@ class CameraScanner:
                 'auto_event_seq': self._auto_event_seq,
                 'auto_events': list(self._auto_events[-6:]),
             }
+
+    def start_ar_guide(self, base_state, moves, step_index=0):
+        with self._lock:
+            self.ar_guide.start(base_state, moves, step_index)
+        return self.get_status()
+
+    def sync_ar_step(self, step_index):
+        with self._lock:
+            self.ar_guide.sync_step(step_index)
+        return self.get_status()
+
+    def stop_ar_guide(self):
+        with self._lock:
+            self.ar_guide.stop()
+        return self.get_status()
 
     def set_auto_scan(self, enabled):
         with self._lock:
