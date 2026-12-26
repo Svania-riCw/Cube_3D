@@ -1344,4 +1344,4 @@ initBrushPalette();
 initManualTurnButtons();
 syncCubeViews();
 pollStatus();
-setInterval(pollStatus, 350);
+setInterval(pollStatus, 150);

@@ -175,15 +175,15 @@ class CameraScanner:
         self._stable_frames = 0
         self._steady_bgr_samples = []  # rolling raw BGRs over steady frames for temporal median
         self._miss_frames = 0
-        self._stable_target_frames = 6  # ~0.20s handheld steady lock with temporal median
+        self._stable_target_frames = 4  # ~0.13s snappy lock with 4-frame temporal median
         self._capture_flash_until = 0.0
         self._last_single_auto_ts = {}  # face_char -> timestamp cooldown
         self._suspect_face = None       # set by Joint MAP solver if 1 face needs a cleaner re-flash
 
-        # Tracking-by-Detection: keep 4 corners alive via Optical Flow during brief hand occlusion
+        # Tracking-by-Detection: brief anti-flicker hold only (never lingers on faces)
         self._tracked_quad = None
         self._track_lost_frames = 0
-        self._max_track_hold_frames = 18  # ~0.6s occlusion bridge
+        self._max_track_hold_frames = 3  # ~0.1s anti-flicker only
 
         # Topology tracking across auto-scanned faces
         self._last_captured_face = None
@@ -250,13 +250,17 @@ class CameraScanner:
         )[0]
         if res.boxes is None or len(res.boxes) == 0 or res.keypoints is None:
             return None, None, 0.0
-        best_i = int(res.boxes.conf.argmax().item())
-        conf = float(res.boxes.conf[best_i].item())
-        kps7 = res.keypoints.xy[best_i].cpu().numpy()[:7].astype(np.float32)
-        warped_dict, _quads = warp_three_faces(frame, kps7)
-        if warped_dict is None:
-            return None, None, 0.0
-        return warped_dict, kps7, conf
+        order = res.boxes.conf.argsort(descending=True).tolist()
+        for idx in order:
+            conf = float(res.boxes.conf[idx].item())
+            kps7 = res.keypoints.xy[idx].cpu().numpy()[:7].astype(np.float32)
+            warped_dict, _quads = warp_three_faces(frame, kps7)
+            if warped_dict is None:
+                continue
+            valid_faces = sum(1 for w in warped_dict.values() if self._is_valid_cube_patch(w))
+            if valid_faces >= 2:
+                return warped_dict, kps7, conf
+        return None, None, 0.0
 
     def _get_fused_or(self, pool_key, fallback):
         """Safe helper avoiding numpy array boolean truthiness crash (`arr or fallback`)."""
@@ -296,7 +300,52 @@ class CameraScanner:
             if changed:
                 self.texture_version += 1
 
-    def _detect_with_yolo(self, frame, conf_thresh=0.35):
+    def _is_valid_cube_patch(self, warped):
+        """
+        Fast (~0.25ms) Rubik's-vs-Face/Background verifier on the 240x240 rectified patch.
+        Rejects false positives on human faces, glasses, clothing, or cluttered backgrounds:
+          - Real cube stickers are uniform solid patches (median cell std ~ 6..18) matching
+            the 6 cube colors (median CIEDE2000 dE ~ 4..15).
+          - Faces/glasses/posters have high internal texture std (~ 32..55) and poor palette fit (dE > 22).
+        """
+        if warped is None or warped.shape[0] < 120:
+            return False
+
+        step = WARP_SIZE // 3
+        margin = int(step * 0.22)
+        des = []
+        stds = []
+        for idx in range(9):
+            r, c = divmod(idx, 3)
+            patch = warped[r * step + margin:(r + 1) * step - margin, c * step + margin:(c + 1) * step - margin]
+            flat = patch.reshape(-1, 3)
+            med = tuple(float(v) for v in np.median(flat, axis=0))
+            des.append(float(color_detector.get_closest_color(med)['distance']))
+            if idx != 4:  # Exclude center cell because brand logos (e.g. GAN) increase center std
+                stds.append(float(np.mean(np.std(flat, axis=0))))
+
+        med_de = float(np.median(des))
+        med_std = float(np.median(stds)) if stds else 0.0
+        # Reject textured non-cube surfaces (faces/glasses/posters) & poor palette matches
+        if med_std > 28.0:
+            return False
+        if not self.calibrate_mode and med_de > 21.0:
+            return False
+
+        # Secondary skin-tone rejection for smooth bare skin (forehead/cheek/palm)
+        ycc = cv2.cvtColor(warped, cv2.COLOR_BGR2YCrCb)
+        hsv = cv2.cvtColor(warped, cv2.COLOR_BGR2HSV)
+        skin = (
+            (ycc[:, :, 0] > 50)
+            & (ycc[:, :, 1] >= 133) & (ycc[:, :, 1] <= 173)
+            & (ycc[:, :, 2] >= 77) & (ycc[:, :, 2] <= 127)
+            & (hsv[:, :, 1] >= 18) & (hsv[:, :, 1] <= 118)
+        )
+        if float(np.mean(skin)) > 0.38 and med_de > 14.0:
+            return False
+        return True
+
+    def _detect_with_yolo(self, frame, conf_thresh=0.52):
         """Predict 4 ordered front-face corners (TL, TR, BR, BL) via YOLOv8n-pose."""
         if self._yolo is None:
             return None, None, 0.0
@@ -306,18 +355,19 @@ class CameraScanner:
         if res.boxes is None or len(res.boxes) == 0 or res.keypoints is None:
             return None, None, 0.0
 
-        best_i = int(res.boxes.conf.argmax().item())
-        conf = float(res.boxes.conf[best_i].item())
-        kps = res.keypoints.xy[best_i].cpu().numpy()[:4].astype(np.float32)
-
-        # Basic geometric sanity check on predicted quad
-        area = float(cv2.contourArea(kps.astype(np.int32)))
-        if area < 3000.0:
-            return None, None, 0.0
-
-        H = cv2.getPerspectiveTransform(kps, DST_QUAD)
-        warped = cv2.warpPerspective(frame, H, (WARP_SIZE, WARP_SIZE))
-        return warped, kps, conf
+        # Check candidates in descending confidence order so a face never shadows a real cube!
+        order = res.boxes.conf.argsort(descending=True).tolist()
+        for idx in order:
+            conf = float(res.boxes.conf[idx].item())
+            kps = res.keypoints.xy[idx].cpu().numpy()[:4].astype(np.float32)
+            area = float(cv2.contourArea(kps.astype(np.int32)))
+            if area < 4200.0:
+                continue
+            H = cv2.getPerspectiveTransform(kps, DST_QUAD)
+            warped = cv2.warpPerspective(frame, H, (WARP_SIZE, WARP_SIZE))
+            if self._is_valid_cube_patch(warped):
+                return warped, kps, conf
+        return None, None, 0.0
 
     def _encode_idle_warped(self):
         canvas = np.full((WARP_SIZE, WARP_SIZE, 3), (20, 27, 44), dtype=np.uint8)
@@ -362,6 +412,8 @@ class CameraScanner:
             return None
         cam.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
         cam.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
+        cam.set(cv2.CAP_PROP_FPS, 30)
+        cam.set(cv2.CAP_PROP_BUFFERSIZE, 1)
         return cam
 
     def _find_contours(self, dilated_frame):
@@ -1178,9 +1230,9 @@ class CameraScanner:
                 conf = 0.0
 
                 if mode == 'triface' and self.triface_available and not self.calibrate_mode:
-                    triface_warped, kps7, conf = self._detect_with_triface_yolo(frame, conf_thresh=0.35)
+                    triface_warped, kps7, conf = self._detect_with_triface_yolo(frame, conf_thresh=0.50)
                 elif mode == 'yolo' and self.yolo_available:
-                    thresh = 0.20 if was_tracking else 0.40
+                    thresh = 0.42 if was_tracking else 0.54
                     warped, quad, conf = self._detect_with_yolo(frame, conf_thresh=thresh)
                 else:
                     blurred = cv2.blur(gray, (3, 3))
@@ -1249,10 +1301,10 @@ class CameraScanner:
                             self._texture_pool.clear('tri_right')
 
                         vis = self._draw_overlay(frame, [], None, False)
-                        ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
+                        ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
                         if ok_jpg:
                             self._latest_jpeg = buf.tobytes()
-                        time.sleep(0.025)
+                        time.sleep(0.002)
                         continue
 
                     self._latest_kps7 = None
@@ -1321,14 +1373,14 @@ class CameraScanner:
                             self._stable_frames = 0
 
                     vis = self._draw_overlay(frame, contours, quad, reconstructed)
-                    ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
+                    ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
                     if ok_jpg:
                         self._latest_jpeg = buf.tobytes()
             except Exception:
                 import traceback
                 traceback.print_exc()
 
-            time.sleep(0.025)
+            time.sleep(0.002)
 
         cam.release()
         with self._lock:

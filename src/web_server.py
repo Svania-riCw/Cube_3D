@@ -65,18 +65,20 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         self.end_headers()
 
         try:
+            last_sent = None
             while True:
                 frame = frame_getter()
-                if frame is None:
-                    time.sleep(0.08)
+                if frame is None or frame is last_sent:
+                    time.sleep(0.010)
                     continue
+                last_sent = frame
                 self.wfile.write(b'--frame\r\n')
                 self.wfile.write(b'Content-Type: image/jpeg\r\n')
                 self.wfile.write(f'Content-Length: {len(frame)}\r\n\r\n'.encode('ascii'))
                 self.wfile.write(frame)
                 self.wfile.write(b'\r\n')
                 self.wfile.flush()
-                time.sleep(0.04)
+                time.sleep(0.010)
         except (BrokenPipeError, ConnectionResetError):
             pass
 
