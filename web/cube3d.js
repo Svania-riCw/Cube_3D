@@ -71,9 +71,10 @@ function createRoundedStickerGeometry(size = 0.84, radius = 0.11, row = 1, col =
 
   // Map local (lx, ly) in [-size/2, +size/2] to exact sub-cell UVs inside the 3x3 face photo texture.
   // Verified across all 6 faces (U,R,F,D,L,B): local +X = col+, local +Y = row-.
+  // Use 0.13 inset to crop out dark plastic gaps/seams around each tile while keeping center logos crisp.
   const pos = geo.attributes.position;
   const uv = geo.attributes.uv;
-  const inset = 0.06;
+  const inset = 0.13;
   const span = 1.0 - 2.0 * inset;
   for (let i = 0; i < pos.count; i++) {
     const lx = pos.getX(i);

@@ -300,41 +300,52 @@ def estimate_triface_pose_7pt(kps7, K, dist):
 
 def fuse_clean_texture(frames_list):
     """
-    Multi-frame de-glare & de-occlusion texture fusion:
-      1. Computes per-pixel 40th percentile across aligned 240x240 frames (erasing
-         moving specular glare spots and momentary finger occlusion).
-      2. Applies gentle CLAHE on CIE Lab L-channel so lighting is uniform across
-         all 6 faces when UV-mapped onto the 3D Rubik's Cube.
+    Clean, ghost-free multi-frame texture fusion for 3D UV mapping:
+      1. Anchors on the latest steady frame and rejects any misaligned/shifted frames
+         (mean absolute difference > 18) so different faces or rotations NEVER double-expose.
+      2. Uses per-pixel median across strictly aligned frames to remove sensor noise
+         and momentary glare without creating ghost stripes.
+      3. Applies edge-preserving bilateral filtering (no harsh CLAHE block artifacts)
+         to keep plastic surfaces silky smooth while keeping center logos razor sharp.
     """
     if not frames_list:
         return None
-    if len(frames_list) == 1:
-        fused = frames_list[0].copy()
-    else:
-        stack = np.stack(frames_list, axis=0).astype(np.float32)
-        # 40th percentile suppresses bright white glare while preserving vivid sticker chroma
-        q = 40 if len(frames_list) >= 3 else 50
-        fused = np.percentile(stack, q, axis=0).astype(np.uint8)
+    latest = frames_list[-1]
+    aligned = [latest]
+    for f in frames_list[:-1]:
+        if f.shape == latest.shape:
+            diff = float(np.mean(cv2.absdiff(f, latest)))
+            if diff < 18.0:
+                aligned.append(f)
 
-    # Gentle illumination normalization on L channel only (preserves exact hues!)
-    lab = cv2.cvtColor(fused, cv2.COLOR_BGR2LAB)
-    l_ch, a_ch, b_ch = cv2.split(lab)
-    clahe = cv2.createCLAHE(clipLimit=1.8, tileGridSize=(4, 4))
-    l_eq = clahe.apply(l_ch)
-    l_blend = cv2.addWeighted(l_ch, 0.55, l_eq, 0.45, 0)
-    out = cv2.cvtColor(cv2.merge([l_blend, a_ch, b_ch]), cv2.COLOR_LAB2BGR)
-    return out
+    if len(aligned) == 1:
+        fused = latest.copy()
+    else:
+        stack = np.stack(aligned, axis=0).astype(np.float32)
+        fused = np.median(stack, axis=0).astype(np.uint8)
+
+    # Edge-preserving denoise: removes webcam ISO grain & JPEG stripes while preserving logo edges
+    clean = cv2.bilateralFilter(fused, d=7, sigmaColor=42, sigmaSpace=42)
+    return clean
 
 
 class TextureBufferPool:
-    """Maintains rolling aligned 240x240 warped frames for multi-frame fusion."""
+    """Maintains strictly aligned rolling 240x240 warped frames; auto-flushes on motion/face change."""
 
-    def __init__(self, maxlen=7):
+    def __init__(self, maxlen=5):
         self.maxlen = maxlen
         self._buffers = {}
 
     def push(self, key, warped_img):
+        if warped_img is None:
+            return
         buf = self._buffers.setdefault(key, deque(maxlen=self.maxlen))
+        # Auto-flush if the new frame differs significantly from the previous frame
+        # (prevents mixing different faces, rotations, or re-scans!)
+        if len(buf) > 0:
+            prev = buf[-1]
+            if prev.shape != warped_img.shape or float(np.mean(cv2.absdiff(prev, warped_img))) > 16.0:
+                buf.clear()
         buf.append(warped_img.copy())
 
     def get_fused(self, key):

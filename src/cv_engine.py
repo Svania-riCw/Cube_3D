@@ -150,8 +150,8 @@ class CameraScanner:
         self._triface_last_auto_ts = 0.0
         self._face_capture_quality = {}  # 'U'..'B' -> quality score of stored face
 
-        # Direction 2: Multi-frame de-glare/de-occlusion texture fusion & canonical real UV textures
-        self._texture_pool = TextureBufferPool(maxlen=7)
+        # Direction 2: Multi-frame ghost-free texture fusion & canonical real UV textures
+        self._texture_pool = TextureBufferPool(maxlen=5)
         self._face_textures_bgr = {}  # 'U'..'B' -> fused 240x240 BGR ndarray (lossless for rotation)
         self.face_textures_jpeg = {}  # 'U'..'B' -> JPEG bytes of fused 240x240 canonical face texture
         self.texture_version = 0
@@ -704,6 +704,7 @@ class CameraScanner:
             self._captured_colors[face_char] = stickers
             fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
             self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
+            self._texture_pool.clear(f'single_{face_char}')
             self._last_captured_face = face_char
             self._first_face_anchored = False
             note = f'已自动录入第 1 面 ({face_char})，请自由旋转 90° 展示任意相邻面'
@@ -719,6 +720,7 @@ class CameraScanner:
                     self._captured_colors[face_char] = oriented_stickers
                     fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
                     self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=rot_cw90)
+                    self._texture_pool.clear(f'single_{face_char}')
 
                     # Retroactively orient the very first face if it wasn't anchored yet!
                     if not self._first_face_anchored and prev_face in self._captured_unrotated:
@@ -726,8 +728,8 @@ class CameraScanner:
                         prev_rot = topo['prev_rot_cw90']
                         self._captured_raw_bgr[prev_face] = rotate_grid_3x3(prev_raw, prev_rot)
                         self._captured_colors[prev_face] = rotate_grid_3x3(prev_stk, prev_rot)
-                        prev_tex = self._texture_pool.get_fused(f'single_{prev_face}')
-                        if prev_tex is not None:
+                        prev_tex = self._face_textures_bgr.get(prev_face)
+                        if prev_tex is not None and prev_rot != 0:
                             self._store_canonical_face_texture(prev_face, prev_tex, rot_cw90=prev_rot)
                         self._first_face_anchored = True
                         if prev_rot != 0:
@@ -745,6 +747,7 @@ class CameraScanner:
                 self._captured_colors[face_char] = stickers
                 fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
                 self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
+                self._texture_pool.clear(f'single_{face_char}')
                 self._last_captured_face = face_char
                 note = f'已自动录入 {face_char} 面（未检测到相邻 90° 光流，按正立方向写入）'
 
@@ -1425,6 +1428,7 @@ class CameraScanner:
                 self._captured_colors[face_char] = stickers
                 fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
                 self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
+                self._texture_pool.clear(f'single_{face_char}')
                 self._last_captured_face = face_char
                 self._first_face_anchored = True
                 self._acc_flow_dx = 0.0
@@ -1476,6 +1480,7 @@ class CameraScanner:
             self._captured_colors[face_char] = oriented_stickers
             self._face_capture_quality[face_char] = self.triface_quality.get(slot_name, 0.8)
             self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=rot_cw90)
+            self._texture_pool.clear(f'tri_{slot_name}')
             captured_list.append({
                 'slot': slot_name,
                 'face': face_char,

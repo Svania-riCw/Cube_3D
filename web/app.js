@@ -432,10 +432,6 @@ function renderCameraStatus(s) {
       for (const fc of texList) {
         cube3d.setFaceTexture(fc, `/api/textures/${fc}.jpg?v=${s.texture_version}`);
       }
-      if (!textureModeEnabled && texList.length >= 3) {
-        textureModeEnabled = true;
-        cube3d.setTextureMode(true);
-      }
     }
   }
   updateTextureButtonUI();
@@ -604,10 +600,6 @@ async function applyAutoScanEvent(ev) {
         }
         cube3d.setFaceTexture(item.face, `/api/textures/${item.face}.jpg?v=${ev.texture_version}`);
       }
-      if (!textureModeEnabled) {
-        textureModeEnabled = true;
-        cube3d.setTextureMode(true);
-      }
       updateTextureButtonUI();
     }
     syncCubeViews();
@@ -746,8 +738,6 @@ async function handleCaptureFace() {
         }
         cube3d.setFaceTexture(item.face, `/api/textures/${item.face}.jpg?v=${data.texture_version}`);
       }
-      textureModeEnabled = true;
-      cube3d.setTextureMode(true);
       updateTextureButtonUI();
     }
     syncCubeViews();
