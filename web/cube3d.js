@@ -8,7 +8,7 @@ export const FACE_HEX = {
   D: 0xfacc15, // Yellow
   L: 0xf97316, // Orange
   B: 0x2563eb, // Blue
-  '?': 0x475569, // Unscanned Gray
+  '?': 0x919ca3, // Unscanned Slate Gray (matches theme #919CA3)
 };
 
 // Clockwise rotation definition matching src/cube_model.py right-handed axes

@@ -17,7 +17,7 @@ const FACE_META = {
   D: { name: '黄色', faceLabel: '黄面 (D)', css: '#facc15' },
   L: { name: '橙色', faceLabel: '橙面 (L)', css: '#f97316' },
   B: { name: '蓝色', faceLabel: '蓝面 (B)', css: '#2563eb' },
-  '?': { name: '未扫描', faceLabel: '未扫描', css: '#475569' },
+  '?': { name: '未扫描', faceLabel: '未扫描', css: '#919CA3' },
 };
 const CAL_NAME_ZH = {
   green: '绿色',
