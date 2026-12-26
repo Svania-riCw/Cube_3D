@@ -55,6 +55,7 @@ class Webcam:
         self.calibrated_colors = {}
         self.current_color_to_calibrate_index = 0
         self.done_calibrating = False
+        self.reconstructed_center = False
 
     def draw_stickers(self, stickers, offset_x, offset_y):
         """Draws the given stickers onto the given frame."""
@@ -96,6 +97,7 @@ class Webcam:
 
     def find_contours(self, dilatedFrame):
         """Find the contours of a 3x3x3 cube."""
+        self.reconstructed_center = False
         contours, hierarchy = cv2.findContours(dilatedFrame, cv2.RETR_TREE, cv2.CHAIN_APPROX_SIMPLE)
         final_contours = []
 
@@ -114,8 +116,8 @@ class Webcam:
                 if ratio >= 0.8 and ratio <= 1.2 and w >= 30 and w <= 60 and area / (w * h) > 0.4:
                     final_contours.append((x, y, w, h))
 
-        # Return early if we didn't found 9 or more contours.
-        if len(final_contours) < 9:
+        # Return early if we didn't find at least 8 contours.
+        if len(final_contours) < 8:
             return []
 
         # Step 2/4: Find the contour that has 9 neighbors (including itself)
@@ -186,6 +188,65 @@ class Webcam:
                 break
 
         if not found:
+            # Fallback for faces whose center cap has a logo or circular shape
+            # (e.g. GAN white center): detect the 8 outer stickers using candidate
+            # (top-middle, bottom-middle) pairs and reconstruct the center box.
+            for i, (x1, y1, w1, h1) in enumerate(final_contours):
+                cx1, cy1 = x1 + w1 / 2.0, y1 + h1 / 2.0
+                for j, (x2, y2, w2, h2) in enumerate(final_contours):
+                    if i == j:
+                        continue
+                    cx2, cy2 = x2 + w2 / 2.0, y2 + h2 / 2.0
+                    dy = cy2 - cy1
+                    dx = cx2 - cx1
+                    avg_w = (w1 + w2) / 2.0
+                    avg_h = (h1 + h2) / 2.0
+                    if not (2.2 * avg_h <= dy <= 3.8 * avg_h and abs(dx) <= 1.2 * avg_w):
+                        continue
+                    if not (0.7 <= w1 / float(w2) <= 1.3 and 0.7 <= h1 / float(h2) <= 1.3):
+                        continue
+
+                    center_x = (cx1 + cx2) / 2.0
+                    center_y = (cy1 + cy2) / 2.0
+                    down_x, down_y = dx / 2.0, dy / 2.0
+                    right_x, right_y = down_y, -down_x
+
+                    outer_offsets = [
+                        (-1, -1), (0, -1), (1, -1),
+                        (-1,  0),          (1,  0),
+                        (-1,  1), (0,  1), (1,  1),
+                    ]
+                    matched = []
+                    for col_off, row_off in outer_offsets:
+                        tx = center_x + col_off * right_x + row_off * down_x
+                        ty = center_y + col_off * right_y + row_off * down_y
+                        hit = None
+                        for cand in final_contours:
+                            (cx, cy, cw, ch) = cand
+                            if cx < tx < cx + cw and cy < ty < cy + ch:
+                                hit = cand
+                                break
+                        if hit is None or hit in matched:
+                            break
+                        matched.append(hit)
+
+                    if len(matched) == 8:
+                        mw = int(round(sum(c[2] for c in matched) / 8.0))
+                        mh = int(round(sum(c[3] for c in matched) / 8.0))
+                        virtual_center = (
+                            int(round(center_x - mw / 2.0)),
+                            int(round(center_y - mh / 2.0)),
+                            mw,
+                            mh,
+                        )
+                        final_contours = matched + [virtual_center]
+                        self.reconstructed_center = True
+                        found = True
+                        break
+                if found:
+                    break
+
+        if not found:
             return []
 
         # Step 4/4: When we reached this part of the code we found a cube-like
@@ -226,6 +287,29 @@ class Webcam:
             for index, (x, y, w, h) in enumerate(contours):
                 cv2.rectangle(self.frame, (x, y), (x + w, y + h), STICKER_CONTOUR_COLOR, 2)
 
+    def get_sticker_color(self, contour, index):
+        """Extract dominant BGR color for a sticker, ignoring center logos when reconstructed."""
+        (x, y, w, h) = contour
+        if index == 4 and self.reconstructed_center:
+            y1 = max(0, y)
+            y2 = min(self.frame.shape[0], y + h)
+            x1 = max(0, x)
+            x2 = min(self.frame.shape[1], x + w)
+            roi = self.frame[y1:y2, x1:x2]
+            rh, rw = roi.shape[:2]
+            if rh > 4 and rw > 4:
+                yy, xx = np.ogrid[:rh, :rw]
+                r = min(rw, rh) / 2.0
+                dist = np.sqrt((xx - rw / 2.0) ** 2 + (yy - rh / 2.0) ** 2)
+                circle_pixels = np.float32(roi[dist <= 0.85 * r])
+                if len(circle_pixels) > 0:
+                    luma = circle_pixels.mean(axis=1)
+                    bright = circle_pixels[luma >= np.percentile(luma, 60)]
+                    if len(bright) > 0:
+                        return tuple(bright.mean(axis=0))
+        roi = self.frame[y+7:y+h-7, x+14:x+w-14]
+        return color_detector.get_dominant_color(roi)
+
     def update_preview_state(self, contours):
         """
         Get the average color value for the contour for every X amount of frames
@@ -246,8 +330,7 @@ class Webcam:
                 self.preview_state[index] = eval(most_common_color)
                 break
 
-            roi = self.frame[y+7:y+h-7, x+14:x+w-14]
-            avg_bgr = color_detector.get_dominant_color(roi)
+            avg_bgr = self.get_sticker_color((x, y, w, h), index)
             closest_color = color_detector.get_closest_color(avg_bgr)['color_bgr']
             self.preview_state[index] = closest_color
             if index in self.average_sticker_colors:
@@ -286,7 +369,8 @@ class Webcam:
 
     def get_text_size(self, text, size=TEXT_SIZE):
         """Get text size based on the default freetype2 loaded font."""
-        return self.get_font(size).getsize(text)
+        bbox = self.get_font(size).getbbox(text)
+        return (bbox[2] - bbox[0], bbox[3] - bbox[1])
 
     def draw_scanned_sides(self):
         """Display how many sides are scanned by the user."""
@@ -505,9 +589,7 @@ class Webcam:
                     self.update_preview_state(contours)
                 elif key == 32 and self.done_calibrating is False:
                     current_color = self.colors_to_calibrate[self.current_color_to_calibrate_index]
-                    (x, y, w, h) = contours[4]
-                    roi = self.frame[y+7:y+h-7, x+14:x+w-14]
-                    avg_bgr = color_detector.get_dominant_color(roi)
+                    avg_bgr = self.get_sticker_color(contours[4], 4)
                     self.calibrated_colors[current_color] = avg_bgr
                     self.current_color_to_calibrate_index += 1
                     self.done_calibrating = self.current_color_to_calibrate_index == len(self.colors_to_calibrate)

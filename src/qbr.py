@@ -28,6 +28,20 @@ i18n.set('file_format', 'json')
 i18n.set('locale', locale)
 i18n.set('fallback', 'en')
 
+# Fix python-i18n substring matching bug (e.g. locale 'zh' matching 'zh-tw.json').
+def _load_directory_exact(directory, locale=None):
+    if locale is None:
+        locale = i18n.config.get('locale')
+    expected = i18n.config.get('filename_format').format(
+        locale=locale,
+        format=i18n.config.get('file_format'),
+    )
+    path = os.path.join(directory, expected)
+    if os.path.isfile(path):
+        i18n.resource_loader.load_translation_file(expected, directory, locale)
+
+i18n.resource_loader.load_directory = _load_directory_exact
+
 class Qbr:
 
     def __init__(self, normalize):
