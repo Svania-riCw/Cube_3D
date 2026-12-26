@@ -23,16 +23,38 @@ from cube_model import COLOR_NAME_ZH, FACE_ORDER
 from helpers import bgr2lab, ciede2000
 
 
+def _estimate_neutral_white(bgr_list_54):
+    """
+    Estimate the scene white point from non-center neutral white stickers instead of
+    the U center cap (which often carries a colored brand logo like the blue GAN logo).
+    Selects the top 6 brightest low-chroma non-center stickers and takes their median BGR.
+    """
+    candidates = []
+    for idx, bgr in enumerate(bgr_list_54):
+        if idx % 9 == 4:
+            continue
+        b, g, r = float(bgr[0]), float(bgr[1]), float(bgr[2])
+        luma = (b + g + r) / 3.0
+        chroma = max(b, g, r) - min(b, g, r)
+        # High brightness & low saturation -> true neutral white sticker
+        score = luma - 1.5 * chroma
+        candidates.append((score, (b, g, r)))
+    candidates.sort(key=lambda item: item[0], reverse=True)
+    top = np.array([c[1] for c in candidates[:6]], dtype=np.float64)
+    med = np.median(top, axis=0)
+    return (float(med[0]), float(med[1]), float(med[2]))
+
+
 def _apply_white_balance(bgr_list_54, white_bgr):
     """
-    Diagonal Von Kries / White-Patch chromatic adaptation in BGR space.
-    Normalizes the white anchor toward neutral high-brightness white (235, 235, 235)
-    while clamping gains to [0.65, 1.55] to avoid amplifying sensor noise.
+    Gentle diagonal Von Kries / White-Patch chromatic adaptation in BGR space.
+    Clamps per-channel gains to [0.80, 1.25] so illuminant tint is corrected
+    without over-distorting hue boundaries (e.g. red vs orange vs blue).
     """
     wb = np.array(white_bgr, dtype=np.float64)
     wb = np.maximum(wb, 25.0)
-    target = 235.0
-    gains = np.clip(target / wb, 0.65, 1.55)
+    target = float(np.mean(wb))  # preserve overall exposure, only balance chromaticity!
+    gains = np.clip(target / wb, 0.80, 1.25)
 
     adapted = []
     for bgr in bgr_list_54:
@@ -64,8 +86,8 @@ def solve_global_colors(raw_bgr_by_face, use_white_balance=True, refine_iters=3)
     for f in FACE_ORDER:
         raw_54.extend(raw_bgr_by_face[f])
 
-    # White center is slot 4 (center of U)
-    white_anchor = raw_54[4]
+    # Estimate logo-free neutral white point from brightest low-chroma non-center stickers
+    white_anchor = _estimate_neutral_white(raw_54)
     if use_white_balance:
         norm_54, gains = _apply_white_balance(raw_54, white_anchor)
     else:

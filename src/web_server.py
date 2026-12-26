@@ -139,14 +139,41 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             return
 
         if path == '/api/global_color_optimize':
-            use_wb = bool(payload.get('use_white_balance', True))
-            res = scanner.run_global_color_optimization(use_white_balance=use_wb)
-            if res.get('ok'):
-                align = solve_face_orientations(res['state'])
-                res['orientation_alignment'] = align
-                if align.get('ok'):
-                    res['state'] = align['state']
-            self._send_json(res)
+            # Physics-guided dual-pass selection: evaluate both raw CIE Lab and
+            # neutral-white-balanced CIE Lab with 6x9 Hungarian + 4^6 orientation CSP,
+            # automatically picking the pass that yields a physically solvable cube!
+            res_raw = scanner.run_global_color_optimization(use_white_balance=False)
+            res_wb = scanner.run_global_color_optimization(use_white_balance=True)
+
+            if not res_raw.get('ok'):
+                self._send_json(res_raw)
+                return
+
+            align_raw = solve_face_orientations(res_raw['state'])
+            align_wb = solve_face_orientations(res_wb['state']) if res_wb.get('ok') else {'ok': False}
+
+            if align_wb.get('ok') and not align_raw.get('ok'):
+                chosen, chosen_align = res_wb, align_wb
+                chosen['used_white_balance'] = True
+            elif align_raw.get('ok') and not align_wb.get('ok'):
+                chosen, chosen_align = res_raw, align_raw
+                chosen['used_white_balance'] = False
+            elif align_wb.get('ok') and align_raw.get('ok'):
+                # Both physically valid: prefer lower CIEDE2000 cost
+                if res_wb['global_total_de'] < res_raw['global_total_de']:
+                    chosen, chosen_align = res_wb, align_wb
+                    chosen['used_white_balance'] = True
+                else:
+                    chosen, chosen_align = res_raw, align_raw
+                    chosen['used_white_balance'] = False
+            else:
+                chosen, chosen_align = res_raw, align_raw
+                chosen['used_white_balance'] = False
+
+            chosen['orientation_alignment'] = chosen_align
+            if chosen_align.get('ok'):
+                chosen['state'] = chosen_align['state']
+            self._send_json(chosen)
             return
 
         if path == '/api/align_orientations':
