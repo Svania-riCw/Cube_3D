@@ -1,0 +1,48 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Entry point for the End-to-End Web 3D Rubik's Cube Solver."""
+
+import argparse
+import os
+import sys
+import threading
+import time
+import webbrowser
+
+ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
+SRC_DIR = os.path.join(ROOT_DIR, 'src')
+if SRC_DIR not in sys.path:
+    sys.path.insert(0, SRC_DIR)
+
+from web_server import run_server  # noqa: E402
+
+
+def main():
+    parser = argparse.ArgumentParser(description="End-to-End Web 3D Rubik's Cube Solver")
+    parser.add_argument('--host', default='127.0.0.1', help='Host to bind (default: 127.0.0.1)')
+    parser.add_argument('--port', type=int, default=8765, help='Port to bind (default: 8765)')
+    parser.add_argument('--camera', type=int, default=0, help='OpenCV camera index (default: 0)')
+    parser.add_argument('--no-camera', action='store_true', help='Start without opening webcam immediately')
+    parser.add_argument('--no-browser', action='store_true', help='Do not auto-open browser')
+    args = parser.parse_args()
+
+    url = f'http://{args.host}:{args.port}'
+    print(f'Cube 3D Web Solver running at: {url}')
+    print('Press Ctrl+C to stop.')
+
+    if not args.no_browser:
+        def _open():
+            time.sleep(0.8)
+            webbrowser.open(url)
+        threading.Thread(target=_open, daemon=True).start()
+
+    run_server(
+        host=args.host,
+        port=args.port,
+        camera_index=args.camera,
+        autostart_camera=not args.no_camera,
+    )
+
+
+if __name__ == '__main__':
+    main()

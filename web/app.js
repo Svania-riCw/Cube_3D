@@ -1,0 +1,752 @@
+import { RubiksCube3D, invertMove } from './cube3d.js';
+
+const SOLVED_STATE = 'UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB';
+const FACE_ORDER = ['U', 'R', 'F', 'D', 'L', 'B'];
+const COLOR_TO_FACE = {
+  white: 'U',
+  red: 'R',
+  green: 'F',
+  yellow: 'D',
+  orange: 'L',
+  blue: 'B',
+};
+const FACE_META = {
+  U: { name: '白色', faceLabel: '白面 (U)', css: '#f8fafc' },
+  R: { name: '红色', faceLabel: '红面 (R)', css: '#dc2626' },
+  F: { name: '绿色', faceLabel: '绿面 (F)', css: '#16a34a' },
+  D: { name: '黄色', faceLabel: '黄面 (D)', css: '#facc15' },
+  L: { name: '橙色', faceLabel: '橙面 (L)', css: '#f97316' },
+  B: { name: '蓝色', faceLabel: '蓝面 (B)', css: '#2563eb' },
+  '?': { name: '未扫描', faceLabel: '未扫描', css: '#475569' },
+};
+const CAL_NAME_ZH = {
+  green: '绿色',
+  red: '红色',
+  blue: '蓝色',
+  orange: '橙色',
+  white: '白色',
+  yellow: '黄色',
+};
+const MANUAL_MOVES = ['U', "U'", 'D', "D'", 'R', "R'", 'L', "L'", 'F', "F'", 'B', "B'"];
+
+// Build an empty unscanned cube where the 6 fixed center stickers already have their colors
+function createEmptyState() {
+  const arr = new Array(54).fill('?');
+  const centers = { 4: 'U', 13: 'R', 22: 'F', 31: 'D', 40: 'L', 49: 'B' };
+  for (const [idx, ch] of Object.entries(centers)) {
+    arr[Number(idx)] = ch;
+  }
+  return arr.join('');
+}
+
+// Application state
+let cubeState = createEmptyState();
+let scannedFaces = new Set();
+let selectedBrush = null; // null = view/orbit only, or 'U'|'R'|'F'|'D'|'L'|'B'
+
+// Solver playback state
+let solutionBaseState = null;
+let solutionSteps = [];
+let currentStepIndex = 0; // 0 = scrambled start, solutionSteps.length = solved
+let isPlaying = false;
+let playTimer = null;
+
+// Live camera state
+let latestCamStatus = null;
+
+// DOM elements
+const el = {
+  globalPill: document.getElementById('global-status-pill'),
+  camBadge: document.getElementById('cam-badge'),
+  btnCamToggle: document.getElementById('btn-cam-toggle'),
+  btnCamResume: document.getElementById('btn-cam-resume'),
+  videoFeed: document.getElementById('video-feed'),
+  videoPlaceholder: document.getElementById('video-placeholder'),
+  videoPlaceholderText: document.getElementById('video-placeholder-text'),
+  logoHint: document.getElementById('logo-hint'),
+  calibratePanel: document.getElementById('calibrate-panel'),
+  calibratePrompt: document.getElementById('calibrate-prompt'),
+  calibrateProgress: document.getElementById('calibrate-progress'),
+  calibrateChips: document.getElementById('calibrate-chips'),
+  scanControls: document.getElementById('scan-controls'),
+  livePreviewGrid: document.getElementById('live-preview-grid'),
+  liveFaceLabel: document.getElementById('live-face-label'),
+  calStatusText: document.getElementById('calibration-status-text'),
+  btnCapture: document.getElementById('btn-capture'),
+  btnCalStart: document.getElementById('btn-cal-start'),
+  btnCalSample: document.getElementById('btn-cal-sample'),
+  btnCalCancel: document.getElementById('btn-cal-cancel'),
+  btnCalReset: document.getElementById('btn-cal-reset'),
+  colorCountBar: document.getElementById('color-count-bar'),
+  net2d: document.getElementById('net-2d'),
+  cubeContainer: document.getElementById('cube-3d-container'),
+  brushPalette: document.getElementById('brush-palette'),
+  btnViewFront: document.getElementById('btn-view-front'),
+  btnViewBack: document.getElementById('btn-view-back'),
+  btnScramble: document.getElementById('btn-scramble'),
+  btnResetEmpty: document.getElementById('btn-reset-empty'),
+  btnResetSolved: document.getElementById('btn-reset-solved'),
+  btnSolve: document.getElementById('btn-solve'),
+  solutionSummary: document.getElementById('solution-summary'),
+  solverAlert: document.getElementById('solver-alert'),
+  stepSpotlight: document.getElementById('step-spotlight'),
+  stepNotation: document.getElementById('step-notation'),
+  stepProgress: document.getElementById('step-progress'),
+  stepZh: document.getElementById('step-zh'),
+  playerControls: document.getElementById('player-controls'),
+  btnStepStart: document.getElementById('btn-step-start'),
+  btnStepPrev: document.getElementById('btn-step-prev'),
+  btnPlayPause: document.getElementById('btn-play-pause'),
+  btnStepNext: document.getElementById('btn-step-next'),
+  btnStepEnd: document.getElementById('btn-step-end'),
+  speedSlider: document.getElementById('speed-slider'),
+  speedLabel: document.getElementById('speed-label'),
+  movePills: document.getElementById('move-pills'),
+  manualTurnButtons: document.getElementById('manual-turn-buttons'),
+  toast: document.getElementById('toast'),
+};
+
+let toastTimer = null;
+function showToast(msg) {
+  el.toast.textContent = msg;
+  el.toast.classList.remove('hidden');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.toast.classList.add('hidden'), 2600);
+}
+
+async function apiPost(url, body = {}) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  return res.json();
+}
+
+// Initialize 3D Cube
+const cube3d = new RubiksCube3D(el.cubeContainer, {
+  onStickerClick(slotIdx, isCenter) {
+    if (!selectedBrush) {
+      showToast('先在下方选一个画笔颜色，再点击贴纸即可手动修色');
+      return;
+    }
+    if (isCenter) {
+      showToast('中心块颜色位置固定，不可修改');
+      return;
+    }
+    paintSticker(slotIdx, selectedBrush);
+  },
+});
+
+function paintSticker(slotIdx, faceChar) {
+  stopPlayback();
+  clearSolutionUI();
+  const arr = cubeState.split('');
+  arr[slotIdx] = faceChar;
+  cubeState = arr.join('');
+  // Mark face as scanned if all 9 cells of that face are filled
+  const faceIdx = Math.floor(slotIdx / 9);
+  const faceCharKey = FACE_ORDER[faceIdx];
+  const slice = cubeState.slice(faceIdx * 9, faceIdx * 9 + 9);
+  if (!slice.includes('?')) {
+    scannedFaces.add(faceCharKey);
+  }
+  syncCubeViews();
+}
+
+function setFullCubeState(newState, { markAllScanned = true } = {}) {
+  stopPlayback();
+  clearSolutionUI();
+  cubeState = newState;
+  scannedFaces = markAllScanned ? new Set(FACE_ORDER) : new Set();
+  syncCubeViews();
+}
+
+function syncCubeViews() {
+  cube3d.setState(cubeState);
+  render2DNet();
+  renderColorCounts();
+  updateGlobalPill();
+}
+
+function updateGlobalPill() {
+  if (solutionSteps.length > 0) {
+    el.globalPill.textContent = `已求解 · 共 ${solutionSteps.length} 步`;
+    el.globalPill.classList.add('ready');
+    return;
+  }
+  const filledFaces = FACE_ORDER.filter((_, i) => !cubeState.slice(i * 9, i * 9 + 9).includes('?')).length;
+  el.globalPill.textContent = `已录入 ${filledFaces}/6 面`;
+  el.globalPill.classList.toggle('ready', filledFaces === 6);
+}
+
+// Build static UI pieces
+function initLivePreviewGrid() {
+  el.livePreviewGrid.innerHTML = '';
+  for (let i = 0; i < 9; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'mini-cell';
+    cell.style.background = FACE_META['?'].css;
+    el.livePreviewGrid.appendChild(cell);
+  }
+}
+
+function initBrushPalette() {
+  el.brushPalette.innerHTML = '';
+
+  const viewBtn = document.createElement('button');
+  viewBtn.className = 'brush-btn active';
+  viewBtn.dataset.brush = '';
+  viewBtn.textContent = '👀 仅浏览';
+  viewBtn.addEventListener('click', () => selectBrush(null));
+  el.brushPalette.appendChild(viewBtn);
+
+  for (const f of FACE_ORDER) {
+    const btn = document.createElement('button');
+    btn.className = 'brush-btn';
+    btn.dataset.brush = f;
+    btn.innerHTML = `<span class="dot" style="background:${FACE_META[f].css}"></span>${FACE_META[f].name}`;
+    btn.addEventListener('click', () => selectBrush(f));
+    el.brushPalette.appendChild(btn);
+  }
+}
+
+function selectBrush(faceChar) {
+  selectedBrush = faceChar;
+  el.cubeContainer.classList.toggle('painting', Boolean(faceChar));
+  for (const btn of el.brushPalette.querySelectorAll('.brush-btn')) {
+    const val = btn.dataset.brush || null;
+    btn.classList.toggle('active', val === selectedBrush);
+  }
+}
+
+function initManualTurnButtons() {
+  el.manualTurnButtons.innerHTML = '';
+  for (const mv of MANUAL_MOVES) {
+    const btn = document.createElement('button');
+    btn.className = 'turn-btn';
+    btn.textContent = mv;
+    btn.addEventListener('click', () => handleManualTurn(mv));
+    el.manualTurnButtons.appendChild(btn);
+  }
+}
+
+async function handleManualTurn(notation) {
+  if (cube3d.isAnimating) return;
+  stopPlayback();
+  clearSolutionUI();
+  await cube3d.animateMove(notation);
+  cubeState = cube3d.getState();
+  render2DNet();
+  renderColorCounts();
+  updateGlobalPill();
+}
+
+function renderColorCounts() {
+  const counts = {};
+  for (const f of FACE_ORDER) counts[f] = 0;
+  for (const ch of cubeState) {
+    if (ch in counts) counts[ch] += 1;
+  }
+  const hasAnyUnscanned = cubeState.includes('?');
+
+  el.colorCountBar.innerHTML = '';
+  for (const f of FACE_ORDER) {
+    const chip = document.createElement('div');
+    const c = counts[f];
+    let cls = 'count-chip';
+    if (c === 9) cls += ' exact';
+    else if (!hasAnyUnscanned || c > 9) cls += ' mismatch';
+    chip.className = cls;
+    chip.innerHTML = `
+      <span class="swatch" style="background:${FACE_META[f].css}"></span>
+      <span>${FACE_META[f].name[0]} ${c}/9</span>
+    `;
+    el.colorCountBar.appendChild(chip);
+  }
+}
+
+function render2DNet() {
+  const layout = [
+    { face: 'U', col: 2, row: 1 },
+    { face: 'L', col: 1, row: 2 },
+    { face: 'F', col: 2, row: 2 },
+    { face: 'R', col: 3, row: 2 },
+    { face: 'B', col: 4, row: 2 },
+    { face: 'D', col: 2, row: 3 },
+  ];
+
+  el.net2d.innerHTML = '';
+  for (const item of layout) {
+    const faceIdx = FACE_ORDER.indexOf(item.face);
+    const faceBox = document.createElement('div');
+    faceBox.className = 'net-face';
+    faceBox.style.gridColumn = String(item.col);
+    faceBox.style.gridRow = String(item.row);
+
+    for (let i = 0; i < 9; i++) {
+      const slot = faceIdx * 9 + i;
+      const ch = cubeState[slot] || '?';
+      const cell = document.createElement('div');
+      const isCenter = i === 4;
+      cell.className = 'net-sticker' + (isCenter ? ' center-fixed' : '');
+      cell.style.background = (FACE_META[ch] || FACE_META['?']).css;
+      if (isCenter) {
+        cell.textContent = item.face;
+        cell.style.color = item.face === 'B' || item.face === 'R' ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.6)';
+      }
+      cell.addEventListener('click', () => {
+        if (isCenter) {
+          showToast('中心块固定，不可修改');
+          return;
+        }
+        if (selectedBrush) {
+          paintSticker(slot, selectedBrush);
+        } else {
+          // Cycle color on click if no brush selected
+          const nextIdx = (FACE_ORDER.indexOf(ch) + 1) % FACE_ORDER.length;
+          paintSticker(slot, FACE_ORDER[nextIdx]);
+        }
+      });
+      faceBox.appendChild(cell);
+    }
+    el.net2d.appendChild(faceBox);
+  }
+}
+
+// Camera status polling
+async function pollStatus() {
+  try {
+    const res = await fetch('/api/status');
+    const status = await res.json();
+    latestCamStatus = status;
+    renderCameraStatus(status);
+  } catch {
+    el.camBadge.className = 'badge badge-err';
+    el.camBadge.textContent = '服务离线';
+  }
+}
+
+function renderCameraStatus(s) {
+  if (!s.camera_running) {
+    el.camBadge.className = 'badge badge-muted';
+    el.camBadge.textContent = '已暂停';
+    el.btnCamToggle.textContent = '开启摄像头';
+    el.videoPlaceholder.classList.remove('hidden');
+    el.videoPlaceholderText.textContent = s.camera_error || '摄像头已暂停（仍可自由操作右侧 3D 魔方）';
+    el.btnCapture.disabled = true;
+    return;
+  }
+
+  if (!s.camera_ok) {
+    el.camBadge.className = 'badge badge-err';
+    el.camBadge.textContent = '未就绪';
+    el.btnCamToggle.textContent = '重试开启';
+    el.videoPlaceholder.classList.remove('hidden');
+    el.videoPlaceholderText.textContent = s.camera_error || '正在初始化摄像头...';
+    el.btnCapture.disabled = true;
+    return;
+  }
+
+  el.videoPlaceholder.classList.add('hidden');
+  el.btnCamToggle.textContent = '暂停摄像头';
+
+  if (s.detected) {
+    el.camBadge.className = 'badge badge-ok';
+    el.camBadge.textContent = '已锁定 9 宫格';
+  } else {
+    el.camBadge.className = 'badge badge-warn';
+    el.camBadge.textContent = '等待魔方入镜';
+  }
+
+  el.logoHint.classList.toggle('hidden', !(s.detected && s.reconstructed_center));
+
+  // Calibration status
+  if (s.calibrate_mode) {
+    el.calibratePanel.classList.remove('hidden');
+    el.scanControls.classList.add('hidden');
+    const target = s.calibrate_target;
+    el.calibratePrompt.textContent = target
+      ? `请将【${CAL_NAME_ZH[target]}】中心块对准镜头并采样`
+      : '校准完成';
+    el.calibrateProgress.textContent = `${s.calibrate_index + 1} / ${s.calibrate_order.length}`;
+    el.btnCalSample.disabled = !s.detected;
+
+    el.calibrateChips.innerHTML = '';
+    s.calibrate_order.forEach((cname, idx) => {
+      const chip = document.createElement('div');
+      chip.className = 'cal-chip';
+      chip.textContent = CAL_NAME_ZH[cname];
+      if (idx === s.calibrate_index) chip.classList.add('active');
+      if (s.calibrated_colors[cname]) {
+        chip.classList.add('done');
+        chip.style.background = s.calibrated_colors[cname];
+      }
+      el.calibrateChips.appendChild(chip);
+    });
+  } else {
+    el.calibratePanel.classList.add('hidden');
+    el.scanControls.classList.remove('hidden');
+    el.btnCapture.disabled = !s.detected;
+
+    el.calStatusText.textContent = s.has_saved_calibration
+      ? '✅ 已启用个人魔方颜色校准'
+      : '使用默认配色（若橙红混淆请先点校准）';
+
+    const cells = el.livePreviewGrid.children;
+    s.preview_colors.forEach((cname, i) => {
+      const faceChar = COLOR_TO_FACE[cname] || '?';
+      if (cells[i]) cells[i].style.background = FACE_META[faceChar].css;
+    });
+
+    if (s.detected) {
+      const centerFace = COLOR_TO_FACE[s.preview_colors[4]] || '?';
+      el.liveFaceLabel.textContent = `当前识别：${FACE_META[centerFace].faceLabel}`;
+    } else {
+      el.liveFaceLabel.textContent = '将魔方正对摄像头保持稳定';
+    }
+  }
+}
+
+async function handleCaptureFace() {
+  const data = await apiPost('/api/capture');
+  if (!data.ok) {
+    showToast(data.error || '当前未检测到魔方');
+    return;
+  }
+
+  const faceChar = COLOR_TO_FACE[data.center_color];
+  if (!faceChar) {
+    showToast('未能识别中心块颜色');
+    return;
+  }
+
+  stopPlayback();
+  clearSolutionUI();
+
+  const faceIdx = FACE_ORDER.indexOf(faceChar);
+  const arr = cubeState.split('');
+  data.stickers.forEach((cname, i) => {
+    arr[faceIdx * 9 + i] = COLOR_TO_FACE[cname] || '?';
+  });
+  arr[faceIdx * 9 + 4] = faceChar; // Ensure center matches face key
+  cubeState = arr.join('');
+  scannedFaces.add(faceChar);
+
+  syncCubeViews();
+  showToast(`已录入 ${FACE_META[faceChar].faceLabel}！`);
+
+  // If all 6 faces are now filled, automatically try solving
+  if (!cubeState.includes('?')) {
+    await handleSolve({ autoTriggered: true });
+  }
+}
+
+// Solver & Playback logic
+function clearSolutionUI() {
+  solutionBaseState = null;
+  solutionSteps = [];
+  currentStepIndex = 0;
+  el.solverAlert.classList.add('hidden');
+  el.stepSpotlight.classList.add('hidden');
+  el.playerControls.classList.add('hidden');
+  el.movePills.classList.add('hidden');
+  el.solutionSummary.textContent = '扫完 6 面或打乱魔方后点击求解';
+  updateGlobalPill();
+}
+
+function showSolverAlert(msg, type = 'error') {
+  el.solverAlert.textContent = msg;
+  el.solverAlert.className = `alert alert-${type}`;
+  el.solverAlert.classList.remove('hidden');
+}
+
+async function handleSolve({ autoTriggered = false } = {}) {
+  stopPlayback();
+  el.solverAlert.classList.add('hidden');
+
+  const data = await apiPost('/api/solve', { state: cubeState });
+  if (!data.ok) {
+    showSolverAlert(data.error || '求解失败', 'error');
+    if (autoTriggered) {
+      showToast('6 面已扫完，但有色块需要修正');
+    }
+    return;
+  }
+
+  if (data.already_solved) {
+    clearSolutionUI();
+    showSolverAlert('🎉 魔方当前已经处于完全复原状态！', 'success');
+    return;
+  }
+
+  solutionBaseState = cubeState;
+  solutionSteps = data.steps;
+  currentStepIndex = 0;
+
+  el.solutionSummary.textContent = `求解成功！共 ${data.count} 步（Kociemba 二阶段算法）`;
+  el.stepSpotlight.classList.remove('hidden');
+  el.playerControls.classList.remove('hidden');
+  el.movePills.classList.remove('hidden');
+
+  cube3d.setState(solutionBaseState);
+  cube3d.setView('front');
+  renderMovePills();
+  renderStepSpotlight();
+  updateGlobalPill();
+  showToast(`求解完成，共 ${data.count} 步！点击播放即可观看 3D 复原动画`);
+}
+
+function renderMovePills() {
+  el.movePills.innerHTML = '';
+  solutionSteps.forEach((step, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'move-pill';
+    if (idx < currentStepIndex) btn.classList.add('done');
+    if (idx === currentStepIndex) btn.classList.add('current');
+    btn.textContent = step.notation;
+    btn.title = `第 ${step.index} 步：${step.zh}`;
+    btn.addEventListener('click', () => jumpToStep(idx + 1));
+    el.movePills.appendChild(btn);
+  });
+}
+
+function renderStepSpotlight() {
+  if (solutionSteps.length === 0) return;
+
+  if (currentStepIndex === 0) {
+    el.stepNotation.textContent = solutionSteps[0].notation;
+    el.stepProgress.textContent = `准备开始 · 下一动作为第 1 / ${solutionSteps.length} 步`;
+    el.stepZh.textContent = solutionSteps[0].zh;
+  } else if (currentStepIndex >= solutionSteps.length) {
+    el.stepNotation.textContent = '✓';
+    el.stepProgress.textContent = `全部 ${solutionSteps.length} 步执行完毕`;
+    el.stepZh.textContent = '🎉 魔方已完全复原！';
+  } else {
+    const prev = solutionSteps[currentStepIndex - 1];
+    const next = solutionSteps[currentStepIndex];
+    el.stepNotation.textContent = prev.notation;
+    el.stepProgress.textContent = `已执行第 ${currentStepIndex} / ${solutionSteps.length} 步 · 下一步：${next.notation}`;
+    el.stepZh.textContent = prev.zh;
+  }
+
+  el.btnStepPrev.disabled = currentStepIndex <= 0;
+  el.btnStepStart.disabled = currentStepIndex <= 0;
+  el.btnStepNext.disabled = currentStepIndex >= solutionSteps.length;
+  el.btnStepEnd.disabled = currentStepIndex >= solutionSteps.length;
+  el.btnPlayPause.textContent = isPlaying ? '⏸ 暂停' : '▶ 播放复原';
+}
+
+async function stepForward() {
+  if (currentStepIndex >= solutionSteps.length || cube3d.isAnimating) return false;
+  const step = solutionSteps[currentStepIndex];
+  currentStepIndex += 1;
+  renderMovePills();
+  renderStepSpotlight();
+  await cube3d.animateMove(step.notation);
+  cubeState = cube3d.getState();
+  render2DNet();
+  renderColorCounts();
+  return true;
+}
+
+async function stepBackward() {
+  if (currentStepIndex <= 0 || cube3d.isAnimating) return false;
+  stopPlayback();
+  currentStepIndex -= 1;
+  const step = solutionSteps[currentStepIndex];
+  renderMovePills();
+  renderStepSpotlight();
+  await cube3d.animateMove(invertMove(step.notation));
+  cubeState = cube3d.getState();
+  render2DNet();
+  renderColorCounts();
+  return true;
+}
+
+async function jumpToStep(targetIndex) {
+  if (!solutionBaseState) return;
+  stopPlayback();
+  targetIndex = Math.max(0, Math.min(solutionSteps.length, targetIndex));
+  cube3d.setState(solutionBaseState);
+  for (let i = 0; i < targetIndex; i++) {
+    await cube3d.animateMove(solutionSteps[i].notation, { instant: true });
+  }
+  currentStepIndex = targetIndex;
+  cubeState = cube3d.getState();
+  render2DNet();
+  renderColorCounts();
+  renderMovePills();
+  renderStepSpotlight();
+}
+
+function stopPlayback() {
+  isPlaying = false;
+  clearTimeout(playTimer);
+  playTimer = null;
+  if (solutionSteps.length > 0) renderStepSpotlight();
+}
+
+async function togglePlay() {
+  if (solutionSteps.length === 0) return;
+  if (isPlaying) {
+    stopPlayback();
+    return;
+  }
+  if (currentStepIndex >= solutionSteps.length) {
+    await jumpToStep(0);
+  }
+  isPlaying = true;
+  renderStepSpotlight();
+
+  const tick = async () => {
+    if (!isPlaying) return;
+    if (currentStepIndex >= solutionSteps.length) {
+      stopPlayback();
+      return;
+    }
+    await stepForward();
+    if (!isPlaying) return;
+    const pauseMs = Math.round(240 / parseFloat(el.speedSlider.value));
+    playTimer = setTimeout(tick, pauseMs);
+  };
+  tick();
+}
+
+// Button bindings
+el.btnCapture.addEventListener('click', handleCaptureFace);
+
+el.btnCamToggle.addEventListener('click', async () => {
+  if (latestCamStatus && latestCamStatus.camera_running) {
+    await apiPost('/api/camera/stop');
+  } else {
+    await apiPost('/api/camera/start');
+    el.videoFeed.src = `/api/video_feed?t=${Date.now()}`;
+  }
+  pollStatus();
+});
+
+el.btnCamResume.addEventListener('click', async () => {
+  await apiPost('/api/camera/start');
+  el.videoFeed.src = `/api/video_feed?t=${Date.now()}`;
+  pollStatus();
+});
+
+el.btnCalStart.addEventListener('click', async () => {
+  const s = await apiPost('/api/calibrate/start');
+  renderCameraStatus(s);
+});
+
+el.btnCalSample.addEventListener('click', async () => {
+  const res = await apiPost('/api/calibrate/sample');
+  if (!res.ok) {
+    showToast(res.error || '采样失败');
+    return;
+  }
+  renderCameraStatus(res);
+  if (res.finished) {
+    showToast('✅ 6 色校准完成并已自动保存！');
+  } else {
+    showToast(`已采样 ${CAL_NAME_ZH[res.sampled_color]}`);
+  }
+});
+
+el.btnCalCancel.addEventListener('click', async () => {
+  const s = await apiPost('/api/calibrate/cancel');
+  renderCameraStatus(s);
+});
+
+el.btnCalReset.addEventListener('click', async () => {
+  const s = await apiPost('/api/calibrate/reset');
+  renderCameraStatus(s);
+  showToast('已恢复默认配色');
+});
+
+el.btnScramble.addEventListener('click', async () => {
+  const data = await apiPost('/api/scramble', { length: 18 });
+  if (data.ok) {
+    setFullCubeState(data.state, { markAllScanned: true });
+    showToast('已随机打乱 3D 魔方，正在为你求解...');
+    await handleSolve();
+  }
+});
+
+el.btnResetEmpty.addEventListener('click', () => {
+  setFullCubeState(createEmptyState(), { markAllScanned: false });
+  showToast('已清空，可以重新扫描 6 个面');
+});
+
+el.btnResetSolved.addEventListener('click', () => {
+  setFullCubeState(SOLVED_STATE, { markAllScanned: true });
+  showToast('已重置为复原状态');
+});
+
+el.btnSolve.addEventListener('click', () => handleSolve());
+el.btnViewFront.addEventListener('click', () => cube3d.setView('front'));
+el.btnViewBack.addEventListener('click', () => cube3d.setView('back'));
+
+el.btnStepStart.addEventListener('click', () => jumpToStep(0));
+el.btnStepEnd.addEventListener('click', () => jumpToStep(solutionSteps.length));
+el.btnStepPrev.addEventListener('click', () => stepBackward());
+el.btnStepNext.addEventListener('click', () => {
+  stopPlayback();
+  stepForward();
+});
+el.btnPlayPause.addEventListener('click', () => togglePlay());
+
+el.speedSlider.addEventListener('input', () => {
+  const val = parseFloat(el.speedSlider.value);
+  el.speedLabel.textContent = `${val.toFixed(1)}x`;
+  cube3d.setSpeed(val);
+});
+
+// Keyboard shortcuts
+window.addEventListener('keydown', (e) => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+  if (e.code === 'Space') {
+    e.preventDefault();
+    if (latestCamStatus && latestCamStatus.calibrate_mode) {
+      el.btnCalSample.click();
+    } else if (latestCamStatus && latestCamStatus.detected) {
+      handleCaptureFace();
+    } else if (solutionSteps.length > 0) {
+      togglePlay();
+    }
+    return;
+  }
+
+  if (e.key === 'c' || e.key === 'C') {
+    if (latestCamStatus && latestCamStatus.calibrate_mode) {
+      el.btnCalCancel.click();
+    } else {
+      el.btnCalStart.click();
+    }
+    return;
+  }
+
+  if (e.key === 'ArrowRight' && solutionSteps.length > 0) {
+    stopPlayback();
+    stepForward();
+    return;
+  }
+  if (e.key === 'ArrowLeft' && solutionSteps.length > 0) {
+    stepBackward();
+    return;
+  }
+
+  // Manual cube face turns: U D L R F B (Shift for prime ')
+  const upper = e.key.toUpperCase();
+  if (FACE_ORDER.includes(upper) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const notation = e.shiftKey ? `${upper}'` : upper;
+    handleManualTurn(notation);
+  }
+});
+
+// Boot
+initLivePreviewGrid();
+initBrushPalette();
+initManualTurnButtons();
+syncCubeViews();
+pollStatus();
+setInterval(pollStatus, 350);

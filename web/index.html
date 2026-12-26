@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cube 3D · 端到端魔方扫描与复原系统</title>
+  <link rel="stylesheet" href="./style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js",
+        "three/addons/controls/OrbitControls.js": "./vendor/OrbitControls.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+        <span></span><span></span><span></span>
+      </div>
+      <div>
+        <h1>Cube 3D</h1>
+        <p class="subtitle">摄像头识别 · 3D 交互魔方 · Kociemba 逐步复原演示</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div id="global-status-pill" class="status-pill">已扫描 0/6 面</div>
+      <button id="btn-scramble" class="btn btn-secondary" title="随机打乱 3D 魔方用于体验求解动画">🎲 随机打乱体验</button>
+      <button id="btn-reset-empty" class="btn btn-ghost" title="清空已扫描的面，重新扫描">清空重扫</button>
+      <button id="btn-reset-solved" class="btn btn-ghost" title="重置 3D 魔方为已复原状态">重置复原态</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Panel: Webcam Scanner & 2D Net -->
+    <section class="panel panel-left">
+      <div class="card camera-card">
+        <div class="card-header">
+          <h2>1. 摄像头扫描</h2>
+          <div class="header-right">
+            <span id="cam-badge" class="badge badge-muted">连接中...</span>
+            <button id="btn-cam-toggle" class="btn btn-xs btn-ghost">暂停摄像头</button>
+          </div>
+        </div>
+
+        <div class="video-wrap">
+          <img id="video-feed" src="/api/video_feed" alt="摄像头实时画面" />
+          <div id="video-placeholder" class="video-placeholder hidden">
+            <p id="video-placeholder-text">摄像头已暂停</p>
+            <button id="btn-cam-resume" class="btn btn-primary btn-sm">开启摄像头</button>
+          </div>
+          <div id="logo-hint" class="overlay-chip hidden">已自动识别带 Logo 中心块</div>
+        </div>
+
+        <!-- Calibration Guided Bar -->
+        <div id="calibrate-panel" class="calibrate-panel hidden">
+          <div class="calibrate-header">
+            <strong id="calibrate-prompt">请将 绿色 中心块对准镜头</strong>
+            <span id="calibrate-progress">1 / 6</span>
+          </div>
+          <div id="calibrate-chips" class="calibrate-chips"></div>
+          <div class="calibrate-actions">
+            <button id="btn-cal-sample" class="btn btn-primary btn-sm">采样当前中心色 (Space)</button>
+            <button id="btn-cal-cancel" class="btn btn-ghost btn-sm">取消</button>
+            <button id="btn-cal-reset" class="btn btn-ghost btn-sm">恢复默认配色</button>
+          </div>
+        </div>
+
+        <!-- Live 3x3 Preview + Capture Button -->
+        <div id="scan-controls" class="scan-controls">
+          <div class="live-preview-box">
+            <div id="live-preview-grid" class="mini-grid-3x3"></div>
+            <div class="live-preview-meta">
+              <div id="live-face-label" class="live-face-label">等待魔方入镜</div>
+              <div id="calibration-status-text" class="muted-small">默认配色（建议先校准）</div>
+            </div>
+          </div>
+
+          <div class="scan-btn-group">
+            <button id="btn-capture" class="btn btn-primary" disabled>
+              📸 录入当前面 <kbd>Space</kbd>
+            </button>
+            <button id="btn-cal-start" class="btn btn-secondary" title="橙红分不清时强烈建议先校准 6 色">
+              🎨 颜色校准 <kbd>C</kbd>
+            </button>
+          </div>
+        </div>
+
+        <details class="scan-guide">
+          <summary>📖 6 面扫描手势说明（点击展开）</summary>
+          <ol>
+            <li><strong>绿面</strong>：<b>绿心</b>对准摄像头、<b>白心</b>朝上 → 按空格录入。</li>
+            <li><strong>红 / 蓝 / 橙</strong>：始终保持<b>白心朝上</b>，水平旋转 90° 依次录入 3 个侧面。</li>
+            <li><strong>白面</strong>：转回绿心对镜头、白心朝上，然后<b>向前翻 90°</b>（白心对镜头、绿心朝下）→ 录入。</li>
+            <li><strong>黄面</strong>：再回到绿心对镜头、白心朝上，然后<b>向后翻 90°</b>（黄心对镜头、绿心朝上）→ 录入。</li>
+          </ol>
+        </details>
+      </div>
+
+      <!-- 2D Unfolded Net & Color Counts -->
+      <div class="card net-card">
+        <div class="card-header">
+          <h2>2. 2D 展开图与色块校验</h2>
+          <span class="muted-small">支持直接点击改色</span>
+        </div>
+
+        <div id="color-count-bar" class="color-count-bar"></div>
+        <div id="net-2d" class="net-2d"></div>
+      </div>
+    </section>
+
+    <!-- Right Panel: 3D Interactive Cube & Solver Player -->
+    <section class="panel panel-right">
+      <div class="card stage-card">
+        <div class="stage-topbar">
+          <div class="orientation-reminder">
+            <span>🧭 复原拿法：<b>绿面朝自己 · 白面朝上</b></span>
+          </div>
+          <div class="camera-view-btns">
+            <button id="btn-view-front" class="btn btn-xs btn-secondary">正面视角</button>
+            <button id="btn-view-back" class="btn btn-xs btn-secondary">背面视角</button>
+          </div>
+        </div>
+
+        <div id="cube-3d-container" class="cube-3d-container"></div>
+
+        <!-- Brush / Paint Toolbar -->
+        <div class="brush-bar">
+          <span class="brush-label">手动修色画笔：</span>
+          <div id="brush-palette" class="brush-palette"></div>
+          <span class="brush-tip">（选中颜色后点击 3D 魔方或 2D 展开图任意非中心贴纸即可修正）</span>
+        </div>
+      </div>
+
+      <!-- Solver & Animation Controls -->
+      <div class="card solver-card">
+        <div class="solver-top">
+          <div class="solver-title-group">
+            <h2>3. Kociemba 算法求解与动画还原</h2>
+            <span id="solution-summary" class="muted-small">扫完 6 面或打乱魔方后点击求解</span>
+          </div>
+          <button id="btn-solve" class="btn btn-accent">⚡ 一键求解魔方</button>
+        </div>
+
+        <div id="solver-alert" class="alert hidden"></div>
+
+        <!-- Current Step Spotlight -->
+        <div id="step-spotlight" class="step-spotlight hidden">
+          <div class="step-badge" id="step-notation">—</div>
+          <div class="step-info">
+            <div class="step-progress" id="step-progress">准备就绪</div>
+            <div class="step-zh" id="step-zh">点击「播放」或「下一步」开始 3D 动画演示</div>
+          </div>
+        </div>
+
+        <!-- Playback Controls -->
+        <div id="player-controls" class="player-controls hidden">
+          <div class="player-buttons">
+            <button id="btn-step-start" class="btn btn-secondary btn-sm" title="回到打乱初始状态">⏮ 起点</button>
+            <button id="btn-step-prev" class="btn btn-secondary btn-sm" title="上一步 (←)">◀ 上一步</button>
+            <button id="btn-play-pause" class="btn btn-primary btn-sm" title="播放 / 暂停">▶ 播放复原</button>
+            <button id="btn-step-next" class="btn btn-secondary btn-sm" title="下一步 (→)">下一步 ▶</button>
+            <button id="btn-step-end" class="btn btn-secondary btn-sm" title="直接跳到最终复原状态">终点 ⏭</button>
+          </div>
+          <label class="speed-control">
+            <span>动画速度</span>
+            <input id="speed-slider" type="range" min="0.4" max="2.5" step="0.1" value="1.0" />
+            <span id="speed-label">1.0x</span>
+          </label>
+        </div>
+
+        <!-- Solution Move Pills -->
+        <div id="move-pills" class="move-pills hidden"></div>
+
+        <!-- Manual Cube Turn Pad -->
+        <div class="manual-turns">
+          <div class="manual-turns-header">
+            <span class="muted-small">手动转动 3D 魔方（也可按键盘 U / D / L / R / F / B，加 Shift 为逆时针）：</span>
+          </div>
+          <div id="manual-turn-buttons" class="manual-turn-buttons"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
