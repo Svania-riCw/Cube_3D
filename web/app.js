@@ -410,13 +410,19 @@ function renderCameraStatus(s) {
   el.btnArToggle.classList.toggle('active', arActive);
   el.btnArToggle.textContent = arActive ? '🥽 AR 引导中（点此关闭）' : '🥽 实时 AR 引导';
 
-  // Closed-loop AR auto-step completion sync
+  // Show live AR closed-loop match feedback in CV note strip when AR mode is active
+  if (arActive && s.ar_match_info && s.ar_match_info.hint) {
+    el.cvTopoNote.textContent = s.ar_match_info.hint;
+    el.cvTopoNote.title = s.ar_match_info.hint;
+    if (typeof s.ar_match_info.progress === 'number') {
+      el.stabilityBarFill.style.width = `${Math.round(s.ar_match_info.progress * 100)}%`;
+    }
+  }
+
+  // Closed-loop AR auto-step completion sync (queues cleanly even during 3D animation)
   if (arActive && s.ar_step_event_seq > lastProcessedArSeq) {
     lastProcessedArSeq = s.ar_step_event_seq;
-    if (s.ar_step_index > currentStepIndex && s.ar_step_index <= solutionSteps.length) {
-      stepForward();
-      showToast(`✅ AR 视觉检测到动作完成！自动进入第 ${s.ar_step_index + 1} 步`);
-    }
+    sync3DCubeToArStep(s.ar_step_index);
   }
 
   el.flowDirText.textContent = s.last_flow_dir_zh || '静止 / 等待旋转';
@@ -742,6 +748,32 @@ function renderMovePills() {
   }
 }
 
+let arSyncingFromBackend = false;
+
+async function sync3DCubeToArStep(targetStep) {
+  if (!solutionBaseState || targetStep <= currentStepIndex || targetStep > solutionSteps.length) return;
+  arSyncingFromBackend = true;
+  try {
+    while (currentStepIndex < targetStep && currentStepIndex < solutionSteps.length) {
+      const step = solutionSteps[currentStepIndex];
+      currentStepIndex += 1;
+      renderMovePills();
+      renderStepSpotlight();
+      await cube3d.animateMove(step.notation);
+      cubeState = cube3d.getState();
+      render2DNet();
+      renderColorCounts();
+    }
+    showToast(
+      currentStepIndex >= solutionSteps.length
+        ? '🎉 AR 检测到最后一步完成，魔方已复原！'
+        : `✅ AR 检测到动作完成！自动进入第 ${currentStepIndex + 1} 步 (${solutionSteps[currentStepIndex].notation})`
+    );
+  } finally {
+    arSyncingFromBackend = false;
+  }
+}
+
 function renderStepSpotlight() {
   if (solutionSteps.length === 0) return;
 
@@ -778,7 +810,7 @@ function renderStepSpotlight() {
   }
 
   renderStageBar();
-  if (arActive && solutionSteps.length > 0) {
+  if (arActive && !arSyncingFromBackend && solutionSteps.length > 0) {
     apiPost('/api/ar/sync', { step_index: currentStepIndex }).catch(() => {});
   }
   el.btnStepPrev.disabled = currentStepIndex <= 0;

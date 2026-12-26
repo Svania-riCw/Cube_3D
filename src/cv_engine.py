@@ -724,8 +724,9 @@ class CameraScanner:
             ]:
                 cv2.line(vis, (px, py), (px + dx * corner, py), guide_color, 2)
                 cv2.line(vis, (px, py), (px, py + dy * corner), guide_color, 2)
-        # Draw 3D AR wireframe, RGB axes, and animated move arrow when AR mode is active
+        # Draw 3D AR wireframe, RGB axes, and animated move arrow adapted to whichever face is visible
         if self.ar_guide.active and self.latest_pose and self.latest_pose.get('ok'):
+            vis_face = COLOR_TO_FACE.get(self.preview_colors[4], 'F')
             vis = draw_ar_overlay(
                 vis,
                 self.latest_pose,
@@ -734,6 +735,8 @@ class CameraScanner:
                 len(self.ar_guide.moves),
                 self._cam_K,
                 self._cam_dist,
+                visible_face=vis_face,
+                match_info=self.ar_guide.last_match_info,
                 step_completed_flash=(time.time() < self.ar_guide.flash_until),
             )
 
@@ -757,8 +760,9 @@ class CameraScanner:
             bgr = COLOR_BGR_DISPLAY.get(cname, (180, 180, 180))
             cv2.circle(vis, (cx, cy), 10, (15, 23, 42), -1, cv2.LINE_AA)
             cv2.circle(vis, (cx, cy), 8, bgr, -1, cv2.LINE_AA)
-        # Draw 3D AR wireframe, RGB axes, and animated move arrow when AR mode is active
+        # Draw 3D AR wireframe, RGB axes, and animated move arrow adapted to whichever face is visible
         if self.ar_guide.active and self.latest_pose and self.latest_pose.get('ok'):
+            vis_face = COLOR_TO_FACE.get(self.preview_colors[4], 'F')
             vis = draw_ar_overlay(
                 vis,
                 self.latest_pose,
@@ -767,6 +771,8 @@ class CameraScanner:
                 len(self.ar_guide.moves),
                 self._cam_K,
                 self._cam_dist,
+                visible_face=vis_face,
+                match_info=self.ar_guide.last_match_info,
                 step_completed_flash=(time.time() < self.ar_guide.flash_until),
             )
 
@@ -935,6 +941,7 @@ class CameraScanner:
                 'ar_step_index': self.ar_guide.step_index,
                 'ar_notation': self.ar_guide.current_notation,
                 'ar_step_event_seq': self.ar_guide.step_event_seq,
+                'ar_match_info': self.ar_guide.last_match_info,
                 'auto_scan_mode': self.auto_scan_mode,
                 'stability_progress': round(min(1.0, self._stable_frames / float(self._stable_target_frames)), 2),
                 'last_flow_dir': self.last_flow_dir,
