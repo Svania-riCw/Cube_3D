@@ -101,9 +101,14 @@ export class RubiksCube3D {
       this.ctx2d = this.canvas2d.getContext('2d');
       this.domElement = this.canvas2d;
     }
+    this.domElement.style.width = '100%';
+    this.domElement.style.height = '100%';
+    this.domElement.style.display = 'block';
     this.container.appendChild(this.domElement);
 
     this.controls = new OrbitControls(this.camera, this.domElement);
+    this.controls.target.set(0, 0, 0);
+    this.camera.lookAt(0, 0, 0);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.08;
     this.controls.enablePan = false;
@@ -251,6 +256,7 @@ export class RubiksCube3D {
         this._viewportW = w;
         this._viewportH = h;
       } else {
+        this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         this.renderer.setSize(w, h, false);
       }
     };
@@ -389,6 +395,7 @@ export class RubiksCube3D {
   }
 
   setView(preset) {
+    this.controls.target.set(0, 0, 0);
     if (preset === 'front') {
       this.camTargetPos = new THREE.Vector3(4.5, 3.6, 5.4);
     } else if (preset === 'back') {
