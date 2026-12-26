@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cube 3D · 端到端魔方扫描与复原系统</title>
+  <title>Cube 3D</title>
   <link rel="stylesheet" href="./style.css" />
   <script type="importmap">
     {
@@ -22,29 +22,39 @@
         <span></span><span></span><span></span>
         <span></span><span></span><span></span>
       </div>
-      <div>
-        <h1>Cube 3D</h1>
-        <p class="subtitle">摄像头识别 · 3D 交互魔方 · Kociemba 逐步复原演示</p>
-      </div>
+      <h1>Cube 3D</h1>
     </div>
 
     <div class="topbar-actions">
-      <div id="global-status-pill" class="status-pill">已扫描 0/6 面</div>
-      <button id="btn-scramble" class="btn btn-secondary" title="随机打乱 3D 魔方用于体验求解动画">🎲 随机打乱体验</button>
-      <button id="btn-reset-empty" class="btn btn-ghost" title="清空已扫描的面，重新扫描">清空重扫</button>
-      <button id="btn-reset-solved" class="btn btn-ghost" title="重置 3D 魔方为已复原状态">重置复原态</button>
+      <button id="btn-scramble" class="btn btn-secondary" title="随机打乱并求解">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+        <span>打乱</span>
+      </button>
+      <button id="btn-reset-empty" class="btn btn-ghost" title="清空已扫描状态">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+        <span>清空</span>
+      </button>
+      <button id="btn-reset-solved" class="btn btn-ghost" title="重置为复原状态">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><polyline points="3 3 3 8 8 8"/></svg>
+        <span>复原态</span>
+      </button>
     </div>
   </header>
 
   <main class="workspace">
-    <!-- Left Panel: Webcam Scanner & 2D Net -->
+    <!-- Left Panel: Camera Scanner & 2D Net -->
     <section class="panel panel-left">
       <div class="card camera-card">
         <div class="card-header">
-          <h2>1. 摄像头扫描</h2>
+          <div class="title-with-icon">
+            <svg class="ico ico-title" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+            <h2>扫描</h2>
+          </div>
           <div class="header-right">
-            <span id="cam-badge" class="badge badge-muted">连接中...</span>
-            <button id="btn-cam-toggle" class="btn btn-xs btn-ghost">暂停摄像头</button>
+            <span id="cam-badge" class="badge badge-muted">连接中</span>
+            <button id="btn-cam-toggle" class="btn btn-icon btn-ghost" title="暂停 / 开启摄像头" aria-label="暂停或开启摄像头">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+            </button>
           </div>
         </div>
 
@@ -54,91 +64,76 @@
             <p id="video-placeholder-text">摄像头已暂停</p>
             <button id="btn-cam-resume" class="btn btn-primary btn-sm">开启摄像头</button>
           </div>
-          <div id="logo-hint" class="overlay-chip hidden">已自动识别带 Logo 中心块</div>
+          <div id="logo-hint" class="overlay-chip hidden">Logo 中心</div>
         </div>
 
         <!-- Calibration Guided Bar -->
         <div id="calibrate-panel" class="calibrate-panel hidden">
           <div class="calibrate-header">
-            <strong id="calibrate-prompt">请将 绿色 中心块对准镜头</strong>
-            <span id="calibrate-progress">1 / 6</span>
+            <strong id="calibrate-prompt">绿色中心块</strong>
+            <span id="calibrate-progress" class="muted-small">1 / 6</span>
           </div>
           <div id="calibrate-chips" class="calibrate-chips"></div>
           <div class="calibrate-actions">
-            <button id="btn-cal-sample" class="btn btn-primary btn-sm">采样当前中心色 (Space)</button>
+            <button id="btn-cal-sample" class="btn btn-primary btn-sm">采样 <kbd>Space</kbd></button>
             <button id="btn-cal-cancel" class="btn btn-ghost btn-sm">取消</button>
-            <button id="btn-cal-reset" class="btn btn-ghost btn-sm">恢复默认配色</button>
+            <button id="btn-cal-reset" class="btn btn-ghost btn-sm">默认</button>
           </div>
         </div>
 
-        <!-- CV Pipeline Live Monitor: Homography Rectification + Optical Flow Auto-Scan -->
+        <!-- Compact CV Telemetry Strip -->
         <div class="cv-pipeline-strip">
-          <div class="warped-box" title="Homography 单应性透视矫正正视图 (240×240)">
-            <img id="warped-feed" src="/api/warped_feed" alt="Homography 透视矫正视图" />
-            <span class="warped-tag">透视矫正 H</span>
+          <div class="warped-box" title="透视矫正视图">
+            <img id="warped-feed" src="/api/warped_feed" alt="透视矫正" />
           </div>
           <div class="cv-telemetry">
             <div class="autoscan-row">
-              <button id="btn-autoscan" class="btn btn-xs btn-autoscan active" title="开启后只需在镜头前自由旋转魔方，停顿约 0.3 秒即可自动录入并推导朝向">
-                🤖 自动旋转填表：已开启
+              <button id="btn-autoscan" class="btn btn-xs btn-autoscan active" title="开关自动录入">
+                <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+                <span>自动</span>
               </button>
-              <button id="btn-detector-mode" class="btn btn-xs btn-detector" title="循环切换：💎 2拍三面 (7关键点3D重建) → 🧠 单面YOLO (4角点) → 📐 OpenCV (传统轮廓)">
-                💎 2拍三面
+              <button id="btn-detector-mode" class="btn btn-xs btn-detector" title="切换检测模式：YOLO / 3D三面 / OpenCV">
+                <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                <span id="detector-mode-label">YOLO</span>
               </button>
             </div>
-            <div class="telemetry-line">
-              <span class="muted-small">6DoF 姿态：</span>
-              <span id="pose-text" class="telemetry-val pose-val">等待 PnP 锁定</span>
+            <div class="telemetry-line" title="6DoF 空间姿态">
+              <svg class="ico ico-xs muted-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+              <span id="pose-text" class="telemetry-val pose-val">--</span>
             </div>
-            <div class="telemetry-line">
-              <span class="muted-small">光流追踪：</span>
-              <span id="flow-dir-text" class="telemetry-val">静止 / 等待旋转</span>
-            </div>
-            <div class="stability-bar-wrap" title="自动录入稳定进度">
+            <div class="stability-bar-wrap" title="录入稳定进度">
               <div id="stability-bar-fill" class="stability-bar-fill"></div>
             </div>
-            <div id="cv-topo-note" class="cv-topo-note">开启自动扫描后，可任意面起手、自由旋转 90° 自动填表</div>
           </div>
         </div>
 
-        <!-- Live 3x3 Preview + Capture Button -->
-        <div id="scan-controls" class="scan-controls">
-          <div class="live-preview-box">
-            <div id="live-preview-grid" class="mini-grid-3x3"></div>
-            <div class="live-preview-meta">
-              <div id="live-face-label" class="live-face-label">等待魔方入镜</div>
-              <div id="calibration-status-text" class="muted-small">默认配色（建议先校准）</div>
-            </div>
-          </div>
-
+        <!-- Compact Live Preview + Actions -->
+        <div id="scan-controls" class="scan-controls-inline">
+          <div id="live-preview-grid" class="mini-grid-3x3" title="当前面实时色块预览"></div>
           <div class="scan-btn-group">
-            <button id="btn-capture" class="btn btn-primary" disabled>
-              📸 录入当前面 <kbd>Space</kbd>
+            <button id="btn-capture" class="btn btn-primary btn-sm" disabled title="手动录入当前面 (Space)">
+              <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/></svg>
+              <span>录入</span>
+              <kbd>Space</kbd>
             </button>
-            <button id="btn-cal-start" class="btn btn-secondary" title="橙红分不清时强烈建议先校准 6 色">
-              🎨 颜色校准 <kbd>C</kbd>
+            <button id="btn-cal-start" class="btn btn-secondary btn-sm" title="校准 6 面颜色 (C)">
+              <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.75 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/></svg>
+              <span>校准</span>
+              <kbd>C</kbd>
             </button>
           </div>
         </div>
-
-        <details class="scan-guide">
-          <summary>📖 扫描手势说明（推荐「💎 2拍三面」两下扫完 6 面）</summary>
-          <ol>
-            <li><strong>💎 2 拍三面模式（推荐）</strong>：把魔方<strong>斜举 45°</strong> 让一个角朝向镜头（同时露出<strong>顶面 + 左面 + 右面</strong>），按空格一键录 3 面；再把魔方翻到<strong>对角 3 面</strong>按空格，<b>仅需 2 拍即可重建 6 面 + 真实贴图</b>！</li>
-            <li><strong>🧠 单面 YOLO / 自动旋转模式</strong>：把任意一面正对镜头，停顿 0.3 秒自动录入，自由旋转 90° 即可逐面填表。</li>
-            <li><strong>📸 真实贴图</strong>：扫描完成后点右侧 3D 舞台顶部的「📸 真实贴图」，可把你的真魔方照片（含 GAN Logo）直接贴到 3D 魔方上跟着动画一起转！</li>
-          </ol>
-        </details>
       </div>
 
       <!-- 2D Unfolded Net & Color Counts -->
       <div class="card net-card">
         <div class="card-header">
-          <h2>2. 2D 展开图与色块校验</h2>
-          <button id="btn-global-color" class="btn btn-xs btn-secondary" disabled title="使用白平衡 + 匈牙利算法 (6×9 约束) 全局消除橙/红光照误判">✨ 全局 6×9 配色优化</button>
+          <div class="title-with-icon">
+            <svg class="ico ico-title" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <h2>展开图</h2>
+          </div>
         </div>
 
-        <div id="global-color-banner" class="global-color-banner hidden"></div>
         <div id="color-count-bar" class="color-count-bar"></div>
         <div id="net-2d" class="net-2d"></div>
       </div>
@@ -147,50 +142,40 @@
     <!-- Right Panel: 3D Interactive Cube & Solver Player -->
     <section class="panel panel-right">
       <div class="card stage-card">
-        <div class="stage-topbar">
-          <div class="orientation-reminder">
-            <span>🧭 复原拿法：<b>绿面朝自己 · 白面朝上</b></span>
+        <div class="stage-wrap">
+          <div class="stage-floating-views" role="group" aria-label="视角切换">
+            <button id="btn-view-front" class="btn btn-xs btn-view" title="正面视角">正面</button>
+            <button id="btn-view-bottom" class="btn btn-xs btn-view" title="仰视底面">底面</button>
+            <button id="btn-view-back" class="btn btn-xs btn-view" title="背面视角">背面</button>
           </div>
-          <div class="camera-view-btns">
-            <button id="btn-texture-mode" class="btn btn-xs btn-texture" title="将摄像头多帧去反光融合的真实魔方照片（含你的 GAN 中心 Logo）通过 UV 贴图映射到 3D 魔方上，跟着一起旋转！">📸 真实贴图</button>
-            <button id="btn-live-track" class="btn btn-xs btn-twin" title="视觉数字孪生：已知 54 格状态后，实时识别你手里拧动的动作并同步驱动 3D 魔方跟着转">🪞 实时跟转同步</button>
-            <button id="btn-view-front" class="btn btn-xs btn-secondary">正面视角</button>
-            <button id="btn-view-bottom" class="btn btn-xs btn-secondary">仰视底面</button>
-            <button id="btn-view-back" class="btn btn-xs btn-secondary">背面视角</button>
-          </div>
+          <div id="cube-3d-container" class="cube-3d-container"></div>
         </div>
 
-        <div id="live-track-bar" class="live-track-bar hidden">
-          <div class="live-track-header">
-            <span id="live-track-status" class="live-track-status">🪞 数字孪生实时跟转中</span>
-            <span class="muted-small">手拧真魔方，3D 实时跟随</span>
-          </div>
-          <div id="live-track-history" class="live-track-history"></div>
-        </div>
-
-        <div id="cube-3d-container" class="cube-3d-container"></div>
-
-        <!-- Brush / Paint Toolbar -->
+        <!-- Minimal Icon + Swatch Brush Bar -->
         <div class="brush-bar">
-          <span class="brush-label">手动修色画笔：</span>
+          <span class="brush-icon-wrap" title="手动修色画笔：选中色点后点击 3D 或 2D 贴纸">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3z"/><path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/></svg>
+          </span>
           <div id="brush-palette" class="brush-palette"></div>
-          <span class="brush-tip">（选中颜色后点击 3D 魔方或 2D 展开图任意非中心贴纸即可修正）</span>
         </div>
       </div>
 
       <!-- Solver & Animation Controls -->
       <div class="card solver-card">
         <div class="solver-top">
-          <div class="solver-title-group">
-            <h2>3. 算法求解与 3D 动画还原</h2>
-            <span id="solution-summary" class="muted-small">扫完 6 面或打乱魔方后点击求解</span>
+          <div class="title-with-icon">
+            <svg class="ico ico-title" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <h2>求解</h2>
           </div>
           <div class="solver-controls-right">
-            <div class="method-switch" role="group" aria-label="求解算法">
-              <button id="btn-method-lbl" class="method-btn active" data-method="lbl" title="新手七步层先法，分阶段带口诀讲解，最易理解">🎓 层先法</button>
-              <button id="btn-method-kociemba" class="method-btn" data-method="kociemba" title="Kociemba 二阶段算法，约 20 步极速最短解">⚡ 最短解</button>
-            </div>
-            <button id="btn-solve" class="btn btn-accent">⚡ 一键求解</button>
+            <button id="btn-method-toggle" class="btn btn-method-toggle" data-method="lbl" title="点击切换求解算法：层先法 / 最短解">
+              <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+              <span id="method-toggle-label">层先法</span>
+            </button>
+            <button id="btn-solve" class="btn btn-accent">
+              <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>求解</span>
+            </button>
           </div>
         </div>
 
@@ -203,23 +188,33 @@
         <div id="step-spotlight" class="step-spotlight hidden">
           <div class="step-badge" id="step-notation">—</div>
           <div class="step-info">
-            <div class="step-progress" id="step-progress">准备就绪</div>
-            <div class="step-zh" id="step-zh">点击「播放」或「下一步」开始 3D 动画演示</div>
+            <div class="step-progress" id="step-progress"></div>
+            <div class="step-zh" id="step-zh"></div>
             <div class="step-stage-tip hidden" id="step-stage-tip"></div>
           </div>
         </div>
 
-        <!-- Playback Controls -->
+        <!-- Icon-Driven Playback Controls -->
         <div id="player-controls" class="player-controls hidden">
           <div class="player-buttons">
-            <button id="btn-step-start" class="btn btn-secondary btn-sm" title="回到打乱初始状态">⏮ 起点</button>
-            <button id="btn-step-prev" class="btn btn-secondary btn-sm" title="上一步 (←)">◀ 上一步</button>
-            <button id="btn-play-pause" class="btn btn-primary btn-sm" title="播放 / 暂停">▶ 播放复原</button>
-            <button id="btn-step-next" class="btn btn-secondary btn-sm" title="下一步 (→)">下一步 ▶</button>
-            <button id="btn-step-end" class="btn btn-secondary btn-sm" title="直接跳到最终复原状态">终点 ⏭</button>
+            <button id="btn-step-start" class="btn btn-secondary btn-icon" title="起点" aria-label="回到起点">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="19 20 9 12 19 4 19 20"/><line x1="5" y1="19" x2="5" y2="5"/></svg>
+            </button>
+            <button id="btn-step-prev" class="btn btn-secondary btn-icon" title="上一步 (←)" aria-label="上一步">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="15 18 9 12 15 6"/></svg>
+            </button>
+            <button id="btn-play-pause" class="btn btn-primary btn-play" title="播放 / 暂停" aria-label="播放或暂停">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            </button>
+            <button id="btn-step-next" class="btn btn-secondary btn-icon" title="下一步 (→)" aria-label="下一步">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="9 18 15 12 9 6"/></svg>
+            </button>
+            <button id="btn-step-end" class="btn btn-secondary btn-icon" title="终点" aria-label="跳到终点">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>
+            </button>
           </div>
-          <label class="speed-control">
-            <span>动画速度</span>
+          <label class="speed-control" title="动画速度">
+            <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 12l5-5"/><circle cx="12" cy="12" r="2"/></svg>
             <input id="speed-slider" type="range" min="0.4" max="2.5" step="0.1" value="1.0" />
             <span id="speed-label">1.0x</span>
           </label>
@@ -228,11 +223,8 @@
         <!-- Solution Move Pills -->
         <div id="move-pills" class="move-pills hidden"></div>
 
-        <!-- Manual Cube Turn Pad -->
-        <div class="manual-turns">
-          <div class="manual-turns-header">
-            <span class="muted-small">手动转动 3D 魔方（也可按键盘 U / D / L / R / F / B，加 Shift 为逆时针）：</span>
-          </div>
+        <!-- Compact Manual Cube Turn Pad -->
+        <div class="manual-turns" title="手动转动（键盘 U / D / L / R / F / B，Shift 逆时针）">
           <div id="manual-turn-buttons" class="manual-turn-buttons"></div>
         </div>
       </div>
