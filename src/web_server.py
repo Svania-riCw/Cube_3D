@@ -91,6 +91,20 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             self._stream_mjpeg(self.server.scanner.get_warped_jpeg)
             return
 
+        if path.startswith('/api/textures/') and path.endswith('.jpg'):
+            face = path[len('/api/textures/'):-4].upper()
+            tex_bytes = self.server.scanner.get_face_texture_jpeg(face)
+            if tex_bytes is None:
+                self.send_error(HTTPStatus.NOT_FOUND, 'Texture not captured yet')
+                return
+            self.send_response(HTTPStatus.OK)
+            self.send_header('Content-Type', 'image/jpeg')
+            self.send_header('Content-Length', str(len(tex_bytes)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(tex_bytes)
+            return
+
         if path == '/api/status':
             self._send_json(self.server.scanner.get_status())
             return
@@ -127,6 +141,10 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
 
         if path == '/api/capture':
             self._send_json(scanner.capture_face())
+            return
+
+        if path == '/api/capture_triface':
+            self._send_json(scanner.capture_triface())
             return
 
         if path == '/api/autoscan/toggle':
@@ -208,6 +226,9 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             chosen['orientation_alignment'] = chosen_align
             if chosen_align.get('ok'):
                 chosen['state'] = chosen_align['state']
+                if chosen_align.get('changed_faces'):
+                    scanner.rotate_captured_textures(chosen_align.get('rotations', {}))
+            chosen['texture_version'] = scanner.texture_version
             self._send_json(chosen)
             return
 
@@ -252,6 +273,8 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
                 if counts and all(counts.get(f) == 9 for f in 'URFDLB'):
                     align = solve_face_orientations(state)
                     if align.get('ok'):
+                        if align.get('changed_faces'):
+                            scanner.rotate_captured_textures(align.get('rotations', {}))
                         res = _do_solve(align['state'])
                         res['auto_aligned'] = True
                         res['aligned_state'] = align['state']
@@ -259,6 +282,7 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
                         res['changed_faces'] = align['changed_faces']
                         res['num_valid_candidates'] = align['num_valid_candidates']
                         res['checked_nodes'] = align['checked_nodes']
+                        res['texture_version'] = scanner.texture_version
             self._send_json(res)
             return
 

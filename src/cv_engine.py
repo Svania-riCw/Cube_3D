@@ -41,8 +41,18 @@ from cube_topology import (
     rotate_grid_3x3,
 )
 from move_tracker import LiveMoveTracker
+from triface_engine import (
+    TRIFACE_INDICES,
+    TRIFACE_WIRE_EDGES,
+    TextureBufferPool,
+    estimate_triface_pose_7pt,
+    infer_triface_orientations,
+    rotate_texture_cw90,
+    warp_three_faces,
+)
 
 CALIBRATION_ORDER = ['green', 'red', 'blue', 'orange', 'white', 'yellow']
+FACE_TO_COLOR_KEYS = ('U', 'R', 'F', 'D', 'L', 'B')
 
 COLOR_BGR_DISPLAY = {
     'red':    (40, 40, 235),
@@ -68,6 +78,9 @@ DST_QUAD = np.array(
 )
 DEFAULT_YOLO_WEIGHTS = os.path.abspath(
     os.path.join(os.path.dirname(__file__), '..', 'models', 'cube_pose_best.pt')
+)
+DEFAULT_TRIFACE_WEIGHTS = os.path.abspath(
+    os.path.join(os.path.dirname(__file__), '..', 'models', 'cube_triface_best.pt')
 )
 
 
@@ -109,13 +122,30 @@ class CameraScanner:
         self._prev_flow_pts = None
         self._last_cube_bbox = None  # (x1, y1, x2, y2)
 
-        # YOLOv8-pose 4-corner detector (optional GPU-accelerated primary detector)
+        # YOLOv8-pose detectors: 4-kp single-face AND 7-kp 3-face isometric
         self._yolo = None
+        self._yolo_triface = None
         self._yolo_device = 'cpu'
         self.yolo_available = False
+        self.triface_available = False
         self.detector_mode = 'opencv'
         self.yolo_conf = 0.0
         self.detect_latency_ms = 0.0
+
+        # Tri-face live state (TOP, LEFT, RIGHT simultaneously)
+        self._latest_kps7 = None
+        self._latest_triface_warped = {}
+        self.triface_preview_colors = {'top': ['white'] * 9, 'left': ['white'] * 9, 'right': ['white'] * 9}
+        self.triface_preview_bgrs = {}
+        self.triface_chirality_ok = False
+        self.triface_faces = {'top': None, 'left': None, 'right': None}
+
+        # Direction 2: Multi-frame de-glare/de-occlusion texture fusion & canonical real UV textures
+        self._texture_pool = TextureBufferPool(maxlen=7)
+        self._face_textures_bgr = {}  # 'U'..'B' -> fused 240x240 BGR ndarray (lossless for rotation)
+        self.face_textures_jpeg = {}  # 'U'..'B' -> JPEG bytes of fused 240x240 canonical face texture
+        self.texture_version = 0
+
         self._init_yolo()
 
         # 6DoF PnP Pose, AR Guide, & Real-Time Visual Digital Twin Move Tracker
@@ -155,30 +185,95 @@ class CameraScanner:
         self._latest_warped_jpeg = self._encode_idle_warped()
 
     def _init_yolo(self):
-        if YOLO is None or not os.path.exists(DEFAULT_YOLO_WEIGHTS):
+        if YOLO is None:
             return
-        try:
-            self._yolo = YOLO(DEFAULT_YOLO_WEIGHTS)
-            self._yolo_device = 0 if (torch is not None and torch.cuda.is_available()) else 'cpu'
-            # Warmup once on dummy frame so first webcam frame is instant
-            dummy = np.zeros((480, 640, 3), dtype=np.uint8)
-            self._yolo.predict(dummy, imgsz=640, conf=0.45, device=self._yolo_device, verbose=False)
-            self.yolo_available = True
-            self.detector_mode = 'yolo'
-        except Exception:
-            self._yolo = None
-            self.yolo_available = False
-            self.detector_mode = 'opencv'
+        self._yolo_device = 0 if (torch is not None and torch.cuda.is_available()) else 'cpu'
+        dummy = np.zeros((480, 640, 3), dtype=np.uint8)
+
+        if os.path.exists(DEFAULT_YOLO_WEIGHTS):
+            try:
+                self._yolo = YOLO(DEFAULT_YOLO_WEIGHTS)
+                self._yolo.predict(dummy, imgsz=640, conf=0.45, device=self._yolo_device, verbose=False)
+                self.yolo_available = True
+                self.detector_mode = 'yolo'
+            except Exception:
+                self._yolo = None
+                self.yolo_available = False
+
+        if os.path.exists(DEFAULT_TRIFACE_WEIGHTS):
+            try:
+                self._yolo_triface = YOLO(DEFAULT_TRIFACE_WEIGHTS)
+                self._yolo_triface.predict(dummy, imgsz=640, conf=0.45, device=self._yolo_device, verbose=False)
+                self.triface_available = True
+                self.detector_mode = 'triface'
+            except Exception:
+                self._yolo_triface = None
+                self.triface_available = False
 
     def set_detector_mode(self, mode):
         with self._lock:
-            if mode == 'yolo' and self.yolo_available:
+            if mode == 'triface' and self.triface_available:
+                self.detector_mode = 'triface'
+            elif mode == 'yolo' and self.yolo_available:
                 self.detector_mode = 'yolo'
             else:
                 self.detector_mode = 'opencv'
             self._average_sticker_colors.clear()
             self._stable_frames = 0
+            self._tracked_quad = None
+            self._latest_kps7 = None
+            self._texture_pool.clear()
         return self.get_status()
+
+    def _detect_with_triface_yolo(self, frame, conf_thresh=0.35):
+        """Predict 7 ordered isometric cube vertices (v0..v6) and rectify all 3 visible faces."""
+        if self._yolo_triface is None:
+            return None, None, 0.0
+        res = self._yolo_triface.predict(
+            frame, imgsz=640, conf=conf_thresh, device=self._yolo_device, verbose=False
+        )[0]
+        if res.boxes is None or len(res.boxes) == 0 or res.keypoints is None:
+            return None, None, 0.0
+        best_i = int(res.boxes.conf.argmax().item())
+        conf = float(res.boxes.conf[best_i].item())
+        kps7 = res.keypoints.xy[best_i].cpu().numpy()[:7].astype(np.float32)
+        warped_dict, _quads = warp_three_faces(frame, kps7)
+        if warped_dict is None:
+            return None, None, 0.0
+        return warped_dict, kps7, conf
+
+    def _store_canonical_face_texture(self, face_char, fused_warped, rot_cw90=0):
+        """Rotate fused 240x240 clean photo texture to canonical URFDLB orientation and encode."""
+        if fused_warped is None or face_char not in FACE_TO_COLOR_KEYS:
+            return
+        canon_tex = rotate_texture_cw90(fused_warped, rot_cw90)
+        self._face_textures_bgr[face_char] = canon_tex
+        ok, buf = cv2.imencode('.jpg', canon_tex, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+        if ok:
+            self.face_textures_jpeg[face_char] = buf.tobytes()
+            self.texture_version += 1
+
+    def rotate_captured_textures(self, rotations):
+        """Apply additional CW 90-deg rotations (from 4^6 orientation CSP) to stored real face textures."""
+        if not rotations:
+            return
+        changed = False
+        with self._lock:
+            for face_char, r_cw in rotations.items():
+                r_mod = int(r_cw) % 4
+                if r_mod == 0:
+                    continue
+                img = self._face_textures_bgr.get(face_char)
+                if img is None:
+                    continue
+                rotated = rotate_texture_cw90(img, r_mod)
+                self._face_textures_bgr[face_char] = rotated
+                ok, buf = cv2.imencode('.jpg', rotated, [int(cv2.IMWRITE_JPEG_QUALITY), 90])
+                if ok:
+                    self.face_textures_jpeg[face_char] = buf.tobytes()
+                    changed = True
+            if changed:
+                self.texture_version += 1
 
     def _detect_with_yolo(self, frame, conf_thresh=0.35):
         """Predict 4 ordered front-face corners (TL, TR, BR, BL) via YOLOv8n-pose."""
@@ -592,6 +687,8 @@ class CameraScanner:
             self._captured_unrotated[face_char] = (raw_bgrs, stickers)
             self._captured_raw_bgr[face_char] = raw_bgrs
             self._captured_colors[face_char] = stickers
+            fused_tex = self._texture_pool.get_fused(f'single_{face_char}') or self._latest_warped
+            self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
             self._last_captured_face = face_char
             self._first_face_anchored = False
             note = f'已自动录入第 1 面 ({face_char})，请自由旋转 90° 展示任意相邻面'
@@ -605,6 +702,8 @@ class CameraScanner:
                     oriented_stickers = rotate_grid_3x3(stickers, rot_cw90)
                     self._captured_raw_bgr[face_char] = oriented_bgrs
                     self._captured_colors[face_char] = oriented_stickers
+                    fused_tex = self._texture_pool.get_fused(f'single_{face_char}') or self._latest_warped
+                    self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=rot_cw90)
 
                     # Retroactively orient the very first face if it wasn't anchored yet!
                     if not self._first_face_anchored and prev_face in self._captured_unrotated:
@@ -612,6 +711,9 @@ class CameraScanner:
                         prev_rot = topo['prev_rot_cw90']
                         self._captured_raw_bgr[prev_face] = rotate_grid_3x3(prev_raw, prev_rot)
                         self._captured_colors[prev_face] = rotate_grid_3x3(prev_stk, prev_rot)
+                        prev_tex = self._texture_pool.get_fused(f'single_{prev_face}')
+                        if prev_tex is not None:
+                            self._store_canonical_face_texture(prev_face, prev_tex, rot_cw90=prev_rot)
                         self._first_face_anchored = True
                         if prev_rot != 0:
                             retro_face = prev_face
@@ -626,6 +728,8 @@ class CameraScanner:
                 # Non-adjacent jump or missing flow: store with rot=0 and inform user
                 self._captured_raw_bgr[face_char] = raw_bgrs
                 self._captured_colors[face_char] = stickers
+                fused_tex = self._texture_pool.get_fused(f'single_{face_char}') or self._latest_warped
+                self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
                 self._last_captured_face = face_char
                 note = f'已自动录入 {face_char} 面（未检测到相邻 90° 光流，按正立方向写入）'
 
@@ -649,15 +753,92 @@ class CameraScanner:
         if len(self._auto_events) > 20:
             self._auto_events.pop(0)
 
+    def _draw_triface_overlay(self, vis, kps7):
+        """Draw 7-vertex isometric wireframe, 3-face perspective grids, and 27 color dots."""
+        pts = kps7.astype(np.int32)
+        wire_col = (70, 240, 120) if self.triface_chirality_ok else (50, 200, 255)
+        for a, b in TRIFACE_WIRE_EDGES:
+            cv2.line(vis, tuple(pts[a]), tuple(pts[b]), wire_col, 2, cv2.LINE_AA)
+
+        step = WARP_SIZE / 3.0
+        centers_w = np.array(
+            [[[(c + 0.5) * step, (r + 0.5) * step]] for r in range(3) for c in range(3)],
+            dtype=np.float32,
+        )
+        for slot_name, idxs in TRIFACE_INDICES.items():
+            q = kps7[idxs].astype(np.float32)
+            H_inv = cv2.getPerspectiveTransform(DST_QUAD, q)
+            for i in (1, 2):
+                lv = np.array([[[i * step, 0]], [[i * step, WARP_SIZE]]], dtype=np.float32)
+                lh = np.array([[[0, i * step]], [[WARP_SIZE, i * step]]], dtype=np.float32)
+                pv = cv2.perspectiveTransform(lv, H_inv).reshape(-1, 2).astype(np.int32)
+                ph = cv2.perspectiveTransform(lh, H_inv).reshape(-1, 2).astype(np.int32)
+                cv2.line(vis, tuple(pv[0]), tuple(pv[1]), wire_col, 1, cv2.LINE_AA)
+                cv2.line(vis, tuple(ph[0]), tuple(ph[1]), wire_col, 1, cv2.LINE_AA)
+
+            c_img = cv2.perspectiveTransform(centers_w, H_inv).reshape(-1, 2).astype(np.int32)
+            cols_9 = self.triface_preview_colors.get(slot_name, ['white'] * 9)
+            for idx, (cx, cy) in enumerate(c_img):
+                bgr = COLOR_BGR_DISPLAY.get(cols_9[idx], (180, 180, 180))
+                r_dot = 7 if idx == 4 else 5
+                cv2.circle(vis, (int(cx), int(cy)), r_dot + 2, (15, 23, 42), -1, cv2.LINE_AA)
+                cv2.circle(vis, (int(cx), int(cy)), r_dot, bgr, -1, cv2.LINE_AA)
+
+        # Draw 7 keypoints
+        kp_cols = [
+            (255, 255, 255), (50, 60, 245), (60, 235, 90), (245, 130, 40),
+            (30, 225, 250), (235, 70, 220), (245, 220, 50),
+        ]
+        for k in range(7):
+            cv2.circle(vis, (int(pts[k, 0]), int(pts[k, 1])), 5, kp_cols[k], -1, cv2.LINE_AA)
+
+        # Top badge showing detected 3 faces & chirality status
+        tf = self.triface_faces
+        badge = f"3-FACE: T={tf['top'] or '?'} L={tf['left'] or '?'} R={tf['right'] or '?'}"
+        cv2.rectangle(vis, (12, 12), (265, 42), (15, 23, 42), -1)
+        cv2.rectangle(vis, (12, 12), (265, 42), wire_col, 1)
+        cv2.putText(vis, badge, (20, 33), cv2.FONT_HERSHEY_SIMPLEX, 0.56, wire_col, 2, cv2.LINE_AA)
+        return vis
+
+    def _draw_triface_warped_collage(self, warped_dict):
+        """Render all 3 rectified faces (TOP / LEFT / RIGHT) into one 240x240 preview."""
+        canvas = np.full((WARP_SIZE, WARP_SIZE, 3), (15, 23, 42), dtype=np.uint8)
+        half = WARP_SIZE // 2  # 120x120 tiles in L-shaped 2x2 grid: TOP(0,0), LEFT(1,0), RIGHT(1,1)
+        positions = [('top', 0, 0), ('left', half, 0), ('right', half, half)]
+        for slot_name, y0, x0 in positions:
+            w_img = warped_dict.get(slot_name)
+            if w_img is None:
+                continue
+            small = cv2.resize(w_img, (half, half))
+            # Draw 3x3 grid + color dots
+            s = half // 3
+            for i in (1, 2):
+                cv2.line(small, (i * s, 0), (i * s, half), (15, 23, 42), 1)
+                cv2.line(small, (0, i * s), (half, i * s), (15, 23, 42), 1)
+            cols_9 = self.triface_preview_colors.get(slot_name, ['white'] * 9)
+            for idx, cname in enumerate(cols_9):
+                r, c = divmod(idx, 3)
+                bgr = COLOR_BGR_DISPLAY.get(cname, (180, 180, 180))
+                cv2.circle(small, (c * s + s // 2, r * s + s // 2), 5, (15, 23, 42), -1)
+                cv2.circle(small, (c * s + s // 2, r * s + s // 2), 4, bgr, -1)
+            canvas[y0:y0 + half, x0:x0 + half] = small
+            cv2.rectangle(canvas, (x0, y0), (x0 + half - 1, y0 + half - 1), (80, 120, 180), 1)
+        # Put 3-face summary tag in top-right quadrant (0, half)
+        cv2.putText(canvas, '3-FACE', (half + 22, 48), cv2.FONT_HERSHEY_SIMPLEX, 0.58, (110, 235, 160), 2, cv2.LINE_AA)
+        cv2.putText(canvas, 'HOMOGRAPHY', (half + 8, 76), cv2.FONT_HERSHEY_SIMPLEX, 0.44, (147, 197, 253), 1, cv2.LINE_AA)
+        return canvas
+
     def _draw_overlay(self, frame, contours, quad, reconstructed_center):
         vis = frame.copy()
 
         # Draw optical flow motion arrows when moving
-        if self.show_cv_overlay and self._live_flow_segments:
+        if self.show_cv_overlay and self._live_flow_segments and self.detector_mode != 'triface':
             for (p0, p1) in self._live_flow_segments:
                 cv2.arrowedLine(vis, p0, p1, (255, 220, 40), 2, tipLength=0.35)
 
-        if quad is not None:
+        if self.detector_mode == 'triface' and self._latest_kps7 is not None:
+            vis = self._draw_triface_overlay(vis, self._latest_kps7)
+        elif quad is not None:
             # Draw outer Homography quadrilateral + 3x3 perspective grid
             pts = quad.astype(np.int32).reshape((-1, 1, 2))
             cv2.polylines(vis, [pts], True, (80, 240, 110), 2, cv2.LINE_AA)
@@ -777,37 +958,6 @@ class CameraScanner:
             bgr = COLOR_BGR_DISPLAY.get(cname, (180, 180, 180))
             cv2.circle(vis, (cx, cy), 10, (15, 23, 42), -1, cv2.LINE_AA)
             cv2.circle(vis, (cx, cy), 8, bgr, -1, cv2.LINE_AA)
-        # Draw 3D AR wireframe, RGB axes, and animated move arrow adapted to whichever face is visible
-        if self.ar_guide.active and self.latest_pose and self.latest_pose.get('ok'):
-            vis_face = COLOR_TO_FACE.get(self.preview_colors[4], 'F')
-            vis = draw_ar_overlay(
-                vis,
-                self.latest_pose,
-                self.ar_guide.current_notation,
-                self.ar_guide.step_index,
-                len(self.ar_guide.moves),
-                self._cam_K,
-                self._cam_dist,
-                visible_face=vis_face,
-                match_info=self.ar_guide.last_match_info,
-                step_completed_flash=(time.time() < self.ar_guide.flash_until),
-            )
-
-        # Draw brief emerald border flash + badge on Digital Twin detected move
-        if self.live_tracker.active and time.time() < self.live_tracker.flash_until:
-            fh, fw = vis.shape[:2]
-            cv2.rectangle(vis, (5, 5), (fw - 6, fh - 6), (80, 240, 140), 8)
-            if self.live_tracker.history:
-                last_mv = self.live_tracker.history[-1]['move']
-                cv2.rectangle(vis, (14, 14), (175, 52), (15, 23, 42), -1)
-                cv2.rectangle(vis, (14, 14), (175, 52), (80, 240, 140), 2)
-                cv2.putText(vis, f'SYNC: {last_mv}', (24, 41), cv2.FONT_HERSHEY_SIMPLEX, 0.85, (110, 255, 160), 2, cv2.LINE_AA)
-
-        # Draw brief emerald border flash on successful auto-capture
-        if time.time() < self._capture_flash_until:
-            fh, fw = vis.shape[:2]
-            cv2.rectangle(vis, (4, 4), (fw - 5, fh - 5), (80, 235, 130), 8)
-
         return vis
 
     def _loop(self):
@@ -842,10 +992,13 @@ class CameraScanner:
             reconstructed = False
             warped = None
             quad = None
+            kps7 = None
+            triface_warped = None
             conf = 0.0
 
-            if mode == 'yolo' and self.yolo_available:
-                # Hysteresis confidence: 0.40 to acquire, 0.20 to maintain lock when hands grip cube
+            if mode == 'triface' and self.triface_available and not self.calibrate_mode:
+                triface_warped, kps7, conf = self._detect_with_triface_yolo(frame, conf_thresh=0.35)
+            elif mode == 'yolo' and self.yolo_available:
                 thresh = 0.20 if was_tracking else 0.40
                 warped, quad, conf = self._detect_with_yolo(frame, conf_thresh=thresh)
             else:
@@ -865,6 +1018,52 @@ class CameraScanner:
                 self.reconstructed_center = reconstructed
                 self.yolo_conf = conf
                 self.detect_latency_ms = detect_ms
+
+                # === Branch A: 7-Keypoint 3-Face Simultaneous Isometric Detection ===
+                if mode == 'triface' and self.triface_available and not self.calibrate_mode:
+                    self._latest_kps7 = kps7
+                    self._latest_quad = None
+                    if kps7 is not None and triface_warped is not None:
+                        self.detected = True
+                        self._latest_triface_warped = triface_warped
+                        self.latest_pose = estimate_triface_pose_7pt(kps7, self._cam_K, self._cam_dist)
+
+                        for slot_name in ('top', 'left', 'right'):
+                            w_img = triface_warped[slot_name]
+                            self._texture_pool.push(f'tri_{slot_name}', w_img)
+                            bgrs_9 = [self._extract_warped_cell_bgr(w_img, i, False) for i in range(9)]
+                            cols_9 = [color_detector.get_closest_color(b)['color_name'] for b in bgrs_9]
+                            self.triface_preview_bgrs[slot_name] = bgrs_9
+                            self.triface_preview_colors[slot_name] = cols_9
+
+                        t_f = COLOR_TO_FACE.get(self.triface_preview_colors['top'][4])
+                        l_f = COLOR_TO_FACE.get(self.triface_preview_colors['left'][4])
+                        r_f = COLOR_TO_FACE.get(self.triface_preview_colors['right'][4])
+                        self.triface_faces = {'top': t_f, 'left': l_f, 'right': r_f}
+                        topo = infer_triface_orientations(t_f, l_f, r_f) if (t_f and l_f and r_f) else {'ok': False}
+                        self.triface_chirality_ok = bool(topo.get('ok'))
+                        self.preview_colors = list(self.triface_preview_colors['left'])
+
+                        collage = self._draw_triface_warped_collage(triface_warped)
+                        ok_w, buf_w = cv2.imencode('.jpg', collage, [int(cv2.IMWRITE_JPEG_QUALITY), 86])
+                        if ok_w:
+                            self._latest_warped_jpeg = buf_w.tobytes()
+                    else:
+                        self.detected = False
+                        self.latest_pose = None
+                        self.triface_chirality_ok = False
+                        self._texture_pool.clear('tri_top')
+                        self._texture_pool.clear('tri_left')
+                        self._texture_pool.clear('tri_right')
+
+                    vis = self._draw_overlay(frame, [], None, False)
+                    ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 82])
+                    if ok_jpg:
+                        self._latest_jpeg = buf.tobytes()
+                    time.sleep(0.025)
+                    continue
+
+                self._latest_kps7 = None
 
                 # Update bbox for optical flow tracking from quad or contours
                 if quad is not None:
@@ -911,6 +1110,9 @@ class CameraScanner:
                     self.latest_pose = estimate_cube_pose(quad, self._cam_K, self._cam_dist)
                     if not self.calibrate_mode and not is_occluded_bridge:
                         self._update_preview(warped, reconstructed)
+                        cur_fc = COLOR_TO_FACE.get(self.preview_colors[4])
+                        if cur_fc:
+                            self._texture_pool.push(f'single_{cur_fc}', warped)
                         if self.live_tracker.active:
                             self.live_tracker.update(self.preview_colors, self.preview_raw_bgrs)
                         elif self.ar_guide.active:
@@ -949,6 +1151,10 @@ class CameraScanner:
         with self._lock:
             return self._latest_warped_jpeg
 
+    def get_face_texture_jpeg(self, face_char):
+        with self._lock:
+            return self.face_textures_jpeg.get(face_char)
+
     def get_status(self):
         with self._lock:
             palette_hex = {}
@@ -979,9 +1185,14 @@ class CameraScanner:
                     else None
                 ),
                 'calibrated_colors': calibrated_hex,
-                # Phase 1 + 2 + YOLO + 6DoF AR telemetry
+                # Phase 1 + 2 + YOLO + 7-kp Tri-Face + Real UV Texture telemetry
                 'detector_mode': self.detector_mode,
                 'yolo_available': self.yolo_available,
+                'triface_available': self.triface_available,
+                'triface_chirality_ok': self.triface_chirality_ok,
+                'triface_faces': dict(self.triface_faces),
+                'captured_textures': sorted(self.face_textures_jpeg.keys()),
+                'texture_version': self.texture_version,
                 'yolo_conf': round(self.yolo_conf, 2),
                 'detect_latency_ms': round(self.detect_latency_ms, 1),
                 'has_camera_calib': self.has_camera_calib,
@@ -1063,6 +1274,10 @@ class CameraScanner:
             self._captured_raw_bgr.clear()
             self._captured_colors.clear()
             self._captured_unrotated.clear()
+            self._face_textures_bgr.clear()
+            self.face_textures_jpeg.clear()
+            self._texture_pool.clear()
+            self.texture_version += 1
             self._acc_flow_dx = 0.0
             self._acc_flow_dy = 0.0
             self.last_flow_dir = None
@@ -1071,6 +1286,8 @@ class CameraScanner:
 
     def capture_face(self):
         with self._lock:
+            if self.detector_mode == 'triface':
+                return self._capture_triface_locked()
             if not self.detected:
                 return {'ok': False, 'error': '当前画面未锁定到魔方 9 宫格，请将魔方正对摄像头并保持稳定。'}
             stickers = list(self.preview_colors)
@@ -1080,19 +1297,73 @@ class CameraScanner:
             if face_char:
                 self._captured_raw_bgr[face_char] = raw_bgrs
                 self._captured_colors[face_char] = stickers
+                fused_tex = self._texture_pool.get_fused(f'single_{face_char}') or self._latest_warped
+                self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
                 self._last_captured_face = face_char
                 self._first_face_anchored = True
                 self._acc_flow_dx = 0.0
                 self._acc_flow_dy = 0.0
                 self.last_flow_dir = None
+                self._capture_flash_until = time.time() + 0.45
             return {
                 'ok': True,
+                'mode': 'single',
                 'center_color': center_color,
                 'face': face_char,
                 'stickers': stickers,
                 'reconstructed_center': self.reconstructed_center,
                 'raw_faces_count': len(self._captured_raw_bgr),
+                'texture_version': self.texture_version,
             }
+
+    def capture_triface(self):
+        with self._lock:
+            return self._capture_triface_locked()
+
+    def _capture_triface_locked(self):
+        """Capture all 3 simultaneously visible faces with multi-frame de-glare texture fusion + 3D chirality alignment."""
+        if not self.detected or not self._latest_triface_warped:
+            return {'ok': False, 'error': '未锁定到 3 面斜角魔方，请将魔方斜举（同时露出顶面+左面+右面）并保持稳定。'}
+
+        t_f = self.triface_faces.get('top')
+        l_f = self.triface_faces.get('left')
+        r_f = self.triface_faces.get('right')
+        topo = infer_triface_orientations(t_f, l_f, r_f) if (t_f and l_f and r_f) else {
+            'ok': False, 'error': '未能识别全部 3 个可见面的中心块颜色，请微调光线或先做一次 6 色校准。'
+        }
+        if not topo.get('ok'):
+            return {'ok': False, 'error': topo.get('error', '三面手性校验失败')}
+
+        captured_list = []
+        slot_to_face = {'top': t_f, 'left': l_f, 'right': r_f}
+        for slot_name, face_char in slot_to_face.items():
+            rot_cw90 = topo['rotations'][slot_name]
+            fused_tex = self._texture_pool.get_fused(f'tri_{slot_name}') or self._latest_triface_warped[slot_name]
+
+            # Extract cleaner de-glared colors from the multi-frame fused texture!
+            raw_bgrs = [self._extract_warped_cell_bgr(fused_tex, i, False) for i in range(9)]
+            stickers = [color_detector.get_closest_color(b)['color_name'] for b in raw_bgrs]
+
+            oriented_bgrs = rotate_grid_3x3(raw_bgrs, rot_cw90)
+            oriented_stickers = rotate_grid_3x3(stickers, rot_cw90)
+            self._captured_raw_bgr[face_char] = oriented_bgrs
+            self._captured_colors[face_char] = oriented_stickers
+            self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=rot_cw90)
+            captured_list.append({
+                'slot': slot_name,
+                'face': face_char,
+                'rot_cw90': rot_cw90,
+                'stickers': oriented_stickers,
+            })
+
+        self._capture_flash_until = time.time() + 0.55
+        return {
+            'ok': True,
+            'mode': 'triface',
+            'faces': captured_list,
+            'raw_faces_count': len(self._captured_raw_bgr),
+            'texture_version': self.texture_version,
+        }
 
     def run_global_color_optimization(self, use_white_balance=True):
         with self._lock:

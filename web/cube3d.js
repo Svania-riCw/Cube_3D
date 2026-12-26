@@ -52,8 +52,9 @@ function buildFaceletMaps() {
 const { idxToCoord: IDX_TO_COORD, coordToIdx: COORD_TO_IDX } = buildFaceletMaps();
 
 const CENTER_INDICES = new Set([4, 13, 22, 31, 40, 49]);
+const FACE_ORDER_3D = ['U', 'R', 'F', 'D', 'L', 'B'];
 
-function createRoundedStickerGeometry(size = 0.84, radius = 0.11) {
+function createRoundedStickerGeometry(size = 0.84, radius = 0.11, row = 1, col = 1) {
   const s = size / 2;
   const r = radius;
   const shape = new THREE.Shape();
@@ -66,7 +67,25 @@ function createRoundedStickerGeometry(size = 0.84, radius = 0.11) {
   shape.quadraticCurveTo(-s, s, -s, s - r);
   shape.lineTo(-s, -s + r);
   shape.quadraticCurveTo(-s, -s, -s + r, -s);
-  return new THREE.ShapeGeometry(shape, 5);
+  const geo = new THREE.ShapeGeometry(shape, 5);
+
+  // Map local (lx, ly) in [-size/2, +size/2] to exact sub-cell UVs inside the 3x3 face photo texture.
+  // Verified across all 6 faces (U,R,F,D,L,B): local +X = col+, local +Y = row-.
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  const inset = 0.06;
+  const span = 1.0 - 2.0 * inset;
+  for (let i = 0; i < pos.count; i++) {
+    const lx = pos.getX(i);
+    const ly = pos.getY(i);
+    const tx = lx / size + 0.5;
+    const ty = 0.5 - ly / size;
+    const u = (col + inset + tx * span) / 3.0;
+    const v = 1.0 - (row + inset + ty * span) / 3.0;
+    uv.setXY(i, u, v);
+  }
+  uv.needsUpdate = true;
+  return geo;
 }
 
 function easeInOutCubic(t) {
@@ -136,6 +155,11 @@ export class RubiksCube3D {
     this.cubies = [];
     this.stickerMeshes = [];
 
+    // Real-photo UV texture mapping state (Direction 2)
+    this.textureLoader = new THREE.TextureLoader();
+    this.faceTextures = {}; // 'U'..'B' -> THREE.Texture
+    this.textureMode = false;
+
     this.isAnimating = false;
     this.activeAnimation = null;
     this.moveQueue = [];
@@ -161,7 +185,8 @@ export class RubiksCube3D {
       roughness: 0.35,
       metalness: 0.15,
     });
-    const stickerGeo = createRoundedStickerGeometry(0.83, 0.11);
+    const stickerSize = 0.83;
+    const stickerRadius = 0.11;
 
     const faceNormals = [
       { cond: (x, y, z) => y ===  1, n: new THREE.Vector3(0,  1, 0), rot: [-Math.PI / 2, 0, 0] },
@@ -183,6 +208,14 @@ export class RubiksCube3D {
 
           for (const f of faceNormals) {
             if (!f.cond(x, y, z)) continue;
+            const slotKey = `${x},${y},${z},${f.n.x},${f.n.y},${f.n.z}`;
+            const homeSlot = COORD_TO_IDX.get(slotKey) ?? 0;
+            const homeFace = FACE_ORDER_3D[Math.floor(homeSlot / 9)] || 'F';
+            const localCell = homeSlot % 9;
+            const row = Math.floor(localCell / 3);
+            const col = localCell % 3;
+
+            const stickerGeo = createRoundedStickerGeometry(stickerSize, stickerRadius, row, col);
             const mat = new THREE.MeshStandardMaterial({
               color: FACE_HEX['?'],
               roughness: 0.22,
@@ -195,6 +228,8 @@ export class RubiksCube3D {
               cubie,
               localNormal: f.n.clone(),
               colorChar: '?',
+              originFace: homeFace,
+              homeSlot,
             };
             cubie.add(sticker);
             this.stickerMeshes.push(sticker);
@@ -374,8 +409,80 @@ export class RubiksCube3D {
       const slot = this._getStickerSlotIndex(sticker);
       const ch = slot >= 0 && slot < state54.length ? state54[slot] : '?';
       sticker.userData.colorChar = ch;
-      sticker.material.color.setHex(FACE_HEX[ch] ?? FACE_HEX['?']);
+      if (slot >= 0 && slot < 54) {
+        sticker.userData.originFace = FACE_ORDER_3D[Math.floor(slot / 9)];
+      }
+      this._applyStickerMaterial(sticker);
     }
+  }
+
+  _applyStickerMaterial(sticker) {
+    const ch = sticker.userData.colorChar;
+    const tex = this.textureMode ? this.faceTextures[sticker.userData.originFace] : null;
+    if (tex && ch !== '?') {
+      sticker.material.map = tex;
+      sticker.material.color.setHex(0xffffff);
+      sticker.material.roughness = 0.28;
+    } else {
+      sticker.material.map = null;
+      sticker.material.color.setHex(FACE_HEX[ch] ?? FACE_HEX['?']);
+      sticker.material.roughness = 0.22;
+    }
+    sticker.material.needsUpdate = true;
+  }
+
+  _refreshAllStickerMaterials() {
+    for (const sticker of this.stickerMeshes) {
+      this._applyStickerMaterial(sticker);
+    }
+  }
+
+  /** Load or update the real fused camera photo texture for one canonical face ('U'..'B') */
+  setFaceTexture(faceChar, url) {
+    if (!FACE_ORDER_3D.includes(faceChar)) return;
+    if (this.useCanvasFallback) {
+      this.faceTextures[faceChar] = { url };
+      return;
+    }
+    this.textureLoader.load(
+      url,
+      (tex) => {
+        tex.colorSpace = THREE.SRGBColorSpace;
+        tex.anisotropy = this.renderer ? Math.min(8, this.renderer.capabilities.getMaxAnisotropy()) : 4;
+        tex.needsUpdate = true;
+        const prev = this.faceTextures[faceChar];
+        if (prev && typeof prev.dispose === 'function') {
+          prev.dispose();
+        }
+        this.faceTextures[faceChar] = tex;
+        this._refreshAllStickerMaterials();
+      },
+      undefined,
+      () => {}
+    );
+  }
+
+  /** Toggle between photorealistic camera UV texture mode and solid color mode */
+  setTextureMode(enabled) {
+    this.textureMode = Boolean(enabled);
+    this._refreshAllStickerMaterials();
+  }
+
+  /** Clear all captured real photo textures */
+  clearFaceTextures() {
+    for (const face of Object.keys(this.faceTextures)) {
+      const tex = this.faceTextures[face];
+      if (tex && typeof tex.dispose === 'function') {
+        tex.dispose();
+      }
+    }
+    this.faceTextures = {};
+    this.textureMode = false;
+    this._refreshAllStickerMaterials();
+  }
+
+  getTextureCount() {
+    return Object.keys(this.faceTextures).length;
   }
 
   /** Read the current 54-char URFDLB/? state directly from the 3D cube */

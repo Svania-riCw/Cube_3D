@@ -57,6 +57,9 @@ let playTimer = null;
 let latestCamStatus = null;
 let lastProcessedAutoSeq = 0;
 let lastProcessedTwinSeq = 0;
+let lastTextureVersion = -1;
+let capturedTextureFaces = [];
+let textureModeEnabled = false;
 let liveTrackActive = false;
 let togglingAutoscan = false;
 
@@ -96,6 +99,7 @@ const el = {
   net2d: document.getElementById('net-2d'),
   cubeContainer: document.getElementById('cube-3d-container'),
   brushPalette: document.getElementById('brush-palette'),
+  btnTextureMode: document.getElementById('btn-texture-mode'),
   btnLiveTrack: document.getElementById('btn-live-track'),
   liveTrackBar: document.getElementById('live-track-bar'),
   liveTrackStatus: document.getElementById('live-track-status'),
@@ -388,34 +392,65 @@ function renderCameraStatus(s) {
 
   if (s.detected) {
     el.camBadge.className = 'badge badge-ok';
-    el.camBadge.textContent = s.detector_mode === 'yolo'
-      ? `YOLO ${Math.round((s.yolo_conf || 0) * 100)}% · ${s.detect_latency_ms}ms`
-      : `OpenCV · ${s.detect_latency_ms}ms`;
+    if (s.detector_mode === 'triface') {
+      const okTag = s.triface_chirality_ok ? '✓' : '!';
+      el.camBadge.textContent = `3面7点 ${Math.round((s.yolo_conf || 0) * 100)}% ${okTag} · ${s.detect_latency_ms}ms`;
+    } else if (s.detector_mode === 'yolo') {
+      el.camBadge.textContent = `YOLO ${Math.round((s.yolo_conf || 0) * 100)}% · ${s.detect_latency_ms}ms`;
+    } else {
+      el.camBadge.textContent = `OpenCV · ${s.detect_latency_ms}ms`;
+    }
   } else {
     el.camBadge.className = 'badge badge-warn';
-    el.camBadge.textContent = '等待魔方入镜';
+    el.camBadge.textContent = s.detector_mode === 'triface' ? '请斜举露出3面' : '等待魔方入镜';
   }
 
   el.logoHint.classList.toggle('hidden', !(s.detected && s.reconstructed_center));
 
-  // CV Pipeline Telemetry (YOLO / OpenCV + Homography + Optical Flow + Auto-Scan)
-  if (s.detector_mode === 'yolo') {
-    el.btnDetectorMode.classList.remove('opencv');
-    el.btnDetectorMode.textContent = '🧠 YOLO';
+  // CV Pipeline Telemetry (Tri-Face 7-kp / Single YOLO / OpenCV + Homography + Optical Flow)
+  el.btnDetectorMode.classList.remove('opencv', 'triface');
+  if (s.detector_mode === 'triface') {
+    el.btnDetectorMode.classList.add('triface');
+    el.btnDetectorMode.textContent = '💎 2拍三面';
+  } else if (s.detector_mode === 'yolo') {
+    el.btnDetectorMode.textContent = '🧠 单面YOLO';
   } else {
     el.btnDetectorMode.classList.add('opencv');
     el.btnDetectorMode.textContent = '📐 OpenCV';
   }
-  el.btnDetectorMode.disabled = !s.yolo_available;
+  el.btnDetectorMode.disabled = !(s.yolo_available || s.triface_available);
+
+  // Sync real-photo UV textures whenever backend captures/updates canonical fused textures
+  const texList = Array.isArray(s.captured_textures) ? s.captured_textures : [];
+  capturedTextureFaces = texList;
+  if (typeof s.texture_version === 'number' && s.texture_version !== lastTextureVersion) {
+    lastTextureVersion = s.texture_version;
+    if (texList.length === 0) {
+      cube3d.clearFaceTextures();
+      textureModeEnabled = false;
+    } else {
+      for (const fc of texList) {
+        cube3d.setFaceTexture(fc, `/api/textures/${fc}.jpg?v=${s.texture_version}`);
+      }
+      if (!textureModeEnabled && texList.length >= 3) {
+        textureModeEnabled = true;
+        cube3d.setTextureMode(true);
+      }
+    }
+  }
+  updateTextureButtonUI();
 
   if (!togglingAutoscan) {
     const on = Boolean(s.auto_scan_mode);
     el.btnAutoscan.classList.toggle('active', on);
-    el.btnAutoscan.textContent = on ? '🤖 自动旋转填表：已开启' : '🤖 自动旋转填表：已关闭';
+    el.btnAutoscan.textContent = s.detector_mode === 'triface'
+      ? '💎 2拍三面模式 (按空格录3面)'
+      : (on ? '🤖 自动旋转填表：已开启' : '🤖 自动旋转填表：已关闭');
   }
   if (s.pose) {
     const [p, y, r] = s.pose.euler_deg;
-    el.poseText.textContent = `Z=${s.pose.distance_cm}cm · P/Y/R ${p}°/${y}°/${r}° · 误差 ${s.pose.reproj_err_px}px`;
+    const pnpTag = s.detector_mode === 'triface' ? '7点3D' : '4点';
+    el.poseText.textContent = `${pnpTag} Z=${s.pose.distance_cm}cm · ${p}°/${y}°/${r}° · ${s.pose.reproj_err_px}px`;
   } else {
     el.poseText.textContent = '等待 PnP 锁定';
   }
@@ -451,8 +486,20 @@ function renderCameraStatus(s) {
     }
   }
 
-  el.flowDirText.textContent = s.last_flow_dir_zh || '静止 / 等待旋转';
-  el.stabilityBarFill.style.width = `${Math.round((s.stability_progress || 0) * 100)}%`;
+  if (s.detector_mode === 'triface') {
+    const tf = s.triface_faces || {};
+    if (s.detected && tf.top && tf.left && tf.right) {
+      el.flowDirText.textContent = s.triface_chirality_ok
+        ? `顶=${tf.top} 左=${tf.left} 右=${tf.right} · 右手系 ✓`
+        : `顶=${tf.top} 左=${tf.left} 右=${tf.right} · 中心色待校准`;
+    } else {
+      el.flowDirText.textContent = '斜举魔方露出 3 个相邻面';
+    }
+    el.stabilityBarFill.style.width = s.detected && s.triface_chirality_ok ? '100%' : '0%';
+  } else {
+    el.flowDirText.textContent = s.last_flow_dir_zh || '静止 / 等待旋转';
+    el.stabilityBarFill.style.width = `${Math.round((s.stability_progress || 0) * 100)}%`;
+  }
   el.btnGlobalColor.disabled = (s.raw_faces_count || 0) < 6;
 
   // Consume any newly arrived auto-scan capture events
@@ -491,6 +538,9 @@ function renderCameraStatus(s) {
     el.calibratePanel.classList.add('hidden');
     el.scanControls.classList.remove('hidden');
     el.btnCapture.disabled = !s.detected;
+    el.btnCapture.innerHTML = s.detector_mode === 'triface'
+      ? '💎 一键录 3 面 <kbd>Space</kbd>'
+      : '📸 录入当前面 <kbd>Space</kbd>';
 
     el.calStatusText.textContent = s.has_saved_calibration
       ? '✅ 已启用个人魔方颜色校准'
@@ -502,7 +552,15 @@ function renderCameraStatus(s) {
       if (cells[i]) cells[i].style.background = FACE_META[faceChar].css;
     });
 
-    if (s.detected) {
+    if (s.detector_mode === 'triface') {
+      const tf = s.triface_faces || {};
+      if (s.detected && tf.top && tf.left && tf.right) {
+        const mark = s.triface_chirality_ok ? '✅ 手性通过，按空格录入 3 面' : '⚠️ 中心色异常，微调角度';
+        el.liveFaceLabel.textContent = `3面：顶${tf.top} / 左${tf.left} / 右${tf.right} · ${mark}`;
+      } else {
+        el.liveFaceLabel.textContent = '把魔方斜举（同时露出顶/左/右 3 面）';
+      }
+    } else if (s.detected) {
       const centerFace = COLOR_TO_FACE[s.preview_colors[4]] || '?';
       el.liveFaceLabel.textContent = `当前识别：${FACE_META[centerFace].faceLabel}`;
     } else {
@@ -594,10 +652,69 @@ async function handleGlobalColorOptimize({ autoSolve = false } = {}) {
   return true;
 }
 
+function updateTextureButtonUI() {
+  const n = capturedTextureFaces.length;
+  el.btnTextureMode.classList.toggle('active', textureModeEnabled && n > 0);
+  if (n > 0) {
+    el.btnTextureMode.textContent = textureModeEnabled
+      ? `📸 真实贴图:开 (${n}/6)`
+      : `📸 真实贴图 (${n}/6)`;
+  } else {
+    el.btnTextureMode.textContent = '📸 真实贴图';
+  }
+}
+
 async function handleCaptureFace() {
   const data = await apiPost('/api/capture');
   if (!data.ok) {
     showToast(data.error || '当前未检测到魔方');
+    return;
+  }
+
+  stopPlayback();
+  clearSolutionUI();
+
+  if (data.mode === 'triface' && Array.isArray(data.faces)) {
+    const arr = cubeState.split('');
+    const labels = [];
+    for (const item of data.faces) {
+      const faceChar = item.face;
+      const faceIdx = FACE_ORDER.indexOf(faceChar);
+      if (faceIdx < 0) continue;
+      item.stickers.forEach((cname, i) => {
+        arr[faceIdx * 9 + i] = COLOR_TO_FACE[cname] || '?';
+      });
+      arr[faceIdx * 9 + 4] = faceChar;
+      scannedFaces.add(faceChar);
+      labels.push(`${faceChar}(${item.rot_cw90 * 90}°)`);
+    }
+    cubeState = arr.join('');
+    // Immediately load the 3 newly fused real UV face textures and enable real-texture view!
+    if (typeof data.texture_version === 'number') {
+      lastTextureVersion = data.texture_version;
+      for (const item of data.faces) {
+        if (!capturedTextureFaces.includes(item.face)) {
+          capturedTextureFaces.push(item.face);
+        }
+        cube3d.setFaceTexture(item.face, `/api/textures/${item.face}.jpg?v=${data.texture_version}`);
+      }
+      textureModeEnabled = true;
+      cube3d.setTextureMode(true);
+      updateTextureButtonUI();
+    }
+    syncCubeViews();
+    const remain = 6 - FACE_ORDER.filter((_, i) => !cubeState.slice(i * 9, i * 9 + 9).includes('?')).length;
+    const nextTip = remain > 0 ? ` — 翻转到对角再拍 1 次即可录满 6 面！` : ` — 6 面已全部重建！`;
+    el.cvTopoNote.textContent = `💎 一键录入 3 面：${labels.join(' · ')} + 多帧去反光 UV 贴图`;
+    showToast(`💎 一键录入 ${labels.join(' / ')}${nextTip}`);
+
+    if (!cubeState.includes('?')) {
+      if ((data.raw_faces_count || 0) >= 6) {
+        await handleGlobalColorOptimize({ autoSolve: true });
+      } else {
+        await handleSolve({ autoTriggered: true });
+      }
+    }
     return;
   }
 
@@ -607,9 +724,6 @@ async function handleCaptureFace() {
     return;
   }
 
-  stopPlayback();
-  clearSolutionUI();
-
   const faceIdx = FACE_ORDER.indexOf(faceChar);
   const arr = cubeState.split('');
   data.stickers.forEach((cname, i) => {
@@ -618,6 +732,15 @@ async function handleCaptureFace() {
   arr[faceIdx * 9 + 4] = faceChar; // Ensure center matches face key
   cubeState = arr.join('');
   scannedFaces.add(faceChar);
+
+  if (typeof data.texture_version === 'number') {
+    lastTextureVersion = data.texture_version;
+    if (!capturedTextureFaces.includes(faceChar)) {
+      capturedTextureFaces.push(faceChar);
+    }
+    cube3d.setFaceTexture(faceChar, `/api/textures/${faceChar}.jpg?v=${data.texture_version}`);
+    updateTextureButtonUI();
+  }
 
   syncCubeViews();
   showToast(`已录入 ${FACE_META[faceChar].faceLabel}！`);
@@ -944,11 +1067,37 @@ el.btnAutoscan.addEventListener('click', async () => {
 });
 
 el.btnDetectorMode.addEventListener('click', async () => {
-  const nextMode = (latestCamStatus && latestCamStatus.detector_mode === 'yolo') ? 'opencv' : 'yolo';
+  const modes = [];
+  if (latestCamStatus && latestCamStatus.triface_available) modes.push('triface');
+  if (latestCamStatus && latestCamStatus.yolo_available) modes.push('yolo');
+  modes.push('opencv');
+  const cur = (latestCamStatus && latestCamStatus.detector_mode) || 'opencv';
+  const nextMode = modes[(modes.indexOf(cur) + 1) % modes.length];
   const s = await apiPost('/api/detector/mode', { mode: nextMode });
   latestCamStatus = s;
   renderCameraStatus(s);
-  showToast(nextMode === 'yolo' ? '🧠 已切换为 YOLOv8-pose (GPU 4角点检测)' : '📐 已切换为传统 OpenCV Canny 轮廓检测');
+  if (nextMode === 'triface') {
+    showToast('💎 已切换为「2 拍三面 3D 重建」（7关键点 YOLOv8-pose + 3平面单应性 + 手性校验）');
+  } else if (nextMode === 'yolo') {
+    showToast('🧠 已切换为「单面 YOLOv8-pose」（4角点检测 + 光流自动填表）');
+  } else {
+    showToast('📐 已切换为传统 OpenCV Canny 轮廓检测');
+  }
+});
+
+el.btnTextureMode.addEventListener('click', () => {
+  if (capturedTextureFaces.length === 0) {
+    showToast('先用摄像头扫描至少 1 个面，即可把你的真魔方照片（含 Logo）UV 贴到 3D 魔方上！');
+    return;
+  }
+  textureModeEnabled = !textureModeEnabled;
+  cube3d.setTextureMode(textureModeEnabled);
+  updateTextureButtonUI();
+  showToast(
+    textureModeEnabled
+      ? `📸 已开启真实照片 UV 贴图模式（已贴 ${capturedTextureFaces.length}/6 面，旋转时真实贴纸与 Logo 会跟着一起转！）`
+      : '🎨 已切换为经典纯色渲染模式'
+  );
 });
 
 el.btnGlobalColor.addEventListener('click', () => handleGlobalColorOptimize({ autoSolve: true }));
@@ -1002,6 +1151,9 @@ el.btnCalReset.addEventListener('click', async () => {
 el.btnScramble.addEventListener('click', async () => {
   const data = await apiPost('/api/scramble', { length: 18 });
   if (data.ok) {
+    textureModeEnabled = false;
+    cube3d.setTextureMode(false);
+    updateTextureButtonUI();
     setFullCubeState(data.state, { markAllScanned: true });
     showToast('已随机打乱 3D 魔方，正在为你求解...');
     await handleSolve();
@@ -1009,14 +1161,21 @@ el.btnScramble.addEventListener('click', async () => {
 });
 
 el.btnResetEmpty.addEventListener('click', async () => {
+  textureModeEnabled = false;
+  capturedTextureFaces = [];
+  cube3d.clearFaceTextures();
+  updateTextureButtonUI();
   setFullCubeState(createEmptyState(), { markAllScanned: false });
   el.globalColorBanner.classList.add('hidden');
-  el.cvTopoNote.textContent = '已重置扫描会话，可任意面起手重新扫描';
+  el.cvTopoNote.textContent = '已重置扫描会话，斜举 3 面两拍即可重建 6 面与真实贴图';
   await apiPost('/api/autoscan/reset');
   showToast('已清空，可以重新扫描 6 个面');
 });
 
 el.btnResetSolved.addEventListener('click', () => {
+  textureModeEnabled = false;
+  cube3d.setTextureMode(false);
+  updateTextureButtonUI();
   setFullCubeState(SOLVED_STATE, { markAllScanned: true });
   showToast('已重置为复原状态');
 });

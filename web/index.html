@@ -82,8 +82,8 @@
               <button id="btn-autoscan" class="btn btn-xs btn-autoscan active" title="开启后只需在镜头前自由旋转魔方，停顿约 0.3 秒即可自动录入并推导朝向">
                 🤖 自动旋转填表：已开启
               </button>
-              <button id="btn-detector-mode" class="btn btn-xs btn-detector" title="切换 YOLOv8-pose (GPU关键点检测) 与传统 OpenCV (Canny轮廓)">
-                🧠 YOLO
+              <button id="btn-detector-mode" class="btn btn-xs btn-detector" title="循环切换：💎 2拍三面 (7关键点3D重建) → 🧠 单面YOLO (4角点) → 📐 OpenCV (传统轮廓)">
+                💎 2拍三面
               </button>
             </div>
             <div class="telemetry-line">
@@ -122,12 +122,11 @@
         </div>
 
         <details class="scan-guide">
-          <summary>📖 6 面扫描手势说明（点击展开）</summary>
+          <summary>📖 扫描手势说明（推荐「💎 2拍三面」两下扫完 6 面）</summary>
           <ol>
-            <li><strong>绿面</strong>：<b>绿心</b>对准摄像头、<b>白心</b>朝上 → 按空格录入。</li>
-            <li><strong>红 / 蓝 / 橙</strong>：始终保持<b>白心朝上</b>，水平旋转 90° 依次录入 3 个侧面。</li>
-            <li><strong>白面</strong>：转回绿心对镜头、白心朝上，然后<b>向前翻 90°</b>（白心对镜头、绿心朝下）→ 录入。</li>
-            <li><strong>黄面</strong>：再回到绿心对镜头、白心朝上，然后<b>向后翻 90°</b>（黄心对镜头、绿心朝上）→ 录入。</li>
+            <li><strong>💎 2 拍三面模式（推荐）</strong>：把魔方<strong>斜举 45°</strong> 让一个角朝向镜头（同时露出<strong>顶面 + 左面 + 右面</strong>），按空格一键录 3 面；再把魔方翻到<strong>对角 3 面</strong>按空格，<b>仅需 2 拍即可重建 6 面 + 真实贴图</b>！</li>
+            <li><strong>🧠 单面 YOLO / 自动旋转模式</strong>：把任意一面正对镜头，停顿 0.3 秒自动录入，自由旋转 90° 即可逐面填表。</li>
+            <li><strong>📸 真实贴图</strong>：扫描完成后点右侧 3D 舞台顶部的「📸 真实贴图」，可把你的真魔方照片（含 GAN Logo）直接贴到 3D 魔方上跟着动画一起转！</li>
           </ol>
         </details>
       </div>
@@ -153,6 +152,7 @@
             <span>🧭 复原拿法：<b>绿面朝自己 · 白面朝上</b></span>
           </div>
           <div class="camera-view-btns">
+            <button id="btn-texture-mode" class="btn btn-xs btn-texture" title="将摄像头多帧去反光融合的真实魔方照片（含你的 GAN 中心 Logo）通过 UV 贴图映射到 3D 魔方上，跟着一起旋转！">📸 真实贴图</button>
             <button id="btn-live-track" class="btn btn-xs btn-twin" title="视觉数字孪生：已知 54 格状态后，实时识别你手里拧动的动作并同步驱动 3D 魔方跟着转">🪞 实时跟转同步</button>
             <button id="btn-view-front" class="btn btn-xs btn-secondary">正面视角</button>
             <button id="btn-view-bottom" class="btn btn-xs btn-secondary">仰视底面</button>
