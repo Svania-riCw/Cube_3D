@@ -56,8 +56,8 @@ let playTimer = null;
 // Live camera state
 let latestCamStatus = null;
 let lastProcessedAutoSeq = 0;
-let lastProcessedArSeq = 0;
-let arActive = false;
+let lastProcessedTwinSeq = 0;
+let liveTrackActive = false;
 let togglingAutoscan = false;
 
 // DOM elements
@@ -96,6 +96,10 @@ const el = {
   net2d: document.getElementById('net-2d'),
   cubeContainer: document.getElementById('cube-3d-container'),
   brushPalette: document.getElementById('brush-palette'),
+  btnLiveTrack: document.getElementById('btn-live-track'),
+  liveTrackBar: document.getElementById('live-track-bar'),
+  liveTrackStatus: document.getElementById('live-track-status'),
+  liveTrackHistory: document.getElementById('live-track-history'),
   btnViewFront: document.getElementById('btn-view-front'),
   btnViewBottom: document.getElementById('btn-view-bottom'),
   btnViewBack: document.getElementById('btn-view-back'),
@@ -119,7 +123,6 @@ const el = {
   btnPlayPause: document.getElementById('btn-play-pause'),
   btnStepNext: document.getElementById('btn-step-next'),
   btnStepEnd: document.getElementById('btn-step-end'),
-  btnArToggle: document.getElementById('btn-ar-toggle'),
   speedSlider: document.getElementById('speed-slider'),
   speedLabel: document.getElementById('speed-label'),
   movePills: document.getElementById('move-pills'),
@@ -180,6 +183,14 @@ function setFullCubeState(newState, { markAllScanned = true } = {}) {
   clearSolutionUI();
   cubeState = newState;
   scannedFaces = markAllScanned ? new Set(FACE_ORDER) : new Set();
+  if (liveTrackActive) {
+    if (cubeState.includes('?')) {
+      apiPost('/api/live_track/stop').catch(() => {});
+      liveTrackActive = false;
+    } else {
+      apiPost('/api/live_track/sync', { state: cubeState }).catch(() => {});
+    }
+  }
   syncCubeViews();
 }
 
@@ -258,6 +269,9 @@ async function handleManualTurn(notation) {
   clearSolutionUI();
   await cube3d.animateMove(notation);
   cubeState = cube3d.getState();
+  if (liveTrackActive && !cubeState.includes('?')) {
+    apiPost('/api/live_track/sync', { state: cubeState }).catch(() => {});
+  }
   render2DNet();
   renderColorCounts();
   updateGlobalPill();
@@ -406,30 +420,35 @@ function renderCameraStatus(s) {
     el.poseText.textContent = '等待 PnP 锁定';
   }
 
-  arActive = Boolean(s.ar_active);
-  el.btnArToggle.classList.toggle('active', arActive);
-  el.btnArToggle.textContent = arActive ? '🥽 AR 引导中（点此关闭）' : '🥽 实时 AR 引导';
+  liveTrackActive = Boolean(s.live_track_active);
+  el.btnLiveTrack.classList.toggle('active', liveTrackActive);
+  el.btnLiveTrack.textContent = liveTrackActive ? '🪞 实时跟转中（点此关闭）' : '🪞 实时跟转同步';
+  el.liveTrackBar.classList.toggle('hidden', !liveTrackActive);
 
-  // Show live AR closed-loop match feedback & explicit face-orientation guidance when AR mode is active
-  if (arActive) {
-    if (s.ar_match_info && s.ar_match_info.hint) {
-      el.cvTopoNote.textContent = s.ar_match_info.hint;
-      el.cvTopoNote.title = s.ar_match_info.hint;
-      if (typeof s.ar_match_info.progress === 'number') {
-        el.stabilityBarFill.style.width = `${Math.round(s.ar_match_info.progress * 100)}%`;
+  if (liveTrackActive) {
+    el.liveTrackStatus.textContent = s.live_track_hint || '🪞 数字孪生同步中';
+    el.cvTopoNote.textContent = s.live_track_hint || '🪞 数字孪生同步中';
+    if (typeof s.live_track_progress === 'number') {
+      el.stabilityBarFill.style.width = `${Math.round(s.live_track_progress * 100)}%`;
+    }
+    if (Array.isArray(s.live_track_history)) {
+      if (s.live_track_history.length === 0) {
+        el.liveTrackHistory.innerHTML = '<span class="muted-small">等待你拧动第一手（支持任意面观察）...</span>';
+      } else {
+        el.liveTrackHistory.innerHTML = s.live_track_history
+          .map((m) => `<span class="twin-move-chip">${m}</span>`)
+          .join('');
       }
-    } else if (s.ar_notation) {
-      const recFace = s.ar_notation[0] === 'B' ? '红面（白面朝上）' : '绿面（白面朝上）';
-      const msg = `🥽 请将【${recFace}】对准镜头，按 3D 箭头执行 ${s.ar_notation}`;
-      el.cvTopoNote.textContent = msg;
-      el.cvTopoNote.title = msg;
     }
   }
 
-  // Closed-loop AR auto-step completion sync (queues cleanly even during 3D animation)
-  if (arActive && s.ar_step_event_seq > lastProcessedArSeq) {
-    lastProcessedArSeq = s.ar_step_event_seq;
-    sync3DCubeToArStep(s.ar_step_index);
+  // Consume newly detected real-hand twists and animate 3D virtual cube in real time!
+  if (liveTrackActive && Array.isArray(s.live_track_events) && s.live_track_event_seq > lastProcessedTwinSeq) {
+    const newEvs = s.live_track_events.filter((ev) => ev.seq > lastProcessedTwinSeq);
+    lastProcessedTwinSeq = s.live_track_event_seq;
+    for (const ev of newEvs) {
+      applyLiveTrackedMove(ev);
+    }
   }
 
   el.flowDirText.textContent = s.last_flow_dir_zh || '静止 / 等待旋转';
@@ -613,12 +632,44 @@ async function handleCaptureFace() {
   }
 }
 
+// Queue for live Digital Twin real-hand move animations
+let twinAnimChain = Promise.resolve();
+
+function applyLiveTrackedMove(ev) {
+  stopPlayback();
+  twinAnimChain = twinAnimChain.then(async () => {
+    // Check if the user followed the exact next recommended step in an active solution!
+    const matchesNextSolutionStep = (
+      solutionSteps.length > 0 &&
+      currentStepIndex < solutionSteps.length &&
+      solutionSteps[currentStepIndex].notation === ev.move
+    );
+
+    await cube3d.animateMove(ev.move);
+    cubeState = ev.state || cube3d.getState();
+    cube3d.setState(cubeState);
+    render2DNet();
+    renderColorCounts();
+
+    if (matchesNextSolutionStep) {
+      currentStepIndex += 1;
+      renderMovePills();
+      renderStepSpotlight();
+      showToast(`✅ 同步转动 ${ev.move}（完美吻合第 ${currentStepIndex} 步！）`);
+    } else {
+      if (solutionSteps.length > 0) {
+        clearSolutionUI();
+        showSolverAlert(`🪞 已同步你手拧的动作 ${ev.move}（${ev.zh}）— 如需继续复原，点「一键求解」即可从当前状态重新规划。`, 'success');
+      } else {
+        showToast(`🪞 已同步手拧动作：${ev.move}（${ev.zh}）`);
+      }
+      updateGlobalPill();
+    }
+  });
+}
+
 // Solver & Playback logic
 function clearSolutionUI() {
-  if (arActive) {
-    arActive = false;
-    apiPost('/api/ar/stop').catch(() => {});
-  }
   solutionBaseState = null;
   solutionSteps = [];
   solutionStages = [];
@@ -755,32 +806,6 @@ function renderMovePills() {
   }
 }
 
-let arSyncingFromBackend = false;
-
-async function sync3DCubeToArStep(targetStep) {
-  if (!solutionBaseState || targetStep <= currentStepIndex || targetStep > solutionSteps.length) return;
-  arSyncingFromBackend = true;
-  try {
-    while (currentStepIndex < targetStep && currentStepIndex < solutionSteps.length) {
-      const step = solutionSteps[currentStepIndex];
-      currentStepIndex += 1;
-      renderMovePills();
-      renderStepSpotlight();
-      await cube3d.animateMove(step.notation);
-      cubeState = cube3d.getState();
-      render2DNet();
-      renderColorCounts();
-    }
-    showToast(
-      currentStepIndex >= solutionSteps.length
-        ? '🎉 AR 检测到最后一步完成，魔方已复原！'
-        : `✅ AR 检测到动作完成！自动进入第 ${currentStepIndex + 1} 步 (${solutionSteps[currentStepIndex].notation})`
-    );
-  } finally {
-    arSyncingFromBackend = false;
-  }
-}
-
 function renderStepSpotlight() {
   if (solutionSteps.length === 0) return;
 
@@ -817,9 +842,6 @@ function renderStepSpotlight() {
   }
 
   renderStageBar();
-  if (arActive && !arSyncingFromBackend && solutionSteps.length > 0) {
-    apiPost('/api/ar/sync', { step_index: currentStepIndex }).catch(() => {});
-  }
   el.btnStepPrev.disabled = currentStepIndex <= 0;
   el.btnStepStart.disabled = currentStepIndex <= 0;
   el.btnStepNext.disabled = currentStepIndex >= solutionSteps.length;
@@ -1029,27 +1051,28 @@ el.btnStepNext.addEventListener('click', () => {
 });
 el.btnPlayPause.addEventListener('click', () => togglePlay());
 
-el.btnArToggle.addEventListener('click', async () => {
-  if (solutionSteps.length === 0 || !solutionBaseState) {
-    showToast('请先求解魔方，再开启实时 AR 引导');
+el.btnLiveTrack.addEventListener('click', async () => {
+  if (liveTrackActive) {
+    const s = await apiPost('/api/live_track/stop');
+    renderCameraStatus(s);
+    showToast('已关闭实时跟转同步');
     return;
   }
-  if (arActive) {
-    const s = await apiPost('/api/ar/stop');
-    renderCameraStatus(s);
-    showToast('已关闭实时 AR 引导');
-  } else {
-    stopPlayback();
-    const moves = solutionSteps.map((st) => st.notation);
-    const s = await apiPost('/api/ar/start', {
-      base_state: solutionBaseState,
-      moves,
-      step_index: currentStepIndex,
-    });
-    lastProcessedArSeq = s.ar_step_event_seq || 0;
-    renderCameraStatus(s);
-    showToast('🥽 已开启实时 AR 引导：请将绿面对准镜头、白面朝上跟随 3D 箭头转动！');
+
+  if (cubeState.includes('?')) {
+    showToast('请先扫满 6 个面（或点击顶部「重置复原态」从复原魔方开始体验）！');
+    return;
   }
+
+  stopPlayback();
+  const s = await apiPost('/api/live_track/start', { state: cubeState });
+  if (!s.ok) {
+    showToast(s.error || '无法开启实时跟转');
+    return;
+  }
+  lastProcessedTwinSeq = s.live_track_event_seq || 0;
+  renderCameraStatus(s);
+  showToast('🪞 实时跟转同步已开启！现在手拧真魔方，3D 魔方会实时跟着转！');
 });
 
 el.speedSlider.addEventListener('input', () => {

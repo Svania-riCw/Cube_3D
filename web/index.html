@@ -153,10 +153,19 @@
             <span>🧭 复原拿法：<b>绿面朝自己 · 白面朝上</b></span>
           </div>
           <div class="camera-view-btns">
+            <button id="btn-live-track" class="btn btn-xs btn-twin" title="视觉数字孪生：已知 54 格状态后，实时识别你手里拧动的动作并同步驱动 3D 魔方跟着转">🪞 实时跟转同步</button>
             <button id="btn-view-front" class="btn btn-xs btn-secondary">正面视角</button>
             <button id="btn-view-bottom" class="btn btn-xs btn-secondary">仰视底面</button>
             <button id="btn-view-back" class="btn btn-xs btn-secondary">背面视角</button>
           </div>
+        </div>
+
+        <div id="live-track-bar" class="live-track-bar hidden">
+          <div class="live-track-header">
+            <span id="live-track-status" class="live-track-status">🪞 数字孪生实时跟转中</span>
+            <span class="muted-small">手拧真魔方，3D 实时跟随</span>
+          </div>
+          <div id="live-track-history" class="live-track-history"></div>
         </div>
 
         <div id="cube-3d-container" class="cube-3d-container"></div>
@@ -208,7 +217,6 @@
             <button id="btn-play-pause" class="btn btn-primary btn-sm" title="播放 / 暂停">▶ 播放复原</button>
             <button id="btn-step-next" class="btn btn-secondary btn-sm" title="下一步 (→)">下一步 ▶</button>
             <button id="btn-step-end" class="btn btn-secondary btn-sm" title="直接跳到最终复原状态">终点 ⏭</button>
-            <button id="btn-ar-toggle" class="btn btn-ar btn-sm" title="在实时摄像头真魔方上叠加 3D AR 转动箭头，拧完自动检测并跳下一步">🥽 实时 AR 引导</button>
           </div>
           <label class="speed-control">
             <span>动画速度</span>

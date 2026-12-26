@@ -159,6 +159,20 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             self._send_json(scanner.stop_ar_guide())
             return
 
+        if path == '/api/live_track/start':
+            state = payload.get('state', '')
+            self._send_json(scanner.start_live_track(state))
+            return
+
+        if path == '/api/live_track/sync':
+            state = payload.get('state', '')
+            self._send_json(scanner.sync_live_track(state))
+            return
+
+        if path == '/api/live_track/stop':
+            self._send_json(scanner.stop_live_track())
+            return
+
         if path == '/api/global_color_optimize':
             # Physics-guided dual-pass selection: evaluate both raw CIE Lab and
             # neutral-white-balanced CIE Lab with 6x9 Hungarian + 4^6 orientation CSP,

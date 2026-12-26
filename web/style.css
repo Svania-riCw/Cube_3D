@@ -663,6 +663,68 @@ kbd {
   gap: 6px;
 }
 
+.btn-twin {
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(16, 185, 129, 0.48);
+  color: #6ee7b7;
+}
+
+.btn-twin:hover {
+  background: rgba(16, 185, 129, 0.28);
+  color: #fff;
+}
+
+.btn-twin.active {
+  background: linear-gradient(135deg, #10b981, #06b6d4);
+  border-color: #a7f3d0;
+  color: #052e1c;
+  font-weight: 700;
+  box-shadow: 0 0 12px rgba(16, 185, 129, 0.45);
+}
+
+.live-track-bar {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(16, 185, 129, 0.12);
+  border: 1px solid rgba(16, 185, 129, 0.4);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.live-track-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.live-track-status {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #a7f3d0;
+}
+
+.live-track-history {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-height: 22px;
+  align-items: center;
+}
+
+.twin-move-chip {
+  font-family: ui-monospace, SFMono-Regular, monospace;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(15, 23, 42, 0.75);
+  border: 1px solid rgba(110, 231, 183, 0.45);
+  color: #6ee7b7;
+}
+
 .cube-3d-container {
   width: 100%;
   height: 430px;

@@ -40,6 +40,7 @@ from cube_topology import (
     infer_transition_orientations,
     rotate_grid_3x3,
 )
+from move_tracker import LiveMoveTracker
 
 CALIBRATION_ORDER = ['green', 'red', 'blue', 'orange', 'white', 'yellow']
 
@@ -117,10 +118,11 @@ class CameraScanner:
         self.detect_latency_ms = 0.0
         self._init_yolo()
 
-        # 6DoF PnP Pose & Real-Time AR Move Guidance
+        # 6DoF PnP Pose, AR Guide, & Real-Time Visual Digital Twin Move Tracker
         self._cam_K, self._cam_dist, self.has_camera_calib = load_camera_intrinsics(640, 480)
         self.latest_pose = None
         self.ar_guide = ARGuideTracker()
+        self.live_tracker = LiveMoveTracker()
 
         self._acc_flow_dx = 0.0
         self._acc_flow_dy = 0.0
@@ -534,7 +536,7 @@ class CameraScanner:
 
     def _process_auto_scan(self, quad):
         """Handheld-friendly stability meter + automatic face capture + 3D topology alignment."""
-        if not self.auto_scan_mode or self.calibrate_mode or self.ar_guide.active:
+        if not self.auto_scan_mode or self.calibrate_mode or self.ar_guide.active or self.live_tracker.active:
             self._stable_frames = 0
             self._miss_frames = 0
             return
@@ -745,6 +747,16 @@ class CameraScanner:
                 step_completed_flash=(time.time() < self.ar_guide.flash_until),
             )
 
+        # Draw brief emerald border flash + badge on Digital Twin detected move
+        if self.live_tracker.active and time.time() < self.live_tracker.flash_until:
+            fh, fw = vis.shape[:2]
+            cv2.rectangle(vis, (5, 5), (fw - 6, fh - 6), (80, 240, 140), 8)
+            if self.live_tracker.history:
+                last_mv = self.live_tracker.history[-1]['move']
+                cv2.rectangle(vis, (14, 14), (175, 52), (15, 23, 42), -1)
+                cv2.rectangle(vis, (14, 14), (175, 52), (80, 240, 140), 2)
+                cv2.putText(vis, f'SYNC: {last_mv}', (24, 41), cv2.FONT_HERSHEY_SIMPLEX, 0.85, (110, 255, 160), 2, cv2.LINE_AA)
+
         # Draw brief emerald border flash on successful auto-capture
         if time.time() < self._capture_flash_until:
             fh, fw = vis.shape[:2]
@@ -780,6 +792,16 @@ class CameraScanner:
                 match_info=self.ar_guide.last_match_info,
                 step_completed_flash=(time.time() < self.ar_guide.flash_until),
             )
+
+        # Draw brief emerald border flash + badge on Digital Twin detected move
+        if self.live_tracker.active and time.time() < self.live_tracker.flash_until:
+            fh, fw = vis.shape[:2]
+            cv2.rectangle(vis, (5, 5), (fw - 6, fh - 6), (80, 240, 140), 8)
+            if self.live_tracker.history:
+                last_mv = self.live_tracker.history[-1]['move']
+                cv2.rectangle(vis, (14, 14), (175, 52), (15, 23, 42), -1)
+                cv2.rectangle(vis, (14, 14), (175, 52), (80, 240, 140), 2)
+                cv2.putText(vis, f'SYNC: {last_mv}', (24, 41), cv2.FONT_HERSHEY_SIMPLEX, 0.85, (110, 255, 160), 2, cv2.LINE_AA)
 
         # Draw brief emerald border flash on successful auto-capture
         if time.time() < self._capture_flash_until:
@@ -889,7 +911,9 @@ class CameraScanner:
                     self.latest_pose = estimate_cube_pose(quad, self._cam_K, self._cam_dist)
                     if not self.calibrate_mode and not is_occluded_bridge:
                         self._update_preview(warped, reconstructed)
-                        if self.ar_guide.active:
+                        if self.live_tracker.active:
+                            self.live_tracker.update(self.preview_colors, self.preview_raw_bgrs)
+                        elif self.ar_guide.active:
                             self.ar_guide.check_completion(self.preview_colors)
                         else:
                             self._process_auto_scan(quad)
@@ -975,6 +999,7 @@ class CameraScanner:
                 'ar_notation': self.ar_guide.current_notation,
                 'ar_step_event_seq': self.ar_guide.step_event_seq,
                 'ar_match_info': self.ar_guide.last_match_info,
+                **self.live_tracker.get_status(),
                 'auto_scan_mode': self.auto_scan_mode,
                 'stability_progress': round(min(1.0, self._stable_frames / float(self._stable_target_frames)), 2),
                 'last_flow_dir': self.last_flow_dir,
@@ -986,6 +1011,26 @@ class CameraScanner:
                 'auto_event_seq': self._auto_event_seq,
                 'auto_events': list(self._auto_events[-6:]),
             }
+
+    def start_live_track(self, state54):
+        with self._lock:
+            self.ar_guide.stop()
+            res = self.live_tracker.start(state54)
+        status = self.get_status()
+        status['ok'] = res['ok']
+        if not res['ok']:
+            status['error'] = res['error']
+        return status
+
+    def sync_live_track(self, state54):
+        with self._lock:
+            self.live_tracker.sync_state(state54)
+        return self.get_status()
+
+    def stop_live_track(self):
+        with self._lock:
+            self.live_tracker.stop()
+        return self.get_status()
 
     def start_ar_guide(self, base_state, moves, step_index=0):
         with self._lock:
