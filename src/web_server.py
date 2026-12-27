@@ -2,14 +2,22 @@
 # -*- coding: utf-8 -*-
 """Local HTTP server for the end-to-end Web 3D Rubik's Cube Solver."""
 
+import base64
 import json
 import os
+import random
+import secrets
+import threading
 import time
 from http import HTTPStatus
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import urlparse
 
+import cv2
+import numpy as np
+
 from cube_model import (
+    FACE_ORDER,
     SOLVED_STATE,
     apply_moves,
     generate_scramble,
@@ -19,6 +27,23 @@ from cv_engine import CameraScanner
 from joint_cube_solver import solve_cube_joint_map
 from lbl_solver import solve_lbl
 from orientation_solver import solve_face_orientations
+from picture_cube_solver import (
+    blind_solve_picture_cube,
+    evaluate_prediction,
+    load_face_set,
+    reconstruct_solved_face_images,
+)
+from picture_relief import relief_urls
+from supercube_model import (
+    SupercubeState,
+    generate_supercube_scramble,
+    render_supercube_patches,
+)
+
+try:
+    from neural_color_net import solve_neural_joint_map
+except Exception:
+    solve_neural_joint_map = None
 
 WEB_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'web'))
 
@@ -29,7 +54,29 @@ class CubeHTTPServer(ThreadingHTTPServer):
 
     def __init__(self, server_address, handler_class, scanner):
         self.scanner = scanner
+        self.picture_sim = None
+        self.art_ready = threading.Event()
+        self.art_ready.set()
         super().__init__(server_address, handler_class)
+
+
+def _rgb_to_data_url(img_rgb: np.ndarray, quality: int = 86) -> str:
+    ok, buf = cv2.imencode('.jpg', cv2.cvtColor(img_rgb, cv2.COLOR_RGB2BGR), [int(cv2.IMWRITE_JPEG_QUALITY), quality])
+    if not ok:
+        return ''
+    return 'data:image/jpeg;base64,' + base64.b64encode(buf.tobytes()).decode('ascii')
+
+
+def _stitch_patches_6faces(patches: list, tile_size: int = 64) -> dict:
+    out = {}
+    for fi, f in enumerate(FACE_ORDER):
+        canvas = np.zeros((tile_size * 3, tile_size * 3, 3), dtype=np.uint8)
+        for cell in range(9):
+            r, c = cell // 3, cell % 3
+            p = cv2.resize(patches[fi * 9 + cell], (tile_size, tile_size), interpolation=cv2.INTER_AREA)
+            canvas[r * tile_size:(r + 1) * tile_size, c * tile_size:(c + 1) * tile_size] = p
+        out[f] = _rgb_to_data_url(canvas, quality=84)
+    return out
 
 
 class CubeRequestHandler(SimpleHTTPRequestHandler):
@@ -98,6 +145,19 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             jpg = self.server.scanner.get_warped_jpeg()
             if jpg is None:
                 self.send_error(HTTPStatus.NOT_FOUND, 'No warped frame yet')
+                return
+            self.send_response(HTTPStatus.OK)
+            self.send_header('Content-Type', 'image/jpeg')
+            self.send_header('Content-Length', str(len(jpg)))
+            self.send_header('Cache-Control', 'no-store')
+            self.end_headers()
+            self.wfile.write(jpg)
+            return
+
+        if path == '/api/rpca_latest.jpg':
+            jpg = self.server.scanner.get_rpca_jpeg()
+            if jpg is None:
+                self.send_error(HTTPStatus.NOT_FOUND, 'No RPCA decomposition yet')
                 return
             self.send_response(HTTPStatus.OK)
             self.send_header('Content-Type', 'image/jpeg')
@@ -193,6 +253,28 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             self._send_json(scanner.stop_ar_guide())
             return
 
+        if path == '/api/coach/start':
+            base_state = payload.get('base_state', '')
+            moves = payload.get('moves', [])
+            step_index = int(payload.get('step_index', 0))
+            method = payload.get('method', 'lbl')
+            stages = payload.get('stages', [])
+            self._send_json(scanner.start_coach(base_state, moves, step_index=step_index, solver_method=method, stages=stages))
+            return
+
+        if path == '/api/coach/sync':
+            base_state = payload.get('base_state', '')
+            moves = payload.get('moves', None)
+            step_index = int(payload.get('step_index', 0))
+            method = payload.get('method', None)
+            stages = payload.get('stages', None)
+            self._send_json(scanner.sync_coach(base_state, moves, step_index, solver_method=method, stages=stages))
+            return
+
+        if path == '/api/coach/stop':
+            self._send_json(scanner.stop_coach())
+            return
+
         if path == '/api/live_track/start':
             state = payload.get('state', '')
             self._send_json(scanner.start_live_track(state))
@@ -207,12 +289,27 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             self._send_json(scanner.stop_live_track())
             return
 
+        if path == '/api/tta/reset':
+            self._send_json(scanner.reset_tta())
+            return
+
         if path == '/api/global_color_optimize':
-            # Joint Self-Calibrating Color-Swap + 4^6 Orientation MAP Solver!
-            # Automatically resolves arbitrary 0/90/180/270 face rotations AND rescues
-            # up to 4 misclassified stickers (orange<->red, white<->yellow) via Rubik's Group ECC.
+            # Dual-Path Joint MAP Solver:
+            #   1. Primary: ConvNeXt-Tiny 3x3 RoIAlign NLL (-log_softmax) + 6x9 Hungarian + ECC + 4^6 CSP
+            #   2. Fallback: Self-Calibrating CIE Lab + White-Patch + 6x9 Hungarian + ECC + 4^6 CSP
             raw_copy = scanner.get_raw_bgr_snapshot()
-            chosen = solve_cube_joint_map(raw_copy, time_budget_s=0.55)
+            logits_copy = scanner.get_neural_logits_snapshot()
+            embeds_copy = scanner.get_neural_embeds_snapshot()
+
+            chosen = None
+            if solve_neural_joint_map is not None and len(logits_copy) == 6:
+                n_res = solve_neural_joint_map(logits_copy, time_budget_s=0.45)
+                if n_res.get('ok') and n_res.get('orientation_alignment', {}).get('ok'):
+                    n_res['color_model'] = 'convnext_roi_map'
+                    chosen = n_res
+
+            if chosen is None:
+                chosen = solve_cube_joint_map(raw_copy, time_budget_s=0.55)
             if not chosen.get('ok'):
                 self._send_json(chosen)
                 return
@@ -222,10 +319,21 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
                 scanner.set_suspect_face(None)
                 if chosen_align.get('changed_faces'):
                     scanner.rotate_captured_textures(chosen_align.get('rotations', {}))
+                # Pillar 2b: Multi-View Photometric Gain Compensation across all 6 Albedo textures
+                gain_stats = scanner.apply_multiview_gain_compensation(chosen['state'])
+                chosen['gain_stats'] = gain_stats
+                # Pillar 3: Zero-annotation Group-Theory Self-Supervised TTA online update!
+                tta_ok = False
+                if len(embeds_copy) == 6:
+                    tta_ok = scanner.adapt_tta_from_verified_cube(
+                        embeds_copy, chosen['state'], chosen_align.get('rotations')
+                    )
+                chosen['tta_adapted'] = tta_ok
             else:
                 scanner.set_suspect_face(chosen.get('suspect_face'))
 
             chosen['texture_version'] = scanner.texture_version
+            chosen['captured_textures'] = sorted(scanner.face_textures_jpeg.keys())
             self._send_json(chosen)
             return
 
@@ -300,15 +408,149 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
                 self._send_json({'ok': False, 'error': str(exc)}, HTTPStatus.BAD_REQUEST)
             return
 
+        if path == '/api/picture_cube/scramble':
+            dataset = str(payload.get('dataset', 'art')).strip().lower()
+            if dataset not in ('art', 'photo', 'edo'):
+                dataset = 'art'
+            length = max(6, min(30, int(payload.get('length', 20))))
+            bezel_px = max(0, min(8, int(payload.get('bezel_px', 0))))
+            lighting_jitter = bool(payload.get('lighting_jitter', False))
+
+            asset_dir = os.path.join(WEB_DIR, 'assets', 'picture_cube', dataset)
+            try:
+                tile_size = 384 if dataset == 'edo' else 192
+                faces = load_face_set(asset_dir, size=tile_size * 3)
+            except Exception as exc:
+                self._send_json({'ok': False, 'error': str(exc)}, HTTPStatus.INTERNAL_SERVER_ERROR)
+                return
+
+            gt_state, scr_moves = generate_supercube_scramble(length)
+            patches = render_supercube_patches(faces, gt_state, tile_size=tile_size, bezel_px=bezel_px * tile_size // 96)
+            if lighting_jitter:
+                rng = random.Random()
+                gains = [rng.uniform(0.84, 1.16) for _ in range(6)]
+                bias = [rng.uniform(-14.0, 14.0) for _ in range(6)]
+                tints = [np.array([rng.uniform(0.93, 1.07) for _ in range(3)], dtype=np.float32) for _ in range(6)]
+                jittered = []
+                for slot, p in enumerate(patches):
+                    fi = slot // 9
+                    arr = p.astype(np.float32) * gains[fi] * tints[fi] + bias[fi]
+                    jittered.append(np.clip(arr, 0, 255).astype(np.uint8))
+                patches = jittered
+
+            session_id = secrets.token_hex(12)
+            self.server.picture_sim = {
+                'id': session_id,
+                'dataset': dataset,
+                'bezel_px': bezel_px,
+                'lighting_jitter': lighting_jitter,
+                'gt_state': gt_state,
+                'scramble_moves': scr_moves,
+                'patches': patches,
+            }
+
+            face_urls = {f: f'/assets/picture_cube/{dataset}/{f}.jpg' for f in FACE_ORDER}
+            self._send_json({
+                'ok': True,
+                'dataset': dataset,
+                'bezel_px': bezel_px,
+                'lighting_jitter': lighting_jitter,
+                'scramble_moves': scr_moves,
+                'face_urls': face_urls,
+                'session_id': session_id,
+                'scrambled_faces_b64': _stitch_patches_6faces(patches, tile_size=56),
+            })
+            return
+
+        if path == '/api/picture_cube/blind_solve':
+            sim = self.server.picture_sim
+            if sim is None:
+                self._send_json({'ok': False, 'error': '请先点击「打乱图案魔方」生成仿真状态。'}, HTTPStatus.BAD_REQUEST)
+                return
+
+            if payload.get('session_id', sim['id']) != sim['id']:
+                self._send_json({'ok': False, 'error': '另一页面已更新魔方，请重新打乱。'})
+                return
+            mode = str(payload.get('mode', 'li_mgc_semantic')).strip()
+            if mode not in {'li_mgc_dino','li_mgc','li_mgc_semantic','li_mgc_deep_semantic',
+                            'mgc_deep_semantic','deep_semantic','deep','mgc','mgc_semantic','l2'}:
+                self._send_json({'ok': False, 'error': '未知求解模式'})
+                return
+            use_ecc = bool(payload.get('use_ecc', True))
+            # Auto-fallback to li_mgc_semantic if deep_seam_scorer.pt is not yet trained
+            if 'deep' in mode:
+                ckpt_p = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'models', 'deep_seam_scorer.pt'))
+                if not os.path.exists(ckpt_p):
+                    mode = 'li_mgc_semantic'
+
+            # Preserve the observations at native resolution. The solver sees
+            # only reduced scrambled tiles, never the target or scramble moves.
+            if mode == 'li_mgc_dino':
+                self.server.art_ready.wait()
+            tiles = sim['patches']
+            obs = [cv2.resize(p,(96,96),interpolation=cv2.INTER_AREA) for p in tiles]
+            fallback = ''
+            try:
+                res = blind_solve_picture_cube(obs, mode=mode, use_ecc=use_ecc)
+            except (ImportError, OSError, RuntimeError) as exc:
+                if mode != 'li_mgc_dino':
+                    raise
+                fallback = 'DINOv2 不可用，已切换到 LI-MGC'
+                self.log_error('DINOv2 unavailable: %s', exc)
+                res = blind_solve_picture_cube(obs, mode='li_mgc', use_ecc=use_ecc)
+            from picture_exposure import correct_exposure
+            recon = reconstruct_solved_face_images(correct_exposure(tiles,res.get('exposure')),res['inferred_state'])
+            try:
+                depths, depth_source = relief_urls(recon)
+            except (ImportError, OSError, RuntimeError) as exc:
+                self.log_error('Depth model unavailable: %s', exc)
+                depths, depth_source = relief_urls(recon, allow_model=False)
+            recon_b64 = {f: _rgb_to_data_url(img,quality=96) for f,img in recon.items()}
+            ev = evaluate_prediction(sim['gt_state'], res['inferred_state'])
+            self._send_json({
+                'ok': res['ok'],
+                'mode': res['mode'],
+                'use_ecc': res['use_ecc'],
+                'kociemba_string': res['kociemba_string'],
+                'tile_ids': res['tile_ids'],
+                'oris': res['oris'],
+                'inferred_kc': res['inferred_kc'],
+                'ecc_applied': res['ecc_applied'],
+                'timings_ms': res['timings_ms'],
+                'solve_result': res['solve_result'],
+                'metrics': ev,
+                'fallback': fallback,
+                'height_maps': depths,
+                'depth_source': depth_source,
+                'reconstructed_faces_b64': recon_b64,
+            })
+            return
+
         self._send_json({'ok': False, 'error': f'Unknown endpoint: {path}'}, HTTPStatus.NOT_FOUND)
 
 
-def run_server(host='127.0.0.1', port=8765, camera_index=0, autostart_camera=True):
+def run_server(host='127.0.0.1', port=8765, camera_index=0, autostart_camera=True, preload_art=False):
     scanner = CameraScanner(camera_index=camera_index)
     if autostart_camera:
         scanner.start()
 
     server = CubeHTTPServer((host, port), CubeRequestHandler, scanner)
+    if preload_art:
+        def preload():
+            try:
+                from picture_encoder import load_encoder
+                from picture_center import load_scorer
+                from picture_relief import _depth_model
+                load_encoder()
+                load_scorer()
+                _depth_model()
+                print('Art models ready', flush=True)
+            except (ImportError, OSError, RuntimeError) as exc:
+                print(f'Optional art model unavailable: {exc}', flush=True)
+            finally:
+                server.art_ready.set()
+        server.art_ready.clear()
+        threading.Thread(target=preload, daemon=True).start()
     try:
         server.serve_forever()
     except KeyboardInterrupt:

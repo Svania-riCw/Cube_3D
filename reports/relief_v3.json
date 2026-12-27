@@ -1,0 +1,162 @@
+{
+  "edo_clean": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "edo_hard": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "art_clean": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "art_hard": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "photo_clean": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "photo_hard": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "mixed_hard": {
+    "li_mgc": {
+      "n": 24,
+      "exact": 18,
+      "correct_stickers": 1266,
+      "replayed": 18
+    },
+    "li_mgc_semantic": {
+      "n": 24,
+      "exact": 21,
+      "correct_stickers": 1293,
+      "replayed": 21
+    },
+    "li_mgc_dino": {
+      "n": 24,
+      "exact": 24,
+      "correct_stickers": 1296,
+      "replayed": 24
+    }
+  },
+  "flowers_hard": {
+    "li_mgc": {
+      "n": 48,
+      "exact": 45,
+      "correct_stickers": 2588,
+      "replayed": 45
+    },
+    "li_mgc_semantic": {
+      "n": 48,
+      "exact": 46,
+      "correct_stickers": 2589,
+      "replayed": 46
+    },
+    "li_mgc_dino": {
+      "n": 48,
+      "exact": 44,
+      "correct_stickers": 2587,
+      "replayed": 44
+    }
+  }
+}

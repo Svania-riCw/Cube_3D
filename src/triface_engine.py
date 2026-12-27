@@ -348,6 +348,10 @@ class TextureBufferPool:
                 buf.clear()
         buf.append(warped_img.copy())
 
+    def get_frames(self, key):
+        buf = self._buffers.get(key)
+        return list(buf) if buf else []
+
     def get_fused(self, key):
         buf = self._buffers.get(key)
         if not buf:

@@ -1,0 +1,22 @@
+{
+  "flowers_holdout": {
+    "li_mgc": {
+      "n": 48,
+      "exact": 42,
+      "correct_stickers": 2583,
+      "replayed": 42
+    },
+    "li_mgc_semantic": {
+      "n": 48,
+      "exact": 42,
+      "correct_stickers": 2583,
+      "replayed": 42
+    },
+    "li_mgc_dino": {
+      "n": 48,
+      "exact": 46,
+      "correct_stickers": 2589,
+      "replayed": 46
+    }
+  }
+}

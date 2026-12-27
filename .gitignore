@@ -245,3 +245,4 @@ $RECYCLE.BIN/
 
 !scripts/
 !scripts/*.py
+/.cube-local/

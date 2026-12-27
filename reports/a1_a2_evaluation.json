@@ -1,0 +1,64 @@
+{
+  "track_a2": {
+    "slice_flow_acc_pct": 80.0,
+    "slice_flow_latency_ms": 0.48,
+    "correct_move_advance_acc_pct": 98.3,
+    "wrong_move_catch_acc_pct": 95.0,
+    "wrong_move_replan_valid_pct": 95.0,
+    "idle_false_trigger_rate_pct": 0.0,
+    "coach_update_latency_ms": 1.37
+  },
+  "track_a1": {
+    "clean_1_2_3_face": {
+      "mask_iou_pct": 93.8,
+      "nocs_3d_err_mm": 9.29,
+      "pnp_lock_rate_pct": 100.0,
+      "median_rot_err_deg": 8.72,
+      "median_trans_err_mm": 10.47,
+      "latency_ms": 9.77
+    },
+    "hand_occluded_1_2_3_face": {
+      "mask_iou_pct": 88.2,
+      "nocs_3d_err_mm": 10.52,
+      "pnp_lock_rate_pct": 100.0,
+      "median_rot_err_deg": 10.84,
+      "median_trans_err_mm": 14.85,
+      "latency_ms": 9.23
+    },
+    "incremental_3d_tumble": {
+      "full_coverage_pct": 30.0,
+      "exact_54_cube_pct": 10.0,
+      "avg_frames_to_54": 19.7
+    },
+    "zero_shot_real_hands": [
+      {
+        "tag": "demo_orange_real_hand",
+        "fg_mask_pct": 8.18,
+        "pnp_ok": true,
+        "inliers": 197,
+        "reproj_err_px": 2.64
+      },
+      {
+        "tag": "demo_yellow_real_hand",
+        "fg_mask_pct": 9.2,
+        "pnp_ok": true,
+        "inliers": 156,
+        "reproj_err_px": 3.1
+      },
+      {
+        "tag": "real_gan_white_hand",
+        "fg_mask_pct": 10.64,
+        "pnp_ok": true,
+        "inliers": 105,
+        "reproj_err_px": 2.75
+      },
+      {
+        "tag": "user_faces_no_cube",
+        "fg_mask_pct": 0.02,
+        "pnp_ok": false,
+        "inliers": 0,
+        "reproj_err_px": -1.0
+      }
+    ]
+  }
+}

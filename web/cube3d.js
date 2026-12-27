@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { loadSurface, sculptTile, setHeight } from './relief.js';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
 export const FACE_HEX = {
@@ -54,7 +55,23 @@ const { idxToCoord: IDX_TO_COORD, coordToIdx: COORD_TO_IDX } = buildFaceletMaps(
 const CENTER_INDICES = new Set([4, 13, 22, 31, 40, 49]);
 const FACE_ORDER_3D = ['U', 'R', 'F', 'D', 'L', 'B'];
 
-function createRoundedStickerGeometry(size = 0.84, radius = 0.11, row = 1, col = 1) {
+function updateStickerUVs(geo, size = 0.84, row = 1, col = 1, inset = 0.13) {
+  const pos = geo.attributes.position;
+  const uv = geo.attributes.uv;
+  const span = 1.0 - 2.0 * inset;
+  for (let i = 0; i < pos.count; i++) {
+    const lx = pos.getX(i);
+    const ly = pos.getY(i);
+    const tx = lx / size + 0.5;
+    const ty = 0.5 - ly / size;
+    const u = (col + inset + tx * span) / 3.0;
+    const v = 1.0 - (row + inset + ty * span) / 3.0;
+    uv.setXY(i, u, v);
+  }
+  uv.needsUpdate = true;
+}
+
+function createRoundedStickerGeometry(size = 0.84, radius = 0.11, row = 1, col = 1, inset = 0.13) {
   const s = size / 2;
   const r = radius;
   const shape = new THREE.Shape();
@@ -71,21 +88,7 @@ function createRoundedStickerGeometry(size = 0.84, radius = 0.11, row = 1, col =
 
   // Map local (lx, ly) in [-size/2, +size/2] to exact sub-cell UVs inside the 3x3 face photo texture.
   // Verified across all 6 faces (U,R,F,D,L,B): local +X = col+, local +Y = row-.
-  // Use 0.13 inset to crop out dark plastic gaps/seams around each tile while keeping center logos crisp.
-  const pos = geo.attributes.position;
-  const uv = geo.attributes.uv;
-  const inset = 0.13;
-  const span = 1.0 - 2.0 * inset;
-  for (let i = 0; i < pos.count; i++) {
-    const lx = pos.getX(i);
-    const ly = pos.getY(i);
-    const tx = lx / size + 0.5;
-    const ty = 0.5 - ly / size;
-    const u = (col + inset + tx * span) / 3.0;
-    const v = 1.0 - (row + inset + ty * span) / 3.0;
-    uv.setXY(i, u, v);
-  }
-  uv.needsUpdate = true;
+  updateStickerUVs(geo, size, row, col, inset);
   return geo;
 }
 
@@ -94,7 +97,8 @@ function easeInOutCubic(t) {
 }
 
 export class RubiksCube3D {
-  constructor(container, { onStickerClick = null } = {}) {
+  constructor(container, { onStickerClick = null, manual = false } = {}) {
+    this.manual = manual;
     this.container = container;
     this.onStickerClick = onStickerClick;
 
@@ -161,6 +165,11 @@ export class RubiksCube3D {
     this.faceTextures = {}; // 'U'..'B' -> THREE.Texture
     this.textureMode = false;
 
+    // 3D Picture Supercube simulation mode
+    this.pictureMode = false;
+    this.pictureTextures = {}; // 'U'..'B' -> THREE.Texture
+    this.stickerSize = 0.83;
+
     this.isAnimating = false;
     this.activeAnimation = null;
     this.moveQueue = [];
@@ -176,7 +185,7 @@ export class RubiksCube3D {
 
     this._lastTime = performance.now();
     this._renderLoop = this._renderLoop.bind(this);
-    requestAnimationFrame(this._renderLoop);
+    if (!this.manual) requestAnimationFrame(this._renderLoop);
   }
 
   _buildCubies() {
@@ -230,6 +239,9 @@ export class RubiksCube3D {
               localNormal: f.n.clone(),
               colorChar: '?',
               originFace: homeFace,
+              homeFace,
+              homeRow: row,
+              homeCol: col,
               homeSlot,
             };
             cubie.add(sticker);
@@ -418,6 +430,16 @@ export class RubiksCube3D {
   }
 
   _applyStickerMaterial(sticker) {
+    if (this.pictureMode) {
+      const ptex = this.pictureTextures[sticker.userData.homeFace];
+      if (ptex) {
+        sticker.material.map = ptex;
+        sticker.material.color.setHex(0xffffff);
+        if (!this.surfaces) sticker.material.roughness = 0.65;
+        sticker.material.needsUpdate = true;
+        return;
+      }
+    }
     const ch = sticker.userData.colorChar;
     const tex = this.textureMode ? this.faceTextures[sticker.userData.originFace] : null;
     if (tex && ch !== '?') {
@@ -484,6 +506,112 @@ export class RubiksCube3D {
 
   getTextureCount() {
     return Object.keys(this.faceTextures).length;
+  }
+
+  _setAllStickerInsets(inset) {
+    for (const sticker of this.stickerMeshes) {
+      updateStickerUVs(
+        sticker.geometry,
+        this.stickerSize,
+        sticker.userData.homeRow,
+        sticker.userData.homeCol,
+        inset
+      );
+    }
+  }
+
+  clearRelief() {
+    if (!this.surfaces) return;
+    for (const mesh of this.stickerMeshes) {
+      mesh.geometry.dispose();
+      mesh.geometry = mesh.userData.flat;
+      delete mesh.userData.flat;
+      mesh.material.vertexColors = false;
+      mesh.material.bumpMap = mesh.material.roughnessMap = null;
+      mesh.material.needsUpdate = true;
+    }
+    for (const surface of Object.values(this.surfaces)) surface.bump.dispose();
+    this.surfaces = null;
+  }
+
+  async buildRelief(urls, mm, divisions = 72) {
+    if (this.useCanvasFallback) return;
+    const generation = this.pictureGeneration;
+    const entries = await Promise.all(FACE_ORDER_3D.map(async f =>
+      [f, await loadSurface(urls[f], this.pictureTextures[f])]));
+    if (generation !== this.pictureGeneration) {
+      for (const [,surface] of entries) surface.bump.dispose();
+      return;
+    }
+    this.clearRelief();
+    this.surfaces = Object.fromEntries(entries);
+    for (const mesh of this.stickerMeshes) {
+      const { homeFace, homeRow, homeCol } = mesh.userData;
+      const surface = this.surfaces[homeFace];
+      mesh.userData.flat = mesh.geometry;
+      mesh.geometry = sculptTile(homeRow, homeCol, surface, divisions);
+      mesh.material.vertexColors = true;
+      mesh.material.bumpMap = mesh.material.roughnessMap = surface.bump;
+      mesh.material.needsUpdate = true;
+    }
+    this.setRelief(mm);
+  }
+
+  setRelief(mm) {
+    if (!this.surfaces) return;
+    for (const mesh of this.stickerMeshes) setHeight(mesh, mm);
+  }
+
+  /** Enable 3D Picture Supercube mode with 6 canonical face image URLs {'U'..'B'} */
+  enablePictureMode(faceUrlMap, { inset = 0.02 } = {}) {
+    this.clearRelief();
+    const generation = this.pictureGeneration = Symbol();
+    this.pictureMode = true;
+    this._setAllStickerInsets(inset);
+    const promises = FACE_ORDER_3D.map((f) => {
+      const url = faceUrlMap[f];
+      if (!url || this.useCanvasFallback) return Promise.resolve();
+      return new Promise((resolve) => {
+        this.textureLoader.load(
+          url,
+          (tex) => {
+            if (generation !== this.pictureGeneration) { tex.dispose(); resolve(); return; }
+            tex.colorSpace = THREE.SRGBColorSpace;
+            tex.anisotropy = this.renderer
+              ? Math.min(8, this.renderer.capabilities.getMaxAnisotropy())
+              : 4;
+            tex.needsUpdate = true;
+            const prev = this.pictureTextures[f];
+            if (prev && typeof prev.dispose === 'function') prev.dispose();
+            this.pictureTextures[f] = tex;
+            resolve();
+          },
+          undefined,
+          () => resolve()
+        );
+      });
+    });
+    return Promise.all(promises).then(() => {
+      this._refreshAllStickerMaterials();
+    });
+  }
+
+  /** Exit 3D Picture Supercube mode back to standard color/camera-texture cube */
+  disablePictureMode() {
+    if (!this.pictureMode) return;
+    this.pictureGeneration = null;
+    this.clearRelief();
+    this.pictureMode = false;
+    this._setAllStickerInsets(0.13);
+    this._refreshAllStickerMaterials();
+  }
+
+  /** Reset 3D Picture Cube to solved state and optionally apply an instant move sequence */
+  async setPictureScramble(moves = []) {
+    this.setState('UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB');
+    for (const m of moves) {
+      await this.animateMove(m, { instant: true });
+    }
   }
 
   /** Read the current 54-char URFDLB/? state directly from the 3D cube */
@@ -616,7 +744,7 @@ export class RubiksCube3D {
   }
 
   _renderLoop(now) {
-    requestAnimationFrame(this._renderLoop);
+    if (!this.manual) requestAnimationFrame(this._renderLoop);
     const dt = Math.min(60, now - this._lastTime);
     this._lastTime = now;
 

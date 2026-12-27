@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>山海六景 · 浮雕魔方</title>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"./vendor/OrbitControls.js"}}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#17343a;background:#eae4d4;font:16px "Noto Sans CJK SC",sans-serif;overflow:hidden}
+main{position:relative;height:100dvh;width:100vw;background:radial-gradient(ellipse at 68% 42%,#fffdf3 0%,#f5f2e8 44%,#e4decd 108%);isolation:isolate}
+main::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;opacity:.09;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' width='180' height='180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23p)' opacity='.85' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+header,footer{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;z-index:4}
+header{top:5%;padding-bottom:1.3vh;border-bottom:1px solid #203e3c44;letter-spacing:.17em;font:500 1.02vw Georgia,serif}
+header strong{display:flex;gap:1.2vw;align-items:center;font:600 1.4vw "Noto Serif CJK SC",serif}
+header a{color:inherit;text-decoration:none}header span{font:500 1.02vw "Noto Sans CJK SC",sans-serif;letter-spacing:.12em}
+#stage{position:absolute;left:32%;top:9%;width:65%;height:81%;z-index:2}
+#shadow{position:absolute;left:43%;width:43%;height:9%;bottom:11.5%;background:radial-gradient(ellipse,#4a433950,transparent 68%);filter:blur(10px)}
+#sun{position:absolute;left:64%;top:47%;width:min(40vw,67vh);aspect-ratio:1;background:#c0492e;transform:translate(-50%,-50%);border-radius:50%;opacity:.9}
+#copy{position:absolute;left:5%;width:29%;top:31%;z-index:2}
+#number{font:500 1vw Georgia,serif;color:#a43e25;letter-spacing:.17em}
+h1{font:700 4.5vw/1.25 "Noto Serif CJK SC",serif;margin:1.5vw 0 1.8vw;letter-spacing:.08em}
+#desc{font-size:1.33vw;line-height:1.95;letter-spacing:.04em;white-space:pre-line;min-height:5.4vw}
+#stat{margin-top:2.5vw;border-left:3px solid #b33e24;padding:.24vw 0 .24vw 1vw;font:500 1.13vw "Noto Sans CJK SC",sans-serif;letter-spacing:.025em}
+footer{bottom:4%;border-top:1px solid #203e3c33;padding-top:1.4vh}
+#bar{height:3px;position:absolute;bottom:100%;left:0;background:#b44228}
+button{border:0;background:none;color:#17343a;font:inherit;cursor:pointer}
+#chapters{display:flex;gap:1.7vw}#chapters button{padding:5px 0;font-size:1.07vw;letter-spacing:.09em;opacity:.63}
+#chapters button.active{opacity:1;color:#a2351d;font-weight:bold}
+#play{font-size:1vw;border:1px solid #18373b55;border-radius:30px;min-width:6vw;padding:.45vw 1vw}
+#seal{background:#af3925;color:#fff4df;border-radius:3px;padding:.18em .36em;letter-spacing:0;font:700 1.3vw "Noto Serif CJK SC",serif}
+.film #play{display:none}.film header a{pointer-events:none}.film footer:after{content:'浮世绘   /   数字浮雕';font-size:1vw;letter-spacing:.1em}
+@media(max-aspect-ratio:1/1){#stage{left:0;top:27%;width:100%;height:59%}#copy{top:12%;width:90%}h1{font-size:8vw;margin:2vw 0}#number,header span,header a,#stat,#play,#chapters button{font-size:2.45vw}#desc{font-size:3vw;line-height:1.5}#stat{position:absolute;left:55%;top:16%;font-size:2.7vw}header strong,#seal{font-size:4vw}#sun{left:50%;top:57%;width:64vw}#shadow{left:22%;width:56%;bottom:17%}footer{flex-wrap:wrap;gap:1em}#chapters{gap:2vw}}
+</style>
+</head>
+<body>
+<main>
+<header><strong><i id="seal">山</i>山海六景 <span>浮雕魔方</span></strong><a href="./">CUBE 3D　 /　 ART STUDY　 01</a></header>
+<div id="sun"></div><div id="shadow"></div><div id="stage"></div>
+<section id="copy"><div id="number">LOADING</div><h1 id="title">山海六景</h1><div id="desc">正在载入高清图案与浮雕</div><div id="stat"></div></section>
+<footer><div id="bar"></div><div id="chapters"></div><button id="play">暂停</button></footer>
+</main>
+<script type="module" src="./gallery.js"></script>
+</body></html>

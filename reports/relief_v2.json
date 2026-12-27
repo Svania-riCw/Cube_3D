@@ -1,0 +1,142 @@
+{
+  "edo_clean": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "edo_hard": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "art_clean": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "art_hard": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "photo_clean": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "photo_hard": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "mixed_hard": {
+    "li_mgc": {
+      "n": 24,
+      "exact": 18,
+      "correct_stickers": 1266,
+      "replayed": 18
+    },
+    "li_mgc_semantic": {
+      "n": 24,
+      "exact": 21,
+      "correct_stickers": 1293,
+      "replayed": 21
+    },
+    "li_mgc_dino": {
+      "n": 24,
+      "exact": 21,
+      "correct_stickers": 1293,
+      "replayed": 21
+    }
+  }
+}

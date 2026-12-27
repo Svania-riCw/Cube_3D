@@ -25,6 +25,7 @@
       }
     }
   </script>
+  <link rel="stylesheet" href="./themes/relief.css" />
 </head>
 <body>
   <header class="topbar">
@@ -38,6 +39,10 @@
     </div>
 
     <div class="topbar-actions">
+      <button id="btn-picture-mode" class="btn btn-secondary" title="无原图 3D 图案魔方盲拼与超级魔方复原仿真">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        <span>图案盲拼</span>
+      </button>
       <button id="btn-scramble" class="btn btn-secondary" title="随机打乱并求解">
         <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
         <span>打乱</span>
@@ -144,10 +149,18 @@
             <svg class="ico ico-title" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
             <h2>展开图</h2>
           </div>
+          <div class="header-right">
+            <span id="tta-badge" class="badge badge-ok hidden" title="群论自监督在线域适应（TTA）已激活">TTA</span>
+            <button id="btn-cv-inspect" class="btn btn-xs btn-ghost" title="开关不确定度热力 / ECC 纠错标记与 RPCA 去高光分解图">CV 视窗</button>
+          </div>
         </div>
 
         <div id="color-count-bar" class="color-count-bar"></div>
         <div id="net-2d" class="net-2d"></div>
+        <div id="cv-inspect-drawer" class="cv-inspect-drawer hidden">
+          <div id="cv-inspect-meta" class="cv-inspect-meta">扫描录入后显示 RPCA 去高光分解、曝光均衡与不确定度热力</div>
+          <img id="rpca-preview" class="rpca-preview hidden" alt="RPCA 去高光分解 (原图 / 高光残差 S / 漫反射 L)" />
+        </div>
       </div>
     </section>
 
@@ -156,6 +169,7 @@
       <div class="card stage-card">
         <div class="stage-wrap">
           <div class="stage-floating-views" role="group" aria-label="视角切换">
+            <button id="btn-texture-mode" class="btn btn-xs btn-view" disabled title="切换 RPCA 去高光 + 跨面曝光均衡真实贴图">贴图</button>
             <button id="btn-view-front" class="btn btn-xs btn-view" title="正面视角">正面</button>
             <button id="btn-view-bottom" class="btn btn-xs btn-view" title="仰视底面">底面</button>
             <button id="btn-view-back" class="btn btn-xs btn-view" title="背面视角">背面</button>
@@ -172,6 +186,65 @@
         </div>
       </div>
 
+      <!-- Blind 3D Picture Supercube Simulation Lab (hidden until toggled) -->
+      <div id="picture-lab-card" class="card picture-lab-card hidden">
+        <div class="pic-lab-header">
+          <div class="title-with-icon">
+            <svg class="ico ico-title" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            <h2>图案盲拼</h2>
+          </div>
+          <button id="btn-pic-exit" class="btn btn-xs btn-ghost" title="退出图案模式返回标准魔方">退出图案</button>
+        </div>
+
+        <div class="pic-controls-row">
+          <select id="pic-dataset" class="pic-select" title="6 面图案素材集">
+            <option value="edo">浮世绘 · 山海六景</option>
+            <option value="art">世界名画 (6 幅公有领域名作)</option>
+            <option value="photo">自然摄影 (6 幅实拍风景)</option>
+          </select>
+          <select id="pic-regime" class="pic-select" title="仿真物理退化条件">
+            <option value="flush">理想无缝 (0px)</option>
+            <option value="bezel">物理黑缝 (6px/侧)</option>
+            <option value="bezel_light">黑缝 6px + 跨面光照偏移</option>
+          </select>
+          <select id="pic-mode" class="pic-select" title="盲拼视觉求解器">
+            <option value="li_mgc_dino">DINOv2 · 三维块关系 + LI-MGC</option>
+            <option value="li_mgc_semantic">LI-MGC (光照不变) + ConvNeXt 语义 + ECC</option>
+            <option value="li_mgc_deep_semantic">Hybrid (LI-MGC + DeepSeamNet + ConvNeXt + ECC)</option>
+            <option value="deep_semantic">DeepSeamNet + ConvNeXt 语义 + ECC</option>
+            <option value="mgc">经典 MGC + 群论 ECC</option>
+            <option value="l2">纯 Lab L2 边界 (基线)</option>
+          </select>
+          <button id="btn-pic-scramble" class="btn btn-secondary btn-sm">打乱图案</button>
+          <button id="btn-pic-solve" class="btn btn-primary btn-sm" disabled>无原图盲拼求解</button>
+        </div>
+
+        <div class="pic-controls-row">
+          <label for="pic-relief">盲拼后表面</label>
+          <select class="pic-select" id="pic-relief">
+            <option value="0">平面原画</option>
+            <option value="0.5">浅雕 · 0.5 mm</option>
+            <option value="1.5" selected>浮雕 · 1.5 mm</option>
+            <option value="3">深雕 · 3 mm</option>
+          </select>
+          <a class="btn btn-secondary btn-sm" href="./gallery.html" target="_blank" rel="noopener">山海六景 · 展映厅 ↗</a>
+        </div>
+        <div id="pic-metrics" class="pic-metrics">
+          点击「打乱图案」生成仅含 54 块打乱贴纸的测试状态，再点击「无原图盲拼求解」——算法看不到任何原图或打乱历史，纯靠视觉拼接 + 超级魔方群论反推 6 面目标图与 54 槽位！
+        </div>
+
+        <div id="pic-gallery" class="pic-gallery hidden">
+          <div class="pic-gallery-col">
+            <div class="pic-gallery-title">打乱的六面 · 54 枚碎片</div>
+            <div id="pic-grid-input" class="pic-6grid"></div>
+          </div>
+          <div class="pic-gallery-col">
+            <div class="pic-gallery-title">重建的六面 · 点击查看大图</div>
+            <div id="pic-grid-recon" class="pic-6grid"></div>
+          </div>
+        </div>
+      </div>
+
       <!-- Solver & Animation Controls -->
       <div class="card solver-card">
         <div class="solver-top">
@@ -180,6 +253,9 @@
             <h2>求解</h2>
           </div>
           <div class="solver-controls-right">
+            <button id="btn-ar-coach" class="btn btn-xs btn-ghost" disabled title="开启 3D AR 闭环跟拧教练（实时投影箭头 + 拧对自动跳步 + 拧错抓包重规划）">
+              <span>AR 跟拧</span>
+            </button>
             <button id="btn-method-toggle" class="btn btn-method-toggle" data-method="lbl" title="点击切换求解算法：层先法 / 最短解">
               <svg class="ico ico-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
               <span id="method-toggle-label">层先法</span>
@@ -248,6 +324,7 @@
     </section>
   </main>
 
+  <dialog id="art-preview" class="art-preview" aria-label="查看整面图案"><img alt="整面图案"></dialog>
   <div id="toast" class="toast hidden"></div>
 
   <script type="module" src="./app.js"></script>

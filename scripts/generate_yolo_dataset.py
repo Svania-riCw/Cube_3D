@@ -105,46 +105,192 @@ def _render_face_texture(rng, palette, stickerless=False, logo_center=False, sha
     return tex
 
 
-def _make_background(rng):
-    # Base wall gradient
-    c1 = np.array([rng.randint(35, 215) for _ in range(3)], dtype=np.float32)
-    c2 = np.clip(c1 + np.array([rng.randint(-45, 45) for _ in range(3)]), 20, 235)
+def _make_textured_wall(rng, np_rng):
+    """Multi-scale textured indoor background (eliminates flat-gradient Sim2Real shortcut)."""
+    c1 = np.array([rng.randint(28, 225) for _ in range(3)], dtype=np.float32)
+    c2 = np.clip(c1 + np.array([rng.randint(-65, 65) for _ in range(3)]), 15, 245)
     t = np.linspace(0, 1, IMG_W, dtype=np.float32)[None, :, None]
-    bg = (c1 * (1 - t) + c2 * t).astype(np.uint8)
-    bg = np.repeat(bg, IMG_H, axis=0)
+    ty = np.linspace(0, 1, IMG_H, dtype=np.float32)[:, None, None]
+    bg = c1 * (1 - 0.7 * t - 0.3 * ty) + c2 * (0.7 * t + 0.3 * ty)
 
-    # Indoor wooden shelf / stripes / wall posters (hard-negative rectangles!)
-    for _ in range(rng.randint(2, 6)):
-        x1 = rng.randint(-40, IMG_W - 40)
-        y1 = rng.randint(-40, IMG_H - 40)
-        w = rng.randint(50, 240)
-        h = rng.randint(40, 220)
-        col = tuple(rng.randint(25, 220) for _ in range(3))
-        cv2.rectangle(bg, (x1, y1), (x1 + w, y1 + h), col, -1)
-        if rng.random() < 0.5:
-            cv2.rectangle(bg, (x1, y1), (x1 + w, y1 + h), (rng.randint(15, 60),) * 3, rng.randint(2, 6))
+    # Multi-scale low/mid-frequency natural room texture (wood/plaster/fabric variation)
+    for gh, gw, amp in ((6, 8, 22.0), (18, 24, 14.0), (48, 64, 8.0)):
+        coarse = np_rng.normal(0.0, amp, (gh, gw, 3)).astype(np.float32)
+        bg += cv2.resize(coarse, (IMG_W, IMG_H), interpolation=cv2.INTER_CUBIC)
 
-    # Occasional bookshelf grid or checkerboard distractor
+    # Occasional bright daylight window / backlight blow-out on one side (common in webcams!)
     if rng.random() < 0.45:
-        sx = rng.randint(0, IMG_W - 150)
-        sy = rng.randint(0, IMG_H - 150)
-        step = rng.randint(24, 55)
-        lcol = tuple(rng.randint(30, 120) for _ in range(3))
-        for k in range(5):
-            cv2.line(bg, (sx + k * step, sy), (sx + k * step, sy + 4 * step), lcol, rng.randint(2, 5))
-            cv2.line(bg, (sx, sy + k * step), (sx + 4 * step, sy + k * step), lcol, rng.randint(2, 5))
+        side = rng.choice(['left', 'right', 'top'])
+        if side == 'right':
+            wx1, wx2 = rng.randint(int(IMG_W * 0.60), int(IMG_W * 0.80)), IMG_W
+            wy1, wy2 = 0, rng.randint(int(IMG_H * 0.55), IMG_H)
+        elif side == 'left':
+            wx1, wx2 = 0, rng.randint(int(IMG_W * 0.20), int(IMG_W * 0.40))
+            wy1, wy2 = 0, rng.randint(int(IMG_H * 0.55), IMG_H)
+        else:
+            wx1, wx2 = rng.randint(40, 220), rng.randint(420, IMG_W - 40)
+            wy1, wy2 = 0, rng.randint(100, 210)
+        wcol = np.array([rng.randint(215, 255) for _ in range(3)], dtype=np.float32)
+        bg[wy1:wy2, wx1:wx2] = bg[wy1:wy2, wx1:wx2] * 0.25 + wcol * 0.75
+        # Window mullion / curtain bar
+        if rng.random() < 0.7:
+            mx = (wx1 + wx2) // 2
+            bg[wy1:wy2, max(0, mx - 5):min(IMG_W, mx + 5)] *= 0.45
 
-    # Occasional skin-toned face/shirt region in background
+    return np.clip(bg, 0, 255).astype(np.uint8)
+
+
+def _draw_realistic_person(rng, img, cx=None, cy=None, scale=1.0):
+    """
+    Draw a realistic hard-negative human portrait (hair + shaded face + eyes +
+    eyeglasses + nose/mouth + hoodie/collar) so YOLO learns NEVER to confuse faces
+    or glasses frames with a Rubik's Cube!
+    """
+    if cx is None:
+        cx = rng.randint(int(IMG_W * 0.16), int(IMG_W * 0.84))
+    if cy is None:
+        cy = rng.randint(int(IMG_H * 0.28), int(IMG_H * 0.68))
+
+    rx = int(rng.randint(48, 86) * scale)
+    ry = int(rx * rng.uniform(1.18, 1.38))
+    angle = rng.uniform(-14.0, 14.0)
+
+    # Diverse realistic indoor skin tones (BGR)
+    skin_b = rng.randint(95, 165)
+    skin_g = min(230, skin_b + rng.randint(18, 42))
+    skin_r = min(245, skin_g + rng.randint(16, 44))
+    skin = (skin_b, skin_g, skin_r)
+    skin_dark = (max(20, skin_b - 34), max(25, skin_g - 36), max(30, skin_r - 32))
+
+    # Hair color (black, dark brown, chestnut)
+    hair_l = rng.randint(16, 58)
+    hair = (hair_l, int(hair_l * rng.uniform(0.95, 1.1)), int(hair_l * rng.uniform(1.0, 1.25)))
+
+    # Shoulders / Hoodie / Collar
+    shirt_col = tuple(rng.randint(18, 155) for _ in range(3))
+    collar_col = tuple(rng.randint(60, 215) for _ in range(3))
+    cv2.ellipse(img, (cx, cy + int(ry * 1.65)), (int(rx * 2.1), int(ry * 1.15)), 0, 0, 360, shirt_col, -1, cv2.LINE_AA)
+    cv2.ellipse(img, (cx, cy + int(ry * 1.15)), (int(rx * 0.95), int(ry * 0.42)), 0, 0, 360, collar_col, -1, cv2.LINE_AA)
+    cv2.rectangle(img, (cx - int(rx * 0.34), cy + int(ry * 0.7)), (cx + int(rx * 0.34), cy + int(ry * 1.25)), skin_dark, -1)
+
+    # Back / long hair framing face (strong contrast against skin!)
+    long_hair = rng.random() < 0.55
+    if long_hair:
+        cv2.ellipse(img, (cx, cy + int(ry * 0.15)), (int(rx * 1.48), int(ry * 1.55)), angle, 0, 360, hair, -1, cv2.LINE_AA)
+    else:
+        cv2.ellipse(img, (cx, cy - int(ry * 0.12)), (int(rx * 1.12), int(ry * 1.05)), angle, 0, 360, hair, -1, cv2.LINE_AA)
+
+    # Face oval + subtle cheek/chin shading
+    cv2.ellipse(img, (cx, cy), (rx, ry), angle, 0, 360, skin, -1, cv2.LINE_AA)
+    cv2.ellipse(img, (cx + int(rx * 0.18), cy + int(ry * 0.15)), (int(rx * 0.72), int(ry * 0.75)), angle, 0, 360, skin_dark, -1, cv2.LINE_AA)
+    cv2.ellipse(img, (cx - int(rx * 0.10), cy - int(ry * 0.06)), (int(rx * 0.78), int(ry * 0.80)), angle, 0, 360, skin, -1, cv2.LINE_AA)
+
+    # Bangs / side hair strands overlapping forehead & cheeks
+    if long_hair:
+        pts_l = np.array([
+            [cx - int(rx * 1.3), cy - int(ry * 0.9)],
+            [cx - int(rx * 0.25), cy - int(ry * 0.95)],
+            [cx - int(rx * 0.55), cy + int(ry * 1.35)],
+            [cx - int(rx * 1.35), cy + int(ry * 1.25)],
+        ], dtype=np.int32)
+        cv2.fillConvexPoly(img, pts_l, hair, cv2.LINE_AA)
+        if rng.random() < 0.7:
+            cv2.ellipse(img, (cx + int(rx * 0.15), cy - int(ry * 0.88)), (int(rx * 0.95), int(ry * 0.42)), angle - 12, 0, 180, hair, -1, cv2.LINE_AA)
+
+    # Eyes, eyebrows, nose, mouth
+    eye_y = cy - int(ry * 0.10)
+    eye_dx = int(rx * 0.38)
+    eye_w = max(5, int(rx * 0.18))
+    eye_h = max(3, int(ry * 0.08))
+    for ex in (cx - eye_dx, cx + eye_dx):
+        cv2.ellipse(img, (ex, eye_y), (eye_w, eye_h), 0, 0, 360, (225, 225, 230), -1, cv2.LINE_AA)
+        cv2.circle(img, (ex, eye_y), max(2, eye_h), (25, 22, 22), -1, cv2.LINE_AA)
+        # Eyebrow
+        cv2.line(img, (ex - eye_w, eye_y - eye_h * 2), (ex + eye_w, eye_y - eye_h * 2), hair, max(2, int(rx * 0.06)), cv2.LINE_AA)
+
+    # Nose + lips
+    cv2.line(img, (cx, eye_y + eye_h), (cx + rng.randint(-3, 3), cy + int(ry * 0.24)), skin_dark, max(2, int(rx * 0.05)), cv2.LINE_AA)
+    lip_col = (max(30, skin_b - 25), max(35, skin_g - 40), min(230, skin_r + 12))
+    cv2.ellipse(img, (cx, cy + int(ry * 0.48)), (max(8, int(rx * 0.28)), max(3, int(ry * 0.09))), 0, 0, 360, lip_col, -1, cv2.LINE_AA)
+
+    # Eyeglasses (60% chance — circular or rectangular dark rims, primary webcam FP trigger!)
+    if rng.random() < 0.60:
+        frame_col = tuple(rng.randint(15, 75) for _ in range(3))
+        thick = max(2, int(rx * 0.045))
+        gw = int(rx * 0.34)
+        gh = int(ry * 0.22)
+        if rng.random() < 0.55:
+            # Round / oval glasses
+            cv2.ellipse(img, (cx - eye_dx, eye_y), (gw, gh), 0, 0, 360, frame_col, thick, cv2.LINE_AA)
+            cv2.ellipse(img, (cx + eye_dx, eye_y), (gw, gh), 0, 0, 360, frame_col, thick, cv2.LINE_AA)
+        else:
+            # Rectangular glasses
+            cv2.rectangle(img, (cx - eye_dx - gw, eye_y - gh), (cx - eye_dx + gw, eye_y + gh), frame_col, thick, cv2.LINE_AA)
+            cv2.rectangle(img, (cx + eye_dx - gw, eye_y - gh), (cx + eye_dx + gw, eye_y + gh), frame_col, thick, cv2.LINE_AA)
+        cv2.line(img, (cx - eye_dx + gw, eye_y), (cx + eye_dx - gw, eye_y), frame_col, thick, cv2.LINE_AA)
+        # Subtle lens glare
+        if rng.random() < 0.5:
+            cv2.line(img, (cx - eye_dx - gw // 2, eye_y - gh // 2), (cx - eye_dx, eye_y + gh // 3), (230, 235, 240), 2, cv2.LINE_AA)
+
+
+def _draw_hard_negative_objects(rng, img):
+    """Draw non-cube indoor blocky/grid distractors (posters, frames, keyboards, 4x4 grids, hands)."""
+    # Framed wall posters / paintings / shelves
+    for _ in range(rng.randint(2, 5)):
+        x1 = rng.randint(-30, IMG_W - 50)
+        y1 = rng.randint(-30, IMG_H - 50)
+        w = rng.randint(55, 220)
+        h = rng.randint(45, 200)
+        col = tuple(rng.randint(25, 225) for _ in range(3))
+        cv2.rectangle(img, (x1, y1), (x1 + w, y1 + h), col, -1)
+        if rng.random() < 0.65:
+            cv2.rectangle(img, (x1, y1), (x1 + w, y1 + h), (rng.randint(15, 70),) * 3, rng.randint(2, 7))
+
+    # Non-3x3 grids (2x2, 4x4, 5x5, keyboard keys, window blinds — NOT a 3x3 cube!)
     if rng.random() < 0.55:
-        skin = (rng.randint(115, 165), rng.randint(135, 185), rng.randint(165, 218))
-        cx = rng.randint(140, IMG_W - 140)
-        cy = rng.randint(140, IMG_H - 120)
-        cv2.ellipse(bg, (cx, cy), (rng.randint(55, 95), rng.randint(75, 120)), rng.uniform(-10, 10), 0, 360, skin, -1)
-        shirt = tuple(rng.randint(20, 110) for _ in range(3))
-        cv2.ellipse(bg, (cx, cy + 165), (rng.randint(120, 180), rng.randint(85, 125)), 0, 0, 360, shirt, -1)
+        nx = rng.choice([2, 4, 5, 6])
+        ny = rng.choice([2, 4, 5])
+        cell = rng.randint(18, 44)
+        sx = rng.randint(0, max(1, IMG_W - nx * cell))
+        sy = rng.randint(0, max(1, IMG_H - ny * cell))
+        lcol = tuple(rng.randint(20, 110) for _ in range(3))
+        if rng.random() < 0.5:
+            for r in range(ny):
+                for c in range(nx):
+                    fcol = tuple(rng.randint(40, 220) for _ in range(3))
+                    cv2.rectangle(img, (sx + c * cell, sy + r * cell), (sx + (c + 1) * cell, sy + (r + 1) * cell), fcol, -1)
+        for k in range(nx + 1):
+            cv2.line(img, (sx + k * cell, sy), (sx + k * cell, sy + ny * cell), lcol, rng.randint(2, 4))
+        for k in range(ny + 1):
+            cv2.line(img, (sx, sy + k * cell), (sx + nx * cell, sy + k * cell), lcol, rng.randint(2, 4))
 
-    if rng.random() < 0.7:
-        k = rng.choice([3, 5, 7])
+    # Occasional bare palm/fingers in foreground (without cube)
+    if rng.random() < 0.30:
+        skin = (rng.randint(105, 165), rng.randint(130, 188), rng.randint(165, 225))
+        hx = rng.randint(100, IMG_W - 100)
+        hy = rng.randint(160, IMG_H - 80)
+        cv2.ellipse(img, (hx, hy), (rng.randint(36, 62), rng.randint(46, 76)), rng.uniform(-25, 25), 0, 360, skin, -1, cv2.LINE_AA)
+        for fi in range(-2, 3):
+            fx = hx + fi * rng.randint(14, 22)
+            cv2.line(img, (hx + fi * 8, hy - 20), (fx, hy - rng.randint(60, 105)), skin, rng.randint(12, 18), cv2.LINE_AA)
+
+
+def _make_background(rng, np_rng, is_hard_neg=False):
+    bg = _make_textured_wall(rng, np_rng)
+    _draw_hard_negative_objects(rng, bg)
+
+    # Draw 1 or 2 realistic people (with faces, hair, glasses, hoodies)
+    person_prob = 0.78 if is_hard_neg else 0.62
+    if rng.random() < person_prob:
+        n_people = 2 if rng.random() < 0.35 else 1
+        if n_people == 1:
+            _draw_realistic_person(rng, bg, scale=rng.uniform(0.85, 1.35))
+        else:
+            _draw_realistic_person(rng, bg, cx=rng.randint(140, 280), cy=rng.randint(180, 310), scale=rng.uniform(0.75, 1.15))
+            _draw_realistic_person(rng, bg, cx=rng.randint(360, 500), cy=rng.randint(190, 330), scale=rng.uniform(0.75, 1.15))
+
+    if rng.random() < 0.55:
+        k = rng.choice([3, 5])
         bg = cv2.GaussianBlur(bg, (k, k), 0)
     return bg
 
@@ -185,16 +331,21 @@ def _generate_one(args):
     rng = random.Random(seed)
     np_rng = np.random.default_rng(seed)
 
-    img = _make_background(rng)
+    # 30% hard-negative background-only samples (faces, glasses, hands, clutter — no cube)
+    is_hard_neg = rng.random() < 0.30
+    img = _make_background(rng, np_rng, is_hard_neg=is_hard_neg)
     img_path = os.path.join(out_dir, 'images', split, f'cube_{idx:05d}.jpg')
     lbl_path = os.path.join(out_dir, 'labels', split, f'cube_{idx:05d}.txt')
 
-    # 10% hard-negative background-only samples (no cube)
-    if rng.random() < 0.10:
-        if rng.random() < 0.6:
-            noise = np_rng.normal(0, rng.uniform(2, 7), img.shape)
+    if is_hard_neg:
+        temp_gains = np.array([rng.uniform(0.82, 1.18), rng.uniform(0.90, 1.10), rng.uniform(0.84, 1.18)], dtype=np.float32)
+        alpha = rng.uniform(0.55, 1.20)
+        beta = rng.uniform(-20.0, 20.0)
+        img = np.clip(img.astype(np.float32) * temp_gains * alpha + beta, 0, 255).astype(np.uint8)
+        if rng.random() < 0.7:
+            noise = np_rng.normal(0, rng.uniform(2, 9), img.shape)
             img = np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
-        cv2.imwrite(img_path, img, [int(cv2.IMWRITE_JPEG_QUALITY), rng.randint(72, 95)])
+        cv2.imwrite(img_path, img, [int(cv2.IMWRITE_JPEG_QUALITY), rng.randint(65, 95)])
         with open(lbl_path, 'w') as f:
             f.write('')
         return
@@ -294,19 +445,28 @@ def _generate_one(args):
         rad = max(7, int(span * rng.uniform(0.06, 0.11)))
         cv2.circle(img, (int(pt[0] + dx * rad * 0.4), int(pt[1] + rad * 0.3)), rad, skin, -1, cv2.LINE_AA)
 
-    # Global photometric domain randomization (color temp + brightness + blur + noise)
-    temp_gains = np.array([rng.uniform(0.86, 1.15), rng.uniform(0.92, 1.08), rng.uniform(0.88, 1.15)], dtype=np.float32)
-    alpha = rng.uniform(0.82, 1.18)
-    beta = rng.uniform(-18.0, 18.0)
+    # Global photometric domain randomization (dim indoor + warm/cool color temp + blur + ISO noise)
+    temp_gains = np.array([rng.uniform(0.82, 1.18), rng.uniform(0.90, 1.10), rng.uniform(0.84, 1.18)], dtype=np.float32)
+    alpha = rng.uniform(0.52, 1.20)
+    beta = rng.uniform(-22.0, 20.0)
     img = np.clip(img.astype(np.float32) * temp_gains * alpha + beta, 0, 255).astype(np.uint8)
 
-    if rng.random() < 0.45:
-        img = cv2.GaussianBlur(img, (3, 3), rng.uniform(0.4, 1.1))
-    if rng.random() < 0.65:
-        noise = np_rng.normal(0, rng.uniform(1.5, 6.5), img.shape)
+    if rng.random() < 0.18:
+        # Mild handheld motion blur
+        klen = rng.choice([3, 5])
+        kern = np.zeros((klen, klen), dtype=np.float32)
+        if rng.random() < 0.5:
+            kern[klen // 2, :] = 1.0 / klen
+        else:
+            kern[:, klen // 2] = 1.0 / klen
+        img = cv2.filter2D(img, -1, kern)
+    elif rng.random() < 0.45:
+        img = cv2.GaussianBlur(img, (3, 3), rng.uniform(0.4, 1.2))
+    if rng.random() < 0.70:
+        noise = np_rng.normal(0, rng.uniform(1.5, 8.5), img.shape)
         img = np.clip(img.astype(np.float32) + noise, 0, 255).astype(np.uint8)
 
-    cv2.imwrite(img_path, img, [int(cv2.IMWRITE_JPEG_QUALITY), rng.randint(70, 95)])
+    cv2.imwrite(img_path, img, [int(cv2.IMWRITE_JPEG_QUALITY), rng.randint(65, 95)])
 
     # Compute tight bbox around all visible cube vertices
     all_pts = np.vstack(all_visible_pts)

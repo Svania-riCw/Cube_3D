@@ -1,0 +1,248 @@
+{
+  "flush_0px": {
+    "label": "Ideal Flush (bezel=0px)",
+    "methods": {
+      "l2_no_ecc": {
+        "label": "Lab Border L2 (No ECC)",
+        "exact_54_rate": 100.0,
+        "center_6_rate": 100.0,
+        "sticker_acc": 100.0,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.3,
+        "avg_ms": 55.1
+      },
+      "mgc_no_ecc": {
+        "label": "MGC (No ECC)",
+        "exact_54_rate": 100.0,
+        "center_6_rate": 100.0,
+        "sticker_acc": 100.0,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.3,
+        "avg_ms": 173.5
+      },
+      "mgc_ecc": {
+        "label": "MGC + Supercube ECC",
+        "exact_54_rate": 100.0,
+        "center_6_rate": 100.0,
+        "sticker_acc": 100.0,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.3,
+        "avg_ms": 176.1
+      },
+      "mgc_sem_ecc": {
+        "label": "MGC + ConvNeXt Semantic + ECC",
+        "exact_54_rate": 100.0,
+        "center_6_rate": 100.0,
+        "sticker_acc": 100.0,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.3,
+        "avg_ms": 285.3
+      },
+      "deep_sem_ecc": {
+        "label": "DeepSeamNet + Semantic + ECC",
+        "exact_54_rate": 100.0,
+        "center_6_rate": 100.0,
+        "sticker_acc": 100.0,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.3,
+        "avg_ms": 661.4
+      },
+      "hybrid_ecc": {
+        "label": "Hybrid (LI-MGC + DeepSeam + Semantic) + ECC",
+        "exact_54_rate": 100.0,
+        "center_6_rate": 100.0,
+        "sticker_acc": 100.0,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.3,
+        "avg_ms": 950.3
+      },
+      "li_mgc_sem_ecc": {
+        "label": "LI-MGC (Lighting-Invariant) + Semantic + ECC",
+        "exact_54_rate": 100.0,
+        "center_6_rate": 100.0,
+        "sticker_acc": 100.0,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.3,
+        "avg_ms": 427.0
+      }
+    }
+  },
+  "bezel_6px": {
+    "label": "Physical Bezel (bezel=6px/side, 12px gap)",
+    "methods": {
+      "l2_no_ecc": {
+        "label": "Lab Border L2 (No ECC)",
+        "exact_54_rate": 0.0,
+        "center_6_rate": 0.0,
+        "sticker_acc": 94.44,
+        "kociemba_acc": 96.3,
+        "solvable_rate": 50.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.5,
+        "avg_ms": 49.9
+      },
+      "mgc_no_ecc": {
+        "label": "MGC (No ECC)",
+        "exact_54_rate": 50.0,
+        "center_6_rate": 50.0,
+        "sticker_acc": 99.07,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 50.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 66.2,
+        "avg_ms": 177.3
+      },
+      "mgc_ecc": {
+        "label": "MGC + Supercube ECC",
+        "exact_54_rate": 100.0,
+        "center_6_rate": 100.0,
+        "sticker_acc": 100.0,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.3,
+        "avg_ms": 180.0
+      },
+      "mgc_sem_ecc": {
+        "label": "MGC + ConvNeXt Semantic + ECC",
+        "exact_54_rate": 100.0,
+        "center_6_rate": 100.0,
+        "sticker_acc": 100.0,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.3,
+        "avg_ms": 285.1
+      },
+      "deep_sem_ecc": {
+        "label": "DeepSeamNet + Semantic + ECC",
+        "exact_54_rate": 50.0,
+        "center_6_rate": 50.0,
+        "sticker_acc": 99.07,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 50.0,
+        "avg_moves": 65.0,
+        "avg_ms": 662.3
+      },
+      "hybrid_ecc": {
+        "label": "Hybrid (LI-MGC + DeepSeam + Semantic) + ECC",
+        "exact_54_rate": 50.0,
+        "center_6_rate": 50.0,
+        "sticker_acc": 99.07,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.0,
+        "avg_ms": 953.8
+      },
+      "li_mgc_sem_ecc": {
+        "label": "LI-MGC (Lighting-Invariant) + Semantic + ECC",
+        "exact_54_rate": 100.0,
+        "center_6_rate": 100.0,
+        "sticker_acc": 100.0,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.3,
+        "avg_ms": 445.6
+      }
+    }
+  },
+  "bezel_6px_light": {
+    "label": "Hard Bezel + Per-Face Lighting Shift",
+    "methods": {
+      "l2_no_ecc": {
+        "label": "Lab Border L2 (No ECC)",
+        "exact_54_rate": 12.0,
+        "center_6_rate": 16.0,
+        "sticker_acc": 93.04,
+        "kociemba_acc": 95.74,
+        "solvable_rate": 34.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 67.5,
+        "avg_ms": 55.0
+      },
+      "mgc_no_ecc": {
+        "label": "MGC (No ECC)",
+        "exact_54_rate": 28.0,
+        "center_6_rate": 28.0,
+        "sticker_acc": 96.26,
+        "kociemba_acc": 98.52,
+        "solvable_rate": 48.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 66.1,
+        "avg_ms": 173.4
+      },
+      "mgc_ecc": {
+        "label": "MGC + Supercube ECC",
+        "exact_54_rate": 42.0,
+        "center_6_rate": 42.0,
+        "sticker_acc": 95.78,
+        "kociemba_acc": 98.37,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 26.0,
+        "avg_moves": 65.4,
+        "avg_ms": 177.4
+      },
+      "mgc_sem_ecc": {
+        "label": "MGC + ConvNeXt Semantic + ECC",
+        "exact_54_rate": 40.0,
+        "center_6_rate": 40.0,
+        "sticker_acc": 98.15,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 2.0,
+        "avg_moves": 66.3,
+        "avg_ms": 289.3
+      },
+      "deep_sem_ecc": {
+        "label": "DeepSeamNet + Semantic + ECC",
+        "exact_54_rate": 52.0,
+        "center_6_rate": 52.0,
+        "sticker_acc": 99.07,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 24.0,
+        "avg_moves": 65.3,
+        "avg_ms": 664.2
+      },
+      "hybrid_ecc": {
+        "label": "Hybrid (LI-MGC + DeepSeam + Semantic) + ECC",
+        "exact_54_rate": 64.0,
+        "center_6_rate": 64.0,
+        "sticker_acc": 99.33,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 66.3,
+        "avg_ms": 947.4
+      },
+      "li_mgc_sem_ecc": {
+        "label": "LI-MGC (Lighting-Invariant) + Semantic + ECC",
+        "exact_54_rate": 94.0,
+        "center_6_rate": 94.0,
+        "sticker_acc": 99.81,
+        "kociemba_acc": 100.0,
+        "solvable_rate": 100.0,
+        "ecc_trigger_rate": 0.0,
+        "avg_moves": 65.1,
+        "avg_ms": 440.1
+      }
+    }
+  }
+}

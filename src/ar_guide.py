@@ -174,11 +174,13 @@ def _map_move_to_visible_frame(notation, visible_face='F'):
     return local_face + suffix
 
 
-def _generate_move_arrow_paths_3d(notation, visible_face='F'):
+def _generate_move_arrow_paths_3d(notation, visible_face='F', in_plane_rot=0):
     """
-    Generate 3D polyline arrow paths for ANY move on ANY visible face V in {U,R,F,D,L,B}.
+    Generate 3D polyline arrow paths for ANY move on ANY visible face V in {U,R,F,D,L,B}
+    and ANY 90-deg in-plane grip rotation `in_plane_rot in {0,1,2,3}`.
     """
-    local_notation = _map_move_to_visible_frame(notation, visible_face)
+    from closed_loop_coach import map_global_move_to_local
+    local_notation = map_global_move_to_local(notation, visible_face, in_plane_rot)
     face = local_notation[0]
     suffix = local_notation[1:]
     is_double = suffix == '2'
@@ -251,8 +253,10 @@ def draw_ar_overlay(
     K,
     dist,
     visible_face='F',
+    in_plane_rot=0,
     match_info=None,
     step_completed_flash=False,
+    flash_kind='correct',
 ):
     """
     Draw 3D AR cube wireframe, 3D RGB coordinate triad, animated 3D move arrow
@@ -283,9 +287,9 @@ def draw_ar_overlay(
     cv2.line(vis, origin, tuple(ax_2d[2]), (65, 235, 85), 2, cv2.LINE_AA)
     cv2.line(vis, origin, tuple(ax_2d[3]), (250, 145, 45), 2, cv2.LINE_AA)
 
-    # 3. Animated 3D AR Move Arrow adapted to `visible_face`
+    # 3. Animated 3D AR Move Arrow adapted to `visible_face` & `in_plane_rot`
     if notation:
-        paths = _generate_move_arrow_paths_3d(notation, visible_face=visible_face)
+        paths = _generate_move_arrow_paths_3d(notation, visible_face=visible_face, in_plane_rot=in_plane_rot)
         pulse = 0.5 + 0.5 * math.sin(time.time() * 7.5)
         thickness = 5 if pulse > 0.4 else 4
 
@@ -333,7 +337,8 @@ def draw_ar_overlay(
 
     if step_completed_flash:
         fh, fw = vis.shape[:2]
-        cv2.rectangle(vis, (6, 6), (fw - 7, fh - 7), (70, 240, 120), 8)
+        flash_col = (50, 110, 255) if flash_kind == 'wrong' else (70, 240, 120)
+        cv2.rectangle(vis, (6, 6), (fw - 7, fh - 7), flash_col, 9)
 
     return vis
 

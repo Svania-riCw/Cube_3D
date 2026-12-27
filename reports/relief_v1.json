@@ -1,0 +1,122 @@
+{
+  "edo_clean": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "edo_hard": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "art_clean": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "art_hard": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "photo_clean": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    }
+  },
+  "photo_hard": {
+    "li_mgc": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_semantic": {
+      "n": 10,
+      "exact": 10,
+      "correct_stickers": 540,
+      "replayed": 10
+    },
+    "li_mgc_dino": {
+      "n": 10,
+      "exact": 6,
+      "correct_stickers": 532,
+      "replayed": 6
+    }
+  }
+}

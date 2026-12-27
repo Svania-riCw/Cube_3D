@@ -24,9 +24,12 @@ def main():
     parser.add_argument('--camera', type=int, default=0, help='OpenCV camera index (default: 0)')
     parser.add_argument('--no-camera', action='store_true', help='Start without opening webcam immediately')
     parser.add_argument('--no-browser', action='store_true', help='Do not auto-open browser')
+    parser.add_argument('--preload-art', action='store_true', help='Prepare the two picture encoders and depth estimator in the background')
     args = parser.parse_args()
 
     url = f'http://{args.host}:{args.port}'
+    if args.preload_art:
+        url += '?art=1'
     print(f'Cube 3D Web Solver running at: {url}')
     print('Press Ctrl+C to stop.')
 
@@ -41,6 +44,7 @@ def main():
         port=args.port,
         camera_index=args.camera,
         autostart_camera=not args.no_camera,
+        preload_art=args.preload_art,
     )
 
 

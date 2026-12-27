@@ -23,12 +23,19 @@ except Exception:
     torch = None
     YOLO = None
 
+try:
+    from neural_color_net import DEFAULT_ROI_WEIGHTS, NeuralColorClassifier
+except Exception:
+    DEFAULT_ROI_WEIGHTS = ''
+    NeuralColorClassifier = None
+
 from ar_guide import (
     ARGuideTracker,
     draw_ar_overlay,
     estimate_cube_pose,
     load_camera_intrinsics,
 )
+from closed_loop_coach import ClosedLoopARCoach
 from colordetection import color_detector
 from color_solver import solve_global_colors
 from config import config
@@ -40,7 +47,17 @@ from cube_topology import (
     infer_transition_orientations,
     rotate_grid_3x3,
 )
+from geometry_refiner import (
+    SE3PoseFilter,
+    estimate_cube_pose_16pt,
+    refine_cube_grid_16pt,
+)
 from move_tracker import LiveMoveTracker
+from photometric_fusion import (
+    compensate_multiview_gain,
+    render_rpca_triplet,
+    rpca_specular_separation,
+)
 from triface_engine import (
     TRIFACE_INDICES,
     TRIFACE_WIRE_EDGES,
@@ -111,6 +128,13 @@ class CameraScanner:
         self._average_sticker_colors = {}
         self.preview_colors = ['white'] * 9
         self.preview_raw_bgrs = [(240.0, 240.0, 240.0)] * 9
+        self.preview_neural_logits = None  # [9, 6] ndarray when ConvNeXt RoI-Net is active
+        self.preview_neural_embeds = None  # [9, 256] penultimate embeddings for Group-Theory TTA
+
+        # Pretrained ConvNeXt-Tiny 3x3 RoIAlign Dual-Head color & validity classifier
+        self._roi_net = None
+        self.neural_color_available = False
+        self.latest_neural_valid_prob = 0.0
 
         # Calibration state
         self.calibrate_mode = False
@@ -150,18 +174,24 @@ class CameraScanner:
         self._triface_last_auto_ts = 0.0
         self._face_capture_quality = {}  # 'U'..'B' -> quality score of stored face
 
-        # Direction 2: Multi-frame ghost-free texture fusion & canonical real UV textures
-        self._texture_pool = TextureBufferPool(maxlen=5)
-        self._face_textures_bgr = {}  # 'U'..'B' -> fused 240x240 BGR ndarray (lossless for rotation)
-        self.face_textures_jpeg = {}  # 'U'..'B' -> JPEG bytes of fused 240x240 canonical face texture
+        # Pillar 2: Multi-frame RPCA specular separation & canonical Albedo UV textures
+        self._texture_pool = TextureBufferPool(maxlen=8)
+        self._face_textures_bgr = {}  # 'U'..'B' -> RPCA diffuse 240x240 BGR ndarray (lossless for rotation)
+        self.face_textures_jpeg = {}  # 'U'..'B' -> JPEG bytes of canonical Albedo face texture
+        self._latest_rpca_jpeg = None
+        self.latest_glare_removed = 0.0
+        self.latest_gain_stats = None
         self.texture_version = 0
 
         self._init_yolo()
 
-        # 6DoF PnP Pose, AR Guide, & Real-Time Visual Digital Twin Move Tracker
+        # Pillar 1: 16-pt Sub-pixel 6DoF PnP + Lie-Group SE(3) Pose Filter
         self._cam_K, self._cam_dist, self.has_camera_calib = load_camera_intrinsics(640, 480)
+        self._se3_filter = SE3PoseFilter()
+        self._latest_pts16 = None
         self.latest_pose = None
         self.ar_guide = ARGuideTracker()
+        self.coach = ClosedLoopARCoach()
         self.live_tracker = LiveMoveTracker()
 
         self._acc_flow_dx = 0.0
@@ -173,7 +203,9 @@ class CameraScanner:
         self._prev_stable_quad = None
         self._stable_center_color = None
         self._stable_frames = 0
-        self._steady_bgr_samples = []  # rolling raw BGRs over steady frames for temporal median
+        self._steady_bgr_samples = []    # rolling raw BGRs over steady frames for temporal median
+        self._steady_logit_samples = []  # rolling [9, 6] neural logits over steady frames for temporal mean
+        self._steady_embed_samples = []  # rolling [9, 256] penultimate embeddings for Group-Theory TTA
         self._miss_frames = 0
         self._stable_target_frames = 5  # ~0.22s crisp lock with 5-frame temporal median (zero motion blur)
         self._capture_flash_until = 0.0
@@ -188,9 +220,11 @@ class CameraScanner:
         # Topology tracking across auto-scanned faces
         self._last_captured_face = None
         self._first_face_anchored = False
-        self._captured_raw_bgr = {}     # face_char ('U'..'B') -> 9 raw BGR tuples (canonical orientation)
-        self._captured_colors = {}      # face_char -> 9 color names (canonical orientation)
-        self._captured_unrotated = {}   # face_char -> (raw_bgrs, colors) before retroactive anchor
+        self._captured_raw_bgr = {}        # face_char ('U'..'B') -> 9 raw BGR tuples (canonical orientation)
+        self._captured_neural_logits = {}  # face_char ('U'..'B') -> [9, 6] mean neural logits (canonical)
+        self._captured_neural_embeds = {}  # face_char ('U'..'B') -> [9, 256] mean embeddings (canonical)
+        self._captured_colors = {}         # face_char -> 9 color names (canonical orientation)
+        self._captured_unrotated = {}      # face_char -> (raw_bgrs, colors, logits, embeds) before anchor
         self._auto_event_seq = 0
         self._auto_events = []          # monotonic event log for frontend sync
 
@@ -225,6 +259,15 @@ class CameraScanner:
             except Exception:
                 self._yolo_triface = None
                 self.triface_available = False
+
+        if NeuralColorClassifier is not None and DEFAULT_ROI_WEIGHTS and os.path.exists(DEFAULT_ROI_WEIGHTS):
+            try:
+                self._roi_net = NeuralColorClassifier(DEFAULT_ROI_WEIGHTS)
+                self._roi_net.predict_one(np.zeros((WARP_SIZE, WARP_SIZE, 3), dtype=np.uint8))
+                self.neural_color_available = True
+            except Exception:
+                self._roi_net = None
+                self.neural_color_available = False
 
     def set_detector_mode(self, mode):
         with self._lock:
@@ -263,9 +306,19 @@ class CameraScanner:
         return None, None, 0.0
 
     def _get_fused_or(self, pool_key, fallback):
-        """Safe helper avoiding numpy array boolean truthiness crash (`arr or fallback`)."""
-        fused = self._texture_pool.get_fused(pool_key)
-        return fused if fused is not None else fallback
+        """Run Fast IALM-RPCA specular separation on rolling warped frames (fallback to latest frame)."""
+        frames = self._texture_pool.get_frames(pool_key)
+        if frames:
+            rpca = rpca_specular_separation(frames)
+            if rpca is not None:
+                self.latest_glare_removed = rpca['glare_energy_removed']
+                triplet = render_rpca_triplet(rpca)
+                if triplet is not None:
+                    ok_t, buf_t = cv2.imencode('.jpg', triplet, [int(cv2.IMWRITE_JPEG_QUALITY), 88])
+                    if ok_t:
+                        self._latest_rpca_jpeg = buf_t.tobytes()
+                return rpca['diffuse_bgr']
+        return fallback
 
     def _store_canonical_face_texture(self, face_char, fused_warped, rot_cw90=0):
         """Rotate fused 240x240 clean photo texture to canonical URFDLB orientation and encode."""
@@ -302,43 +355,80 @@ class CameraScanner:
 
     def _is_valid_cube_patch(self, warped):
         """
-        Lighting-invariant Rubik's-vs-Face/Background verifier (~0.15ms).
-        Does NOT depend on a stale calibrated color palette (so evening/dim lighting
-        never slows down detection!).
-        - Real cube stickers have smooth uniform interiors (median cell std ~ 6..18).
-        - Human faces / glasses / cluttered backgrounds have busy internal texture (std ~ 35..55).
+        Lighting-invariant Physics-Based 3x3 Rubik's-vs-Face/Background verifier (~0.8ms).
+        Verifies 3 structural laws of a real 3x3 Rubik's face (without relying on a stale palette):
+          1. Outer-8 sticker uniformity (excludes center cap for GAN/brand logos) & no >=2 black/dead cells.
+          2. Orthogonal 4-seam 3x3 grid alignment: ALL FOUR internal seam lines (x=1/3, 2/3; y=1/3, 2/3)
+             must have significantly stronger RGB color gradients than sticker interiors.
+             Human faces, glasses, hair, posters, and walls fail this (~0.7-1.1 vs 4.0-20.0 for cubes).
+          3. Skin & Hair+Face ratio rejection (computes skin share among non-dark pixels to catch
+             half-black-hair + half-face false positives, while preserving all-orange cubes via grid ratio).
         """
         if warped is None or warped.shape[0] < 120:
             return False
 
-        step = WARP_SIZE // 3
-        margin = int(step * 0.24)
-        stds = []
-        for idx in range(9):
-            if idx == 4:
-                continue  # Exclude center cell (brand logos like GAN have higher internal std)
-            r, c = divmod(idx, 3)
-            patch = warped[r * step + margin:(r + 1) * step - margin, c * step + margin:(c + 1) * step - margin]
-            stds.append(float(np.mean(np.std(patch.reshape(-1, 3), axis=0))))
+        # Downsample 240x240 -> 120x120 (INTER_AREA suppresses webcam ISO noise + 4x faster)
+        small = cv2.resize(warped, (120, 120), interpolation=cv2.INTER_AREA)
+        smooth = cv2.GaussianBlur(small, (3, 3), 0)
+        hsv = cv2.cvtColor(smooth, cv2.COLOR_BGR2HSV)
+        ycc = cv2.cvtColor(smooth, cv2.COLOR_BGR2YCrCb)
 
-        med_std = float(np.median(stds)) if stds else 0.0
-        if med_std > 31.0:
+        step = 40
+        margin = 10  # inner 20x20 per cell
+        stds = []
+        dark_dead = 0
+        for idx in range(9):
+            r, c = divmod(idx, 3)
+            y1, y2 = r * step + margin, (r + 1) * step - margin
+            x1, x2 = c * step + margin, (c + 1) * step - margin
+            if idx != 4:
+                patch = smooth[y1:y2, x1:x2]
+                stds.append(float(np.mean(np.std(patch.reshape(-1, 3), axis=0))))
+            ph = hsv[y1:y2, x1:x2]
+            if float(np.mean(ph[:, :, 2])) < 52.0 and float(np.mean(ph[:, :, 1])) < 85.0:
+                dark_dead += 1
+
+        med_std = float(np.median(stds)) if stds else 99.0
+        if med_std > 25.0 or dark_dead >= 2:
             return False
 
-        # Secondary bare-skin rejection (e.g. close-up forehead/cheek/palm filling the box)
-        ycc = cv2.cvtColor(warped, cv2.COLOR_BGR2YCrCb)
-        hsv = cv2.cvtColor(warped, cv2.COLOR_BGR2HSV)
+        # Orthogonal 4-seam 3x3 color-gradient alignment check (works on black-bordered & stickerless)
+        sf = smooth.astype(np.float32)
+        gx_c = np.max(np.abs(cv2.Sobel(sf, cv2.CV_32F, 1, 0, ksize=3)), axis=2)
+        gy_c = np.max(np.abs(cv2.Sobel(sf, cv2.CV_32F, 0, 1, ksize=3)), axis=2)
+
+        inner_idx = np.r_[12:28, 52:68, 92:108]
+        no_center = np.ones((120, 120), dtype=bool)
+        no_center[43:77, 43:77] = False
+
+        v_inner = float(np.mean(gx_c[:, inner_idx][no_center[:, inner_idx]])) + 2.5
+        h_inner = float(np.mean(gy_c[inner_idx, :][no_center[inner_idx, :]])) + 2.5
+
+        r_v1 = float(np.percentile(gx_c[:, 34:47], 80)) / v_inner
+        r_v2 = float(np.percentile(gx_c[:, 74:87], 80)) / v_inner
+        r_h1 = float(np.percentile(gy_c[34:47, :], 80)) / h_inner
+        r_h2 = float(np.percentile(gy_c[74:87, :], 80)) / h_inner
+
+        min_r = min(r_v1, r_v2, r_h1, r_h2)
+        mean_r = 0.25 * (r_v1 + r_v2 + r_h1 + r_h2)
+        if min_r < 1.65 or mean_r < 2.4:
+            return False
+
+        # Skin & half-hair/half-face rejection (guarded by grid strength so crisp orange faces pass)
         skin = (
-            (ycc[:, :, 0] > 55)
-            & (ycc[:, :, 1] >= 133) & (ycc[:, :, 1] <= 172)
-            & (ycc[:, :, 2] >= 78) & (ycc[:, :, 2] <= 126)
-            & (hsv[:, :, 1] >= 20) & (hsv[:, :, 1] <= 112)
+            (ycc[:, :, 0] > 50)
+            & (ycc[:, :, 1] >= 133) & (ycc[:, :, 1] <= 173)
+            & (ycc[:, :, 2] >= 77) & (ycc[:, :, 2] <= 127)
+            & (hsv[:, :, 1] >= 18) & (hsv[:, :, 1] <= 112)
         )
-        if float(np.mean(skin)) > 0.55:
+        non_dark = hsv[:, :, 2] > 58
+        skin_all = float(np.mean(skin))
+        skin_nondark = float(np.sum(skin & non_dark) / max(1, int(np.sum(non_dark))))
+        if min_r < 4.5 and (skin_all > 0.45 or (skin_all > 0.18 and skin_nondark > 0.45)):
             return False
         return True
 
-    def _detect_with_yolo(self, frame, conf_thresh=0.42):
+    def _detect_with_yolo(self, frame, conf_thresh=0.46):
         """Predict 4 ordered front-face corners (TL, TR, BR, BL) via YOLOv8n-pose."""
         if self._yolo is None:
             return None, None, 0.0
@@ -354,7 +444,10 @@ class CameraScanner:
             conf = float(res.boxes.conf[idx].item())
             kps = res.keypoints.xy[idx].cpu().numpy()[:4].astype(np.float32)
             area = float(cv2.contourArea(kps.astype(np.int32)))
-            if area < 3200.0:
+            if area < 3200.0 or not cv2.isContourConvex(kps.astype(np.int32)):
+                continue
+            edges = [float(np.linalg.norm(kps[(i + 1) % 4] - kps[i])) for i in range(4)]
+            if max(edges) < 1e-3 or min(edges) / max(edges) < 0.45:
                 continue
             H = cv2.getPerspectiveTransform(kps, DST_QUAD)
             warped = cv2.warpPerspective(frame, H, (WARP_SIZE, WARP_SIZE))
@@ -672,7 +765,7 @@ class CameraScanner:
         self._live_flow_vec = (frame_dx, frame_dy)
         self._live_flow_segments = segments
 
-    def _update_preview(self, warped, reconstructed_center):
+    def _update_preview(self, warped, reconstructed_center, neural_pred=None):
         max_rounds = 3
         raw_bgrs = []
         cur_names = []
@@ -680,7 +773,17 @@ class CameraScanner:
         for idx in range(9):
             avg_bgr = self._extract_warped_cell_bgr(warped, idx, reconstructed_center)
             raw_bgrs.append(avg_bgr)
-            cur_names.append(color_detector.get_closest_color(avg_bgr)['color_name'])
+            if neural_pred is None:
+                cur_names.append(color_detector.get_closest_color(avg_bgr)['color_name'])
+
+        if neural_pred is not None:
+            cur_names = list(neural_pred['colors_9'])
+            self.preview_neural_logits = neural_pred['logits_9x6'].copy()
+            self.preview_neural_embeds = neural_pred['embeds_9x256'].copy()
+            self.latest_neural_valid_prob = float(neural_pred['valid_prob'])
+        else:
+            self.preview_neural_logits = None
+            self.preview_neural_embeds = None
 
         # Flush stale rolling color history the instant the visible face changes!
         if cur_names[4] != self.preview_colors[4]:
@@ -730,9 +833,11 @@ class CameraScanner:
             to eliminate motion blur, flicker, and momentary glare.
           - Automatically upgrades any suspect face flagged by the Joint MAP solver.
         """
-        if not self.auto_scan_mode or self.calibrate_mode or self.ar_guide.active or self.live_tracker.active:
+        if not self.auto_scan_mode or self.calibrate_mode or self.ar_guide.active or self.coach.active or self.live_tracker.active:
             self._stable_frames = 0
             self._steady_bgr_samples.clear()
+            self._steady_logit_samples.clear()
+            self._steady_embed_samples.clear()
             self._miss_frames = 0
             return
 
@@ -742,6 +847,8 @@ class CameraScanner:
         if not face_char:
             self._stable_frames = 0
             self._steady_bgr_samples.clear()
+            self._steady_logit_samples.clear()
+            self._steady_embed_samples.clear()
             return
 
         # Gate 1: Reject extreme mid-turn quads or low-confidence detections
@@ -760,6 +867,8 @@ class CameraScanner:
         if face_char == self._last_captured_face and not is_suspect:
             self._stable_frames = 0
             self._steady_bgr_samples.clear()
+            self._steady_logit_samples.clear()
+            self._steady_embed_samples.clear()
             self._acc_flow_dx = 0.0
             self._acc_flow_dy = 0.0
             self.last_flow_dir = None
@@ -768,9 +877,11 @@ class CameraScanner:
         if is_suspect and (now - self._last_single_auto_ts.get(face_char, 0.0)) < 1.0:
             self._stable_frames = 0
             self._steady_bgr_samples.clear()
+            self._steady_logit_samples.clear()
+            self._steady_embed_samples.clear()
             return
 
-        # Gate 3: Measure crisp handheld stability & collect temporal BGR samples
+        # Gate 3: Measure crisp handheld stability & collect temporal BGR + neural logit/embed samples
         is_steady = False
         if self._prev_stable_quad is not None and self._stable_center_color == center_color:
             mean_shift = float(np.mean(np.linalg.norm(quad - self._prev_stable_quad, axis=1)))
@@ -783,22 +894,50 @@ class CameraScanner:
         if is_steady:
             self._stable_frames += 1
             self._steady_bgr_samples.append(list(self.preview_raw_bgrs))
+            if self.preview_neural_logits is not None:
+                self._steady_logit_samples.append(self.preview_neural_logits.copy())
+            if self.preview_neural_embeds is not None:
+                self._steady_embed_samples.append(self.preview_neural_embeds.copy())
         else:
             self._stable_frames = 1
             self._steady_bgr_samples = [list(self.preview_raw_bgrs)]
+            self._steady_logit_samples = (
+                [self.preview_neural_logits.copy()] if self.preview_neural_logits is not None else []
+            )
+            self._steady_embed_samples = (
+                [self.preview_neural_embeds.copy()] if self.preview_neural_embeds is not None else []
+            )
 
         if self._stable_frames < self._stable_target_frames:
             return
 
-        # Stability threshold reached -> compute per-sticker temporal MEDIAN BGR!
+        # Stability threshold reached -> compute per-sticker temporal MEDIAN BGR + MEAN logits/embeds!
         arr_samples = np.array(self._steady_bgr_samples[-self._stable_target_frames:], dtype=np.float64)
         med_bgrs = np.median(arr_samples, axis=0)
         raw_bgrs = [(float(b), float(g), float(r)) for b, g, r in med_bgrs]
-        stickers = [color_detector.get_closest_color(bgr)['color_name'] for bgr in raw_bgrs]
-        stickers[4] = center_color
+
+        mean_logits = None
+        mean_embeds = None
+        if self._steady_logit_samples:
+            mean_logits = np.mean(
+                np.stack(self._steady_logit_samples[-self._stable_target_frames:], axis=0), axis=0
+            ).astype(np.float32)
+            if self._steady_embed_samples:
+                mean_embeds = np.mean(
+                    np.stack(self._steady_embed_samples[-self._stable_target_frames:], axis=0), axis=0
+                ).astype(np.float32)
+            face_to_cname = {'U': 'white', 'R': 'red', 'F': 'green', 'D': 'yellow', 'L': 'orange', 'B': 'blue'}
+            stickers = [face_to_cname[FACE_TO_COLOR_KEYS[int(c)]] for c in np.argmax(mean_logits, axis=-1)]
+            center_color = stickers[4]
+            face_char = COLOR_TO_FACE.get(center_color, face_char)
+        else:
+            stickers = [color_detector.get_closest_color(bgr)['color_name'] for bgr in raw_bgrs]
+            stickers[4] = center_color
 
         self._stable_frames = 0
         self._steady_bgr_samples.clear()
+        self._steady_logit_samples.clear()
+        self._steady_embed_samples.clear()
         self._last_single_auto_ts[face_char] = now
         self._capture_flash_until = now + 0.45
         rot_cw90 = 0
@@ -807,9 +946,18 @@ class CameraScanner:
         retro_stickers = None
         flow_used = classify_flow_direction(self._acc_flow_dx, self._acc_flow_dy, min_mag=12.0) or self.last_flow_dir
 
+        def _rot_arr(arr, rk):
+            if arr is None:
+                return None
+            return np.asarray(rotate_grid_3x3(list(arr), rk), dtype=np.float32)
+
         if self._last_captured_face is None:
-            self._captured_unrotated[face_char] = (raw_bgrs, stickers)
+            self._captured_unrotated[face_char] = (raw_bgrs, stickers, mean_logits, mean_embeds)
             self._captured_raw_bgr[face_char] = raw_bgrs
+            if mean_logits is not None:
+                self._captured_neural_logits[face_char] = mean_logits
+            if mean_embeds is not None:
+                self._captured_neural_embeds[face_char] = mean_embeds
             self._captured_colors[face_char] = stickers
             self._face_capture_quality[face_char] = quad_q
             fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
@@ -827,6 +975,10 @@ class CameraScanner:
                     oriented_bgrs = rotate_grid_3x3(raw_bgrs, rot_cw90)
                     oriented_stickers = rotate_grid_3x3(stickers, rot_cw90)
                     self._captured_raw_bgr[face_char] = oriented_bgrs
+                    if mean_logits is not None:
+                        self._captured_neural_logits[face_char] = _rot_arr(mean_logits, rot_cw90)
+                    if mean_embeds is not None:
+                        self._captured_neural_embeds[face_char] = _rot_arr(mean_embeds, rot_cw90)
                     self._captured_colors[face_char] = oriented_stickers
                     self._face_capture_quality[face_char] = quad_q
                     fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
@@ -834,9 +986,13 @@ class CameraScanner:
                     self._texture_pool.clear(f'single_{face_char}')
 
                     if not self._first_face_anchored and prev_face in self._captured_unrotated:
-                        prev_raw, prev_stk = self._captured_unrotated[prev_face]
+                        prev_raw, prev_stk, prev_lg, prev_emb = self._captured_unrotated[prev_face]
                         prev_rot = topo['prev_rot_cw90']
                         self._captured_raw_bgr[prev_face] = rotate_grid_3x3(prev_raw, prev_rot)
+                        if prev_lg is not None:
+                            self._captured_neural_logits[prev_face] = _rot_arr(prev_lg, prev_rot)
+                        if prev_emb is not None:
+                            self._captured_neural_embeds[prev_face] = _rot_arr(prev_emb, prev_rot)
                         self._captured_colors[prev_face] = rotate_grid_3x3(prev_stk, prev_rot)
                         prev_tex = self._face_textures_bgr.get(prev_face)
                         if prev_tex is not None and prev_rot != 0:
@@ -854,6 +1010,10 @@ class CameraScanner:
                     stickers = oriented_stickers
             else:
                 self._captured_raw_bgr[face_char] = raw_bgrs
+                if mean_logits is not None:
+                    self._captured_neural_logits[face_char] = mean_logits
+                if mean_embeds is not None:
+                    self._captured_neural_embeds[face_char] = mean_embeds
                 self._captured_colors[face_char] = stickers
                 self._face_capture_quality[face_char] = quad_q
                 fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
@@ -1083,6 +1243,11 @@ class CameraScanner:
                 kp_cols = [(50, 60, 245), (60, 235, 90), (245, 110, 40), (30, 225, 250)]
                 for k in range(4):
                     cv2.circle(vis, (int(quad[k, 0]), int(quad[k, 1])), 5, kp_cols[k], -1, cv2.LINE_AA)
+                # Subtle cyan markers on the 4 refined internal 3x3 seam intersections (16-pt sub-pixel lock)
+                if self._latest_pts16 is not None and len(self._latest_pts16) == 16:
+                    for idx16 in (5, 6, 9, 10):
+                        px, py = int(self._latest_pts16[idx16, 0]), int(self._latest_pts16[idx16, 1])
+                        cv2.circle(vis, (px, py), 3, (255, 230, 90), -1, cv2.LINE_AA)
 
                 if not self.calibrate_mode:
                     centers_w = np.array(
@@ -1136,8 +1301,23 @@ class CameraScanner:
             ]:
                 cv2.line(vis, (px, py), (px + dx * corner, py), guide_color, 2)
                 cv2.line(vis, (px, py), (px, py + dy * corner), guide_color, 2)
-        # Draw 3D AR wireframe, RGB axes, and animated move arrow adapted to whichever face is visible
-        if self.ar_guide.active and self.latest_pose and self.latest_pose.get('ok'):
+        # Draw 3D AR wireframe, RGB axes, and animated move arrow (Track A2 Closed-Loop Coach OR legacy AR Guide)
+        if self.coach.active and self.latest_pose and self.latest_pose.get('ok'):
+            vis = draw_ar_overlay(
+                vis,
+                self.latest_pose,
+                self.coach.current_notation,
+                self.coach.step_index,
+                len(self.coach.planned_moves),
+                self._cam_K,
+                self._cam_dist,
+                visible_face=self.coach.visible_face,
+                in_plane_rot=self.coach.visible_rot,
+                match_info=self.coach.last_info,
+                step_completed_flash=(time.time() < self.coach.flash_until),
+                flash_kind=self.coach.flash_kind,
+            )
+        elif self.ar_guide.active and self.latest_pose and self.latest_pose.get('ok'):
             vis_face = COLOR_TO_FACE.get(self.preview_colors[4], 'F')
             vis = draw_ar_overlay(
                 vis,
@@ -1224,7 +1404,7 @@ class CameraScanner:
                 if mode == 'triface' and self.triface_available and not self.calibrate_mode:
                     triface_warped, kps7, conf = self._detect_with_triface_yolo(frame, conf_thresh=0.45)
                 elif mode == 'yolo' and self.yolo_available:
-                    thresh = 0.34 if was_tracking else 0.42
+                    thresh = 0.36 if was_tracking else 0.46
                     warped, quad, conf = self._detect_with_yolo(frame, conf_thresh=thresh)
                 else:
                     blurred = cv2.blur(gray, (3, 3))
@@ -1234,6 +1414,31 @@ class CameraScanner:
                     contours, reconstructed = self._find_contours(dilated)
                     if len(contours) == 9:
                         warped, quad = self._compute_homography_warp(frame, contours)
+
+                # Pillar 1: 16-pt Sub-pixel Internal Grid Refinement (sharpens corners & 3D PnP!)
+                pts16_img = None
+                if quad is not None and warped is not None and not self.calibrate_mode:
+                    g16 = refine_cube_grid_16pt(frame, quad, warped=warped)
+                    if g16.get('ok'):
+                        pts16_img = g16['pts16_img']
+                        quad = g16['refined_quad']
+                        H_ref = cv2.getPerspectiveTransform(quad, DST_QUAD)
+                        warped = cv2.warpPerspective(frame, H_ref, (WARP_SIZE, WARP_SIZE))
+
+                # Pillar 3: ConvNeXt-Tiny 3x3 RoIAlign color + validity inference outside lock!
+                neural_pred = None
+                if warped is not None and self._roi_net is not None and not self.calibrate_mode:
+                    try:
+                        cand_pred = self._roi_net.predict_one(warped)
+                        if cand_pred['valid_prob'] < 0.45:
+                            # Secondary neural anti-FP firewall (rejects faces / occluded / blurred frames)
+                            warped = None
+                            quad = None
+                            pts16_img = None
+                        else:
+                            neural_pred = cand_pred
+                    except Exception:
+                        neural_pred = None
 
                 detect_ms = (time.perf_counter() - t0) * 1000.0
 
@@ -1340,13 +1545,24 @@ class CameraScanner:
                         self.detected = not is_occluded_bridge
                         self._latest_warped = warped
                         self._latest_quad = quad
-                        self.latest_pose = estimate_cube_pose(quad, self._cam_K, self._cam_dist)
+                        self._latest_pts16 = pts16_img if not is_occluded_bridge else None
+                        raw_pose = (
+                            estimate_cube_pose_16pt(
+                                pts16_img, self._cam_K, self._cam_dist, prev_R=self._se3_filter._R
+                            )
+                            if (pts16_img is not None and not is_occluded_bridge)
+                            else estimate_cube_pose(quad, self._cam_K, self._cam_dist)
+                        )
+                        self.latest_pose = self._se3_filter.update(raw_pose)
                         if not self.calibrate_mode and not is_occluded_bridge:
-                            self._update_preview(warped, reconstructed)
+                            self._update_preview(warped, reconstructed, neural_pred=neural_pred)
                             cur_fc = COLOR_TO_FACE.get(self.preview_colors[4])
                             if cur_fc:
                                 self._texture_pool.push(f'single_{cur_fc}', warped)
-                            if self.live_tracker.active:
+                            if self.coach.active:
+                                lp_9x6 = neural_pred['log_probs_9x6'] if neural_pred is not None else None
+                                self.coach.update(warped, self.preview_colors, log_probs_9x6=lp_9x6)
+                            elif self.live_tracker.active:
                                 self.live_tracker.update(self.preview_colors, self.preview_raw_bgrs)
                             elif self.ar_guide.active:
                                 self.ar_guide.check_completion(self.preview_colors)
@@ -1359,14 +1575,18 @@ class CameraScanner:
                     else:
                         self.detected = False
                         self._latest_quad = None
+                        self._latest_pts16 = None
                         self.latest_pose = None
                         self._miss_frames += 1
                         if self._miss_frames > 3:
                             self._stable_frames = 0
                             self._steady_bgr_samples.clear()
+                            self._steady_logit_samples.clear()
+                            self._steady_embed_samples.clear()
                         if self._miss_frames > 12:
                             # User pulled cube away for >0.5s -> allow re-capturing same face if needed
                             self._last_captured_face = None
+                            self._se3_filter.reset()
 
                     vis = self._draw_overlay(frame, contours, quad, reconstructed)
                     ok_jpg, buf = cv2.imencode('.jpg', vis, [int(cv2.IMWRITE_JPEG_QUALITY), 80])
@@ -1394,6 +1614,10 @@ class CameraScanner:
     def get_face_texture_jpeg(self, face_char):
         with self._lock:
             return self.face_textures_jpeg.get(face_char)
+
+    def get_rpca_jpeg(self):
+        with self._lock:
+            return self._latest_rpca_jpeg
 
     def get_status(self):
         with self._lock:
@@ -1429,6 +1653,12 @@ class CameraScanner:
                 'detector_mode': self.detector_mode,
                 'yolo_available': self.yolo_available,
                 'triface_available': self.triface_available,
+                'neural_color_available': self.neural_color_available,
+                'neural_valid_prob': round(self.latest_neural_valid_prob, 3),
+                'has_rpca_preview': self._latest_rpca_jpeg is not None,
+                'latest_glare_removed': self.latest_glare_removed,
+                'latest_gain_stats': self.latest_gain_stats,
+                **(self._roi_net.tta.get_status() if self._roi_net is not None else {'tta_active': False, 'tta_adapted_cubes': 0, 'tta_pseudo_labels': 0}),
                 'triface_chirality_ok': self.triface_chirality_ok,
                 'triface_faces': dict(self._triface_topo.get('faces', self.triface_faces) if self._triface_topo.get('ok') else self.triface_faces),
                 'triface_clean': dict(self.triface_clean),
@@ -1445,6 +1675,8 @@ class CameraScanner:
                         'euler_deg': self.latest_pose['euler_deg'],
                         'distance_cm': self.latest_pose['distance_cm'],
                         'reproj_err_px': self.latest_pose['reproj_err_px'],
+                        'num_points': self.latest_pose.get('num_points', 4),
+                        'se3_filtered': bool(self.latest_pose.get('se3_filtered', False)),
                     }
                     if self.latest_pose and self.latest_pose.get('ok')
                     else None
@@ -1454,6 +1686,7 @@ class CameraScanner:
                 'ar_notation': self.ar_guide.current_notation,
                 'ar_step_event_seq': self.ar_guide.step_event_seq,
                 'ar_match_info': self.ar_guide.last_match_info,
+                **self.coach.get_status(),
                 **self.live_tracker.get_status(),
                 'auto_scan_mode': self.auto_scan_mode,
                 'stability_progress': round(min(1.0, self._stable_frames / float(self._stable_target_frames)), 2),
@@ -1502,6 +1735,27 @@ class CameraScanner:
             self.ar_guide.stop()
         return self.get_status()
 
+    def start_coach(self, base_state, moves, step_index=0, solver_method='lbl', stages=None):
+        with self._lock:
+            self.ar_guide.stop()
+            self.live_tracker.stop()
+            res = self.coach.start(base_state, moves, step_index=step_index, solver_method=solver_method, stages=stages)
+        st = self.get_status()
+        st['ok'] = res.get('ok', False)
+        if not res.get('ok'):
+            st['error'] = res.get('error', '')
+        return st
+
+    def sync_coach(self, base_state, moves, step_index, solver_method=None, stages=None):
+        with self._lock:
+            self.coach.sync_step(base_state, moves, step_index, solver_method=solver_method, stages=stages)
+        return self.get_status()
+
+    def stop_coach(self):
+        with self._lock:
+            self.coach.stop()
+        return self.get_status()
+
     def set_auto_scan(self, enabled):
         with self._lock:
             self.auto_scan_mode = bool(enabled)
@@ -1516,14 +1770,22 @@ class CameraScanner:
             self._last_captured_face = None
             self._first_face_anchored = False
             self._captured_raw_bgr.clear()
+            self._captured_neural_logits.clear()
+            self._captured_neural_embeds.clear()
             self._captured_colors.clear()
             self._captured_unrotated.clear()
             self._face_textures_bgr.clear()
             self.face_textures_jpeg.clear()
+            self._latest_rpca_jpeg = None
+            self.latest_glare_removed = 0.0
+            self.latest_gain_stats = None
             self._face_capture_quality.clear()
             self._last_single_auto_ts.clear()
             self._suspect_face = None
             self._steady_bgr_samples.clear()
+            self._steady_logit_samples.clear()
+            self._steady_embed_samples.clear()
+            self._se3_filter.reset()
             self._triface_stable_frames = 0
             self._triface_prev_kps7 = None
             self._triface_stable_sig = None
@@ -1547,6 +1809,10 @@ class CameraScanner:
             face_char = COLOR_TO_FACE.get(center_color)
             if face_char:
                 self._captured_raw_bgr[face_char] = raw_bgrs
+                if self.preview_neural_logits is not None:
+                    self._captured_neural_logits[face_char] = self.preview_neural_logits.copy()
+                if self.preview_neural_embeds is not None:
+                    self._captured_neural_embeds[face_char] = self.preview_neural_embeds.copy()
                 self._captured_colors[face_char] = stickers
                 fused_tex = self._get_fused_or(f'single_{face_char}', self._latest_warped)
                 self._store_canonical_face_texture(face_char, fused_tex, rot_cw90=0)
@@ -1594,7 +1860,16 @@ class CameraScanner:
             fused_tex = self._get_fused_or(f'tri_{slot_name}', self._latest_triface_warped[slot_name])
 
             raw_bgrs = [self._extract_warped_cell_bgr(fused_tex, i, False) for i in range(9)]
-            stickers = [color_detector.get_closest_color(b)['color_name'] for b in raw_bgrs]
+            if self._roi_net is not None:
+                try:
+                    np_tri = self._roi_net.predict_one(fused_tex)
+                    stickers = list(np_tri['colors_9'])
+                    tri_logits = np.asarray(rotate_grid_3x3(list(np_tri['logits_9x6']), rot_cw90), dtype=np.float32)
+                    self._captured_neural_logits[face_char] = tri_logits
+                except Exception:
+                    stickers = [color_detector.get_closest_color(b)['color_name'] for b in raw_bgrs]
+            else:
+                stickers = [color_detector.get_closest_color(b)['color_name'] for b in raw_bgrs]
 
             oriented_bgrs = rotate_grid_3x3(raw_bgrs, rot_cw90)
             oriented_stickers = rotate_grid_3x3(stickers, rot_cw90)
@@ -1633,6 +1908,46 @@ class CameraScanner:
     def get_raw_bgr_snapshot(self):
         with self._lock:
             return {k: list(v) for k, v in self._captured_raw_bgr.items()}
+
+    def get_neural_logits_snapshot(self):
+        with self._lock:
+            return {k: v.copy() for k, v in self._captured_neural_logits.items()}
+
+    def get_neural_embeds_snapshot(self):
+        with self._lock:
+            return {k: v.copy() for k, v in self._captured_neural_embeds.items()}
+
+    def apply_multiview_gain_compensation(self, solved_state54):
+        """Harmonize exposure & white balance across all 6 RPCA Albedo textures using solved 54 labels."""
+        with self._lock:
+            if len(self._face_textures_bgr) < 6:
+                return {'ok': False}
+            comp_tex, gains_dict, stats = compensate_multiview_gain(self._face_textures_bgr, solved_state54)
+            if not stats.get('ok'):
+                return stats
+            for f, img in comp_tex.items():
+                self._face_textures_bgr[f] = img
+                ok, buf = cv2.imencode('.jpg', img, [int(cv2.IMWRITE_JPEG_QUALITY), 92])
+                if ok:
+                    self.face_textures_jpeg[f] = buf.tobytes()
+            self.texture_version += 1
+            self.latest_gain_stats = stats
+            return {**stats, 'gains': gains_dict}
+
+    def adapt_tta_from_verified_cube(self, embeds_by_face, solved_state54, face_rotations=None):
+        """Trigger zero-annotation Group-Theory Self-Supervised TTA from a verified 54-sticker solve."""
+        if self._roi_net is None:
+            return False
+        with self._lock:
+            return self._roi_net.tta.adapt_from_verified_cube(
+                embeds_by_face, solved_state54, face_rotations=face_rotations
+            )
+
+    def reset_tta(self):
+        with self._lock:
+            if self._roi_net is not None:
+                self._roi_net.tta.reset()
+        return self.get_status()
 
     def set_suspect_face(self, face_char):
         with self._lock:
