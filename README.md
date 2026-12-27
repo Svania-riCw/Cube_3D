@@ -1,5 +1,11 @@
 # Cube 3D — 端到端网页版 3×3×3 魔方扫描与 3D 复原演示系统
 
+## 方寸世界 · CV 课程演示
+
+运行 `python run_web.py --cube` 或 `./run_cube.sh`，在 [六章交互展](http://127.0.0.1:8765/cube) 中从原识别工作台进入颜色复原、图案盲拼、浮雕、建筑重建和世界地图。直接运行 `python run_web.py` 仍进入原版。
+
+[离线网页](demo/CUBE.html) · [90 秒短片](demo/CUBE.mp4) · [演示说明](demo/CUBE.md) · [完整压缩包](demo/CUBE.zip)
+
 ## 山海六景 · 浮雕魔方
 
 [31 秒 MP4](demo/Cube_3D_Shanhai.mp4) · [离线交互展映](demo/Cube_3D_Shanhai.html) · [本地运行和复验](demo/README.md) · [评测记录](reports/relief_notes.md)

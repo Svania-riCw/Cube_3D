@@ -1,0 +1,56 @@
+{
+  "cameras": 228,
+  "coverage": 0.9716058067091401,
+  "resolution": 2048,
+  "name": "selimiye-mosque-and-selimiye-arasta-bazaar",
+  "id": "seli",
+  "source": "https://huggingface.co/datasets/FUNESWORLD/open-3d-architecture-dataset/resolve/main/pinhole_1600/selimiye-mosque-and-selimiye-arasta-bazaar.zip",
+  "mvs": {
+    "sec": 246.91426730155945,
+    "cameras": 228,
+    "options": "PatchMatchOptions(max_image_size=1152, gpu_index='0,1,2,3,4,5,6,7', depth_min=-1.0, depth_max=-1.0, window_radius=4, window_step=2, sigma_spatial=-1.0, sigma_color=0.20000000298023224, num_samples=7, ncc_sigma=0.6000000238418579, min_triangulation_angle=1.0, incident_angle_sigma=0.8999999761581421, num_iterations=3, geom_consistency=True, geom_consistency_regularizer=0.30000001192092896, geom_consistency_max_cost=3.0, filter=True, filter_min_ncc=0.10000000149011612, filter_min_triangulation_angle=1.5, filter_min_num_consistent=2, filter_geom_consistency_max_cost=1.0, cache_size=18.0, allow_missing_files=False, write_consistency_graph=False, num_threads=12)",
+    "fusion": "StereoFusionOptions(mask_path=., num_threads=16, max_image_size=1152, min_num_pixels=3, max_num_pixels=10000, max_traversal_depth=100, max_reproj_error=2.25, max_depth_error=0.012, max_normal_error=19.0, check_num_images=24, use_cache=False, cache_size=32.0, bounding_box=(array([-3.4028235e+38, -3.4028235e+38, -3.4028235e+38], dtype=float32), array([3.4028235e+38, 3.4028235e+38, 3.4028235e+38], dtype=float32)))",
+    "version": "4.2.1"
+  },
+  "volume": 1.7096002028796946,
+  "cells": [
+    [
+      5648,
+      0.11747390003979132
+    ],
+    [
+      8212,
+      0.37913089222720997
+    ],
+    [
+      6242,
+      0.14804071237879007
+    ],
+    [
+      7536,
+      0.10570645031814749
+    ],
+    [
+      8260,
+      0.4805616258567143
+    ],
+    [
+      4932,
+      0.14686515152377314
+    ],
+    [
+      4480,
+      0.0971046675641887
+    ],
+    [
+      5102,
+      0.1439534998260936
+    ],
+    [
+      3898,
+      0.09076330314498592
+    ]
+  ],
+  "points": 4313144,
+  "triangles": 54310
+}

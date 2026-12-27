@@ -1,0 +1,20 @@
+{
+  "browser": "Playwright Chromium, local file, WebGL 2 via SwiftShader",
+  "desktop": [1440, 900],
+  "mobileViewport": [390, 844],
+  "map": {"sites": 100, "selectedIds": [0,2,7,21,28,77], "endingTimeSamples": [67.9,79.8,87.4], "letterPngExport": true, "pageErrors": 0},
+  "webAssembly": {
+    "triface": {"input":"datasets/cube_triface/images/val/tri_00000.jpg","points":7,"displayedConfidencePercent":95},
+    "pose": {"input":"datasets/cube_pose/images/val/cube_00001.jpg","points":4,"displayedConfidencePercent":94},
+    "syntheticScan": {"images":6,"framing":"manual default box","stickersMatched":54,"verifiedSolveLength":13},
+    "captureStreamTest": ["detected", "blank frame suppressed overlay", "freeze stopped track", "reacquired", "navigation stopped track"],
+    "physicalCameraTested": false
+  },
+  "meshExport": {
+    "validator": "gltf-validator 2.0.0-dev.3.10",
+    "errors":0, "warnings":0, "groupsPerCube":27, "tileNodesPerCube":54,
+    "triangles":{"volume":165946,"customSample":367534,"color":120,"painting":248844,"relief":248844,"miniatures":87752,"heritage":325748,"postmarks":120}
+  },
+  "mp4": {"size":[1920,1080],"fps":24,"decodedFrames":2160,"audioHz":48000,"maxDb":-4.5,"meanDb":-25.7,"manualAudioReview":false},
+  "bridgePath": {"start":[-0.07,-1.85,0.294],"end":[0.06,0.37,0.294],"segmentMeshIntersections":0}
+}

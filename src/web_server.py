@@ -133,6 +133,24 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
 
+        if path in ('/cube', '/cube/'):
+            # Keep the interactive exhibit and the existing scanner API on one origin.
+            filename = os.path.join(os.path.dirname(WEB_DIR), 'demo', 'CUBE.html')
+            if not os.path.isfile(filename):
+                self.send_error(HTTPStatus.NOT_FOUND, 'Build the CUBE exhibit first')
+                return
+            with open(filename, 'rb') as page:
+                self.send_response(HTTPStatus.OK)
+                self.send_header('Content-Type', 'text/html; charset=utf-8')
+                self.send_header('Content-Length', str(os.fstat(page.fileno()).st_size))
+                self.send_header('Cache-Control', 'no-cache')
+                self.end_headers()
+                try:
+                    self.copyfile(page, self.wfile)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+            return
+
         if path == '/api/video_feed':
             self._stream_mjpeg(self.server.scanner.get_jpeg_frame)
             return
@@ -529,7 +547,7 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         self._send_json({'ok': False, 'error': f'Unknown endpoint: {path}'}, HTTPStatus.NOT_FOUND)
 
 
-def run_server(host='127.0.0.1', port=8765, camera_index=0, autostart_camera=True, preload_art=False):
+def run_server(host='127.0.0.1', port=8765, camera_index=0, autostart_camera=True, preload_art=False, on_ready=None):
     scanner = CameraScanner(camera_index=camera_index)
     if autostart_camera:
         scanner.start()
@@ -552,6 +570,8 @@ def run_server(host='127.0.0.1', port=8765, camera_index=0, autostart_camera=Tru
         server.art_ready.clear()
         threading.Thread(target=preload, daemon=True).start()
     try:
+        if on_ready is not None:
+            on_ready()
         server.serve_forever()
     except KeyboardInterrupt:
         pass

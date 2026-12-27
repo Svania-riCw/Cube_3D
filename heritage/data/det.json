@@ -1,0 +1,56 @@
+{
+  "cameras": 134,
+  "coverage": 0.9062202427107776,
+  "resolution": 2048,
+  "name": "detroit-observatory",
+  "id": "det",
+  "source": "https://huggingface.co/datasets/FUNESWORLD/open-3d-architecture-dataset/resolve/main/pinhole_1600/detroit-observatory.zip",
+  "mvs": {
+    "sec": 138.64994263648987,
+    "cameras": 134,
+    "options": "PatchMatchOptions(max_image_size=1120, gpu_index='0,1,2,3,4,5,6,7', depth_min=-1.0, depth_max=-1.0, window_radius=4, window_step=2, sigma_spatial=-1.0, sigma_color=0.20000000298023224, num_samples=7, ncc_sigma=0.6000000238418579, min_triangulation_angle=1.0, incident_angle_sigma=0.8999999761581421, num_iterations=3, geom_consistency=True, geom_consistency_regularizer=0.30000001192092896, geom_consistency_max_cost=3.0, filter=True, filter_min_ncc=0.10000000149011612, filter_min_triangulation_angle=1.5, filter_min_num_consistent=2, filter_geom_consistency_max_cost=1.0, cache_size=18.0, allow_missing_files=False, write_consistency_graph=False, num_threads=12)",
+    "fusion": "StereoFusionOptions(mask_path=., num_threads=16, max_image_size=1120, min_num_pixels=3, max_num_pixels=10000, max_traversal_depth=100, max_reproj_error=2.25, max_depth_error=0.012, max_normal_error=19.0, check_num_images=24, use_cache=False, cache_size=32.0, bounding_box=(array([-3.4028235e+38, -3.4028235e+38, -3.4028235e+38], dtype=float32), array([3.4028235e+38, 3.4028235e+38, 3.4028235e+38], dtype=float32)))",
+    "version": "4.2.1"
+  },
+  "volume": 6.042194787772069,
+  "cells": [
+    [
+      2984,
+      0.520242685439862
+    ],
+    [
+      5218,
+      0.5284385870729045
+    ],
+    [
+      3970,
+      0.21614498220211767
+    ],
+    [
+      3290,
+      0.6748436753961633
+    ],
+    [
+      7178,
+      0.9876057018878617
+    ],
+    [
+      10234,
+      0.703018294131608
+    ],
+    [
+      2992,
+      0.6211587376557939
+    ],
+    [
+      4226,
+      0.8882293533218552
+    ],
+    [
+      9946,
+      0.9025127706639035
+    ]
+  ],
+  "points": 3138561,
+  "triangles": 50038
+}

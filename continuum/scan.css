@@ -1,0 +1,18 @@
+[hidden],#btn-picture-mode,#btn-ar-coach,.browser #btn-cal-start,.browser #btn-method-toggle,.browser #btn-texture-mode,.browser #btn-cv-inspect,.browser .cv-inspect-panel{display:none!important}
+:root{--primary:#efc28a;--primary-hover:#f6d6a8;--accent:#267576;--radius:9px;--text:#183642;--bg:#f9f6ee;--panel-soft:#eeeadd;--border:#14333929;--border-strong:#30565d51}
+body{background:#eae8de;color:var(--text)}
+.topbar{padding:7px 17px;min-height:48px;height:auto;background:#f8f5ec;border-bottom:1px solid var(--border);box-shadow:none}
+.brand-icon{display:none}.brand h1{font-size:16px;letter-spacing:1px}
+.workspace{padding:10px 14px;gap:11px;grid-template-columns:minmax(345px,31%) 1fr}
+.card{background:#fbf9f3;border-color:#1c38441f;box-shadow:none;padding:10px 12px}.panel{gap:10px}
+.stage-wrap{background:radial-gradient(#f9f7ef,#d6ddd7);min-height:190px}
+.line{display:flex;align-items:center;gap:5px;flex-wrap:wrap}.line h2{font-size:15px;margin-right:auto}
+#shotArea{position:relative;margin:8px 0;background:#102732;border-radius:6px;overflow:hidden}#sourceCanvas{width:100%;height:clamp(156px,29vh,315px);display:block;object-fit:contain;touch-action:none;cursor:crosshair}
+#localFaces{margin:6px 0}.faceKey{flex:1;height:25px;border:none;background:#e3e3d9;border-radius:3px;cursor:pointer;color:#122c32;font-weight:bold;text-shadow:0 0 3px #fff}.faceKey.checked{outline:2px solid #287770;outline-offset:1px}
+#localHint,#orient{font-size:12px;color:#38575b;line-height:1.7}#orient{margin:5px 0}
+#previewLocal{position:absolute;top:7px;left:7px;display:grid;grid-template-columns:repeat(3,11px);gap:2px;padding:3px;background:#0b202bce;border-radius:5px;pointer-events:none}#previewLocal span{height:11px;border-radius:1px}
+#switchScan{font-size:12px}.browser #switchScan:after{content:'使用原生相机'}body:not(.browser) #switchScan:after{content:'使用本机浏览器'}
+@media(max-width:820px){.workspace{grid-template-columns:1fr}.topbar{flex-wrap:wrap}.brand{display:none}.topbar-actions{flex-wrap:wrap;justify-content:center}.topbar-actions .btn{padding:5px 8px}.workspace{padding:6px}.panel{min-width:0}}
+#warped-feed:not([src]),#video-feed:not([src]){visibility:hidden}
+#warped-feed:not([src]){background:transparent}
+.warped-box{background-color:#17323a}

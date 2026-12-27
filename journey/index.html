@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方寸世界 · World in a Cube</title>
+<style>
+:root{--bg:#112a28;--ink:#173c36;--red:#a44931;--gold:#efd5a2;--paper:#f6f1e6;--hair:#26433d36;color:var(--ink);background:var(--bg);font:14px/1.55 system-ui,"Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}body,h1,h2,p{margin:0}body{min-height:100dvh}button,select,label.file{font:inherit;cursor:pointer;color:inherit;background:transparent;border:1px solid var(--hair);border-radius:5px;padding:8px 13px;transition:background .2s,color .2s}button:hover,label.file:hover{background:#8b88631c}button:disabled{opacity:.38;cursor:default}button.active,.primary{background:var(--ink);color:var(--paper)}button.primary:hover{background:#275b53}button:focus-visible{outline:3px solid #de8941}input{accent-color:var(--red);min-width:0}input[type=range]{cursor:pointer;flex:1}[hidden]{display:none!important}
+header,nav,.row,.tools,.brand,.dark,.step{display:flex;align-items:center;gap:8px}header{background:var(--bg);padding:0 3vw;height:66px;color:#fffaeb;border-bottom:1px solid #c1d6d42a;justify-content:space-between}
+.brand{font:700 20px serif;letter-spacing:4px}.brand svg{width:31px;stroke:#e5b47f;stroke-width:1.5;fill:none;margin-right:5px}.brand small{font:10px Arial;letter-spacing:2px;color:#ecd6ad;margin-left:7px}
+header button,.dark button{border:1px solid transparent;color:#d8e3d9;border-radius:4px}
+header button.active,.dark button.active,.dark button:hover,header button:hover{background:#ffffff13;color:var(--gold);border-color:#dabc7c52}
+#story{max-width:1640px;margin:auto;padding:1.8vh 24px 14px;color:var(--paper)}
+#screen{margin:auto;width:min(100%, max(760px,calc((100dvh - 230px)*16/9)));position:relative;overflow:hidden;box-shadow:0 12px 35px #06171740}
+canvas{display:block;max-width:100%}#movie{width:100%;aspect-ratio:16/9;background:var(--paper)}
+#story .dark{margin:10px auto 8px;max-width:1280px}#timeline{accent-color:var(--gold);width:100px}#clock{font:12px monospace;color:#ecd6ad}
+#play{background:var(--gold);color:var(--ink);font-weight:600;min-width:108px}
+#chap{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;max-width:1280px;margin:auto}
+#chap button{font:500 15px serif;padding:10px 2px;border-top:1px solid #aabeb76b;border-radius:0}
+#chap small{font:11px monospace;opacity:.65;margin-right:10px}
+#lab,#cam{background:var(--paper);min-height:calc(100dvh - 66px)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 346px;min-height:calc(100dvh - 66px)}
+.stage{display:flex;flex-direction:column;position:relative;min-width:0;background:radial-gradient(ellipse at 50% 30%,#fffcf5 0,#f4eee0 58%,#e8ddca)}
+.tools{padding:18px 20px;flex-wrap:wrap;z-index:1}.tools button{font-size:14px}
+.viewport{position:relative;min-height:320px;flex:1;overflow:hidden}
+.viewport canvas{width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}
+#orbit:active{cursor:grabbing}.step{flex-wrap:wrap;justify-content:center;padding:13px 16px;min-height:64px}
+aside{background:#faf7f0;padding:clamp(18px,2.2vw,36px);border-left:1px solid var(--hair);display:flex;flex-direction:column;gap:15px}
+h1,h2{font:700 31px/1.45 "Noto Serif CJK SC","Songti SC",serif}h2{font-size:23px}
+.over{font:600 11px/1.6 Arial;letter-spacing:2px;color:var(--red)}.light{color:#526862;font-size:13px}.row{flex-wrap:wrap}.row button{flex:1;white-space:nowrap}
+#info,#camInfo{line-height:1.85}#results,#notice,.note{background:#eee8da;padding:13px 15px;font-size:13px;border-left:2px solid var(--red);line-height:1.75}
+.note{background:#edf0e9;border-color:#327561}.tail{margin-top:auto;border-top:1px solid var(--hair);padding-top:17px}
+#movelist{font:600 13px/1.9 monospace;overflow-wrap:anywhere;color:#68837a}#movelist b{background:#a8462e;color:white;padding:3px}
+#atlas{height:calc(100dvh - 66px);background:#eee9dc}iframe{width:100%;border:0;height:calc(100% - 52px);display:block}#route{height:52px;padding:0 3vw;background:#efe8d9;display:flex;align-items:center;gap:12px;font-size:13px}#where{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cam .stage{background:#102422;color:var(--paper)}#cam .tools>*{border-color:#ffffff52}#cam .tools .active{background:var(--gold);color:var(--ink)}#field{cursor:crosshair}
+#swatches,#facescan{display:flex;gap:6px;flex-wrap:wrap}#swatches button,#facescan button{padding:4px;width:34px;height:34px;text-shadow:0 0 5px white;color:#122b27;font-weight:700}#swatches .selected,#facescan .active{outline:2px solid var(--red);outline-offset:2px}
+#grid9{display:grid;grid-template-columns:repeat(3,1fr);max-width:164px;gap:3px;margin:12px auto}#grid9 button{aspect-ratio:1;padding:3px;font:bold 12px monospace}
+#solvePanel{display:grid;gap:11px}
+#loading{position:fixed;z-index:99;inset:0;background:#112a28;color:#efe2bf;display:grid;place-content:center;text-align:center;padding:30px}#loading h1{font-size:clamp(40px,7vw,80px);letter-spacing:15px}#loading p{font-size:14px;letter-spacing:1px;max-width:600px}progress{margin:32px auto;accent-color:#e6c585}
+dialog{color:var(--ink);background:#faf6e9;max-width:min(90vw,620px);padding:28px;border:0;border-radius:5px}dialog::backdrop{background:#071b19aa}dialog p{margin:15px 0;line-height:1.85}a{color:#8c462f}
+#screen:fullscreen{display:grid;place-items:center;background:#061b18;width:100%;cursor:pointer}#screen:fullscreen canvas{width:min(100vw,177.7778vh)}
+@media(max-width:1040px){.brand small{display:none}.split{grid-template-columns:minmax(0,1fr) 315px}.tools{gap:5px;padding:12px}.tools button{padding:7px 10px}header button{padding:8px 10px}#chap small{display:none}}
+@media(max-width:800px){header{height:auto;flex-wrap:wrap;justify-content:center;gap:7px;padding:9px 5px}.brand{font-size:16px}.brand svg{width:23px}.brand small{display:inline-block;font-size:9px}nav{gap:2px;justify-content:center;width:100%}nav button{padding:6px 8px;font-size:13px}#story{padding:14px 8px}#chap{grid-template-columns:repeat(5,1fr)}#chap button{padding:14px 1px}#story .dark{gap:3px;flex-wrap:wrap;margin:10px auto}#story .dark button{padding:7px 8px;font-size:12px}#play{min-width:76px}#clock{font-size:10px}#timeline{min-width:68px}.split{display:block}.viewport{min-height:42dvh}#cam .viewport{min-height:52dvh}aside{gap:12px;border-left:none}.tools{justify-content:center}.tools button,.tools label.file,.step button{font-size:12px;padding:7px}.step{gap:5px;padding:10px}#atlas{height:calc(100dvh - 90px)}#route{gap:4px}#route button{font-size:12px;padding:6px}h1{font-size:26px}#watchLab{display:none}}
+</style></head><body>
+<div id="loading"><h1>方寸世界</h1><progress></progress><p id="loadnote">正在打开盒子 · 载入本地影像与六座建筑</p></div>
+<script>window.addEventListener('error',e=>{if(!document.getElementById('loading').hidden)document.getElementById('loadnote').textContent='未能加载。请用开启 WebGL 2 的新版桌面浏览器打开完整文件。 '+e.message})</script>
+<header><div class="brand"><svg viewBox="0 0 36 40"><path d="M18 1L35 10V30L18 39 1 30V10Z M1 10L18 20 35 10M18 20V39M1 24L9 20 18 30 26 25 35 30"/></svg>方寸世界<small>WORLD IN A CUBE</small></div><nav><button data-go="story">故事</button><button data-go="lab">拼图台</button><button data-go="atlas">百站地图</button><button data-go="cam">掌中实景</button><button id="about">手记</button></nav></header>
+<main id="story"><div id="screen"><canvas width="1440" height="810" id="movie"></canvas></div>
+<div class="dark"><button id="play">▶ 播放故事</button><span id="clock">00:00</span><input id="timeline" type="range" aria-label="播放时间" min="0" max="90" step=".05" value="0"><button id="mute">配乐开</button><button id="full">全屏</button><button id="watchLab">亲手试试 ↗</button></div><div class="dark" id="chap"></div></main>
+<main id="lab" hidden><div class="split"><div class="stage"><div class="tools" id="modes"></div><div class="viewport"><canvas id="orbit"></canvas></div><div class="step" id="strip"></div></div>
+<aside><div class="over" id="tag"></div><h1 id="labTitle"></h1><p id="info"></p>
+<div class="row"><label for="level">起伏</label><input id="level" type="range" min="0" max="125" value="100"><output id="amt">100%</output></div>
+<div class="row"><button id="split">拆开九格</button><button id="reset">回正视角</button><button id="closeup">放大</button></div>
+<div class="row"><button id="scramble">打乱</button><button class="primary" id="solve">盲拼</button><button id="clearLab">归位</button></div>
+<div id="results" aria-live="polite"></div><div id="movelist"></div>
+<div class="row" id="transport"><button id="prev">上一步</button><button id="run">暂停</button><button id="next">下一步</button></div>
+<button id="saveGlb">导出完整魔方 · GLB ↓</button><div class="tail"><p class="light">拖动旋转 · 滚轮或双指缩放 · 双击回正<br>键盘 U R F D L B 转层，Shift 反转</p></div><div class="row"><button data-go="atlas">另选六站</button><button data-go="cam" class="primary">放回掌心 ↗</button></div></aside></div></main>
+<main id="atlas" hidden><div id="route"><span id="where">已预装六处实景 · 在地图上选六站，装入魔方即可改写结局。</span><button id="myEnd" hidden>看我的结局 ▶</button><button id="routeLab">我的六面 ↗</button><button id="routeCam" class="primary">放回掌心</button></div><iframe id="atlasFrame" title="寄往第六面"></iframe></main>
+<main id="cam" hidden><div class="split"><div class="stage"><div class="tools"><button id="demo">实拍示例</button><button id="live">开启镜头</button><button id="freeze">定格</button><label class="file">打开照片<input type="file" accept="image/*" id="upload" hidden></label><button id="shot">保存画面</button></div><div class="viewport"><canvas id="field"></canvas></div><div class="step"><span id="readout"></span></div></div>
+<aside><div class="over">CAMERA &nbsp; / &nbsp; ON DEVICE</div><div class="row"><button id="arMode">实景叠加</button><button id="scanMode">扫描六面</button></div><h2 id="camTitle">把旅程放回手中</h2><p id="camInfo"></p>
+<div id="arPanel"><div class="row"><label for="lift">高度</label><input id="lift" type="range" min="0" max="125" value="85"></div><br><div class="row"><button id="adjust">调校角点</button><button id="cycle">换一面</button></div></div>
+<div id="solvePanel" hidden><div id="facescan"></div><span id="tip" class="light"></span><div id="swatches"></div><div id="grid9"></div><div class="row"><button id="capture">采集此面</button><button id="rotate">顺转 90°</button></div><div class="row"><button id="sample">试用样例</button><button id="solveScan" class="primary">求解</button><button id="resetScan">清空</button></div><div id="guide" class="row" hidden><button id="guidePrev">上一步</button><button id="guideNext">已转好</button><button id="guideLab">看动画</button></div></div>
+<canvas id="arrow" width="500" height="160" hidden></canvas><div id="notice" aria-live="polite"></div><div class="tail light">图像只在本机处理。离开这里会关闭摄像头。<br>实拍底图 © Tim Snuderl / Unsplash</div></aside></div></main>
+<dialog id="diary"><div class="over">FIELD NOTES &nbsp; / &nbsp; 01 — 10</div><h1>从颜色到一趟旅程</h1><p>爷爷和木盒是虚构的。试着在片中的桥下停住，去拼图台转过桥身，再去百站地图写一封自己的信。</p><p>六座建筑由 1,133 张多视图照片重建，其他 94 处以地理邮戳浮雕呈现。微缩景观由程序建模。画作先做整面深度估计，再沿九格分开。</p><p>画作和邮戳可在本机按接缝盲拼。微缩与实景提供 Yingxy A100 上的 DINOv2 实测回放。24 次测试包含六次混合材质。实拍示例采用人工标定，镜头模式使用本地角点模型。</p><p class="light">航拍与模型源自 <a href="https://funes.world/" target="_blank" rel="noopener">FUNES.World</a>，按 CC BY-NC 4.0 署名，限非商业用途。底图 Natural Earth，坐标 UNESCO、FUNES。实拍 <a href="https://unsplash.com/photos/hand-holding-a-colorful-rubiks-cube-puzzle-OMfNRowZ0-w" target="_blank" rel="noopener">Tim Snuderl</a>。原创配乐由 Sound 生成。完整来源见随包手记。导出 GLB 会保留当前起伏，并将整颗魔方复原合拢。</p><button class="primary" id="closeNotes">合上手记</button></dialog>
+<!--BODY-->
+</body></html>

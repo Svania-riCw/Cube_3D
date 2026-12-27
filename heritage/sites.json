@@ -1,0 +1,74 @@
+{
+  "cend": {
+    "center": [
+      -11,
+      103,
+      555.0
+    ],
+    "angle": -83.6,
+    "width": 75,
+    "ceiling": 27,
+    "floor": -1.0,
+    "label": "真德雷古桥"
+  },
+  "det": {
+    "center": [
+      31,
+      -22.7,
+      288.55
+    ],
+    "angle": 0,
+    "width": 39.5,
+    "ceiling": 24,
+    "floor": -1.5,
+    "label": "底特律天文台"
+  },
+  "yuh": {
+    "center": [
+      -4.2,
+      17.2,
+      829.25
+    ],
+    "angle": 12.2,
+    "width": 38.5,
+    "ceiling": 23,
+    "floor": -1.8,
+    "label": "玉皇阁"
+  },
+  "seli": {
+    "center": [
+      53,
+      23,
+      24.4
+    ],
+    "angle": -139,
+    "width": 148,
+    "ceiling": 93,
+    "floor": -5,
+    "label": "塞利米耶清真寺"
+  },
+  "sri": {
+    "center": [
+      -0.7,
+      -32.6,
+      22.1
+    ],
+    "angle": 80,
+    "width": 31,
+    "ceiling": 20,
+    "floor": -0.8,
+    "label": "马里安曼庙"
+  },
+  "fulle": {
+    "center": [
+      -54,
+      40,
+      44
+    ],
+    "angle": 10,
+    "width": 168,
+    "ceiling": 60,
+    "floor": -2.6,
+    "label": "富丽敦大厦"
+  }
+}

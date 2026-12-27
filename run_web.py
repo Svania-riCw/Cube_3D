@@ -6,7 +6,6 @@ import argparse
 import os
 import sys
 import threading
-import time
 import webbrowser
 
 ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -24,27 +23,28 @@ def main():
     parser.add_argument('--camera', type=int, default=0, help='OpenCV camera index (default: 0)')
     parser.add_argument('--no-camera', action='store_true', help='Start without opening webcam immediately')
     parser.add_argument('--no-browser', action='store_true', help='Do not auto-open browser')
+    parser.add_argument('--cube', action='store_true', help='Open the CUBE exhibition with the original recognition workspace')
     parser.add_argument('--preload-art', action='store_true', help='Prepare the two picture encoders and depth estimator in the background')
     args = parser.parse_args()
 
     url = f'http://{args.host}:{args.port}'
-    if args.preload_art:
+    if args.cube:
+        url += '/cube'
+    elif args.preload_art:
         url += '?art=1'
-    print(f'Cube 3D Web Solver running at: {url}')
-    print('Press Ctrl+C to stop.')
-
-    if not args.no_browser:
-        def _open():
-            time.sleep(0.8)
-            webbrowser.open(url)
-        threading.Thread(target=_open, daemon=True).start()
+    def ready():
+        print(f'Cube 3D Web Solver running at: {url}', flush=True)
+        print('Press Ctrl+C to stop.')
+        if not args.no_browser:
+            threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
 
     run_server(
         host=args.host,
         port=args.port,
         camera_index=args.camera,
-        autostart_camera=not args.no_camera,
+        autostart_camera=not (args.no_camera or args.cube),
         preload_art=args.preload_art,
+        on_ready=ready,
     )
 
 

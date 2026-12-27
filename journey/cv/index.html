@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-CN"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>方寸之间 · 从图案魔方到三维重建</title>
+<style>
+*{box-sizing:border-box}body{display:grid;place-items:center;margin:0;height:100dvh;background:#0a171d;color:#e3ceb0;font:15px system-ui,sans-serif}#loading{position:fixed;letter-spacing:4px}canvas{width:min(100vw,177.77778dvh);aspect-ratio:16/9;touch-action:none;display:block;outline:none}nav{position:fixed;bottom:2vh;left:50%;transform:translateX(-50%);display:flex;white-space:nowrap;gap:3px;padding:5px;background:#102634ef;border:1px solid #607176;border-radius:7px;transition:opacity .3s;opacity:0}nav:hover,nav:focus-within,.visible{opacity:1}button{background:none;border:none;color:#f2ece1;font:inherit;cursor:pointer;border-radius:5px;padding:8px 12px}button:hover{background:#345660}button#action{background:#efc587;color:#102733}button:disabled{opacity:.35}dialog{width:min(90vw,660px);background:#f8f3e7;border:none;color:#16323b;border-radius:8px;padding:32px;line-height:1.85}dialog::backdrop{background:#041316a0}dialog button{background:#123744}h2{font-family:serif;margin:0}#info{white-space:pre-wrap}#num{align-self:center;margin:0 6px;font:13px monospace}@media(max-width:680px){button{font-size:11px;padding:6px}nav{bottom:1vh}}
+</style>
+<div id="loading">正在载入图像与三维场景</div>
+<canvas width="1920" height="1080" tabindex="0" id="deck"></canvas>
+<nav id="nav" hidden><button id="back">←</button><span id="num"></span><button id="next">→</button><button id="action">演示</button><button id="help">讲稿 N</button><button id="full">全屏 F</button></nav>
+<dialog id="notes"><h2 id="heading"></h2><p id="info"></p><small>← → 翻页　空格演示　拖动模型旋转　R 回正　F 全屏</small><p><button onclick="this.closest('dialog').close()">返回</button></p></dialog>
+<script>addEventListener('error',e=>document.getElementById('loading').textContent='请使用支持 WebGL 2 的桌面浏览器打开此文件。')</script>
+<!--app--></html>

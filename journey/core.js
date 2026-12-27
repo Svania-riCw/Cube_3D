@@ -1,0 +1,228 @@
+import {glb} from './glb.js'
+import * as T from 'three'
+import {world} from '../diorama/worlds.js'
+import {loadSurface,sculptTile,setHeight} from '../web/relief.js'
+import {stamp} from '../postmark/viewer.js'
+import sites from '../postmark/sites.json'
+import art from '../web/assets/picture_cube/exhibit/result.json'
+import log from '../heritage/data/trials.json'
+export const $=id=>document.getElementById(id),faces='URFDLB',pi=Math.PI,vec=(...a)=>new T.Vector3(...a)
+export const clamp=x=>Math.min(1,Math.max(0,x)),ease=x=>(x=clamp(x),x*x*(3-2*x)),mix=(a,b,x)=>a+(b-a)*x
+export const order=[3,2,1,4,5,0],preset=[3,2,1,4,5,0],cubeColors=[0x31a571,0xf5c444,0xe67730,0x3178c5,0xf3efe7,0xd44737]
+export const artTrial={...art,moves:art.solve_result.moves},heritage=log.trials.filter(x=>x.verified).sort((a,b)=>a.moves.length-b.moves.length)[0]
+export const bytes=id=>{let s=atob($(id).textContent),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a}
+export const blob=(b,type)=>URL.createObjectURL(new Blob([b],{type}))
+export async function pic(data,mime='image/jpeg'){
+ const im=new Image(),url=blob(typeof data==='string'?bytes(data):data,mime)
+ try{im.src=url;await im.decode();return im}finally{URL.revokeObjectURL(url)}
+}
+const Q=()=>new T.Quaternion()
+export const axes=[vec(0,1,0),vec(1,0,0),vec(0,0,1),vec(0,-1,0),vec(-1,0,0),vec(0,0,-1)]
+export const rot=[[-1,0],[0,1],[0,0],[1,0],[0,-1],[0,2]].map(([a,b])=>Q().setFromEuler(new T.Euler(a*pi/2,b*pi/2,0)))
+function texture(im,flip=true){let t=new T.Texture(im);t.flipY=flip;t.needsUpdate=true;t.anisotropy=4;t.colorSpace=T.SRGBColorSpace;return t}
+export function plane(i,size=.985,n=1){
+ let g=new T.PlaneGeometry(size,size,n,n),a=g.attributes.uv
+ for(let j=0;j<a.count;j++)a.setXY(j,(a.getX(j)+i%3)/3,(a.getY(j)+2-Math.floor(i/3))/3)
+ return g
+}
+const lam=props=>new T.MeshLambertMaterial(props),mesh=(geo,mat)=>new T.Mesh(geo,mat)
+const group=(...objs)=>{let g=new T.Group();for(let o of objs)g.add(o);return g}
+const list=(len,fn)=>Array.from({length:len},(_,i)=>fn(i))
+const graph=new Map()
+async function site(id){
+ const b=bytes('site'+id),end=20+new DataView(b.buffer).getUint32(12,true)
+ const o=JSON.parse(new TextDecoder().decode(b.subarray(20,end)))
+ const att=k=>{
+  let a=o.accessors[k],v=o.bufferViews[a.bufferView],C=a.componentType===5123?Uint16Array:Float32Array
+  return new T.BufferAttribute(new C(b.buffer,end+8+v.byteOffset,v.byteLength/C.BYTES_PER_ELEMENT),{VEC3:3,VEC2:2,SCALAR:1}[a.type])
+ }
+ const mats=await Promise.all(o.images.map(async im=>{
+  let v=o.bufferViews[im.bufferView],p=end+8+v.byteOffset
+  return lam({map:texture(await pic(b.subarray(p,p+v.byteLength)),false)})
+ }))
+ if(id===2)bridge.material=mats[1]
+ return o.nodes[0].children.map(idx=>group(...o.meshes[o.nodes[idx].mesh].primitives.map(p=>{
+  let g=new T.BufferGeometry()
+  for(let [key,name] of Object.entries({POSITION:'position',NORMAL:'normal',TEXCOORD_0:'uv'}))g.setAttribute(name,att(p.attributes[key]))
+  g.setIndex(att(p.indices));return mesh(g,mats[p.material-1])
+ })))
+}
+function whole(){
+ const a=bytes('arch'),[nv,nf]=new Uint32Array(a.buffer,0,2)
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.BufferAttribute(new Float32Array(a.buffer,8,nv*3),3))
+ g.setAttribute('uv',new T.BufferAttribute(new Float32Array(a.buffer,8+nv*12,nv*2),2))
+ g.setIndex(new T.BufferAttribute(new Uint16Array(a.buffer,8+nv*20,nf*3),1))
+ g.computeVertexNormals()
+ return mesh(g,lam({color:0xffffff}))
+}
+export const bridge=whole()
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true})
+renderer.setClearColor(0,0)
+export const scene=new T.Scene(),camera=new T.PerspectiveCamera(31,16/9,.02,120),arCam=new T.Camera()
+const key=new T.DirectionalLight(0xfff3dd,1),fill=new T.DirectionalLight(0xd7e8ff,.5),sky=new T.HemisphereLight(0xffffff,0xfff3e0,2)
+const root=group(),solo=group(),haze=group()
+scene.add(root,solo,bridge,key,fill,sky,haze)
+const box=new T.BoxGeometry(.986,.986,.986),rim=lam({color:0x20272d}),cubies=[],tiles=[]
+for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){
+ let cubie=mesh(box,rim);root.add(cubie);cubies.push({cubie,p:vec(x,y,z)})
+}
+for(let f=0;f<6;f++)for(let i=0;i<9;i++){
+ let x=i%3-1,y=1-Math.floor(i/3),p=vec(x,y,1).applyQuaternion(rot[f]).round()
+ let parent=cubies.find(b=>p.equals(b.p)).cubie
+ let node=group();parent.add(node);tiles.push({node,parent,f,i,x,y})
+}
+export const hand=await pic('hand'),paint=await Promise.all(list(6,i=>pic('painting'+i))),photos=await Promise.all(list(6,i=>pic('view'+i)))
+let ab=bytes('cloud'),count=ab.length/9,gcloud=new T.BufferGeometry()
+gcloud.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(ab.buffer,0,count*3),v=>v/10000),3))
+gcloud.setAttribute('color',new T.BufferAttribute(Float32Array.from(new Uint8Array(ab.buffer,count*6),v=>Math.pow(v/255,2.2)),3))
+const dots=new T.Points(gcloud,new T.PointsMaterial({vertexColors:true,sizeAttenuation:false,size:1.8}))
+haze.add(dots)
+const data=await Promise.all(list(6,async i=>{
+ let img=texture(paint[i]),heightURL=blob(bytes('height'+i),'image/png'),surface=await loadSurface(heightURL,img)
+ URL.revokeObjectURL(heightURL);surface.bump.dispose()
+ let mat=new T.MeshStandardMaterial({map:img,vertexColors:true,roughness:.83,metalness:.01})
+ return list(9,j=>mesh(sculptTile(Math.floor(j/3),j%3,surface,46),mat))
+}))
+graph.set('art',data)
+graph.set('real',await Promise.all(list(6,site)))
+const microMat=lam({vertexColors:true})
+graph.set('little',list(6,id=>{
+ const {kit,canvas}=world(id),floor=lam({map:texture(canvas)})
+ return list(9,i=>group(mesh(plane(i),floor),mesh(kit.geometry(i),microMat)))
+}))
+graph.set('color',cubeColors.map(c=>{let mat=lam({color:c});return list(9,i=>mesh(plane(i,.922),mat))}))
+let disposed=[],lastLevel=-1,lastKind=''
+export function setJourney(ids){
+ for(let x of disposed)x.dispose()
+ disposed=[]
+ let posters=[],parts=[],paper=[]
+ ids.forEach((id,j)=>{
+  const f=order[j],im=stamp(sites[id],j),map=texture(im),m=new T.MeshBasicMaterial({map})
+  disposed.push(m,map);paper[f]=im
+  posters[f]=list(9,i=>{let g=plane(i);disposed.push(g);return mesh(g,m)})
+  if(id<6)parts[f]=graph.get('real')[id]
+  else{
+   const field=im.getContext('2d').getImageData(0,0,768,768).data
+   let mat=lam({map});disposed.push(mat)
+   parts[f]=list(9,i=>{
+    let g=plane(i,.986,60),a=g.attributes.position,uv=g.attributes.uv
+    for(let p=0;p<a.count;p++){
+     let at=(Math.min(767,Math.round((1-uv.getY(p))*767))*768+Math.round(uv.getX(p)*767))*4
+     a.setZ(p,.018+.064*(1-(field[at]+field[at+1]*2+field[at+2])/1020))
+    }
+    g.computeVertexNormals();disposed.push(g);return mesh(g,mat)
+   })
+  }
+ })
+ graph.set('volume',[graph.get('little')[0],data[2],graph.get('real')[2],graph.get('color')[3],posters[4],data[0]])
+ graph.set('custom',parts);graph.set('paper',posters);lastKind=''
+ return paper
+}
+function rotate(obj,m,t){
+ let axis=axes[faces.indexOf(m[0])]
+ if(axis.dot(obj.position)<.99)return
+ let q=Q().setFromAxisAngle(axis,-pi*.5*(m[1]==='2'?2:m[1]==="'"?-1:1)*t)
+ obj.position.applyQuaternion(q);obj.quaternion.premultiply(q)
+ if(t===1)obj.position.round()
+}
+export function status(){
+ return cubies.every(({cubie,p})=>cubie.position.clone().round().equals(p)&&cubie.quaternion.angleTo(Q())<1e-5)
+}
+function sync(kind,f,level,spread,moves,next,portion){
+ if(kind!==lastKind){
+  for(let t of tiles)t.node.clear()
+  for(let t of tiles)t.node.add(graph.get(kind)[t.f][t.i])
+  lastKind=kind
+ }
+ if(kind==='volume'&&lastLevel!==-2-level){
+  for(let tile of data[2])setHeight(tile,level*6.5)
+  for(let tile of data[0])setHeight(tile,0)
+  lastLevel=-2-level
+ }
+ if(kind==='art'&&level!==lastLevel){
+  for(let tile of data.flat())setHeight(tile,level*6.5)
+  lastLevel=level
+ }
+ for(let {node,parent,f:id,i,x,y} of tiles){
+  if(id===f){
+   if(node.parent!==solo)solo.add(node)
+   node.quaternion.identity();node.position.set(x*(1+spread),y*(1+spread),0)
+  }else{
+   if(node.parent!==parent)parent.add(node)
+   node.quaternion.copy(rot[id]);node.position.copy(axes[id]).multiplyScalar(.496)
+  }
+  node.scale.z=(['real','little','custom'].includes(kind)||kind==='volume'&&(id===0||id===2))?Math.max(level,.0005):1
+ }
+ if(f===-1)for(let {cubie,p} of cubies){
+  cubie.position.copy(p);cubie.quaternion.identity()
+  for(let m of moves)rotate(cubie,m,1)
+  if(next)rotate(cubie,next,ease(portion))
+  cubie.position.multiplyScalar(1+spread)
+ }
+}
+export function resize(w,h){if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false)}
+export const surfaceCanvas=renderer.domElement
+export function render({kind='real',f=-1,az=.66,el=.48,level=1,span=7.35,x=.5,y=.5,pan=.53,spread=0,moves=[],next='',portion=0,turn,focus,points=1,ar,eye,look,fov=31,sun=0}={}){
+ const w=surfaceCanvas.width,h=surfaceCanvas.height
+ bridge.visible=kind==='arch';haze.visible=kind==='cloud'
+ solo.visible=f>=0&&!bridge.visible&&!haze.visible
+ root.visible=f<0&&!bridge.visible&&!haze.visible
+ if(solo.visible||root.visible)sync(kind,f,level,spread,moves,next,portion)
+ dots.material.size=Math.max(1,1.94*w/1700);gcloud.setDrawRange(0,Math.round(points*count))
+ root.quaternion.identity();if(turn)root.quaternion.copy(turn)
+ const single=!root.visible
+ let natural=['real','arch','custom','cloud','volume'].includes(kind)
+ key.intensity=natural?.81:kind==='little'?1.84:kind==='art'?2.55:1.47;sky.intensity=natural?2.48:kind==='art'?1.65:1.98
+ fill.intensity=natural?.45:.68
+ key.position.copy(single?vec(-3.8+sun,-4.2,kind==='art'?2.2:7):vec(4,7,5))
+ fill.position.copy(single?vec(5,3,3):vec(-4,2,-3))
+ camera.up.copy(single?axes[2]:axes[0]);camera.clearViewOffset();camera.fov=fov;camera.aspect=w/h
+ const target=focus||vec(0,0,single?pan:0),d=span/2/Math.tan(fov*pi/360)
+ let dir=vec(Math.sin(az)*Math.cos(el),Math.sin(el),Math.cos(az)*Math.cos(el))
+ if(single)dir.set(dir.x,-dir.z,dir.y)
+ camera.position.copy(eye||dir.multiplyScalar(d).add(target))
+ camera.lookAt(look||target);camera.setViewOffset(w,h,(.5-x)*w,(.5-y)*h,w,h);camera.updateProjectionMatrix()
+ if(ar){
+  for(let t of tiles){let a=axes[t.f].clone().applyQuaternion(root.quaternion);t.node.visible=a.x+a.y+a.z>0}
+  bindProjection(ar,w,h)
+  renderer.render(scene,arCam)
+ }else {for(let t of tiles)t.node.visible=true;renderer.render(scene,camera)}
+ return surfaceCanvas
+}
+// Affine three-axis fit to the seven visible cube vertices, in image coordinates.
+// The eighth vertex is hidden. A local correction at the shared corner avoids
+// propagating a detector error there to all six edges.
+export const photoPoints=[[609,987],[654,826],[782,981],[676,1174],[492,1178],[371,1009],[476,822]].map(([x,y])=>[x*1280/1152,y*2276/2048])
+export const vertexSign=[[1,1,1],[-1,1,-1],[1,1,-1],[1,-1,-1],[1,-1,1],[-1,-1,1],[-1,1,1]]
+function bindProjection(points,w,h){
+ let col=[]
+ for(let a=0;a<2;a++){
+  let v=points.map(p=>p[a]),sum=v.reduce((u,x)=>u+x,0)
+  let hidden=(sum-v.reduce((u,x,i)=>u+x*vertexSign[i].reduce((s,y)=>s+y,0),0))/4
+  col.push([0,1,2].map(j=>(v.reduce((s,x,i)=>s+x*vertexSign[i][j],0)-hidden)/12).concat((sum+hidden)/8))
+ }
+ let [r,s]=col,n=vec(...r).cross(vec(...s)).normalize()
+ arCam.projectionMatrix.set(2*r[0]/w,2*r[1]/w,2*r[2]/w,2*r[3]/w-1,-2*s[0]/h,-2*s[1]/h,-2*s[2]/h,1-2*s[3]/h,n.x*.1,n.y*.1,n.z*.1,0,0,0,0,1)
+ arCam.projectionMatrixInverse.copy(arCam.projectionMatrix).invert()
+}
+export function projected(points){
+ bindProjection(points,2,2)
+ return vertexSign.map(v=>{let p=vec(...v).multiplyScalar(1.5).applyMatrix4(arCam.projectionMatrix);return [p.x+1,1-p.y]})
+}
+export function drawHand(g,img,box,points=photoPoints){
+ let [x,y,width,height]=box
+ g.drawImage(img,x,y,width,height)
+ return points.map(([a,b])=>[x+a*width/img.width,y+b*height/img.height])
+}
+export function palette(colors){
+ graph.get('color').forEach((objects,i)=>objects[0].material.color.set(colors?.[i]??cubeColors[i]))
+}
+
+export function exportCube(kind,level){
+ sync(kind,-1,level,0,[],'',0)
+ root.quaternion.identity();root.visible=true
+ for(let {cubie,p} of cubies)cubie.name='Cubie_'+p.toArray().join('_')
+ for(let {node,f,i} of tiles){node.visible=true;node.name=faces[f]+'-'+(i+1)}
+ return glb(root,'World in a Cube')
+}

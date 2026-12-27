@@ -1,0 +1,146 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>CUBE · 方寸世界</title><style>
+:root{--bg:#0a1b24;--paper:#f7f2e3;--mute:#b2c8cc;--faint:#91aeb5;--gold:#f2c68e;--sea:#88d5c9;--rule:#aec8ca37;--serif:"Noto Serif CJK SC","Songti SC",SimSun,serif;color:var(--paper);font:15px/1.6 system-ui,"Noto Sans CJK SC","Microsoft YaHei",sans-serif;background:var(--bg);color-scheme:dark}
+*{box-sizing:border-box}body,h1,h2,h3,p{margin:0}body{min-height:100dvh;background:radial-gradient(ellipse at 68% 43%,#294d58 0,#163541 29%,#0a202b 58%,#091922 84%);overflow-x:hidden}
+button,input,select{font:inherit;color:inherit}button,select{appearance:none;cursor:pointer;background:#d4edff06;border:1px solid var(--rule);border-radius:6px;padding:10px 16px;transition:background .2s,color .2s,border-color .2s}button{display:inline-flex;align-items:center;justify-content:center;gap:9px;white-space:nowrap}
+button:hover:not(:disabled),select:hover{border-color:#c0dbdc94;background:#b0d7dd15}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+button:disabled{cursor:default;opacity:.36}button.sel,button.on,.chosen{color:var(--gold);background:#edbe7914;border-color:#ebbd7f86}.main,.main:hover:not(:disabled){background:var(--gold);border-color:var(--gold);color:#14262b;font-weight:650}.main:hover:not(:disabled){background:#ffdaa8}button.clean{border-color:transparent;background:none}svg{display:block;width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+[hidden]{display:none!important}
+.frame{position:relative;height:100dvh;min-height:675px;display:grid;grid-template-rows:77px minmax(0,1fr) 114px;max-width:2200px;margin:auto}
+header,.brand,.tools,.row,.controls,.chapter-title,.mapHead,.strip,.viewer,.toolbox,.transport{display:flex;align-items:center;gap:9px}
+header{margin:0 4.2vw;justify-content:space-between;border-bottom:1px solid var(--rule)}.brand{font:bold 23px/1 Arial;letter-spacing:5px;gap:15px;padding:0}.brand svg{color:var(--gold);height:36px;width:36px;stroke-width:1.25}.brand span{font:600 16px var(--serif);letter-spacing:4px;color:#e1e7df;border-left:1px solid var(--rule);padding-left:18px;margin-left:2px}
+.tools button{font-size:14px;padding:8px 13px}.tools .sq{padding:9px}.tools{gap:10px}
+main{position:relative;min-height:0}
+#studio{height:100%;display:grid;grid-template-columns:minmax(315px,34%) minmax(0,1fr);padding:0 4.2vw 0 6.6vw;align-items:stretch}
+#copy{display:flex;flex-direction:column;justify-content:center;position:relative;z-index:3}
+.kicker,.small,.label{display:flex;align-items:center;gap:14px;color:var(--sea);font:550 12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:2.4px}
+.kicker:before{content:"";width:29px;height:1px;background:var(--sea)}
+h1,h2,h3{font-family:var(--serif)}h1{font-size:clamp(43px,4vw,75px);font-weight:700;letter-spacing:.045em;line-height:1.32;margin:14px 0 15px}
+.home h1{font-size:clamp(64px,6.55vw,136px);margin:16px 0 22px;white-space:nowrap;letter-spacing:.064em}
+.lede{font-size:clamp(15px,1.15vw,20px);line-height:1.93;color:#cfdddb;white-space:pre-line;letter-spacing:.035em}
+.home .lede{font:500 clamp(22px,1.85vw,33px)/1.72 var(--serif);color:#d1ddd9;letter-spacing:.04em}
+.home .row{margin-top:clamp(26px,5vh,54px);gap:14px}.home .row button{padding:14px 24px;font-size:16px;letter-spacing:1px}
+#actions{margin-top:20px;display:flex;flex-direction:column;gap:13px}
+#actions:empty{display:none}.row{flex-wrap:wrap}.row.stretch button{flex:1}
+.footnote{font-size:13px;color:var(--faint);letter-spacing:.03em;line-height:1.6}
+#stage{min-width:0;min-height:0;position:relative;display:grid;place-items:center;margin-right:2vw}
+#orbit,#after{display:block;width:100%;height:100%;position:absolute;inset:0;touch-action:none;cursor:grab}#after{pointer-events:none;z-index:2}#orbit:active{cursor:grabbing}
+#rings{width:min(73%,63vh);aspect-ratio:1;position:absolute;border:1px solid #9ac0c42e;border-radius:50%;pointer-events:none;transition:opacity .5s}
+#rings:before,#rings:after{content:"";position:absolute;border-radius:50%;inset:6%;border:1px solid #b8d9db1f}
+#rings:after{inset:-1.6%;border:0;background:repeating-conic-gradient(from 0deg,#c8dedd55 0deg .15deg,transparent .16deg 3deg);mask:radial-gradient(circle,transparent 68%,black 68.4%,black 70.5%,transparent 71%)}
+#shade{position:absolute;bottom:6.5%;width:66%;height:10%;background:radial-gradient(ellipse,#000e17aa,transparent 69%);pointer-events:none}
+#stage.flat #rings,#stage.flat #shade{opacity:0}
+#stageHint{position:absolute;bottom:3.8%;text-align:center;font-size:12px;color:#a5bdc3;letter-spacing:.13em;pointer-events:none}
+.toolbox{position:absolute;right:-2.2vw;top:50%;transform:translateY(-55%);z-index:3;flex-direction:column;gap:7px}
+.toolbox button{padding:10px;color:#d0dedb;border-radius:50%;background:#0d273256}.toolbox button.on{color:var(--gold);border-color:#ebbd7f86}
+#faces{position:absolute;bottom:2%;z-index:3;max-width:102%;display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+#faces button{padding:6px 10px;font-size:13px;background:#0d2530dd}#faces button.sel{color:var(--gold);border-color:var(--gold)}
+#old{height:100%;margin:0 4.2vw;display:grid;grid-template-rows:64px minmax(0,1fr);gap:0}iframe{width:100%;height:100%;border:0;background:var(--bg);border-radius:8px}
+.chapter-title{justify-content:space-between}.chapter-title h2{font-size:22px;display:flex;align-items:center;gap:16px;white-space:nowrap}.chapter-title button{padding:7px 14px;font-size:14px}
+#scanStat{margin-left:auto;color:var(--mute);font-size:13px}
+#chapters{margin:0 4.2vw;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--rule);align-items:stretch;gap:0}
+#chapters button{text-align:left;white-space:normal;display:flex;position:relative;gap:14px;justify-content:center;align-items:center;border:0;border-radius:0;color:var(--mute);background:none;padding:12px 4px}
+#chapters button:before{content:"";position:absolute;top:-2px;left:0;right:0;height:2px;background:transparent}
+#chapters button:hover,#chapters button.sel{background:linear-gradient(#98c4c817,transparent);color:var(--paper)}#chapters button.sel:before{background:var(--gold)}
+#chapters svg{width:29px;height:29px;color:var(--faint);stroke-width:1.3}#chapters button.sel svg{color:var(--gold)}
+#chapters b{font-size:17px;font-weight:550;letter-spacing:.1em;display:block}
+#chapters small{font:11px/1.7 monospace;letter-spacing:1.65px;color:var(--faint);display:block}#chapters button.sel small{color:var(--gold)}
+#chapters button+button:after{content:"";position:absolute;left:0;height:35px;width:1px;background:var(--rule)}
+.label{color:var(--faint);font-size:12px;letter-spacing:1px;justify-content:space-between}
+#status{font-size:14px;line-height:1.7;color:#dbebe8;min-height:24px}
+#status:not(:empty){border-left:2px solid var(--sea);padding-left:13px}
+#status.warn{border-color:#f59b72;color:#ffd4ac}
+#moves{max-height:72px;overflow:auto;display:flex;gap:6px;flex-wrap:wrap;padding:1px 1px 4px}
+#moves button{font:15px monospace;padding:6px 7px;min-width:31px;color:#c9d7d5}
+#moves button.sel{background:var(--gold);color:var(--bg)}#moves button.past{border-color:transparent;color:var(--sea)}
+.transport{gap:6px}.transport button{min-height:38px;padding:8px 12px}.transport .main{flex:1}
+select{background:#183743;padding:8px 10px;text-align:center;cursor:pointer}
+#options{display:flex;gap:10px;flex-direction:column}#options:empty{display:none}
+#themes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+#themes button{font-size:13px;position:relative;border-radius:6px;overflow:hidden;flex-direction:column;gap:5px;padding:4px 4px 6px;min-width:0}
+#themes canvas{display:block;width:100%;height:clamp(36px,6vh,79px);object-fit:cover;border-radius:3px}
+input[type=range]{accent-color:var(--gold);min-width:0;flex:1;cursor:pointer;margin:0}
+.rail{height:36px;display:flex;align-items:center;gap:12px;color:var(--gold);font:14px monospace}
+.smallBtn button{padding:6px 11px;font-size:13px}
+#advance{text-align:left;display:flex;align-items:center;gap:13px;justify-content:flex-start;align-self:flex-start;border:0;padding:7px 0;color:var(--gold);font-weight:600;background:none}
+#advance:hover{gap:20px}
+#map{height:100%;padding:14px 4.2vw 12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(285px,26%);gap:23px}
+#mapLeft{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+.mapHead{justify-content:space-between}.mapHead h2{font-size:clamp(21px,2.1vw,38px);font-weight:600}
+.mapHead button,#map button{font-size:13px;padding:7px 11px}
+#field{position:relative;min-height:0}
+#geo{display:block;position:absolute;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#tooltip{position:absolute;pointer-events:none;color:#122934;background:var(--gold);padding:4px 10px;border-radius:4px;font-size:13px}
+#mapZoom{position:absolute;left:0;bottom:7px;display:flex;gap:5px}
+#mapZoom button{background:#0a202ccc}
+#slots{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+#slots .slot{height:68px;align-items:flex-start;display:flex;flex-direction:column;gap:3px;padding:6px 10px;min-width:0;white-space:normal}
+.slot b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;font-weight:500}
+.slot small{color:var(--gold);font:12px monospace;white-space:pre}.slot.ink{background:#afd7cc0d;border-color:#c9e6e655}
+#side{display:flex;flex-direction:column;min-height:0;gap:10px;padding:0 0 0 18px;border-left:1px solid var(--rule)}
+#mCube{width:100%;height:clamp(100px,21vh,235px);display:block;object-fit:contain}
+#library{overflow-y:auto;flex:1;min-height:82px;scrollbar-width:thin}
+#library button{display:grid;grid-template-columns:30px minmax(0,1fr) 20px;width:100%;padding:9px 4px;text-align:left;border:0;border-bottom:1px solid var(--rule);border-radius:0}
+.list-text b,.tiny{display:block;font-weight:500}.list-text .tiny{font-size:12px;color:var(--mute)}
+#library .picked{color:var(--gold);background:#efbd7e0d}.red{color:var(--gold)}.hint{color:var(--faint)}em{font-style:normal;font-size:18px}#search{width:100%;background:#d0edf008;border:1px solid var(--rule);padding:9px 10px;border-radius:6px}
+#notify{position:fixed;z-index:45;left:50%;transform:translateX(-50%);top:84px;background:#ffe2b9;color:#122932;border-radius:6px;max-width:90vw;padding:9px 17px;box-shadow:0 5px 25px #00121842}
+#scrim{position:fixed;inset:0;background:#04131a88;z-index:40}
+#drawer{position:absolute;right:0;top:0;height:100%;width:min(485px,100%);padding:35px 31px;background:#102b36;box-shadow:-22px 0 74px #0411175e;overflow:auto}
+#drawer h2{font-size:31px;line-height:1.4;margin:20px 0 14px}#drawer h3{font-size:20px;margin:22px 0 12px;color:var(--gold)}
+#drawer p{font-size:15px;line-height:1.95;color:#d1dfdf;margin:9px 0}#drawer .row{justify-content:space-between}
+#drawer canvas{display:block;width:100%;border-radius:5px;margin:14px 0}#drawer a{color:var(--sea)}
+#theater{position:fixed;inset:0;display:grid;place-items:center;z-index:50;background:#04131b}
+#movie{width:min(100vw,177.778dvh);max-height:100dvh}
+#player{position:absolute;bottom:3%;background:#0a1c27f2;border:1px solid var(--rule);padding:7px 10px;border-radius:7px;display:flex;align-items:center;gap:10px;width:min(680px,94vw);transition:opacity .25s}
+#player.fade{opacity:0}#player:hover,#player:focus-within{opacity:1}#player button{padding:7px 10px}#clock{font:12px monospace}
+#loading{position:fixed;z-index:99;inset:0;background:radial-gradient(ellipse at 50% 45%,#173d49,#081922);display:grid;place-content:center;text-align:center;gap:22px}
+#loading h1{font-size:clamp(46px,6vw,96px);letter-spacing:.14em;margin:0}
+#loading p{font-size:14px;letter-spacing:1px;color:var(--mute);max-width:80vw}
+#loading .track{height:2px;width:215px;background:var(--rule);margin:auto;overflow:hidden}
+.track i{display:block;width:43%;height:2px;background:var(--gold);animation:pass 1.25s infinite ease-in-out}
+@keyframes pass{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+@media(max-height:800px) and (min-width:801px){.frame{grid-template-rows:62px minmax(0,1fr) 90px;min-height:648px}#actions{margin-top:13px;gap:9px}h1{margin:10px 0;font-size:clamp(38px,3.25vw,60px)}.home h1{font-size:6vw}.lede{font-size:15px;line-height:1.65}#studio{padding-left:5vw}#stageHint{bottom:1%}.chapter-title{font-size:13px}#old{grid-template-rows:51px minmax(0,1fr)}}
+@media(max-width:1050px){#studio{padding:0 3.5vw;grid-template-columns:minmax(315px,38%) minmax(0,1fr)}#chapters button{gap:8px}.home .row button{padding:11px 16px;font-size:14px}#chapters small{letter-spacing:.5px}.tools button{padding:8px 10px}.toolbox{right:-1.3vw}.home h1{font-size:6.4vw}.home .row{gap:8px}#faces{bottom:1%}}
+@media(max-width:800px){
+.frame{height:auto;min-height:100dvh;grid-template-rows:60px auto auto}header{margin:0 4vw}.tools{gap:4px}.tools button{font-size:12px;padding:6px 7px}.brand{font-size:17px;letter-spacing:3px;gap:6px}.brand svg{width:27px}.brand span,.tools .long{display:none}
+#studio{display:flex;flex-direction:column-reverse;padding:0 6vw 12px;justify-content:flex-end;gap:8px}
+#stage{height:clamp(300px,45dvh,540px);width:100%;margin:0}#stageHint{bottom:1%}#rings{width:min(70%,34vh)}.toolbox{right:-3.5vw}.toolbox button{padding:7px}.toolbox svg{width:16px;height:16px}
+.home h1,h1{font-size:clamp(31px,8.8vw,46px);margin:7px 0 9px}.home h1{font-size:clamp(41px,10.3vw,60px)}.home .lede{font-size:18px;line-height:1.6}.home .row{margin-top:18px}
+.kicker{font-size:11px}.lede{line-height:1.75;font-size:14px}#actions{margin-top:12px;gap:10px}
+#chapters{grid-template-columns:repeat(3,1fr);margin-top:12px}#chapters button{gap:6px;padding:10px 0}#chapters b{font-size:14px}#chapters svg{width:22px;height:22px}#chapters small{font-size:9px}
+#faces{bottom:0;gap:3px}#faces button{font-size:11px;padding:4px 6px}#old{margin:0 2vw;grid-template-rows:auto minmax(580px,72dvh)}
+.chapter-title{flex-wrap:wrap;gap:5px;margin:9px 0}.chapter-title h2{font-size:17px}.chapter-title button{padding:5px 9px;font-size:12px}#scanStat{font-size:12px}
+#map{display:block;padding:14px 4vw}#mapLeft{display:block}#field{height:36vh}#slots{grid-template-columns:repeat(3,1fr)}#slots .slot{height:49px}#side{padding:0;border:0;margin-top:10px}
+#library{height:290px;flex:auto}.mapHead{flex-wrap:wrap}#mCube{height:160px}.mapHead h2{font-size:20px}.tools .sq{padding:6px}#player{gap:5px}#player button{padding:6px;font-size:12px}
+}
+#slots .slot{position:relative;gap:5px;justify-content:center}#slots .slot span{position:absolute;right:6px;top:4px;color:var(--mute)}
+#slots .slot b{flex-shrink:0;line-height:1.35}
+#stage:has(#orbit) #after{border-radius:10px}
+#work:empty{display:none}
+.home #actions{margin-top:0}
+@media(max-width:800px){#slots{grid-template-columns:repeat(3,minmax(0,1fr))}#slots .slot{gap:1px;height:53px;padding:6px 8px}#slots .slot span{top:3px;right:4px;font-size:11px}#faces{max-height:65px;overflow-y:auto}#notify{width:max-content;max-width:86vw;font-size:13px}}
+@media(min-width:801px) and (max-height:770px){#copy{overflow:auto;scrollbar-width:thin;padding:8px 2px;justify-content:safe center}#themes canvas{height:36px}#actions{gap:7px}#moves{max-height:67px}#faces button{font-size:12px;padding:5px 7px}}
+</style></head><body>
+<div id="loading"><h1>方寸世界</h1><div class="track"><i></i></div><p id="loadingText">正在载入图像、深度场与六处实景</p></div>
+<script>window.addEventListener('error',e=>{if(!document.getElementById('loading').hidden)document.getElementById('loadingText').textContent='请用支持 WebGL 2 的新版 Chrome 或 Edge 打开完整文件。 '+e.message})</script>
+<div class="frame">
+<header><button class="brand clean" id="brand" aria-label="回到首页"><svg viewBox="0 0 36 40"><path d="M18 1 35 10.5v19L18 39 1 29.5v-19ZM1 10.5 18 20l17-9.5M18 20v19M9.5 5.75l17 9.5v19M9.5 34.25v-19l17-9.5M1 20l17 9.5L35 20"/></svg>CUBE<span>方寸世界</span></button>
+<div class="tools"><button id="filmBtn" data-icon="play"><span class="long">短片 </span>01:30</button><button id="tech" data-icon="layers">技术解析</button><button id="fullscreen" data-icon="expand" class="sq" aria-label="全屏"></button></div></header>
+<main>
+<section id="studio">
+<div id="copy"><div id="over" class="kicker"></div><h1 id="title"></h1><p class="lede" id="lead"></p>
+<div id="actions"><div id="options"></div><div class="row" id="work"></div><div id="status" role="status"></div><div id="moves" hidden></div>
+<div id="playerBar" class="transport" hidden><button id="prev" data-icon="prev" aria-label="上一步"></button><button id="start" class="main">播放</button><button id="next" data-icon="next" aria-label="下一步"></button><select id="speed" aria-label="转层速度"><option value=".5">0.5×</option><option selected value="1">1.0×</option><option value="2">2.0×</option><option value="4">4.0×</option></select></div>
+<button id="advance"></button></div></div>
+<div id="stage"><div id="rings"></div><div id="shade"></div><canvas id="orbit" aria-label="可拖动三维魔方"></canvas><canvas id="after" hidden></canvas><div id="faces"></div>
+<div class="toolbox"><button title="自动旋转" id="rotate" data-icon="orbit"></button><button title="放大" id="plusZ" data-icon="plus"></button><button title="缩小" id="minusZ" data-icon="minus"></button><button title="拆开九格" id="explode" data-icon="spread"></button><button title="视角回正" id="focus" data-icon="focus"></button><button title="导出复原态 GLB" id="export" data-icon="download"></button></div>
+<div id="stageHint">拖动旋转　·　滚轮缩放</div></div></section>
+<section id="old" hidden><div class="chapter-title"><h2><span class="small">01</span>识别魔方</h2><span id="scanStat">正在载入工作台…</span><button id="quick">六面样例</button><button class="main" id="bring">带入复原 →</button></div><iframe id="scanner" title="Cube 3D 识别工作台" allow="camera"></iframe></section>
+<section id="map" hidden><div id="mapLeft"><div class="mapHead"><h2>如果只能带走六个地方</h2><div class="row"><button id="example">选六处实景</button><button id="clear">清空</button></div></div><div id="field"><canvas id="geo"></canvas><span id="tooltip" hidden></span><div id="mapZoom"><button id="minus">−</button><button id="plus">＋</button><button id="fit">全球</button></div></div><div id="slots"></div></div>
+<div id="side"><div class="mapHead"><b id="count">00 / 06</b><span id="help" class="footnote"></span></div><canvas id="mCube"></canvas><button id="send" class="main" disabled>装入我的魔方 →</button><input type="search" id="search" placeholder="搜索建筑、城市或国家" aria-label="搜索建筑"><div class="row"><button id="all">全部</button><button id="real">实景</button><button id="chosen">已选</button><span id="listTitle" hidden></span><span id="total" class="footnote"></span></div><div id="library"></div><span class="footnote">◆ 6 处实景重建　·　94 枚地理浮雕</span></div></section>
+</main>
+<nav id="chapters"></nav></div>
+<div id="scrim" hidden><aside id="drawer"><div class="row"><span class="small">TECHNICAL NOTES</span><button class="clean" id="closeTech" data-icon="x" aria-label="关闭"></button></div><h2 id="techTitle"></h2><div id="techBody"></div></aside></div>
+<div id="theater" hidden><canvas id="movie" width="1440" height="810"></canvas><div id="player"><button id="pauseFilm">暂停</button><span id="clock"></span><input type="range" id="timeline" min="0" max="90" value="0" step=".05" aria-label="短片进度"><button id="mute">静音</button><button id="exitFilm">返回</button></div></div>
+<div id="notify" role="status" hidden></div>
+<!--BODY-->
+</body></html>

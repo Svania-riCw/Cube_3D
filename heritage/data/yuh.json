@@ -1,0 +1,56 @@
+{
+  "cameras": 216,
+  "coverage": 0.9680769763009057,
+  "resolution": 2048,
+  "name": "yuhuang-pavilion",
+  "id": "yuh",
+  "source": "https://huggingface.co/datasets/FUNESWORLD/open-3d-architecture-dataset/resolve/main/pinhole_1600/yuhuang-pavilion.zip",
+  "mvs": {
+    "sec": 206.255784034729,
+    "cameras": 216,
+    "options": "PatchMatchOptions(max_image_size=1120, gpu_index='0,1,2,3,4,5,6,7', depth_min=-1.0, depth_max=-1.0, window_radius=4, window_step=2, sigma_spatial=-1.0, sigma_color=0.20000000298023224, num_samples=7, ncc_sigma=0.6000000238418579, min_triangulation_angle=1.0, incident_angle_sigma=0.8999999761581421, num_iterations=3, geom_consistency=True, geom_consistency_regularizer=0.30000001192092896, geom_consistency_max_cost=3.0, filter=True, filter_min_ncc=0.10000000149011612, filter_min_triangulation_angle=1.5, filter_min_num_consistent=2, filter_geom_consistency_max_cost=1.0, cache_size=18.0, allow_missing_files=False, write_consistency_graph=False, num_threads=12)",
+    "fusion": "StereoFusionOptions(mask_path=., num_threads=16, max_image_size=1120, min_num_pixels=3, max_num_pixels=10000, max_traversal_depth=100, max_reproj_error=2.25, max_depth_error=0.012, max_normal_error=19.0, check_num_images=24, use_cache=False, cache_size=32.0, bounding_box=(array([-3.4028235e+38, -3.4028235e+38, -3.4028235e+38], dtype=float32), array([3.4028235e+38, 3.4028235e+38, 3.4028235e+38], dtype=float32)))",
+    "version": "4.2.1"
+  },
+  "volume": 5.070888474578753,
+  "cells": [
+    [
+      5522,
+      0.44502030774552487
+    ],
+    [
+      6366,
+      0.6570909456607376
+    ],
+    [
+      6346,
+      0.5051338401787143
+    ],
+    [
+      6096,
+      0.547682028710522
+    ],
+    [
+      5948,
+      0.986920823989324
+    ],
+    [
+      7452,
+      0.6420652292666721
+    ],
+    [
+      7994,
+      0.4461657906772613
+    ],
+    [
+      4542,
+      0.5108217396025878
+    ],
+    [
+      6028,
+      0.3299877687474094
+    ]
+  ],
+  "points": 1445905,
+  "triangles": 56294
+}

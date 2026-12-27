@@ -1,0 +1,11 @@
+{
+  "name": "cube-heritage-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "playwright": "1.66.1",
+    "gltf-validator": "2.0.0-dev.3.10"
+  }
+}

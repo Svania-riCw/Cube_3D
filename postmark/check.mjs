@@ -1,0 +1,47 @@
+import {mkdirSync} from 'node:fs'
+mkdirSync('/tmp/atlasconcept',{recursive:true})
+import {chromium} from 'playwright'
+import {resolve} from 'node:path'
+import assert from 'node:assert/strict'
+let b=await chromium.launch({executablePath:process.env.CUBE_CHROME||resolve('.cube-local/browser/chromium'),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--disable-dev-shm-usage','--ignore-gpu-blocklist']})
+let p=await b.newPage({viewport:{width:1420,height:910}}),errors=[]
+p.on('pageerror',e=>{console.error(e);errors.push(e.message)})
+p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
+let click=id=>p.locator('#'+id).click(),shot=async id=>{await p.waitForTimeout(450);await p.screenshot({path:'/tmp/atlasconcept/'+id+'.jpg',quality:95})}
+try{
+ await p.goto('file://'+resolve('demo/Six_Postmarks.html'))
+ await p.waitForSelector('#library button')
+ assert.equal(await p.locator('#library button').count(),100)
+ await shot('map')
+ const box=await p.locator('#geo').boundingBox()
+ const k=Math.min((box.width-15)/360,(box.height-35)/170)
+ await p.mouse.click(box.x+box.width/2+103.84*k,box.y+(box.height-18)/2+7.56*k)
+ assert.equal(await p.locator('#listTitle').textContent(),'附近的建筑')
+ assert.equal(await p.locator('#library button').count(),2)
+ await click('fit')
+ await click('example')
+ await p.waitForSelector('#stage canvas')
+ await shot('ex')
+ await click('material');await shot('stamps')
+ await click('play');await click('play')
+ await p.waitForFunction(()=>document.querySelector('#stageNote').textContent.includes('54 / 54'))
+ await p.waitForTimeout(2600)
+ assert.ok(await p.locator('#reply').isVisible())
+ let exampleDownload=p.waitForEvent('download');await click('save');await (await exampleDownload).saveAs('/tmp/atlasconcept/example.png')
+ await click('chapters button:nth-child(2)');await p.waitForTimeout(900)
+ await click('explode');await shot('face')
+ await click('back')
+ await click('clear');for(let id of [6,24,40,70,92,98])await click('library [data-id="'+id+'"]')
+ await shot('tour')
+ await click('send');await p.waitForSelector('#stage canvas');await shot('custom')
+ await p.locator('#line').fill('只要看见门上的铜钉，我就想起你。')
+ let download=p.waitForEvent('download');await click('save');await (await download).saveAs('/tmp/atlasconcept/letter.png')
+ await click('play');await click('play')
+ await p.waitForFunction(()=>document.querySelector('#stageNote').textContent.includes('54 / 54'))
+ await p.setViewportSize({width:390,height:844});await shot('phone')
+ await click('back');await click('clear');await shot('phone-map')
+ await p.locator('#search').fill('新加坡')
+ assert.equal(await p.locator('#library button').count(),2)
+ assert.deepEqual(errors,[])
+ console.log('OK')
+}finally{await b.close()}
