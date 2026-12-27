@@ -52,11 +52,38 @@ class PictureEncoder(nn.Module):
                 F.normalize(edge.float(), dim=-1), self.orientation(local).float())
 
 
+_V4_TO_V5_ATTN = (
+    ('.attention.attention.query.', '.attention.q_proj.'),
+    ('.attention.attention.key.', '.attention.k_proj.'),
+    ('.attention.attention.value.', '.attention.v_proj.'),
+    ('.attention.output.dense.', '.attention.o_proj.'),
+)
+
+
+def _remap_adapter_keys(params, expected_keys):
+    """Map Dinov2Attention parameter names seamlessly between transformers v4 and v5."""
+    if set(params) == expected_keys:
+        return params
+    mapped = {}
+    for k, v in params.items():
+        nk = k
+        for old, new in _V4_TO_V5_ATTN:
+            if old in nk:
+                nk = nk.replace(old, new)
+                break
+        mapped[nk] = v
+    if set(mapped) == expected_keys:
+        return mapped
+    return params
+
+
 @lru_cache(maxsize=1)
 def load_encoder():
     model = PictureEncoder()
     params = torch.load(ADAPTER, weights_only=True, map_location='cpu')['parameters']
-    if set(params) != {k for k,p in model.named_parameters() if p.requires_grad}:
+    expected = {k for k, p in model.named_parameters() if p.requires_grad}
+    params = _remap_adapter_keys(params, expected)
+    if set(params) != expected:
         raise ValueError('Incompatible picture encoder checkpoint')
     model.load_state_dict(params, strict=False)
     return model.eval().to('cuda' if torch.cuda.is_available() else 'cpu')
