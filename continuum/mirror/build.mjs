@@ -1,0 +1,24 @@
+import {build} from 'esbuild'
+import {resolve,dirname} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {readFileSync as read,writeFileSync as write,mkdirSync} from 'node:fs'
+import {gzipSync} from 'node:zlib'
+const deps=resolve(dirname(fileURLToPath(import.meta.url)),'node_modules')
+const out=process.env.MIRROR_WORK||'/tmp/cubepass/mirror'
+mkdirSync(out,{recursive:true})
+let html='<!DOCTYPE html><meta charset="utf-8"><canvas id="movie"></canvas>'
+function put(id,path,zip=false){
+ let b=read(path)
+ html+='<script type="application/octet-stream" id="'+id+'">'+(zip?gzipSync(b,{level:1}):b).toString('base64')+'</script>'
+}
+let sites=JSON.parse(read('continuum/atlas/catalog.json'))
+for(let s of sites.slice(0,6)){
+ put('site'+s.id,'demo/Heritage_3D/'+s.model+'.glb')
+ put('view'+s.id,'journey/data/view'+s.id+'.jpg')
+ put('edo'+s.id,'web/assets/picture_cube/exhibit/'+'URFDLB'[s.id]+'.jpg')
+ for(let n of ['edo','bridge'])put('h'+n+s.id,'continuum/assets/'+n+s.id+'.png')
+}
+for(let [id,path] of Object.entries({arch:'journey/data/bridge.bin',cloud:'heritage/data/cend.bin',sample:'journey/cv/input.jpg',front:'journey/cv/rectified.png',atlasSheet:'demo/CUBE_140.jpg'}))put(id,path)
+for(let id of [7,14,21,37,81,104,106,109,114,121,136,135])put('packed'+id,'demo/CUBE_3D/'+sites[id].model+'.glb',true)
+const js=(await build({entryPoints:['continuum/mirror/film.js'],bundle:true,write:false,minify:true,format:'esm',alias:{three:resolve('web/vendor/three.module.min.js')},nodePaths:[deps]})).outputFiles[0].text
+write(out+'/film.html',html+'<script type=module>'+js.replaceAll('</script','<\\/script')+'</script>')

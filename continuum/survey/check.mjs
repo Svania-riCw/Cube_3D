@@ -7,7 +7,7 @@ const out={}
 for(const a of places){
  assert.equal(places[a.id],a)
  assert.ok(read('continuum/atlas/shots/'+a.shot+'.jpg').length>500)
- if(!a.model)continue
+ assert.ok(a.model,a.n)
  const path='demo/'+(a.id<6?'Heritage_3D/':'CUBE_3D/')+a.model+'.glb'
  const raw=read(path),doc=JSON.parse(raw.slice(20,20+raw.readUInt32LE(12)))
  const {issues,info}=await validator.validateBytes(new Uint8Array(raw))
@@ -25,6 +25,6 @@ for(const a of places){
  out[a.model]={name:a.n,path,errors:issues.numErrors,warnings:issues.numWarnings,triangles:info.totalTriangleCount,blocks:sums}
  assert.equal(issues.numErrors+issues.numWarnings,0,a.n)
 }
-assert.equal(Object.keys(out).length,50)
+assert.equal(Object.keys(out).length,140)
 writeFileSync('continuum/atlas/validation.json',JSON.stringify(out,null,1))
 console.log(places.length,'photos,',Object.keys(out).length,'scenes,',Object.values(out).reduce((x,a)=>x+a.triangles,0),'triangles')

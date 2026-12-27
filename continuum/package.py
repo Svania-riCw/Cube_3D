@@ -5,7 +5,7 @@ import json
 demo=Path('demo')
 places=json.loads(Path('continuum/atlas/catalog.json').read_text())
 verified=json.loads(Path('continuum/atlas/validation.json').read_text())
-assert len(places)==140 and len(verified)==50
+assert len(places)==140 and len(verified)==140
 assert set(verified)=={x['model'] for x in places if 'model' in x}
 assert all(x['errors']==x['warnings']==0 and len(x['blocks'])==9 and min(x['blocks'])>0 for x in verified.values())
 audit=json.loads(Path('journey/data/audit.json').read_text())
@@ -18,7 +18,7 @@ with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=2) as z:
   z.write(p,'CUBE/'+(inside or p.as_posix()),compress_type=ZIP_STORED if p.suffix in {'.pt','.mp4','.jpg','.png'} else ZIP_DEFLATED)
  for f in ['run_web.py','run_cube.sh','requirements.txt','LICENSE','demo/THIRD_PARTY.txt']:
   put(f)
- for f in ['CUBE.html','CUBE.md','CUBE.jpg','CUBE.mp4','CUBE.glb','CUBE_Studio.jpg','CUBE_Scan.jpg','CUBE_Map.jpg','CUBE_50.jpg','CUBE_World.jpg']:
+ for f in ['CUBE.html','CUBE.md','CUBE.jpg','CUBE.mp4','CUBE.glb','CUBE_Studio.jpg','CUBE_Scan.jpg','CUBE_Map.jpg','CUBE_Live.html','CUBE_Original.glb','CUBE_Taj.jpg','CUBE_Atlas.csv','CUBE_World.jpg']:
   put(demo/f)
  for p in sorted(Path('src').glob('*.py')):put(p)
  for p in sorted(Path('src/translations').glob('*.json')):put(p)
@@ -42,13 +42,15 @@ with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=2) as z:
  z.writestr('CUBE/Evidence/sites.json',json.dumps(places,ensure_ascii=False,indent=2))
  for f,n in [('journey/ORT_LICENSE.txt','ORT.txt'),('journey/CUBEJS_LICENSE.txt','cubejs.txt'),('.cube-local/journey/ultralytics-8.3.170.dist-info/licenses/LICENSE','Ultralytics.txt'),('.cube-local/journey/onnxruntime/ThirdPartyNotices.txt','ORT-ThirdPartyNotices.txt')]:
   put(f,'Licenses/'+n)
+ put('demo/CUBE_100.jpg')
+ put('demo/CUBE_140.jpg')
  z.writestr('CUBE/README.md','''# CUBE · 方寸世界
 
 双击 [demo/CUBE.html](demo/CUBE.html) 即可离线演示。要使用原相机服务，请在本目录运行 `python run_web.py --cube`。详见 [演示与安装说明](demo/CUBE.md)。短片在 [demo/CUBE.mp4](demo/CUBE.mp4)。
 ''')
 with ZipFile(target) as z:
  assert z.testzip() is None
- assert len([n for n in z.namelist() if n.endswith('.glb')])==51
+ assert len([n for n in z.namelist() if n.endswith('.glb')])==142
  target.replace(demo/'CUBE.zip')
  target=demo/'CUBE.zip'
  print('Archive verified:',len(z.namelist()),target.stat().st_size)

@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/57/Peking_Grosse_Mauer-20071019-RM-115708.jpg/960px-Peking_Grosse_Mauer-20071019-RM-115708.jpg"
+ ],
+ "method": "DA3-LARGE perspective depth estimation, ground-plane fit and relative terrain surface",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 328608,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  6848,
+  7196,
+  7262,
+  5974,
+  7318,
+  6584,
+  5678,
+  6478,
+  5966
+ ],
+ "triangles": 59304,
+ "camera": [
+  [
+   770.0445556640625,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   705.9461059570312,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.999985933303833,
+    -0.0031381400767713785,
+    0.004271425772458315,
+    0.0007480153581127524
+   ],
+   [
+    0.0031553744338452816,
+    0.9999868869781494,
+    -0.004034106153994799,
+    0.0030056368559598923
+   ],
+   [
+    -0.004258709494024515,
+    0.004047527443617582,
+    0.9999827146530151,
+    -0.005205966532230377
+   ]
+  ]
+ ],
+ "geometry": "relative terrain with projected image",
+ "attributionKeys": [
+  "8"
+ ]
+}

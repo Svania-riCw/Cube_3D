@@ -1,0 +1,145 @@
+{
+ "files": [
+  "3",
+  "2",
+  "1",
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Piazza_dei_Miracoli_-_The_Cathedral_and_the_Leaning_Tower_in_Pisa.jpg/960px-Piazza_dei_Miracoli_-_The_Cathedral_and_the_Leaning_Tower_in_Pisa.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Piazza_dei_Miracoli_-_The_Cathedral_and_the_Leaning_Tower_in_Pisa_%282%29.jpg/500px-Piazza_dei_Miracoli_-_The_Cathedral_and_the_Leaning_Tower_in_Pisa_%282%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/Putti_Fountain%2C_Pisa_Cathedral_%28Duomo_di_Pisa%29_%28forefront%29%2C_The_Leaning_Tower_of_Pisa_%28background%29%2C_Piazza_dei_Miracoli_%28-Square_of_Miracles-%29._Pisa%2C_Tuscany%2C_Central_Italy.jpg/500px-thumbnail.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/03/Pisa-Piazza_dei_Miracoli-10-Totale_von_Baptisterium-1983-gje.jpg/960px-Pisa-Piazza_dei_Miracoli-10-Totale_von_Baptisterium-1983-gje.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  434
+ ],
+ "points": 170083,
+ "consistent": [
+  38427,
+  60150,
+  0
+ ],
+ "fused": 89584,
+ "cells": [
+  5110,
+  6086,
+  5628,
+  7600,
+  7600,
+  7600,
+  5664,
+  5756,
+  3996
+ ],
+ "triangles": 55040,
+ "camera": [
+  [
+   676.2094116210938,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   674.9308471679688,
+   217.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    -9.350388609163929e-06,
+    0.0002810654114000499,
+    -6.574370490852743e-05
+   ],
+   [
+    9.333573871117551e-06,
+    1.0,
+    5.9830395912285894e-05,
+    -4.411368990986375e-06
+   ],
+   [
+    -0.00028106599347665906,
+    -5.9827769291587174e-05,
+    0.9999999403953552,
+    0.00011657655704766512
+   ]
+  ],
+  [
+   [
+    0.9907981753349304,
+    0.027250155806541443,
+    0.13257582485675812,
+    -0.4447004497051239
+   ],
+   [
+    -0.03374161198735237,
+    0.9983264207839966,
+    0.04696614667773247,
+    -0.06652253866195679
+   ],
+   [
+    -0.13107410073280334,
+    -0.05100729316473007,
+    0.990059494972229,
+    -0.32560232281684875
+   ]
+  ],
+  [
+   [
+    0.37057071924209595,
+    0.18493859469890594,
+    0.9102060198783875,
+    -1.1384021043777466
+   ],
+   [
+    -0.38003796339035034,
+    0.9243786931037903,
+    -0.03309399634599686,
+    0.2542874217033386
+   ],
+   [
+    -0.8474953770637512,
+    -0.3336491584777832,
+    0.4128313660621643,
+    0.4811568260192871
+   ]
+  ],
+  [
+   [
+    0.9914045929908752,
+    -0.029683494940400124,
+    -0.1274196356534958,
+    0.4981718063354492
+   ],
+   [
+    0.022766469046473503,
+    0.9982044696807861,
+    -0.05540287867188454,
+    0.1684098243713379
+   ],
+   [
+    0.12883539497852325,
+    0.052025772631168365,
+    0.9903003573417664,
+    1.386342167854309
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "72_3",
+  "72_2",
+  "72_1",
+  "72"
+ ]
+}

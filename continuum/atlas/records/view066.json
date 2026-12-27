@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Zesp%C3%B3%C5%82_Zamku_Krzy%C5%BCackiego_MALBORK_01.jpg/960px-Zesp%C3%B3%C5%82_Zamku_Krzy%C5%BCackiego_MALBORK_01.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  420
+ ],
+ "points": 25869,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3440,
+  3384,
+  3474,
+  5722,
+  7084,
+  5178,
+  3678,
+  3858,
+  3394
+ ],
+ "triangles": 39212,
+ "camera": [
+  [
+   546.7741088867188,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   523.8679809570312,
+   210.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999997615814209,
+    0.0006454835529439151,
+    0.00025806954363361,
+    -0.00010159096564166248
+   ],
+   [
+    -0.0006455256952904165,
+    0.9999997615814209,
+    0.00016345540643669665,
+    8.343316585524008e-05
+   ],
+   [
+    -0.000257963954936713,
+    -0.00016362193855457008,
+    0.9999999403953552,
+    0.00021203003416303545
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "66"
+ ]
+}

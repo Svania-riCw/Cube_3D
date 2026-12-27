@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/ThirteenTowersOfChanquilloFromFortress.JPG/960px-ThirteenTowersOfChanquilloFromFortress.JPG"
+ ],
+ "method": "DA3-LARGE perspective depth estimation, ground-plane fit and relative terrain surface",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  490
+ ],
+ "points": 316512,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  4464,
+  4468,
+  4420,
+  4044,
+  4068,
+  4008,
+  4260,
+  4290,
+  4230
+ ],
+ "triangles": 38252,
+ "camera": [
+  [
+   770.433349609375,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   767.9597778320312,
+   245.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999880194664001,
+    -0.0019139625364914536,
+    0.0045002964325249195,
+    0.0002805764088407159
+   ],
+   [
+    0.001924728276208043,
+    0.9999952912330627,
+    -0.0023891269229352474,
+    0.001420811633579433
+   ],
+   [
+    -0.004495702683925629,
+    0.0023977605160325766,
+    0.999987006187439,
+    -0.0019153148168697953
+   ]
+  ]
+ ],
+ "geometry": "relative terrain with projected image",
+ "attributionKeys": [
+  "89"
+ ]
+}

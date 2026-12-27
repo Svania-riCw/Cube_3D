@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Konarka_Temple.jpg/960px-Konarka_Temple.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 83681,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3602,
+  4344,
+  3194,
+  6574,
+  7600,
+  4298,
+  3594,
+  4474,
+  3258
+ ],
+ "triangles": 40938,
+ "camera": [
+  [
+   1140.85498046875,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   1117.9359130859375,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    5.97445759922266e-05,
+    6.190848944243044e-05,
+    -8.937952225096524e-05
+   ],
+   [
+    -5.9741701988969e-05,
+    1.0,
+    -4.648335379897617e-05,
+    3.85313578590285e-05
+   ],
+   [
+    -6.191126158228144e-05,
+    4.647965033655055e-05,
+    1.0,
+    6.0222915635677055e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "24"
+ ]
+}

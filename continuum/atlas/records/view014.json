@@ -1,0 +1,121 @@
+{
+ "files": [
+  "0",
+  "3",
+  "4"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Itsukushima_Shrine_Torii_Gate_%2813890465459%29.jpg/960px-Itsukushima_Shrine_Torii_Gate_%2813890465459%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/Torii_and_Itsukushima_Shrine.jpg/500px-Torii_and_Itsukushima_Shrine.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Itsukushima_Shrine_Torii_at_night.jpg/500px-Itsukushima_Shrine_Torii_at_night.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 27870,
+ "consistent": [
+  9148,
+  7
+ ],
+ "fused": 9148,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  5864,
+  7600,
+  5724,
+  3194,
+  3194,
+  3194
+ ],
+ "triangles": 38352,
+ "camera": [
+  [
+   1044.048583984375,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   1045.2916259765625,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    0.00022817747958470136,
+    -0.00024860326084308326,
+    0.00021580344764515758
+   ],
+   [
+    -0.00022818769502919167,
+    1.0,
+    -4.107100176042877e-05,
+    0.00011238091246923432
+   ],
+   [
+    0.0002485938894096762,
+    4.1127725125988945e-05,
+    0.9999999403953552,
+    4.6317989472299814e-05
+   ]
+  ],
+  [
+   [
+    -0.8117836713790894,
+    0.06916497647762299,
+    0.5798477530479431,
+    -0.6059353351593018
+   ],
+   [
+    -0.06296095252037048,
+    0.9768061637878418,
+    -0.20465965569019318,
+    0.1549360454082489
+   ],
+   [
+    -0.5805541276931763,
+    -0.2026471495628357,
+    -0.7886006832122803,
+    1.4135254621505737
+   ]
+  ],
+  [
+   [
+    -0.6314332485198975,
+    -0.3753863573074341,
+    -0.678510844707489,
+    1.0449002981185913
+   ],
+   [
+    -0.07896243780851364,
+    0.9015910029411316,
+    -0.4253217279911041,
+    0.4824947714805603
+   ],
+   [
+    0.7713993191719055,
+    -0.2149854153394699,
+    -0.5989359617233276,
+    0.9209468960762024
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "14",
+  "14_3",
+  "14_4"
+ ]
+}

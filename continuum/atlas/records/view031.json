@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Ishtar_Gate.jpg/960px-Ishtar_Gate.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 148187,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3194,
+  5726,
+  3368,
+  5778,
+  7600,
+  7600,
+  3194,
+  5408,
+  3818
+ ],
+ "triangles": 45686,
+ "camera": [
+  [
+   551.9772338867188,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   551.5548095703125,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    5.439661617856473e-05,
+    -0.00011679204908432439,
+    -5.7313169236294925e-05
+   ],
+   [
+    -5.4404463298851624e-05,
+    1.0,
+    -6.717122596455738e-05,
+    3.3857202652143314e-05
+   ],
+   [
+    0.00011678838927764446,
+    6.717757787555456e-05,
+    1.0,
+    2.012332515732851e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "31"
+ ]
+}

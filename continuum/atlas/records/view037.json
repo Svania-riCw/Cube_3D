@@ -1,0 +1,121 @@
+{
+ "files": [
+  "0",
+  "4",
+  "3"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/The_Amphitheatre_of_El_Jem%2C_built_around_AD_238_in_Thysdrus_in_Africa_Proconsularis%2C_the_estimated_capacity_is_35%2C000%2C_Tunisia_-_52717762494.jpg/960px-The_Amphitheatre_of_El_Jem%2C_built_around_AD_238_in_Thysdrus_in_Africa_Proconsularis%2C_the_estimated_capacity_is_35%2C000%2C_Tunisia_-_52717762494.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Anfiteatro%2C_El_Jem%2C_T%C3%BAnez%2C_2016-09-04%2C_DD_09.jpg/500px-Anfiteatro%2C_El_Jem%2C_T%C3%BAnez%2C_2016-09-04%2C_DD_09.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b3/Amphith%C3%A9%C3%A2tre_d%E2%80%99El_Jem_vue_aerienne_%282023%29_1.jpg/500px-Amphith%C3%A9%C3%A2tre_d%E2%80%99El_Jem_vue_aerienne_%282023%29_1.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 115028,
+ "consistent": [
+  64225,
+  0
+ ],
+ "fused": 64225,
+ "cells": [
+  4822,
+  6196,
+  4718,
+  7392,
+  7600,
+  6902,
+  5034,
+  6566,
+  4750
+ ],
+ "triangles": 53980,
+ "camera": [
+  [
+   498.23907470703125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   494.9891052246094,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999998211860657,
+    0.0001520009827800095,
+    -0.0005934720393270254,
+    0.00017513454076834023
+   ],
+   [
+    -0.00015212361176963896,
+    0.9999999403953552,
+    -0.00020656886044889688,
+    6.470578955486417e-05
+   ],
+   [
+    0.0005934406653977931,
+    0.00020665908232331276,
+    0.9999998211860657,
+    -0.00012345617869868875
+   ]
+  ],
+  [
+   [
+    0.8188124895095825,
+    0.09102549403905869,
+    0.5667984485626221,
+    -0.29648035764694214
+   ],
+   [
+    -0.09290903806686401,
+    0.9953446984291077,
+    -0.025629330426454544,
+    0.03165494278073311
+   ],
+   [
+    -0.5664927363395691,
+    -0.03167508542537689,
+    0.8234577178955078,
+    0.2414790242910385
+   ]
+  ],
+  [
+   [
+    0.5598361492156982,
+    0.13836927711963654,
+    0.8169685006141663,
+    -0.33208131790161133
+   ],
+   [
+    0.31567418575286865,
+    0.8759880661964417,
+    -0.3646843731403351,
+    0.5765214562416077
+   ],
+   [
+    -0.7661157250404358,
+    0.46205934882164,
+    0.4467301368713379,
+    -0.014390990138053894
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "37",
+  "37_4",
+  "37_3"
+ ]
+}

@@ -12,7 +12,9 @@ def build(k):
  R=max(168,min(420,round(len(p)**.5*.79)));step=w*2/R
  ground=p[cl==2,2];base=np.percentile(ground if len(ground)>80 else p[:,2],2)-.55
  if k=='liberty':base=-.65
+ if k=='surveymont':roof_height=153.0
  roof=max(np.percentile(p[:,2],99.975)-base,5)
+ if k=='surveymont':roof=roof_height
  if k=='stpatrick':roof=115
  if k=='grandcentral':roof=90
  print('scan',k,len(p),'base/roof',round(base,2),round(roof,2),flush=True)
@@ -50,6 +52,19 @@ def build(k):
   rad=max(2,round(1.35/dz))
   gap=-F.max_pool3d(-void[None,None].half(),(rad*2+1,3,3),1,(rad,1,1))[0,0]>.5
   if k in ['unisphere','liberty','gard','chenonceau','washington','triomphe']:occ&=~gap
+ if k=='surveygard':
+  # Use the measured side elevation of the aqueduct, retaining voids below the arches.
+  along=q[:,0];cross=q[:,1];height=q[:,2]
+  band=torch.where(height>41,(cross>=-6.2)&(cross<=1.1),(cross>=-6.5)&(cross<=8.2))
+  profile=torch.zeros(H*R,device=gpu)
+  profile[((z[band]/dz).long().clamp(0,H-1)*R+cells[band,0])]=1
+  profile=profile.view(1,1,H,R)
+  def close(a,n):return -grow(-grow(a,n),n)
+  contour=torch.where(zz[:,None]+base<60,close(profile,7)[0,0],close(profile,3)[0,0])>.1
+  y=((torch.arange(R,device=gpu)+.5)*step-w)[None,:,None];h=(zz+base)[:,None,None]
+  thickness=torch.where(h>60,(y+2.9).abs()<1.85,torch.where(h>41,(y+2.8).abs()<2.8,(y-.85).abs()<6.8))
+  occ=torch.where((y-.7).abs()<=7.8,contour[:,None,:]&thickness,occ)
+  occ|=h<22.1
  occ[0]=True
  # Smooth the surface normals without losing the connected backing.
  field=F.avg_pool3d(occ.float()[None,None],3,1,1,count_include_pad=False)[0,0]

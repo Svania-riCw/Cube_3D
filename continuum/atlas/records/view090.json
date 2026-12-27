@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/PUERTA_DEL_SOL_TIWANAKU.jpg/960px-PUERTA_DEL_SOL_TIWANAKU.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  532
+ ],
+ "points": 207509,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  7600,
+  7598,
+  7600,
+  3194,
+  3194,
+  3194
+ ],
+ "triangles": 41962,
+ "camera": [
+  [
+   596.6215209960938,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   604.2814331054688,
+   266.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999997019767761,
+    -0.00015975710994098336,
+    0.0007589215529151261,
+    -0.00043416250264272094
+   ],
+   [
+    0.00015952085959725082,
+    0.9999999403953552,
+    0.00031134847085922956,
+    0.00013724772725254297
+   ],
+   [
+    -0.0007589712622575462,
+    -0.00031122734071686864,
+    0.9999996423721313,
+    0.0001229904155479744
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "90"
+ ]
+}

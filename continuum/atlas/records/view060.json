@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/Franeker%2C_Planetarium.jpg/960px-Franeker%2C_Planetarium.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  504,
+  672
+ ],
+ "points": 273386,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3194,
+  6706,
+  3230,
+  7000,
+  7600,
+  7048,
+  3276,
+  4624,
+  3268
+ ],
+ "triangles": 45946,
+ "camera": [
+  [
+   737.23876953125,
+   0.0,
+   252.0
+  ],
+  [
+   0.0,
+   676.66650390625,
+   336.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    0.00011071923654526472,
+    -0.0001772276737028733,
+    -0.00012948499352205545
+   ],
+   [
+    -0.00011079012620029971,
+    0.9999999403953552,
+    -0.00040006625931710005,
+    4.942956365994178e-05
+   ],
+   [
+    0.00017718337767291814,
+    0.0004000858752988279,
+    0.9999998807907104,
+    4.37801681982819e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "60"
+ ]
+}

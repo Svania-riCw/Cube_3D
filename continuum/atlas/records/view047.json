@@ -1,0 +1,97 @@
+{
+ "files": [
+  "0",
+  "1"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/KRAK_DES_CHEVALIERS_-_GAR_-_6-00.jpg/960px-KRAK_DES_CHEVALIERS_-_GAR_-_6-00.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3b/Krak_des_Chevaliers_landscape_%28cropped%29.jpg/500px-Krak_des_Chevaliers_landscape_%28cropped%29.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 47204,
+ "consistent": [
+  149655
+ ],
+ "fused": 149655,
+ "cells": [
+  3782,
+  4136,
+  3430,
+  6200,
+  6874,
+  6558,
+  3208,
+  4576,
+  3748
+ ],
+ "triangles": 42512,
+ "camera": [
+  [
+   869.0001831054688,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   834.0379638671875,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999998807907104,
+    0.00024109949299599975,
+    -0.0003479880979284644,
+    5.7663084589876235e-05
+   ],
+   [
+    -0.00024112156825140119,
+    0.9999999403953552,
+    -6.33940871921368e-05,
+    4.940887447446585e-05
+   ],
+   [
+    0.00034797281841747463,
+    6.347798625938594e-05,
+    0.9999999403953552,
+    4.6919947635615245e-05
+   ]
+  ],
+  [
+   [
+    0.9882238507270813,
+    -0.014161894097924232,
+    0.15235836803913116,
+    0.010611164383590221
+   ],
+   [
+    0.0061138407327234745,
+    0.9985671639442444,
+    0.05316254869103432,
+    0.010339660570025444
+   ],
+   [
+    -0.15289294719696045,
+    -0.05160500481724739,
+    0.986894428730011,
+    -0.026366205886006355
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "47",
+  "47_1"
+ ]
+}

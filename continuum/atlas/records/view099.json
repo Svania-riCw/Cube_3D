@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/AhuTongariki.JPG/960px-AhuTongariki.JPG"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 36201,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  6606,
+  6584,
+  5258,
+  3194,
+  3194,
+  3194
+ ],
+ "triangles": 37612,
+ "camera": [
+  [
+   665.6329956054688,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   671.3106689453125,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    7.119187648640946e-05,
+    0.00019360243459232152,
+    -0.00018087604257743806
+   ],
+   [
+    -7.120623922673985e-05,
+    1.0,
+    7.417466258630157e-05,
+    1.1412217645556666e-05
+   ],
+   [
+    -0.00019359716679900885,
+    -7.418844325002283e-05,
+    1.0,
+    0.00012489846267271787
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "99"
+ ]
+}

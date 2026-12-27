@@ -1,0 +1,121 @@
+{
+ "files": [
+  "0",
+  "6",
+  "1"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Fasilides_Palace_01.jpg/960px-Fasilides_Palace_01.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/ET_Gondar_asv2018-02_img09_Fasil_Ghebbi.jpg/500px-ET_Gondar_asv2018-02_img09_Fasil_Ghebbi.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/ET_Gondar_asv2018-02_img07_Fasil_Ghebbi.jpg/500px-ET_Gondar_asv2018-02_img07_Fasil_Ghebbi.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  490
+ ],
+ "points": 173487,
+ "consistent": [
+  0,
+  36912
+ ],
+ "fused": 36912,
+ "cells": [
+  4706,
+  6516,
+  4600,
+  7599,
+  7600,
+  7600,
+  6036,
+  6318,
+  3372
+ ],
+ "triangles": 54347,
+ "camera": [
+  [
+   777.7130737304688,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   779.8899536132812,
+   245.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    4.710749999503605e-05,
+    0.0001546271232655272,
+    -7.780281157465652e-05
+   ],
+   [
+    -4.71150669909548e-05,
+    1.0,
+    4.8945079470286146e-05,
+    3.8709295040462166e-05
+   ],
+   [
+    -0.0001546248240629211,
+    -4.8952359065879136e-05,
+    1.0,
+    0.00010181952529819682
+   ]
+  ],
+  [
+   [
+    -0.7588636875152588,
+    0.19326461851596832,
+    0.6219121813774109,
+    -0.8686925768852234
+   ],
+   [
+    -0.0436822809278965,
+    0.9376963973045349,
+    -0.34469887614250183,
+    0.2157767415046692
+   ],
+   [
+    -0.6497829556465149,
+    -0.2887459993362427,
+    -0.7031415700912476,
+    2.0875954627990723
+   ]
+  ],
+  [
+   [
+    0.7249765992164612,
+    -0.19004474580287933,
+    -0.6620361804962158,
+    0.7649201154708862
+   ],
+   [
+    0.13173417747020721,
+    0.9816957712173462,
+    -0.13754825294017792,
+    0.07667215168476105
+   ],
+   [
+    0.6760584712028503,
+    0.01250647846609354,
+    0.736741840839386,
+    0.229813814163208
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "39",
+  "39_6",
+  "39_1"
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/06/Iglesia_Atl%C3%A1ntida_Dieste_7.jpg/960px-Iglesia_Atl%C3%A1ntida_Dieste_7.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  392
+ ],
+ "points": 107135,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3526,
+  4710,
+  3900,
+  6640,
+  7368,
+  7570,
+  3806,
+  4696,
+  3594
+ ],
+ "triangles": 45810,
+ "camera": [
+  [
+   548.7239379882812,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   509.183349609375,
+   196.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    -8.804330718703568e-06,
+    0.0003458241408225149,
+    -9.223831148119643e-05
+   ],
+   [
+    8.745734703552444e-06,
+    1.0,
+    0.0001694411039352417,
+    2.5069421099033207e-05
+   ],
+   [
+    -0.00034582565422169864,
+    -0.00016943804803304374,
+    0.9999999403953552,
+    0.00015916461416054517
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "93"
+ ]
+}

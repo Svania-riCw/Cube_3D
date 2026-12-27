@@ -1,0 +1,97 @@
+{
+ "files": [
+  "0",
+  "2"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/aa/Lalibela%2C_san_giorgio%2C_esterno_24.jpg/960px-Lalibela%2C_san_giorgio%2C_esterno_24.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Bete_Giyorgis_01.jpg/500px-Bete_Giyorgis_01.jpg"
+ ],
+ "method": "DA3-LARGE perspective depth estimation, ground-plane fit and relative terrain surface",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  588
+ ],
+ "points": 354674,
+ "consistent": [
+  0
+ ],
+ "fused": 0,
+ "cells": [
+  6132,
+  6740,
+  6572,
+  5842,
+  5640,
+  6862,
+  6040,
+  5136,
+  5820
+ ],
+ "triangles": 54784,
+ "camera": [
+  [
+   587.5146484375,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   600.3939819335938,
+   294.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    0.0001356037682853639,
+    0.00021525863849092275,
+    -0.00019103180966340005
+   ],
+   [
+    -0.00013560101797338575,
+    1.0,
+    -1.282385073864134e-05,
+    8.879922461346723e-06
+   ],
+   [
+    -0.00021526037016883492,
+    1.2794662325177342e-05,
+    1.0,
+    0.00015078138676472008
+   ]
+  ],
+  [
+   [
+    -0.833803653717041,
+    0.14100341498851776,
+    -0.533750593662262,
+    0.6922332048416138
+   ],
+   [
+    -0.18414509296417236,
+    0.8404247760772705,
+    0.5096829533576965,
+    -0.015660136938095093
+   ],
+   [
+    0.5204443335533142,
+    0.5232630372047424,
+    -0.6747841835021973,
+    0.7328009605407715
+   ]
+  ]
+ ],
+ "geometry": "relative terrain with projected image",
+ "attributionKeys": [
+  "38",
+  "38_2"
+ ]
+}

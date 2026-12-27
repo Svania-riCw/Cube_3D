@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7d/S%C3%ADtio_Roberto_Burle_Marx_08.jpg/960px-S%C3%ADtio_Roberto_Burle_Marx_08.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 109332,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3988,
+  5056,
+  3670,
+  7600,
+  7600,
+  7600,
+  3506,
+  5170,
+  3666
+ ],
+ "triangles": 47856,
+ "camera": [
+  [
+   687.6804809570312,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   676.606689453125,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999991655349731,
+    0.0004832427075598389,
+    -0.0011832674499601126,
+    0.0012715630000457168
+   ],
+   [
+    -0.00048305001109838486,
+    0.9999998807907104,
+    0.00016313610831275582,
+    0.00018071159138344228
+   ],
+   [
+    0.0011833460303023458,
+    -0.00016256439266726375,
+    0.9999992847442627,
+    -0.00016408808005508035
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "92"
+ ]
+}

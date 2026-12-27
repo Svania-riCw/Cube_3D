@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/%ED%95%9C%EA%B5%AD_%EB%AC%B8%ED%99%94_%EC%97%AC%ED%96%89_%EC%9D%8C%EC%8B%9D_%ED%95%B4%EC%9D%B8%EC%82%AC003.jpg/960px-%ED%95%9C%EA%B5%AD_%EB%AC%B8%ED%99%94_%EC%97%AC%ED%96%89_%EC%9D%8C%EC%8B%9D_%ED%95%B4%EC%9D%B8%EC%82%AC003.jpg"
+ ],
+ "method": "DA3-LARGE perspective depth estimation, ground-plane fit and relative terrain surface",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  378
+ ],
+ "points": 208320,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  6088,
+  5820,
+  6162,
+  6060,
+  5634,
+  6406,
+  6866,
+  6850,
+  6280
+ ],
+ "triangles": 56166,
+ "camera": [
+  [
+   752.4193725585938,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   693.3726196289062,
+   189.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999610781669617,
+    -0.00718061625957489,
+    0.005124906077980995,
+    -0.001544155995361507
+   ],
+   [
+    0.007179070729762316,
+    0.9999741911888123,
+    0.0003200126229785383,
+    0.00569018954411149
+   ],
+   [
+    -0.005127071402966976,
+    -0.0002832080936059356,
+    0.9999868273735046,
+    -0.004925679415464401
+   ]
+  ]
+ ],
+ "geometry": "relative terrain with projected image",
+ "attributionKeys": [
+  "16"
+ ]
+}

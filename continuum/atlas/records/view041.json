@@ -1,0 +1,97 @@
+{
+ "files": [
+  "0",
+  "5"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d4/Conical_Tower_-_Great_Enclosure_III_%2833736918448%29.jpg/960px-Conical_Tower_-_Great_Enclosure_III_%2833736918448%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9e/Great_Zimbabwe_%28Donjon%29.jpg/500px-Great_Zimbabwe_%28Donjon%29.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 189294,
+ "consistent": [
+  0
+ ],
+ "fused": 0,
+ "cells": [
+  5646,
+  6640,
+  5878,
+  7600,
+  7600,
+  7600,
+  6162,
+  5798,
+  5067
+ ],
+ "triangles": 57991,
+ "camera": [
+  [
+   556.7778930664062,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   547.5564575195312,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999998211860657,
+    0.00016257920651696622,
+    -0.0005765139940194786,
+    0.0007543247775174677
+   ],
+   [
+    -0.00016256589151453227,
+    1.0,
+    2.3139111362979747e-05,
+    6.563193892361596e-05
+   ],
+   [
+    0.000576517719309777,
+    -2.304538429598324e-05,
+    0.9999998211860657,
+    -2.299140760442242e-06
+   ]
+  ],
+  [
+   [
+    0.9505234956741333,
+    -0.003500727005302906,
+    -0.3106329143047333,
+    0.6132062673568726
+   ],
+   [
+    0.06849183887243271,
+    0.9776918292045593,
+    0.1985638439655304,
+    -0.11234834045171738
+   ],
+   [
+    0.30300816893577576,
+    -0.2100154310464859,
+    0.9295588135719299,
+    -0.3768237233161926
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "41",
+  "41_5"
+ ]
+}

@@ -1,0 +1,121 @@
+{
+ "files": [
+  "2",
+  "5",
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/df/Jam_leaning_minaret_jam_ghor.jpg/960px-Jam_leaning_minaret_jam_ghor.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Jam_afghanistan_ghorprovince_islamic_architecture.jpg/500px-Jam_afghanistan_ghorprovince_islamic_architecture.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/23/Jam_afghan_architecture_harirud_brick.jpg/960px-Jam_afghan_architecture_harirud_brick.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  350,
+  672
+ ],
+ "points": 34347,
+ "consistent": [
+  20483,
+  0
+ ],
+ "fused": 20483,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  3194,
+  5474,
+  3194,
+  3194,
+  3194,
+  3194
+ ],
+ "triangles": 31026,
+ "camera": [
+  [
+   615.8279418945312,
+   0.0,
+   175.0
+  ],
+  [
+   0.0,
+   717.9497680664062,
+   336.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999985694885254,
+    0.0013078585034236312,
+    -0.001076643355190754,
+    0.0007066569523885846
+   ],
+   [
+    -0.0013060546480119228,
+    0.9999977350234985,
+    0.0016743948217481375,
+    -2.650557507877238e-05
+   ],
+   [
+    0.001078830799087882,
+    -0.0016729863127693534,
+    0.9999980330467224,
+    -0.0007477477774955332
+   ]
+  ],
+  [
+   [
+    0.8691163659095764,
+    0.20806604623794556,
+    0.4487151503562927,
+    -0.26375746726989746
+   ],
+   [
+    -0.31731730699539185,
+    0.9304628372192383,
+    0.1831628382205963,
+    -0.17091244459152222
+   ],
+   [
+    -0.3794028162956238,
+    -0.3015749156475067,
+    0.8747034072875977,
+    -0.20080149173736572
+   ]
+  ],
+  [
+   [
+    -0.6942019462585449,
+    -0.3574458062648773,
+    -0.6247528195381165,
+    0.47654056549072266
+   ],
+   [
+    -0.21517489850521088,
+    0.9313442707061768,
+    -0.2937646210193634,
+    0.297313392162323
+   ],
+   [
+    0.6868649125099182,
+    -0.06950084865093231,
+    -0.7234543561935425,
+    1.591820478439331
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "29_2",
+  "29_5",
+  "29"
+ ]
+}

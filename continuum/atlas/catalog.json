@@ -97,7 +97,15 @@
   "lat": 39.917118,
   "lon": 116.397151,
   "url": "https://whc.unesco.org/en/list/439/",
-  "shot": "6"
+  "shot": "6_3",
+  "kind": "inferred",
+  "model": "view006",
+  "points": 29842,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "6_3"
+  ]
  },
  {
   "id": 7,
@@ -107,7 +115,18 @@
   "lat": 39.882167,
   "lon": 116.406667,
   "url": "https://whc.unesco.org/en/list/881/",
-  "shot": "7"
+  "shot": "7",
+  "kind": "inferred",
+  "model": "view007",
+  "points": 57822,
+  "views": 4,
+  "fused": 8252,
+  "refs": [
+   "7",
+   "7_4",
+   "7_1",
+   "7_3"
+  ]
  },
  {
   "id": 8,
@@ -117,7 +136,15 @@
   "lat": 40.35,
   "lon": 116.016667,
   "url": "https://whc.unesco.org/en/list/438/",
-  "shot": "8"
+  "shot": "8",
+  "kind": "inferred",
+  "model": "view008",
+  "points": 328608,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "8"
+  ]
  },
  {
   "id": 9,
@@ -127,7 +154,15 @@
   "lat": 24.661111,
   "lon": 117.0875,
   "url": "https://whc.unesco.org/en/list/1113/",
-  "shot": "9"
+  "shot": "9",
+  "kind": "inferred",
+  "model": "view009",
+  "points": 88640,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "9"
+  ]
  },
  {
   "id": 10,
@@ -137,7 +172,19 @@
   "lat": 29.655485,
   "lon": 91.118418,
   "url": "https://whc.unesco.org/en/list/707/",
-  "shot": "10"
+  "shot": "10",
+  "kind": "inferred",
+  "model": "view010",
+  "points": 74176,
+  "views": 5,
+  "fused": 85875,
+  "refs": [
+   "10",
+   "10_1",
+   "10_4",
+   "10_3",
+   "10_6"
+  ]
  },
  {
   "id": 11,
@@ -147,7 +194,15 @@
   "lat": 40.13333,
   "lon": 94.81667,
   "url": "https://whc.unesco.org/en/list/440/",
-  "shot": "11"
+  "shot": "11",
+  "kind": "inferred",
+  "model": "view011",
+  "points": 136592,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "11"
+  ]
  },
  {
   "id": 12,
@@ -157,7 +212,17 @@
   "lat": 40.10972,
   "lon": 113.12222,
   "url": "https://whc.unesco.org/en/list/1039/",
-  "shot": "12"
+  "shot": "12",
+  "kind": "inferred",
+  "model": "view012",
+  "points": 224587,
+  "views": 3,
+  "fused": 85936,
+  "refs": [
+   "12",
+   "12_3",
+   "12_6"
+  ]
  },
  {
   "id": 13,
@@ -167,7 +232,17 @@
   "lat": 34.833333,
   "lon": 134.7,
   "url": "https://whc.unesco.org/en/list/661/",
-  "shot": "13"
+  "shot": "13",
+  "kind": "inferred",
+  "model": "view013",
+  "points": 68441,
+  "views": 3,
+  "fused": 13545,
+  "refs": [
+   "13",
+   "13_2",
+   "13_6"
+  ]
  },
  {
   "id": 14,
@@ -177,7 +252,17 @@
   "lat": 34.294417,
   "lon": 132.324639,
   "url": "https://whc.unesco.org/en/list/776/",
-  "shot": "14"
+  "shot": "14",
+  "kind": "inferred",
+  "model": "view014",
+  "points": 27870,
+  "views": 3,
+  "fused": 9148,
+  "refs": [
+   "14",
+   "14_3",
+   "14_4"
+  ]
  },
  {
   "id": 15,
@@ -187,7 +272,15 @@
   "lat": 37.578889,
   "lon": 126.991111,
   "url": "https://whc.unesco.org/en/list/816/",
-  "shot": "15"
+  "shot": "15_5",
+  "kind": "inferred",
+  "model": "view015",
+  "points": 137757,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "15_5"
+  ]
  },
  {
   "id": 16,
@@ -197,7 +290,15 @@
   "lat": 35.801672,
   "lon": 128.098711,
   "url": "https://whc.unesco.org/en/list/737/",
-  "shot": "16"
+  "shot": "16",
+  "kind": "inferred",
+  "model": "view016",
+  "points": 208320,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "16"
+  ]
  },
  {
   "id": 17,
@@ -207,7 +308,15 @@
   "lat": 13.438889,
   "lon": 103.867778,
   "url": "https://whc.unesco.org/en/list/668/",
-  "shot": "17"
+  "shot": "17",
+  "kind": "inferred",
+  "model": "view017",
+  "points": 57151,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "17"
+  ]
  },
  {
   "id": 18,
@@ -217,7 +326,16 @@
   "lat": -7.607778,
   "lon": 110.203861,
   "url": "https://whc.unesco.org/en/list/592/",
-  "shot": "18"
+  "shot": "18",
+  "kind": "inferred",
+  "model": "view018",
+  "points": 131989,
+  "views": 2,
+  "fused": 0,
+  "refs": [
+   "18",
+   "18_1"
+  ]
  },
  {
   "id": 19,
@@ -227,7 +345,18 @@
   "lat": -7.75222,
   "lon": 110.49167,
   "url": "https://whc.unesco.org/en/list/642/",
-  "shot": "19"
+  "shot": "19",
+  "kind": "inferred",
+  "model": "view019",
+  "points": 47566,
+  "views": 4,
+  "fused": 7050,
+  "refs": [
+   "19",
+   "19_1",
+   "19_5",
+   "19_3"
+  ]
  },
  {
   "id": 20,
@@ -237,7 +366,15 @@
   "lat": 7.856667,
   "lon": 80.649167,
   "url": "https://whc.unesco.org/en/list/561/",
-  "shot": "20"
+  "shot": "20_4",
+  "kind": "inferred",
+  "model": "view020",
+  "points": 192434,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "20_4"
+  ]
  },
  {
   "id": 21,
@@ -247,7 +384,18 @@
   "lat": 27.17417,
   "lon": 78.04222,
   "url": "https://whc.unesco.org/en/list/252/",
-  "shot": "21"
+  "shot": "21",
+  "kind": "inferred",
+  "model": "view021",
+  "points": 47019,
+  "views": 4,
+  "fused": 17346,
+  "refs": [
+   "21",
+   "21_3",
+   "21_2",
+   "21_4"
+  ]
  },
  {
   "id": 22,
@@ -257,7 +405,17 @@
   "lat": 26.924722,
   "lon": 75.825,
   "url": "https://whc.unesco.org/en/list/1338/",
-  "shot": "22"
+  "shot": "22_2",
+  "kind": "inferred",
+  "model": "view022",
+  "points": 111992,
+  "views": 3,
+  "fused": 2467,
+  "refs": [
+   "22_2",
+   "22_1",
+   "22"
+  ]
  },
  {
   "id": 23,
@@ -267,7 +425,17 @@
   "lat": 18.940122,
   "lon": 72.836203,
   "url": "https://whc.unesco.org/en/list/945/",
-  "shot": "23"
+  "shot": "23",
+  "kind": "inferred",
+  "model": "view023",
+  "points": 131905,
+  "views": 3,
+  "fused": 10031,
+  "refs": [
+   "23",
+   "23_1",
+   "23_5"
+  ]
  },
  {
   "id": 24,
@@ -277,7 +445,15 @@
   "lat": 19.8875,
   "lon": 86.09472,
   "url": "https://whc.unesco.org/en/list/246/",
-  "shot": "24"
+  "shot": "24",
+  "kind": "inferred",
+  "model": "view024",
+  "points": 83681,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "24"
+  ]
  },
  {
   "id": 25,
@@ -287,7 +463,15 @@
   "lat": 28.655556,
   "lon": 77.240833,
   "url": "https://whc.unesco.org/en/list/231/",
-  "shot": "25"
+  "shot": "25",
+  "kind": "inferred",
+  "model": "view025",
+  "points": 69776,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "25"
+  ]
  },
  {
   "id": 26,
@@ -297,7 +481,18 @@
   "lat": 28.52583,
   "lon": 77.18528,
   "url": "https://whc.unesco.org/en/list/233/",
-  "shot": "26"
+  "shot": "26_2",
+  "kind": "inferred",
+  "model": "view026",
+  "points": 26162,
+  "views": 4,
+  "fused": 0,
+  "refs": [
+   "26_2",
+   "26",
+   "26_6",
+   "26_3"
+  ]
  },
  {
   "id": 27,
@@ -307,7 +502,17 @@
   "lat": 27.329167,
   "lon": 68.138889,
   "url": "https://whc.unesco.org/en/list/138/",
-  "shot": "27"
+  "shot": "27",
+  "kind": "inferred",
+  "model": "view027",
+  "points": 211146,
+  "views": 3,
+  "fused": 17592,
+  "refs": [
+   "27",
+   "27_2",
+   "27_6"
+  ]
  },
  {
   "id": 28,
@@ -317,7 +522,17 @@
   "lat": 43.297694,
   "lon": 68.271056,
   "url": "https://whc.unesco.org/en/list/1103/",
-  "shot": "28"
+  "shot": "28",
+  "kind": "inferred",
+  "model": "view028",
+  "points": 87955,
+  "views": 3,
+  "fused": 5305,
+  "refs": [
+   "28",
+   "28_2",
+   "28_1"
+  ]
  },
  {
   "id": 29,
@@ -327,7 +542,17 @@
   "lat": 34.396417,
   "lon": 64.515889,
   "url": "https://whc.unesco.org/en/list/211/",
-  "shot": "29"
+  "shot": "29_2",
+  "kind": "inferred",
+  "model": "view029",
+  "points": 34347,
+  "views": 3,
+  "fused": 20483,
+  "refs": [
+   "29_2",
+   "29_5",
+   "29"
+  ]
  },
  {
   "id": 30,
@@ -337,7 +562,15 @@
   "lat": 29.93444,
   "lon": 52.89028,
   "url": "https://whc.unesco.org/en/list/114/",
-  "shot": "30"
+  "shot": "30",
+  "kind": "inferred",
+  "model": "view030",
+  "points": 127287,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "30"
+  ]
  },
  {
   "id": 31,
@@ -347,7 +580,15 @@
   "lat": 32.541969,
   "lon": 44.420833,
   "url": "https://whc.unesco.org/en/list/278/",
-  "shot": "31"
+  "shot": "31",
+  "kind": "inferred",
+  "model": "view031",
+  "points": 148187,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "31"
+  ]
  },
  {
   "id": 32,
@@ -357,7 +598,17 @@
   "lat": 30.33056,
   "lon": 35.44333,
   "url": "https://whc.unesco.org/en/list/326/",
-  "shot": "32"
+  "shot": "32_4",
+  "kind": "inferred",
+  "model": "view032",
+  "points": 350000,
+  "views": 3,
+  "fused": 154318,
+  "refs": [
+   "32_4",
+   "32",
+   "32_2"
+  ]
  },
  {
   "id": 33,
@@ -367,7 +618,16 @@
   "lat": 40.140439,
   "lon": 44.818525,
   "url": "https://whc.unesco.org/en/list/960/",
-  "shot": "33"
+  "shot": "33",
+  "kind": "inferred",
+  "model": "view033",
+  "points": 262752,
+  "views": 2,
+  "fused": 8814,
+  "refs": [
+   "33",
+   "33_2"
+  ]
  },
  {
   "id": 34,
@@ -377,7 +637,16 @@
   "lat": 39.371271,
   "lon": 38.121826,
   "url": "https://whc.unesco.org/en/list/358/",
-  "shot": "34"
+  "shot": "34",
+  "kind": "inferred",
+  "model": "view034",
+  "points": 217374,
+  "views": 2,
+  "fused": 119413,
+  "refs": [
+   "34",
+   "34_5"
+  ]
  },
  {
   "id": 35,
@@ -387,7 +656,17 @@
   "lat": 29.97604,
   "lon": 31.13041,
   "url": "https://whc.unesco.org/en/list/86/",
-  "shot": "35"
+  "shot": "35",
+  "kind": "inferred",
+  "model": "view035",
+  "points": 48128,
+  "views": 3,
+  "fused": 0,
+  "refs": [
+   "35",
+   "35_3",
+   "35_1"
+  ]
  },
  {
   "id": 36,
@@ -397,7 +676,15 @@
   "lat": 22.337222,
   "lon": 31.625806,
   "url": "https://whc.unesco.org/en/list/88/",
-  "shot": "36"
+  "shot": "36",
+  "kind": "inferred",
+  "model": "view036",
+  "points": 151082,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "36"
+  ]
  },
  {
   "id": 37,
@@ -407,7 +694,17 @@
   "lat": 35.29639,
   "lon": 10.70694,
   "url": "https://whc.unesco.org/en/list/38/",
-  "shot": "37"
+  "shot": "37",
+  "kind": "inferred",
+  "model": "view037",
+  "points": 115028,
+  "views": 3,
+  "fused": 64225,
+  "refs": [
+   "37",
+   "37_4",
+   "37_3"
+  ]
  },
  {
   "id": 38,
@@ -417,7 +714,16 @@
   "lat": 12.033333,
   "lon": 38.816667,
   "url": "https://whc.unesco.org/en/list/18/",
-  "shot": "38"
+  "shot": "38",
+  "kind": "inferred",
+  "model": "view038",
+  "points": 354674,
+  "views": 2,
+  "fused": 0,
+  "refs": [
+   "38",
+   "38_2"
+  ]
  },
  {
   "id": 39,
@@ -427,7 +733,17 @@
   "lat": 12.607909,
   "lon": 37.4697,
   "url": "https://whc.unesco.org/en/list/19/",
-  "shot": "39"
+  "shot": "39",
+  "kind": "inferred",
+  "model": "view039",
+  "points": 173487,
+  "views": 3,
+  "fused": 36912,
+  "refs": [
+   "39",
+   "39_6",
+   "39_1"
+  ]
  },
  {
   "id": 40,
@@ -437,7 +753,15 @@
   "lat": -4.062778,
   "lon": 39.679444,
   "url": "https://whc.unesco.org/en/list/1295/",
-  "shot": "40"
+  "shot": "40",
+  "kind": "inferred",
+  "model": "view040",
+  "points": 72599,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "40"
+  ]
  },
  {
   "id": 41,
@@ -447,7 +771,16 @@
   "lat": -20.27117,
   "lon": 30.933269,
   "url": "https://whc.unesco.org/en/list/364/",
-  "shot": "41"
+  "shot": "41",
+  "kind": "inferred",
+  "model": "view041",
+  "points": 189294,
+  "views": 2,
+  "fused": 0,
+  "refs": [
+   "41",
+   "41_5"
+  ]
  },
  {
   "id": 42,
@@ -457,7 +790,17 @@
   "lat": 7.1875,
   "lon": 1.992222,
   "url": "https://whc.unesco.org/en/list/323/",
-  "shot": "42"
+  "shot": "42_2",
+  "kind": "inferred",
+  "model": "view042",
+  "points": 113345,
+  "views": 3,
+  "fused": 0,
+  "refs": [
+   "42_2",
+   "42",
+   "42_1"
+  ]
  },
  {
   "id": 43,
@@ -467,7 +810,15 @@
   "lat": 11.089222,
   "lon": -0.961861,
   "url": "https://whc.unesco.org/en/list/1713/",
-  "shot": "43"
+  "shot": "43",
+  "kind": "inferred",
+  "model": "view043",
+  "points": 289632,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "43"
+  ]
  },
  {
   "id": 44,
@@ -477,7 +828,15 @@
   "lat": 16.2898,
   "lon": -0.04456,
   "url": "https://whc.unesco.org/en/list/1139/",
-  "shot": "44"
+  "shot": "44",
+  "kind": "inferred",
+  "model": "view044",
+  "points": 181606,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "44"
+  ]
  },
  {
   "id": 45,
@@ -487,7 +846,15 @@
   "lat": 0.329713,
   "lon": 32.55421,
   "url": "https://whc.unesco.org/en/list/1022/",
-  "shot": "45"
+  "shot": "45",
+  "kind": "inferred",
+  "model": "view045",
+  "points": 102176,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "45"
+  ]
  },
  {
   "id": 46,
@@ -497,7 +864,15 @@
   "lat": -18.75917,
   "lon": 47.56278,
   "url": "https://whc.unesco.org/en/list/950/",
-  "shot": "46"
+  "shot": "46",
+  "kind": "inferred",
+  "model": "view046",
+  "points": 242106,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "46"
+  ]
  },
  {
   "id": 47,
@@ -507,7 +882,16 @@
   "lat": 34.756667,
   "lon": 36.294444,
   "url": "https://whc.unesco.org/en/list/1229/",
-  "shot": "47"
+  "shot": "47",
+  "kind": "inferred",
+  "model": "view047",
+  "points": 47204,
+  "views": 2,
+  "fused": 149655,
+  "refs": [
+   "47",
+   "47_1"
+  ]
  },
  {
   "id": 48,
@@ -517,7 +901,17 @@
   "lat": 51.508056,
   "lon": -0.076111,
   "url": "https://whc.unesco.org/en/list/488/",
-  "shot": "48"
+  "shot": "48",
+  "kind": "inferred",
+  "model": "view048",
+  "points": 256804,
+  "views": 3,
+  "fused": 3524,
+  "refs": [
+   "48",
+   "48_1",
+   "48_3"
+  ]
  },
  {
   "id": 49,
@@ -527,7 +921,17 @@
   "lat": 53.233917,
   "lon": -2.303861,
   "url": "https://whc.unesco.org/en/list/1594/",
-  "shot": "49"
+  "shot": "49_1",
+  "kind": "inferred",
+  "model": "view049",
+  "points": 86298,
+  "views": 3,
+  "fused": 0,
+  "refs": [
+   "49_1",
+   "49",
+   "49_3"
+  ]
  },
  {
   "id": 50,
@@ -537,7 +941,15 @@
   "lat": 56.001111,
   "lon": -3.388889,
   "url": "https://whc.unesco.org/en/list/1485/",
-  "shot": "50"
+  "shot": "50",
+  "kind": "inferred",
+  "model": "view050",
+  "points": 19642,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "50"
+  ]
  },
  {
   "id": 51,
@@ -547,7 +959,15 @@
   "lat": 51.178861,
   "lon": -1.825444,
   "url": "https://whc.unesco.org/en/list/373/",
-  "shot": "51"
+  "shot": "51",
+  "kind": "inferred",
+  "model": "view051",
+  "points": 60969,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "51"
+  ]
  },
  {
   "id": 52,
@@ -570,7 +990,10 @@
   "lat": 48.63556,
   "lon": -1.51056,
   "url": "https://whc.unesco.org/en/list/80/",
-  "shot": "53"
+  "shot": "53",
+  "kind": "laser",
+  "model": "surveymont",
+  "points": 3359157
  },
  {
   "id": 54,
@@ -580,7 +1003,10 @@
   "lat": 43.947222,
   "lon": 4.535278,
   "url": "https://whc.unesco.org/en/list/344/",
-  "shot": "54"
+  "shot": "54",
+  "kind": "laser",
+  "model": "surveygard",
+  "points": 783501
  },
  {
   "id": 55,
@@ -603,7 +1029,15 @@
   "lat": 48.4475,
   "lon": 1.487222,
   "url": "https://whc.unesco.org/en/list/81/",
-  "shot": "56"
+  "shot": "56",
+  "kind": "inferred",
+  "model": "view056",
+  "points": 115910,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "56"
+  ]
  },
  {
   "id": 57,
@@ -613,7 +1047,17 @@
   "lat": 50.941111,
   "lon": 6.957222,
   "url": "https://whc.unesco.org/en/list/292/",
-  "shot": "57"
+  "shot": "57_1",
+  "kind": "inferred",
+  "model": "view057",
+  "points": 110692,
+  "views": 3,
+  "fused": 12247,
+  "refs": [
+   "57_1",
+   "57",
+   "57_3"
+  ]
  },
  {
   "id": 58,
@@ -623,7 +1067,17 @@
   "lat": 47.5575,
   "lon": 10.749444,
   "url": "https://whc.unesco.org/en/list/1726/",
-  "shot": "58"
+  "shot": "58",
+  "kind": "inferred",
+  "model": "view058",
+  "points": 84280,
+  "views": 3,
+  "fused": 91225,
+  "refs": [
+   "58",
+   "58_3",
+   "58_4"
+  ]
  },
  {
   "id": 59,
@@ -633,7 +1087,17 @@
   "lat": 51.8825,
   "lon": 4.649444,
   "url": "https://whc.unesco.org/en/list/818/",
-  "shot": "59"
+  "shot": "59_6",
+  "kind": "inferred",
+  "model": "view059",
+  "points": 31209,
+  "views": 3,
+  "fused": 0,
+  "refs": [
+   "59_6",
+   "59_4",
+   "59"
+  ]
  },
  {
   "id": 60,
@@ -643,7 +1107,15 @@
   "lat": 53.187375,
   "lon": 5.543753,
   "url": "https://whc.unesco.org/en/list/1683/",
-  "shot": "60"
+  "shot": "60",
+  "kind": "inferred",
+  "model": "view060",
+  "points": 273386,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "60"
+  ]
  },
  {
   "id": 61,
@@ -653,7 +1125,15 @@
   "lat": 57.1,
   "lon": 12.383333,
   "url": "https://whc.unesco.org/en/list/1134/",
-  "shot": "61"
+  "shot": "61",
+  "kind": "inferred",
+  "model": "view061",
+  "points": 93758,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "61"
+  ]
  },
  {
   "id": 62,
@@ -663,7 +1143,18 @@
   "lat": 61.298258,
   "lon": 7.322678,
   "url": "https://whc.unesco.org/en/list/58/",
-  "shot": "62"
+  "shot": "62",
+  "kind": "inferred",
+  "model": "view062",
+  "points": 44530,
+  "views": 4,
+  "fused": 33276,
+  "refs": [
+   "62",
+   "62_4",
+   "62_3",
+   "62_5"
+  ]
  },
  {
   "id": 63,
@@ -673,7 +1164,17 @@
   "lat": 56.03889,
   "lon": 12.620833,
   "url": "https://whc.unesco.org/en/list/696/",
-  "shot": "63"
+  "shot": "63_6",
+  "kind": "inferred",
+  "model": "view063",
+  "points": 187487,
+  "views": 3,
+  "fused": 1853,
+  "refs": [
+   "63_6",
+   "63",
+   "63_5"
+  ]
  },
  {
   "id": 64,
@@ -683,7 +1184,16 @@
   "lat": 60.14722,
   "lon": 24.98722,
   "url": "https://whc.unesco.org/en/list/583/",
-  "shot": "64"
+  "shot": "64_1",
+  "kind": "inferred",
+  "model": "view064",
+  "points": 151547,
+  "views": 2,
+  "fused": 0,
+  "refs": [
+   "64_1",
+   "64_2"
+  ]
  },
  {
   "id": 65,
@@ -693,7 +1203,17 @@
   "lat": 62.067583,
   "lon": 35.224361,
   "url": "https://whc.unesco.org/en/list/544/",
-  "shot": "65"
+  "shot": "65",
+  "kind": "inferred",
+  "model": "view065",
+  "points": 60808,
+  "views": 3,
+  "fused": 3799,
+  "refs": [
+   "65",
+   "65_1",
+   "65_5"
+  ]
  },
  {
   "id": 66,
@@ -703,7 +1223,15 @@
   "lat": 54.041,
   "lon": 19.029722,
   "url": "https://whc.unesco.org/en/list/847/",
-  "shot": "66"
+  "shot": "66",
+  "kind": "inferred",
+  "model": "view066",
+  "points": 25869,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "66"
+  ]
  },
  {
   "id": 67,
@@ -713,7 +1241,16 @@
   "lat": 48.186667,
   "lon": 16.313333,
   "url": "https://whc.unesco.org/en/list/786/",
-  "shot": "67"
+  "shot": "67",
+  "kind": "inferred",
+  "model": "view067",
+  "points": 77952,
+  "views": 2,
+  "fused": 16123,
+  "refs": [
+   "67",
+   "67_1"
+  ]
  },
  {
   "id": 68,
@@ -723,7 +1260,18 @@
   "lat": 37.97087,
   "lon": 23.72618,
   "url": "https://whc.unesco.org/en/list/404/",
-  "shot": "68"
+  "shot": "68_4",
+  "kind": "inferred",
+  "model": "view068",
+  "points": 30474,
+  "views": 4,
+  "fused": 58543,
+  "refs": [
+   "68_4",
+   "68_2",
+   "68_3",
+   "68"
+  ]
  },
  {
   "id": 69,
@@ -733,7 +1281,10 @@
   "lat": 43.838222,
   "lon": 4.356194,
   "url": "https://whc.unesco.org/en/list/1569/",
-  "shot": "69"
+  "shot": "69",
+  "kind": "laser",
+  "model": "surveymaison",
+  "points": 39523
  },
  {
   "id": 70,
@@ -743,7 +1294,17 @@
   "lat": 41.084806,
   "lon": 16.270944,
   "url": "https://whc.unesco.org/en/list/398/",
-  "shot": "70"
+  "shot": "70_1",
+  "kind": "inferred",
+  "model": "view070",
+  "points": 31957,
+  "views": 3,
+  "fused": 2543,
+  "refs": [
+   "70_1",
+   "70_3",
+   "70"
+  ]
  },
  {
   "id": 71,
@@ -753,7 +1314,16 @@
   "lat": 40.782217,
   "lon": 17.236944,
   "url": "https://whc.unesco.org/en/list/787/",
-  "shot": "71"
+  "shot": "71_1",
+  "kind": "inferred",
+  "model": "view071",
+  "points": 147584,
+  "views": 2,
+  "fused": 0,
+  "refs": [
+   "71_1",
+   "71_4"
+  ]
  },
  {
   "id": 72,
@@ -763,7 +1333,18 @@
   "lat": 43.723056,
   "lon": 10.396389,
   "url": "https://whc.unesco.org/en/list/395/",
-  "shot": "72"
+  "shot": "72_3",
+  "kind": "inferred",
+  "model": "view072",
+  "points": 170083,
+  "views": 4,
+  "fused": 89584,
+  "refs": [
+   "72_3",
+   "72_2",
+   "72_1",
+   "72"
+  ]
  },
  {
   "id": 73,
@@ -786,7 +1367,15 @@
   "lat": 43.323175,
   "lon": -3.016833,
   "url": "https://whc.unesco.org/en/list/1217/",
-  "shot": "74"
+  "shot": "74",
+  "kind": "inferred",
+  "model": "view074",
+  "points": 10328,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "74"
+  ]
  },
  {
   "id": 75,
@@ -796,7 +1385,16 @@
   "lat": 38.691597,
   "lon": -9.21598,
   "url": "https://whc.unesco.org/en/list/263/",
-  "shot": "75"
+  "shot": "75",
+  "kind": "inferred",
+  "model": "view075",
+  "points": 174885,
+  "views": 2,
+  "fused": 27166,
+  "refs": [
+   "75",
+   "75_2"
+  ]
  },
  {
   "id": 76,
@@ -806,7 +1404,17 @@
   "lat": 43.337306,
   "lon": 17.815,
   "url": "https://whc.unesco.org/en/list/946/",
-  "shot": "76"
+  "shot": "76_1",
+  "kind": "inferred",
+  "model": "view076",
+  "points": 49438,
+  "views": 3,
+  "fused": 2817,
+  "refs": [
+   "76_1",
+   "76_2",
+   "76"
+  ]
  },
  {
   "id": 77,
@@ -829,7 +1437,17 @@
   "lat": 39.948611,
   "lon": -75.15,
   "url": "https://whc.unesco.org/en/list/78/",
-  "shot": "78"
+  "shot": "78_2",
+  "kind": "inferred",
+  "model": "view078",
+  "points": 146795,
+  "views": 3,
+  "fused": 126866,
+  "refs": [
+   "78_2",
+   "78",
+   "78_3"
+  ]
  },
  {
   "id": 79,
@@ -839,7 +1457,16 @@
   "lat": 37.261667,
   "lon": -108.485556,
   "url": "https://whc.unesco.org/en/list/27/",
-  "shot": "79"
+  "shot": "79",
+  "kind": "inferred",
+  "model": "view079",
+  "points": 239232,
+  "views": 2,
+  "fused": 93371,
+  "refs": [
+   "79",
+   "79_3"
+  ]
  },
  {
   "id": 80,
@@ -849,7 +1476,15 @@
   "lat": 36.438,
   "lon": -105.546,
   "url": "https://whc.unesco.org/en/list/492/",
-  "shot": "80"
+  "shot": "80",
+  "kind": "inferred",
+  "model": "view080",
+  "points": 237995,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "80"
+  ]
  },
  {
   "id": 81,
@@ -859,7 +1494,16 @@
   "lat": 20.682739,
   "lon": -88.568654,
   "url": "https://whc.unesco.org/en/list/483/",
-  "shot": "81"
+  "shot": "81",
+  "kind": "inferred",
+  "model": "view081",
+  "points": 72671,
+  "views": 2,
+  "fused": 39366,
+  "refs": [
+   "81",
+   "81_2"
+  ]
  },
  {
   "id": 82,
@@ -869,7 +1513,17 @@
   "lat": 19.69167,
   "lon": -98.84167,
   "url": "https://whc.unesco.org/en/list/414/",
-  "shot": "82"
+  "shot": "82_1",
+  "kind": "inferred",
+  "model": "view082",
+  "points": 62274,
+  "views": 3,
+  "fused": 68261,
+  "refs": [
+   "82_1",
+   "82_2",
+   "82"
+  ]
  },
  {
   "id": 83,
@@ -879,7 +1533,15 @@
   "lat": 17.48333,
   "lon": -92.05,
   "url": "https://whc.unesco.org/en/list/411/",
-  "shot": "83"
+  "shot": "83_4",
+  "kind": "inferred",
+  "model": "view083",
+  "points": 75069,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "83_4"
+  ]
  },
  {
   "id": 84,
@@ -889,7 +1551,15 @@
   "lat": 19.835278,
   "lon": -98.662567,
   "url": "https://whc.unesco.org/en/list/1463/",
-  "shot": "84"
+  "shot": "84",
+  "kind": "inferred",
+  "model": "view084",
+  "points": 119121,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "84"
+  ]
  },
  {
   "id": 85,
@@ -899,7 +1569,17 @@
   "lat": 17.216667,
   "lon": -89.616667,
   "url": "https://whc.unesco.org/en/list/64/",
-  "shot": "85"
+  "shot": "85",
+  "kind": "inferred",
+  "model": "view085",
+  "points": 27775,
+  "views": 3,
+  "fused": 0,
+  "refs": [
+   "85",
+   "85_1",
+   "85_3"
+  ]
  },
  {
   "id": 86,
@@ -909,7 +1589,15 @@
   "lat": 12.435,
   "lon": -86.878056,
   "url": "https://whc.unesco.org/en/list/1236/",
-  "shot": "86"
+  "shot": "86",
+  "kind": "inferred",
+  "model": "view086",
+  "points": 295680,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "86"
+  ]
  },
  {
   "id": 87,
@@ -919,7 +1607,16 @@
   "lat": 19.968446,
   "lon": -75.870441,
   "url": "https://whc.unesco.org/en/list/841/",
-  "shot": "87"
+  "shot": "87",
+  "kind": "inferred",
+  "model": "view087",
+  "points": 133406,
+  "views": 2,
+  "fused": 10661,
+  "refs": [
+   "87",
+   "87_6"
+  ]
  },
  {
   "id": 88,
@@ -929,7 +1626,16 @@
   "lat": -13.184934,
   "lon": -72.533443,
   "url": "https://whc.unesco.org/en/list/274/",
-  "shot": "88"
+  "shot": "88",
+  "kind": "inferred",
+  "model": "view088",
+  "points": 207648,
+  "views": 2,
+  "fused": 0,
+  "refs": [
+   "88",
+   "88_2"
+  ]
  },
  {
   "id": 89,
@@ -939,7 +1645,15 @@
   "lat": -9.556861,
   "lon": -78.235917,
   "url": "https://whc.unesco.org/en/list/1624/",
-  "shot": "89"
+  "shot": "89",
+  "kind": "inferred",
+  "model": "view089",
+  "points": 316512,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "89"
+  ]
  },
  {
   "id": 90,
@@ -949,7 +1663,15 @@
   "lat": -16.555003,
   "lon": -68.673278,
   "url": "https://whc.unesco.org/en/list/567/",
-  "shot": "90"
+  "shot": "90",
+  "kind": "inferred",
+  "model": "view090",
+  "points": 207509,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "90"
+  ]
  },
  {
   "id": 91,
@@ -959,7 +1681,15 @@
   "lat": -20.508201,
   "lon": -43.860806,
   "url": "https://whc.unesco.org/en/list/334/",
-  "shot": "91"
+  "shot": "91",
+  "kind": "inferred",
+  "model": "view091",
+  "points": 86388,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "91"
+  ]
  },
  {
   "id": 92,
@@ -969,7 +1699,15 @@
   "lat": -23.022378,
   "lon": -43.546222,
   "url": "https://whc.unesco.org/en/list/1620/",
-  "shot": "92"
+  "shot": "92",
+  "kind": "inferred",
+  "model": "view092",
+  "points": 109332,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "92"
+  ]
  },
  {
   "id": 93,
@@ -979,7 +1717,15 @@
   "lat": -34.743919,
   "lon": -55.766408,
   "url": "https://whc.unesco.org/en/list/1612/",
-  "shot": "93"
+  "shot": "93",
+  "kind": "inferred",
+  "model": "view093",
+  "points": 107135,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "93"
+  ]
  },
  {
   "id": 94,
@@ -989,7 +1735,15 @@
   "lat": 10.49073,
   "lon": -66.89068,
   "url": "https://whc.unesco.org/en/list/986/",
-  "shot": "94"
+  "shot": "94",
+  "kind": "inferred",
+  "model": "view094",
+  "points": 53367,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "94"
+  ]
  },
  {
   "id": 95,
@@ -999,7 +1753,17 @@
   "lat": -33.856667,
   "lon": 151.215278,
   "url": "https://whc.unesco.org/en/list/166/",
-  "shot": "95"
+  "shot": "95",
+  "kind": "inferred",
+  "model": "view095",
+  "points": 67857,
+  "views": 3,
+  "fused": 0,
+  "refs": [
+   "95",
+   "95_6",
+   "95_1"
+  ]
  },
  {
   "id": 96,
@@ -1009,7 +1773,18 @@
   "lat": -37.80446,
   "lon": 144.971693,
   "url": "https://whc.unesco.org/en/list/1131/",
-  "shot": "96"
+  "shot": "96_4",
+  "kind": "inferred",
+  "model": "view096",
+  "points": 52653,
+  "views": 4,
+  "fused": 38854,
+  "refs": [
+   "96_4",
+   "96_3",
+   "96",
+   "96_6"
+  ]
  },
  {
   "id": 97,
@@ -1019,7 +1794,16 @@
   "lat": 6.839722,
   "lon": 158.330833,
   "url": "https://whc.unesco.org/en/list/1503/",
-  "shot": "97"
+  "shot": "97_2",
+  "kind": "inferred",
+  "model": "view097",
+  "points": 148105,
+  "views": 2,
+  "fused": 0,
+  "refs": [
+   "97_2",
+   "97_5"
+  ]
  },
  {
   "id": 98,
@@ -1029,7 +1813,15 @@
   "lat": -32.055,
   "lon": 115.753611,
   "url": "https://whc.unesco.org/en/list/1306/",
-  "shot": "98"
+  "shot": "98",
+  "kind": "inferred",
+  "model": "view098",
+  "points": 118681,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "98"
+  ]
  },
  {
   "id": 99,
@@ -1039,7 +1831,15 @@
   "lat": -27.074403,
   "lon": -109.365683,
   "url": "https://whc.unesco.org/en/list/715/",
-  "shot": "99"
+  "shot": "99",
+  "kind": "inferred",
+  "model": "view099",
+  "points": 36201,
+  "views": 1,
+  "fused": 0,
+  "refs": [
+   "99"
+  ]
  },
  {
   "id": 100,

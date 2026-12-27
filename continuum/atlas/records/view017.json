@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Angkor_Wat.jpg/960px-Angkor_Wat.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  462
+ ],
+ "points": 57151,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3194,
+  3230,
+  3304,
+  5290,
+  6974,
+  5196,
+  3582,
+  3618,
+  3610
+ ],
+ "triangles": 37998,
+ "camera": [
+  [
+   923.8272094726562,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   903.8192138671875,
+   231.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    0.00023033733305055648,
+    0.0001827423257054761,
+    2.351807324885158e-06
+   ],
+   [
+    -0.0002303624787600711,
+    0.9999999403953552,
+    0.00013765138282906264,
+    7.263172301463783e-05
+   ],
+   [
+    -0.0001827106170821935,
+    -0.0001376934815198183,
+    1.0,
+    0.00014409126015380025
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "17"
+ ]
+}

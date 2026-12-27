@@ -30,7 +30,14 @@ const group=(...objs)=>{let g=new T.Group();for(let o of objs)g.add(o);return g}
 const list=(len,fn)=>Array.from({length:len},(_,i)=>fn(i))
 const graph=new Map()
 async function site(id){
- const b=id<6?bytes('site'+id):new Uint8Array(await new Response(new Blob([bytes('packed'+id)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+ let b
+ if(id<6)b=bytes('site'+id)
+ else if($('packed'+id))b=new Uint8Array(await new Response(new Blob([bytes('packed'+id)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+ else{
+  const r=await fetch('/cube/3d/'+encodeURIComponent(sites[id].model)+'.glb')
+  if(!r.ok)throw Error('缺少场景 '+sites[id].n)
+  b=new Uint8Array(await r.arrayBuffer())
+ }
  const end=20+new DataView(b.buffer).getUint32(12,true)
  const o=JSON.parse(new TextDecoder().decode(b.subarray(20,end)))
  const att=k=>{

@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Freo_prison_WMAU_gnangarra-131.jpg/960px-Freo_prison_WMAU_gnangarra-131.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 118681,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  4504,
+  5240,
+  4896,
+  7102,
+  7256,
+  6658,
+  5134,
+  4586,
+  3970
+ ],
+ "triangles": 49346,
+ "camera": [
+  [
+   501.9661865234375,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   489.16204833984375,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    4.973549221176654e-05,
+    5.26155017723795e-05,
+    0.00012823331053368747
+   ],
+   [
+    -4.973783507011831e-05,
+    1.0,
+    4.447899118531495e-05,
+    6.362056592479348e-05
+   ],
+   [
+    -5.26132935192436e-05,
+    -4.448161053005606e-05,
+    1.0,
+    1.9171942767570727e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "98"
+ ]
+}

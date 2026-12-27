@@ -1,0 +1,72 @@
+{
+ "files": [
+  "4"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c8/Dambulla_01.jpg/960px-Dambulla_01.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 192434,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  4428,
+  6066,
+  4380,
+  7600,
+  7600,
+  7600,
+  3978,
+  6150,
+  4168
+ ],
+ "triangles": 51970,
+ "camera": [
+  [
+   764.1380615234375,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   767.405517578125,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    5.1139471906935796e-05,
+    -3.403381197131239e-05,
+    2.4193108401959762e-05
+   ],
+   [
+    -5.1139122660970315e-05,
+    1.0,
+    1.0165254934690893e-05,
+    6.725744606228545e-05
+   ],
+   [
+    3.403433584026061e-05,
+    -1.01635141618317e-05,
+    1.0,
+    4.215179797029123e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "20_4"
+ ]
+}

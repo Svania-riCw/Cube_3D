@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Catedral_de_la_Asunci%C3%B3n%2C_Le%C3%B3n_2.jpg/960px-Catedral_de_la_Asunci%C3%B3n%2C_Le%C3%B3n_2.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 295680,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3458,
+  7600,
+  3194,
+  7600,
+  7600,
+  7600,
+  3500,
+  5870,
+  4274
+ ],
+ "triangles": 50696,
+ "camera": [
+  [
+   883.220703125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   878.6531982421875,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    -6.144523649709299e-05,
+    3.450412862093799e-07,
+    7.560451194876805e-05
+   ],
+   [
+    6.14452437730506e-05,
+    1.0,
+    -2.036677506112028e-05,
+    7.990074664121494e-05
+   ],
+   [
+    -3.437898783431592e-07,
+    2.036679688899312e-05,
+    1.0,
+    9.974203749152366e-06
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "86"
+ ]
+}

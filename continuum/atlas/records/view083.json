@@ -1,0 +1,72 @@
+{
+ "files": [
+  "4"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/20/Palenque_Kreuztempel_Sonne.jpg/960px-Palenque_Kreuztempel_Sonne.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 75069,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3310,
+  4458,
+  3570,
+  5584,
+  7600,
+  5862,
+  3564,
+  4838,
+  3792
+ ],
+ "triangles": 42578,
+ "camera": [
+  [
+   532.5826416015625,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   523.2305908203125,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    2.7156360374647193e-05,
+    -8.319078187923878e-05,
+    0.000254842103458941
+   ],
+   [
+    -2.7150768801220693e-05,
+    1.0,
+    6.721408135490492e-05,
+    0.00012112232798244804
+   ],
+   [
+    8.319260086864233e-05,
+    -6.721181853208691e-05,
+    1.0,
+    2.130681968992576e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "83_4"
+ ]
+}

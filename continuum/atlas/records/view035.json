@@ -1,0 +1,121 @@
+{
+ "files": [
+  "0",
+  "3",
+  "1"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/96/Pyramids_of_the_Giza_Necropolis.jpg/960px-Pyramids_of_the_Giza_Necropolis.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/af/All_Gizah_Pyramids.jpg/500px-All_Gizah_Pyramids.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c5/PyramidsofGiza_at_night.jpg/500px-PyramidsofGiza_at_night.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  280
+ ],
+ "points": 48128,
+ "consistent": [
+  0,
+  0
+ ],
+ "fused": 0,
+ "cells": [
+  4732,
+  5424,
+  4520,
+  6736,
+  7600,
+  5860,
+  4750,
+  5266,
+  4284
+ ],
+ "triangles": 49172,
+ "camera": [
+  [
+   691.498046875,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   608.2192993164062,
+   140.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    0.00022414085105992854,
+    -0.0001534766488475725,
+    8.048585732467473e-05
+   ],
+   [
+    -0.00022412253019865602,
+    0.9999999403953552,
+    0.00011934463691432029,
+    0.0001239694538526237
+   ],
+   [
+    0.00015350338071584702,
+    -0.00011931023618672043,
+    1.0,
+    0.0001019205737975426
+   ]
+  ],
+  [
+   [
+    0.9918292760848999,
+    0.04196517542004585,
+    0.12047254294157028,
+    -0.08196896314620972
+   ],
+   [
+    -0.050543688237667084,
+    0.996331512928009,
+    0.06905713677406311,
+    -0.09161096811294556
+   ],
+   [
+    -0.11713258177042007,
+    -0.07458201795816422,
+    0.9903118014335632,
+    -0.2674156129360199
+   ]
+  ],
+  [
+   [
+    0.9969286918640137,
+    0.026730995625257492,
+    0.07361164689064026,
+    -0.05931562930345535
+   ],
+   [
+    -0.02445315010845661,
+    0.9991990923881531,
+    -0.03167349845170975,
+    -0.008021637797355652
+   ],
+   [
+    -0.07439936697483063,
+    0.029776182025671005,
+    0.9967839121818542,
+    0.014851493760943413
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "35",
+  "35_3",
+  "35_1"
+ ]
+}

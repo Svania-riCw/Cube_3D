@@ -1,0 +1,72 @@
+{
+ "files": [
+  "5"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b4/Donhwamun_Gate_Changdeokgung_2.jpg/960px-Donhwamun_Gate_Changdeokgung_2.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  364
+ ],
+ "points": 137757,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3960,
+  5510,
+  3914,
+  7600,
+  7600,
+  7600,
+  5640,
+  6938,
+  5460
+ ],
+ "triangles": 54222,
+ "camera": [
+  [
+   856.4323120117188,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   786.6963500976562,
+   182.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999997615814209,
+    -8.110429916996509e-05,
+    0.0007234130171127617,
+    -0.00013955448230262846
+   ],
+   [
+    8.095572411548346e-05,
+    1.0,
+    0.00020540077821351588,
+    4.923040251014754e-05
+   ],
+   [
+    -0.000723429664503783,
+    -0.00020534216309897602,
+    0.9999997019767761,
+    0.00014012081373948604
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "15_5"
+ ]
+}

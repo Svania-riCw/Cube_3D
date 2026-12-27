@@ -107,6 +107,834 @@
    3906
   ]
  },
+ "view006": {
+  "name": "北京故宫",
+  "path": "demo/CUBE_3D/view006.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 46342,
+  "blocks": [
+   3550,
+   5498,
+   3826,
+   7128,
+   7600,
+   6530,
+   3722,
+   5012,
+   3476
+  ]
+ },
+ "view007": {
+  "name": "天坛",
+  "path": "demo/CUBE_3D/view007.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 39474,
+  "blocks": [
+   3242,
+   3854,
+   3236,
+   5494,
+   7600,
+   5588,
+   3288,
+   3876,
+   3296
+  ]
+ },
+ "view008": {
+  "name": "八达岭长城",
+  "path": "demo/CUBE_3D/view008.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 59304,
+  "blocks": [
+   6848,
+   7196,
+   7262,
+   5974,
+   7318,
+   6584,
+   5678,
+   6478,
+   5966
+  ]
+ },
+ "view009": {
+  "name": "和贵楼",
+  "path": "demo/CUBE_3D/view009.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43895,
+  "blocks": [
+   3738,
+   4514,
+   3374,
+   7568,
+   7600,
+   7511,
+   3202,
+   3194,
+   3194
+  ]
+ },
+ "view010": {
+  "name": "布达拉宫",
+  "path": "demo/CUBE_3D/view010.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 52892,
+  "blocks": [
+   3488,
+   6548,
+   4602,
+   7600,
+   7600,
+   7600,
+   4986,
+   6068,
+   4400
+  ]
+ },
+ "view011": {
+  "name": "莫高窟",
+  "path": "demo/CUBE_3D/view011.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 46214,
+  "blocks": [
+   3214,
+   6068,
+   4218,
+   6146,
+   7600,
+   7600,
+   3584,
+   3918,
+   3866
+  ]
+ },
+ "view012": {
+  "name": "云冈石窟",
+  "path": "demo/CUBE_3D/view012.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 61116,
+  "blocks": [
+   5780,
+   7600,
+   6542,
+   7600,
+   7600,
+   7600,
+   7600,
+   7600,
+   3194
+  ]
+ },
+ "view013": {
+  "name": "姬路城",
+  "path": "demo/CUBE_3D/view013.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 45948,
+  "blocks": [
+   3526,
+   4316,
+   3194,
+   7600,
+   7600,
+   6550,
+   3566,
+   4726,
+   4870
+  ]
+ },
+ "view014": {
+  "name": "严岛神社",
+  "path": "demo/CUBE_3D/view014.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 38352,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   5864,
+   7600,
+   5724,
+   3194,
+   3194,
+   3194
+  ]
+ },
+ "view015": {
+  "name": "昌德宫",
+  "path": "demo/CUBE_3D/view015.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 54222,
+  "blocks": [
+   3960,
+   5510,
+   3914,
+   7600,
+   7600,
+   7600,
+   5640,
+   6938,
+   5460
+  ]
+ },
+ "view016": {
+  "name": "海印寺",
+  "path": "demo/CUBE_3D/view016.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 56166,
+  "blocks": [
+   6088,
+   5820,
+   6162,
+   6060,
+   5634,
+   6406,
+   6866,
+   6850,
+   6280
+  ]
+ },
+ "view017": {
+  "name": "吴哥古迹",
+  "path": "demo/CUBE_3D/view017.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 37998,
+  "blocks": [
+   3194,
+   3230,
+   3304,
+   5290,
+   6974,
+   5196,
+   3582,
+   3618,
+   3610
+  ]
+ },
+ "view018": {
+  "name": "婆罗浮屠",
+  "path": "demo/CUBE_3D/view018.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 49808,
+  "blocks": [
+   4584,
+   5240,
+   4468,
+   7600,
+   7600,
+   7600,
+   3924,
+   4572,
+   4220
+  ]
+ },
+ "view019": {
+  "name": "普兰巴南",
+  "path": "demo/CUBE_3D/view019.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 38104,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   6064,
+   7600,
+   5266,
+   3194,
+   3200,
+   3198
+  ]
+ },
+ "view020": {
+  "name": "丹布勒金寺",
+  "path": "demo/CUBE_3D/view020.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 51970,
+  "blocks": [
+   4428,
+   6066,
+   4380,
+   7600,
+   7600,
+   7600,
+   3978,
+   6150,
+   4168
+  ]
+ },
+ "view021": {
+  "name": "泰姬陵",
+  "path": "demo/CUBE_3D/view021.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43210,
+  "blocks": [
+   3196,
+   4148,
+   3194,
+   6958,
+   7600,
+   6938,
+   3290,
+   4550,
+   3336
+  ]
+ },
+ "view022": {
+  "name": "简塔·曼塔天文台",
+  "path": "demo/CUBE_3D/view022.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 46410,
+  "blocks": [
+   3566,
+   4406,
+   3918,
+   7600,
+   7600,
+   6640,
+   3986,
+   4592,
+   4102
+  ]
+ },
+ "view023": {
+  "name": "孟买贾特拉帕蒂车站",
+  "path": "demo/CUBE_3D/view023.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 49788,
+  "blocks": [
+   4530,
+   5110,
+   4552,
+   7600,
+   7138,
+   7600,
+   4732,
+   3874,
+   4652
+  ]
+ },
+ "view024": {
+  "name": "科纳拉克太阳神庙",
+  "path": "demo/CUBE_3D/view024.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 40938,
+  "blocks": [
+   3602,
+   4344,
+   3194,
+   6574,
+   7600,
+   4298,
+   3594,
+   4474,
+   3258
+  ]
+ },
+ "view025": {
+  "name": "德里红堡",
+  "path": "demo/CUBE_3D/view025.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 40356,
+  "blocks": [
+   3740,
+   4334,
+   3726,
+   5210,
+   6264,
+   5328,
+   3932,
+   4008,
+   3814
+  ]
+ },
+ "view026": {
+  "name": "顾特卜塔",
+  "path": "demo/CUBE_3D/view026.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 30774,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   3194,
+   5222,
+   3194,
+   3194,
+   3194,
+   3194
+  ]
+ },
+ "view027": {
+  "name": "摩亨佐达罗",
+  "path": "demo/CUBE_3D/view027.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 49978,
+  "blocks": [
+   5776,
+   5710,
+   5522,
+   5564,
+   5620,
+   5672,
+   5360,
+   5356,
+   5398
+  ]
+ },
+ "view028": {
+  "name": "亚萨维陵",
+  "path": "demo/CUBE_3D/view028.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 44394,
+  "blocks": [
+   3476,
+   4330,
+   3746,
+   5802,
+   7600,
+   6218,
+   3824,
+   5554,
+   3844
+  ]
+ },
+ "view029": {
+  "name": "贾姆宣礼塔",
+  "path": "demo/CUBE_3D/view029.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 31026,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   3194,
+   5474,
+   3194,
+   3194,
+   3194,
+   3194
+  ]
+ },
+ "view030": {
+  "name": "波斯波利斯",
+  "path": "demo/CUBE_3D/view030.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 47984,
+  "blocks": [
+   4152,
+   4440,
+   4154,
+   7600,
+   7600,
+   7600,
+   4126,
+   4034,
+   4278
+  ]
+ },
+ "view031": {
+  "name": "巴比伦遗址",
+  "path": "demo/CUBE_3D/view031.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 45686,
+  "blocks": [
+   3194,
+   5726,
+   3368,
+   5778,
+   7600,
+   7600,
+   3194,
+   5408,
+   3818
+  ]
+ },
+ "view032": {
+  "name": "佩特拉古城",
+  "path": "demo/CUBE_3D/view032.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 51616,
+  "blocks": [
+   3194,
+   7600,
+   3194,
+   7600,
+   7600,
+   7600,
+   3520,
+   7600,
+   3708
+  ]
+ },
+ "view033": {
+  "name": "格加尔德修道院",
+  "path": "demo/CUBE_3D/view033.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 55654,
+  "blocks": [
+   5996,
+   6770,
+   5448,
+   5660,
+   7084,
+   6098,
+   5162,
+   6664,
+   6772
+  ]
+ },
+ "view034": {
+  "name": "迪夫里伊大清真寺",
+  "path": "demo/CUBE_3D/view034.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 53178,
+  "blocks": [
+   4800,
+   6334,
+   5518,
+   6574,
+   7600,
+   7600,
+   3194,
+   4766,
+   6792
+  ]
+ },
+ "view035": {
+  "name": "吉萨金字塔群",
+  "path": "demo/CUBE_3D/view035.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 49172,
+  "blocks": [
+   4732,
+   5424,
+   4520,
+   6736,
+   7600,
+   5860,
+   4750,
+   5266,
+   4284
+  ]
+ },
+ "view036": {
+  "name": "阿布辛贝神庙",
+  "path": "demo/CUBE_3D/view036.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 53927,
+  "blocks": [
+   5352,
+   6398,
+   5278,
+   7599,
+   7600,
+   7600,
+   3194,
+   4520,
+   6386
+  ]
+ },
+ "view037": {
+  "name": "杰姆圆形竞技场",
+  "path": "demo/CUBE_3D/view037.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 53980,
+  "blocks": [
+   4822,
+   6196,
+   4718,
+   7392,
+   7600,
+   6902,
+   5034,
+   6566,
+   4750
+  ]
+ },
+ "view038": {
+  "name": "拉利贝拉岩石教堂",
+  "path": "demo/CUBE_3D/view038.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 54784,
+  "blocks": [
+   6132,
+   6740,
+   6572,
+   5842,
+   5640,
+   6862,
+   6040,
+   5136,
+   5820
+  ]
+ },
+ "view039": {
+  "name": "法西尔盖比城堡",
+  "path": "demo/CUBE_3D/view039.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 54347,
+  "blocks": [
+   4706,
+   6516,
+   4600,
+   7599,
+   7600,
+   7600,
+   6036,
+   6318,
+   3372
+  ]
+ },
+ "view040": {
+  "name": "耶稣堡",
+  "path": "demo/CUBE_3D/view040.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 44493,
+  "blocks": [
+   3720,
+   4576,
+   3328,
+   6930,
+   7600,
+   7599,
+   3236,
+   3880,
+   3624
+  ]
+ },
+ "view041": {
+  "name": "大津巴布韦遗址",
+  "path": "demo/CUBE_3D/view041.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 57991,
+  "blocks": [
+   5646,
+   6640,
+   5878,
+   7600,
+   7600,
+   7600,
+   6162,
+   5798,
+   5067
+  ]
+ },
+ "view042": {
+  "name": "阿波美王宫",
+  "path": "demo/CUBE_3D/view042.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 46914,
+  "blocks": [
+   4712,
+   4852,
+   4568,
+   7600,
+   6920,
+   5972,
+   4246,
+   4128,
+   3916
+  ]
+ },
+ "view043": {
+  "name": "铁贝莱王宫",
+  "path": "demo/CUBE_3D/view043.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 53670,
+  "blocks": [
+   5986,
+   6044,
+   6014,
+   6704,
+   5648,
+   5938,
+   5816,
+   5954,
+   5566
+  ]
+ },
+ "view044": {
+  "name": "阿斯基亚王陵",
+  "path": "demo/CUBE_3D/view044.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 57236,
+  "blocks": [
+   5048,
+   7166,
+   5012,
+   7600,
+   7600,
+   7600,
+   4992,
+   7162,
+   5056
+  ]
+ },
+ "view045": {
+  "name": "卡苏比王陵",
+  "path": "demo/CUBE_3D/view045.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 53634,
+  "blocks": [
+   4582,
+   6094,
+   4786,
+   6918,
+   7600,
+   7226,
+   4854,
+   6630,
+   4944
+  ]
+ },
+ "view046": {
+  "name": "安布希曼加行宫",
+  "path": "demo/CUBE_3D/view046.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 48284,
+  "blocks": [
+   5570,
+   5960,
+   6566,
+   4996,
+   5096,
+   5066,
+   5056,
+   5076,
+   4898
+  ]
+ },
+ "view047": {
+  "name": "骑士堡",
+  "path": "demo/CUBE_3D/view047.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 42512,
+  "blocks": [
+   3782,
+   4136,
+   3430,
+   6200,
+   6874,
+   6558,
+   3208,
+   4576,
+   3748
+  ]
+ },
+ "view048": {
+  "name": "伦敦塔",
+  "path": "demo/CUBE_3D/view048.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 58738,
+  "blocks": [
+   6720,
+   7592,
+   6950,
+   7122,
+   7600,
+   6492,
+   5724,
+   5824,
+   4714
+  ]
+ },
+ "view049": {
+  "name": "乔德雷尔班克天文台",
+  "path": "demo/CUBE_3D/view049.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 34770,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   3886,
+   7600,
+   3810,
+   3194,
+   3504,
+   3194
+  ]
+ },
+ "view050": {
+  "name": "福斯桥",
+  "path": "demo/CUBE_3D/view050.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 35344,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   4726,
+   6136,
+   5318,
+   3194,
+   3194,
+   3194
+  ]
+ },
+ "view051": {
+  "name": "巨石阵",
+  "path": "demo/CUBE_3D/view051.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 44078,
+  "blocks": [
+   3220,
+   3232,
+   3400,
+   7600,
+   7600,
+   7600,
+   3470,
+   4068,
+   3888
+  ]
+ },
  "versailles": {
   "name": "凡尔赛宫",
   "path": "demo/CUBE_3D/versailles.glb",
@@ -121,6 +949,42 @@
    4800,
    4800,
    4798,
+   4800,
+   4800
+  ]
+ },
+ "surveymont": {
+  "name": "圣米歇尔山",
+  "path": "demo/CUBE_3D/surveymont.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43198,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4798,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "surveygard": {
+  "name": "加德桥",
+  "path": "demo/CUBE_3D/surveygard.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 45952,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   7552,
+   4800,
    4800,
    4800
   ]
@@ -143,6 +1007,312 @@
    4800
   ]
  },
+ "view056": {
+  "name": "沙特尔大教堂",
+  "path": "demo/CUBE_3D/view056.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43358,
+  "blocks": [
+   3730,
+   4896,
+   3622,
+   6732,
+   7600,
+   6194,
+   3466,
+   3924,
+   3194
+  ]
+ },
+ "view057": {
+  "name": "科隆大教堂",
+  "path": "demo/CUBE_3D/view057.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 41310,
+  "blocks": [
+   3194,
+   3728,
+   3194,
+   4512,
+   7600,
+   7304,
+   3260,
+   5324,
+   3194
+  ]
+ },
+ "view058": {
+  "name": "新天鹅堡",
+  "path": "demo/CUBE_3D/view058.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 48484,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   7600,
+   7600,
+   7594,
+   5674,
+   6286,
+   4148
+  ]
+ },
+ "view059": {
+  "name": "金德代克风车群",
+  "path": "demo/CUBE_3D/view059.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 35455,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   4534,
+   7600,
+   4157,
+   3194,
+   3194,
+   3194
+  ]
+ },
+ "view060": {
+  "name": "艾辛哈天文馆",
+  "path": "demo/CUBE_3D/view060.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 45946,
+  "blocks": [
+   3194,
+   6706,
+   3230,
+   7000,
+   7600,
+   7048,
+   3276,
+   4624,
+   3268
+  ]
+ },
+ "view061": {
+  "name": "格里梅顿无线电台",
+  "path": "demo/CUBE_3D/view061.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 44626,
+  "blocks": [
+   4206,
+   4748,
+   4160,
+   5830,
+   7066,
+   6328,
+   3798,
+   4436,
+   4054
+  ]
+ },
+ "view062": {
+  "name": "奥尔内斯木教堂",
+  "path": "demo/CUBE_3D/view062.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 45734,
+  "blocks": [
+   3194,
+   3504,
+   3194,
+   7536,
+   7600,
+   7600,
+   3482,
+   6360,
+   3264
+  ]
+ },
+ "view063": {
+  "name": "克伦堡",
+  "path": "demo/CUBE_3D/view063.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 49932,
+  "blocks": [
+   5412,
+   5976,
+   5564,
+   5540,
+   6694,
+   5328,
+   4882,
+   5354,
+   5182
+  ]
+ },
+ "view064": {
+  "name": "芬兰堡",
+  "path": "demo/CUBE_3D/view064.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 51346,
+  "blocks": [
+   5714,
+   6528,
+   5946,
+   5698,
+   6428,
+   5884,
+   4968,
+   5218,
+   4962
+  ]
+ },
+ "view065": {
+  "name": "基日岛木教堂",
+  "path": "demo/CUBE_3D/view065.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 38774,
+  "blocks": [
+   3314,
+   3246,
+   3198,
+   5682,
+   7298,
+   5618,
+   3422,
+   3626,
+   3370
+  ]
+ },
+ "view066": {
+  "name": "马尔堡城堡",
+  "path": "demo/CUBE_3D/view066.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 39212,
+  "blocks": [
+   3440,
+   3384,
+   3474,
+   5722,
+   7084,
+   5178,
+   3678,
+   3858,
+   3394
+  ]
+ },
+ "view067": {
+  "name": "美泉宫",
+  "path": "demo/CUBE_3D/view067.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 58066,
+  "blocks": [
+   7046,
+   7126,
+   6856,
+   6724,
+   5296,
+   6828,
+   6048,
+   6186,
+   5956
+  ]
+ },
+ "view068": {
+  "name": "雅典卫城",
+  "path": "demo/CUBE_3D/view068.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43825,
+  "blocks": [
+   3440,
+   3194,
+   3235,
+   6822,
+   7600,
+   7600,
+   3300,
+   4824,
+   3810
+  ]
+ },
+ "surveymaison": {
+  "name": "尼姆方形神殿",
+  "path": "demo/CUBE_3D/surveymaison.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 38902,
+  "blocks": [
+   4008,
+   4800,
+   3144,
+   4798,
+   4800,
+   4800,
+   3712,
+   4800,
+   4040
+  ]
+ },
+ "view070": {
+  "name": "蒙特城堡",
+  "path": "demo/CUBE_3D/view070.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 52700,
+  "blocks": [
+   6862,
+   7600,
+   5154,
+   6482,
+   6912,
+   6486,
+   4234,
+   4910,
+   4060
+  ]
+ },
+ "view071": {
+  "name": "阿尔贝罗贝洛石屋",
+  "path": "demo/CUBE_3D/view071.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 53122,
+  "blocks": [
+   5300,
+   5522,
+   4560,
+   7524,
+   7600,
+   7600,
+   4038,
+   5438,
+   5540
+  ]
+ },
+ "view072": {
+  "name": "比萨大教堂广场",
+  "path": "demo/CUBE_3D/view072.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 55040,
+  "blocks": [
+   5110,
+   6086,
+   5628,
+   7600,
+   7600,
+   7600,
+   5664,
+   5756,
+   3996
+  ]
+ },
  "orange": {
   "name": "奥朗日古罗马剧场",
   "path": "demo/CUBE_3D/orange.glb",
@@ -161,6 +1331,60 @@
    4800
   ]
  },
+ "view074": {
+  "name": "比斯开桥",
+  "path": "demo/CUBE_3D/view074.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 35402,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   5752,
+   4888,
+   5598,
+   3194,
+   3194,
+   3194
+  ]
+ },
+ "view075": {
+  "name": "贝伦塔",
+  "path": "demo/CUBE_3D/view075.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43338,
+  "blocks": [
+   3754,
+   4658,
+   3194,
+   5332,
+   7600,
+   7538,
+   3194,
+   4432,
+   3636
+  ]
+ },
+ "view076": {
+  "name": "莫斯塔尔古桥",
+  "path": "demo/CUBE_3D/view076.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 37429,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   5612,
+   6019,
+   6634,
+   3194,
+   3194,
+   3194
+  ]
+ },
  "liberty": {
   "name": "自由女神像",
   "path": "demo/CUBE_3D/liberty.glb",
@@ -177,6 +1401,402 @@
    4800,
    4800,
    4800
+  ]
+ },
+ "view078": {
+  "name": "独立大厅",
+  "path": "demo/CUBE_3D/view078.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 51682,
+  "blocks": [
+   4524,
+   5574,
+   4292,
+   7600,
+   7600,
+   7390,
+   4622,
+   5796,
+   4284
+  ]
+ },
+ "view079": {
+  "name": "梅萨维德崖居",
+  "path": "demo/CUBE_3D/view079.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 55020,
+  "blocks": [
+   7060,
+   7130,
+   6868,
+   6456,
+   5560,
+   5954,
+   5242,
+   5162,
+   5588
+  ]
+ },
+ "view080": {
+  "name": "陶斯印第安村",
+  "path": "demo/CUBE_3D/view080.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 61974,
+  "blocks": [
+   6434,
+   7598,
+   5982,
+   7600,
+   7600,
+   7600,
+   6682,
+   7078,
+   5400
+  ]
+ },
+ "view081": {
+  "name": "奇琴伊察",
+  "path": "demo/CUBE_3D/view081.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 49112,
+  "blocks": [
+   4730,
+   5816,
+   4472,
+   6362,
+   7600,
+   5786,
+   4426,
+   5616,
+   4304
+  ]
+ },
+ "view082": {
+  "name": "特奥蒂瓦坎",
+  "path": "demo/CUBE_3D/view082.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 46388,
+  "blocks": [
+   4358,
+   5002,
+   4330,
+   5676,
+   7570,
+   5916,
+   4318,
+   5026,
+   4192
+  ]
+ },
+ "view083": {
+  "name": "帕伦克",
+  "path": "demo/CUBE_3D/view083.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 42578,
+  "blocks": [
+   3310,
+   4458,
+   3570,
+   5584,
+   7600,
+   5862,
+   3564,
+   4838,
+   3792
+  ]
+ },
+ "view084": {
+  "name": "腾布里克水道桥",
+  "path": "demo/CUBE_3D/view084.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 39184,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   7316,
+   7340,
+   5364,
+   3194,
+   3194,
+   3194
+  ]
+ },
+ "view085": {
+  "name": "蒂卡尔",
+  "path": "demo/CUBE_3D/view085.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 40360,
+  "blocks": [
+   3194,
+   4140,
+   3194,
+   5038,
+   7600,
+   5546,
+   3266,
+   4964,
+   3418
+  ]
+ },
+ "view086": {
+  "name": "莱昂大教堂",
+  "path": "demo/CUBE_3D/view086.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 50696,
+  "blocks": [
+   3458,
+   7600,
+   3194,
+   7600,
+   7600,
+   7600,
+   3500,
+   5870,
+   4274
+  ]
+ },
+ "view087": {
+  "name": "圣佩德罗堡",
+  "path": "demo/CUBE_3D/view087.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 57120,
+  "blocks": [
+   6104,
+   7268,
+   4576,
+   7600,
+   7600,
+   7600,
+   5354,
+   5600,
+   5418
+  ]
+ },
+ "view088": {
+  "name": "马丘比丘",
+  "path": "demo/CUBE_3D/view088.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 62542,
+  "blocks": [
+   7230,
+   7414,
+   7000,
+   6564,
+   7438,
+   7600,
+   6256,
+   6482,
+   6558
+  ]
+ },
+ "view089": {
+  "name": "长基罗观象台",
+  "path": "demo/CUBE_3D/view089.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 38252,
+  "blocks": [
+   4464,
+   4468,
+   4420,
+   4044,
+   4068,
+   4008,
+   4260,
+   4290,
+   4230
+  ]
+ },
+ "view090": {
+  "name": "蒂瓦纳科",
+  "path": "demo/CUBE_3D/view090.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 41962,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   7600,
+   7598,
+   7600,
+   3194,
+   3194,
+   3194
+  ]
+ },
+ "view091": {
+  "name": "仁慈耶稣圣殿",
+  "path": "demo/CUBE_3D/view091.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43251,
+  "blocks": [
+   3202,
+   4552,
+   3658,
+   4919,
+   7600,
+   7460,
+   3668,
+   4290,
+   3902
+  ]
+ },
+ "view092": {
+  "name": "布雷·马克思庄园",
+  "path": "demo/CUBE_3D/view092.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 47856,
+  "blocks": [
+   3988,
+   5056,
+   3670,
+   7600,
+   7600,
+   7600,
+   3506,
+   5170,
+   3666
+  ]
+ },
+ "view093": {
+  "name": "阿特兰蒂达教堂",
+  "path": "demo/CUBE_3D/view093.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 45810,
+  "blocks": [
+   3526,
+   4710,
+   3900,
+   6640,
+   7368,
+   7570,
+   3806,
+   4696,
+   3594
+  ]
+ },
+ "view094": {
+  "name": "加拉加斯大学城",
+  "path": "demo/CUBE_3D/view094.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 36450,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   4336,
+   6776,
+   6174,
+   3194,
+   3194,
+   3194
+  ]
+ },
+ "view095": {
+  "name": "悉尼歌剧院",
+  "path": "demo/CUBE_3D/view095.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 38302,
+  "blocks": [
+   3194,
+   3662,
+   3684,
+   5160,
+   6972,
+   5124,
+   3442,
+   3712,
+   3352
+  ]
+ },
+ "view096": {
+  "name": "皇家展览馆",
+  "path": "demo/CUBE_3D/view096.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 38812,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   5864,
+   6694,
+   5002,
+   3686,
+   4444,
+   3540
+  ]
+ },
+ "view097": {
+  "name": "南马都尔",
+  "path": "demo/CUBE_3D/view097.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 46546,
+  "blocks": [
+   5726,
+   5492,
+   5510,
+   5278,
+   5086,
+   5122,
+   4730,
+   4834,
+   4768
+  ]
+ },
+ "view098": {
+  "name": "弗里曼特尔监狱",
+  "path": "demo/CUBE_3D/view098.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 49346,
+  "blocks": [
+   4504,
+   5240,
+   4896,
+   7102,
+   7256,
+   6658,
+   5134,
+   4586,
+   3970
+  ]
+ },
+ "view099": {
+  "name": "拉帕努伊石像群",
+  "path": "demo/CUBE_3D/view099.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 37612,
+  "blocks": [
+   3194,
+   3194,
+   3194,
+   6606,
+   6584,
+   5258,
+   3194,
+   3194,
+   3194
   ]
  },
  "Haines": {

@@ -1,0 +1,121 @@
+{
+ "files": [
+  "0",
+  "2",
+  "1"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c2/%D0%9C%D0%B0%D1%83%D0%B7%D0%BE%D0%BB%D0%B5%D1%98_%D0%A5%D0%BE%D0%B4%D0%B6%D0%B5_%D0%90%D1%85%D0%BC%D0%B5%D0%B4%D0%B0_%D0%88%D0%B0%D1%81%D0%B0%D0%B2%D0%B8%D1%98%D0%B0_%28%D0%B3%D1%80%D0%B0%D0%B4_%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD%2C_%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD%29.jpg/960px-%D0%9C%D0%B0%D1%83%D0%B7%D0%BE%D0%BB%D0%B5%D1%98_%D0%A5%D0%BE%D0%B4%D0%B6%D0%B5_%D0%90%D1%85%D0%BC%D0%B5%D0%B4%D0%B0_%D0%88%D0%B0%D1%81%D0%B0%D0%B2%D0%B8%D1%98%D0%B0_%28%D0%B3%D1%80%D0%B0%D0%B4_%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD%2C_%D0%9A%D0%B0%D0%B7%D0%B0%D1%85%D1%81%D1%82%D0%B0%D0%BD%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4b/Mausoleum_of_Khoja_Ahmed_Yasawi%2C_Turkestan_2007.jpg/500px-Mausoleum_of_Khoja_Ahmed_Yasawi%2C_Turkestan_2007.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Mausoleum_of_Khoja_Ahmed_Yasawi_in_Hazrat-e_Turkestan%2C_Kazakhstan.jpg/500px-Mausoleum_of_Khoja_Ahmed_Yasawi_in_Hazrat-e_Turkestan%2C_Kazakhstan.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  434
+ ],
+ "points": 87955,
+ "consistent": [
+  3253,
+  2082
+ ],
+ "fused": 5305,
+ "cells": [
+  3476,
+  4330,
+  3746,
+  5802,
+  7600,
+  6218,
+  3824,
+  5554,
+  3844
+ ],
+ "triangles": 44394,
+ "camera": [
+  [
+   624.3356323242188,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   609.2853393554688,
+   217.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    7.28163358871825e-05,
+    -0.0001216732052853331,
+    0.00012705443077720702
+   ],
+   [
+    -7.28153099771589e-05,
+    1.0,
+    8.506558515364304e-06,
+    7.263855513883755e-05
+   ],
+   [
+    0.0001216738237417303,
+    -8.497699127474334e-06,
+    1.0,
+    5.380058428272605e-05
+   ]
+  ],
+  [
+   [
+    -0.25203847885131836,
+    0.16820254921913147,
+    0.9529871940612793,
+    -1.017810344696045
+   ],
+   [
+    -0.034390050917863846,
+    0.9825997352600098,
+    -0.18252436816692352,
+    0.09808142483234406
+   ],
+   [
+    -0.9671059250831604,
+    -0.07877642661333084,
+    -0.24186837673187256,
+    1.0886480808258057
+   ]
+  ],
+  [
+   [
+    -0.5564142465591431,
+    -0.1292664110660553,
+    -0.8207883834838867,
+    0.8004518747329712
+   ],
+   [
+    0.1653602421283722,
+    0.9508378505706787,
+    -0.26184603571891785,
+    0.23888778686523438
+   ],
+   [
+    0.8142845034599304,
+    -0.28142061829566956,
+    -0.5076842308044434,
+    1.3652234077453613
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "28",
+  "28_2",
+  "28_1"
+ ]
+}

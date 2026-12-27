@@ -1,0 +1,145 @@
+{
+ "files": [
+  "4",
+  "3",
+  "0",
+  "6"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Royal_Exhibition_Building_Pic_05.jpg/960px-Royal_Exhibition_Building_Pic_05.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b7/Melbourne_Royal_Exhibition_-_East_Buildings.jpg/500px-Melbourne_Royal_Exhibition_-_East_Buildings.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Royal_exhibition_building_tulips_straight.jpg/960px-Royal_exhibition_building_tulips_straight.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b1/Royal_Exhibition_Building_2003-05-17.jpg/500px-Royal_Exhibition_Building_2003-05-17.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  378
+ ],
+ "points": 52653,
+ "consistent": [
+  38854,
+  0,
+  0
+ ],
+ "fused": 38854,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  5864,
+  6694,
+  5002,
+  3686,
+  4444,
+  3540
+ ],
+ "triangles": 38812,
+ "camera": [
+  [
+   449.0425109863281,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   409.7903137207031,
+   189.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    5.3671908972319216e-05,
+    -1.8520526282372884e-05,
+    0.00010911641584243625
+   ],
+   [
+    -5.367024277802557e-05,
+    1.0,
+    9.011401562020183e-05,
+    4.310695658205077e-05
+   ],
+   [
+    1.8525364794186316e-05,
+    -9.011301153805107e-05,
+    1.0,
+    3.1342729926109314e-05
+   ]
+  ],
+  [
+   [
+    0.9983947277069092,
+    0.0020655083935707808,
+    -0.056601207703351974,
+    0.2206069529056549
+   ],
+   [
+    0.003707999363541603,
+    0.9948073029518127,
+    0.10170861333608627,
+    0.0199976097792387
+   ],
+   [
+    0.056517381221055984,
+    -0.10175522416830063,
+    0.9932027459144592,
+    0.37668707966804504
+   ]
+  ],
+  [
+   [
+    0.9915735721588135,
+    0.009992092847824097,
+    -0.1291588544845581,
+    -0.05099080502986908
+   ],
+   [
+    0.004234829917550087,
+    0.9939877986907959,
+    0.10940916836261749,
+    0.06416302174329758
+   ],
+   [
+    0.12947556376457214,
+    -0.1090342104434967,
+    0.9855697154998779,
+    0.5742805004119873
+   ]
+  ],
+  [
+   [
+    0.9999924302101135,
+    0.0017731806728988886,
+    0.0034714173525571823,
+    0.05896482616662979
+   ],
+   [
+    -0.0020640825387090445,
+    0.9963210821151733,
+    0.08567380905151367,
+    0.06660951673984528
+   ],
+   [
+    -0.00330673111602664,
+    -0.08568032085895538,
+    0.9963172078132629,
+    0.5289535522460938
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "96_4",
+  "96_3",
+  "96",
+  "96_6"
+ ]
+}

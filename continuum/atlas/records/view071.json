@@ -1,0 +1,97 @@
+{
+ "files": [
+  "1",
+  "4"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/64/Alberobello_BW_2016-10-16_13-43-03.jpg/960px-Alberobello_BW_2016-10-16_13-43-03.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Alberobello_-_Sant%27Antonio_di_Padova_-_1.jpg/500px-Alberobello_-_Sant%27Antonio_di_Padova_-_1.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 147584,
+ "consistent": [
+  0
+ ],
+ "fused": 0,
+ "cells": [
+  5300,
+  5522,
+  4560,
+  7524,
+  7600,
+  7600,
+  4038,
+  5438,
+  5540
+ ],
+ "triangles": 53122,
+ "camera": [
+  [
+   782.023193359375,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   785.7311401367188,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    -5.790605882793898e-06,
+    -0.00018267020641360432,
+    8.259142487077042e-05
+   ],
+   [
+    5.77294485992752e-06,
+    1.0,
+    -9.66822772170417e-05,
+    7.39780007279478e-05
+   ],
+   [
+    0.000182670759386383,
+    9.668122220318764e-05,
+    1.0,
+    -1.6925969248404726e-05
+   ]
+  ],
+  [
+   [
+    -0.3499523401260376,
+    -0.085164375603199,
+    -0.9328880310058594,
+    -0.6895381212234497
+   ],
+   [
+    0.1896536499261856,
+    0.9687948822975159,
+    -0.15958675742149353,
+    0.2272898554801941
+   ],
+   [
+    0.9173683524131775,
+    -0.23277342319488525,
+    -0.3228803873062134,
+    1.1846116781234741
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "71_1",
+  "71_4"
+ ]
+}

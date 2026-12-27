@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Acueducto_del_Padre_tembleque.JPG/960px-Acueducto_del_Padre_tembleque.JPG"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 119121,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  7316,
+  7340,
+  5364,
+  3194,
+  3194,
+  3194
+ ],
+ "triangles": 39184,
+ "camera": [
+  [
+   515.7432861328125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   513.1129760742188,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    0.00011508011812111363,
+    0.0001500987127656117,
+    -2.054259857686702e-05
+   ],
+   [
+    -0.00011508671741466969,
+    1.0,
+    4.392347182147205e-05,
+    4.346941932453774e-05
+   ],
+   [
+    -0.00015009364869911224,
+    -4.394074858282693e-05,
+    1.0,
+    5.0765705964295194e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "84"
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Varberg_Radio_Station.jpg/960px-Varberg_Radio_Station.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  406
+ ],
+ "points": 93758,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  4206,
+  4748,
+  4160,
+  5830,
+  7066,
+  6328,
+  3798,
+  4436,
+  4054
+ ],
+ "triangles": 44626,
+ "camera": [
+  [
+   685.63134765625,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   644.9603881835938,
+   203.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    -7.200894287962001e-06,
+    0.0002774887252599001,
+    0.00021780020324513316
+   ],
+   [
+    7.162239398894599e-06,
+    1.0,
+    0.00013930461136624217,
+    9.805448644328862e-05
+   ],
+   [
+    -0.0002774897147901356,
+    -0.00013930260320194066,
+    0.9999999403953552,
+    7.701334106968716e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "61"
+ ]
+}

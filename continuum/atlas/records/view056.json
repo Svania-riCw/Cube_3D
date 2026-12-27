@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/28/Notre_Dame_de_Chartres.jpg/960px-Notre_Dame_de_Chartres.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  518
+ ],
+ "points": 115910,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3730,
+  4896,
+  3622,
+  6732,
+  7600,
+  6194,
+  3466,
+  3924,
+  3194
+ ],
+ "triangles": 43358,
+ "camera": [
+  [
+   2011.7349853515625,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   2005.202392578125,
+   259.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999998211860657,
+    -3.418404230615124e-05,
+    -0.0005483670975081623,
+    9.040140867000446e-05
+   ],
+   [
+    3.4156368201365694e-05,
+    1.0,
+    -5.048312232247554e-05,
+    0.00018291763262823224
+   ],
+   [
+    0.0005483689019456506,
+    5.0464386731619015e-05,
+    0.9999998211860657,
+    0.0003507707151584327
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "56"
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Ramsis%2C_Aswan_Governorate%2C_Egypt_-_panoramio.jpg/960px-Ramsis%2C_Aswan_Governorate%2C_Egypt_-_panoramio.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 151082,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  5352,
+  6398,
+  5278,
+  7599,
+  7600,
+  7600,
+  3194,
+  4520,
+  6386
+ ],
+ "triangles": 53927,
+ "camera": [
+  [
+   889.4996337890625,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   892.3819580078125,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    0.0003009449574165046,
+    0.00024626447702758014,
+    -7.370869570877403e-05
+   ],
+   [
+    -0.0003009680949617177,
+    0.9999999403953552,
+    9.398336260346696e-05,
+    4.338623330113478e-05
+   ],
+   [
+    -0.0002462361881043762,
+    -9.405746823176742e-05,
+    0.9999999403953552,
+    0.00011677212751237676
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "36"
+ ]
+}

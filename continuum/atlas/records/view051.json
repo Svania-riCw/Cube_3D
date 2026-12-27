@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3c/Stonehenge2007_07_30.jpg/960px-Stonehenge2007_07_30.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 60969,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3220,
+  3232,
+  3400,
+  7600,
+  7600,
+  7600,
+  3470,
+  4068,
+  3888
+ ],
+ "triangles": 44078,
+ "camera": [
+  [
+   943.6004028320312,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   947.4773559570312,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999998807907104,
+    0.00029074022313579917,
+    -0.00034599151695147157,
+    7.838784222258255e-05
+   ],
+   [
+    -0.00029078545048832893,
+    0.9999999403953552,
+    -0.0001306358608417213,
+    9.704554395284504e-05
+   ],
+   [
+    0.0003459535073488951,
+    0.00013073644367977977,
+    0.9999999403953552,
+    4.0392147639067844e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "51"
+ ]
+}

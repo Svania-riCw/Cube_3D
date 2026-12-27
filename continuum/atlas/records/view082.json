@@ -1,0 +1,121 @@
+{
+ "files": [
+  "1",
+  "2",
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/09/Teotihuacan_Sun_Front.jpg/960px-Teotihuacan_Sun_Front.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/db/Pyramid_of_the_sun_teotihuacan_with_crowd.jpg/500px-Pyramid_of_the_sun_teotihuacan_with_crowd.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/ZA77_Teotihuac%C3%A1n_edo_de_mex_Herberto_de_la_rosa.jpg/960px-ZA77_Teotihuac%C3%A1n_edo_de_mex_Herberto_de_la_rosa.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 62274,
+ "consistent": [
+  1753,
+  68104
+ ],
+ "fused": 68261,
+ "cells": [
+  4358,
+  5002,
+  4330,
+  5676,
+  7570,
+  5916,
+  4318,
+  5026,
+  4192
+ ],
+ "triangles": 46388,
+ "camera": [
+  [
+   578.8485717773438,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   572.4248046875,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    -3.344270589877851e-05,
+    0.0002483996795490384,
+    -0.00017246844072360545
+   ],
+   [
+    3.342942363815382e-05,
+    1.0,
+    5.3458243201021105e-05,
+    2.1077363271615468e-05
+   ],
+   [
+    -0.00024840148398652673,
+    -5.3449937695404515e-05,
+    0.9999999403953552,
+    7.559805089840665e-05
+   ]
+  ],
+  [
+   [
+    -0.17038249969482422,
+    0.18293824791908264,
+    0.9682475924491882,
+    -0.967718780040741
+   ],
+   [
+    -0.1086588129401207,
+    0.9731348752975464,
+    -0.2029823213815689,
+    0.15648233890533447
+   ],
+   [
+    -0.9793688058853149,
+    -0.1397932469844818,
+    -0.1459273099899292,
+    1.2710340023040771
+   ]
+  ],
+  [
+   [
+    0.9881023168563843,
+    -0.022955944761633873,
+    -0.1520751565694809,
+    0.36070340871810913
+   ],
+   [
+    -0.048815805464982986,
+    0.8908563852310181,
+    -0.45165467262268066,
+    0.3631783127784729
+   ],
+   [
+    0.14584526419639587,
+    0.45370471477508545,
+    0.8791366219520569,
+    0.30579355359077454
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "82_1",
+  "82_2",
+  "82"
+ ]
+}

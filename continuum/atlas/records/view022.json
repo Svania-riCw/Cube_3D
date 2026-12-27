@@ -1,0 +1,121 @@
+{
+ "files": [
+  "2",
+  "1",
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/Jaipur%2C_Jantar_Mantar%2C_Brihat_Samrat_Yantra_%289713595658%29.jpg/960px-Jaipur%2C_Jantar_Mantar%2C_Brihat_Samrat_Yantra_%289713595658%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Jantar_Mantar%2C_Jaipur_India.jpg/500px-Jantar_Mantar%2C_Jaipur_India.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3f/Jantar_Mantar_at_Jaipur.jpg/960px-Jantar_Mantar_at_Jaipur.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 111992,
+ "consistent": [
+  2467,
+  0
+ ],
+ "fused": 2467,
+ "cells": [
+  3566,
+  4406,
+  3918,
+  7600,
+  7600,
+  6640,
+  3986,
+  4592,
+  4102
+ ],
+ "triangles": 46410,
+ "camera": [
+  [
+   749.704345703125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   739.994140625,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    9.92873447103193e-06,
+    -0.00020966843294445425,
+    0.00015995271678548306
+   ],
+   [
+    -9.943644727172796e-06,
+    1.0,
+    -7.111688319128007e-05,
+    8.174186950782314e-05
+   ],
+   [
+    0.0002096677344525233,
+    7.111897139111534e-05,
+    1.0,
+    -1.7945420040632598e-05
+   ]
+  ],
+  [
+   [
+    -0.6533130407333374,
+    0.19776833057403564,
+    0.7308009266853333,
+    -0.6779290437698364
+   ],
+   [
+    -0.04534481093287468,
+    0.9533243179321289,
+    -0.2985241413116455,
+    0.20764243602752686
+   ],
+   [
+    -0.7557289004325867,
+    -0.22816769778728485,
+    -0.6138514280319214,
+    1.0189428329467773
+   ]
+  ],
+  [
+   [
+    -0.9986060857772827,
+    0.05270041525363922,
+    0.0028923351783305407,
+    0.13970749080181122
+   ],
+   [
+    0.052519265562295914,
+    0.997622549533844,
+    -0.044620923697948456,
+    -0.038364626467227936
+   ],
+   [
+    -0.005237000063061714,
+    -0.04440682753920555,
+    -0.9989997148513794,
+    2.3871684074401855
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "22_2",
+  "22_1",
+  "22"
+ ]
+}

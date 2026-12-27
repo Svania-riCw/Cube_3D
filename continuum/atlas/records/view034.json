@@ -1,0 +1,97 @@
+{
+ "files": [
+  "0",
+  "5"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a5/Divrigi_Darussifa.JPG/960px-Divrigi_Darussifa.JPG",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Divrigi_Hospital_portal_DSCF3199.jpg/500px-Divrigi_Hospital_portal_DSCF3199.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 217374,
+ "consistent": [
+  119413
+ ],
+ "fused": 119413,
+ "cells": [
+  4800,
+  6334,
+  5518,
+  6574,
+  7600,
+  7600,
+  3194,
+  4766,
+  6792
+ ],
+ "triangles": 53178,
+ "camera": [
+  [
+   970.9625854492188,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   979.0198364257812,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999998807907104,
+    0.00022636538778897375,
+    -0.00044009005068801343,
+    6.844130257377401e-05
+   ],
+   [
+    -0.00022639647067990154,
+    1.0,
+    -7.060606003506109e-05,
+    6.007896445225924e-05
+   ],
+   [
+    0.0004400740726850927,
+    7.07056897226721e-05,
+    0.9999998807907104,
+    5.360403883969411e-05
+   ]
+  ],
+  [
+   [
+    0.6722882986068726,
+    -0.1446198970079422,
+    -0.7260258793830872,
+    0.5722125172615051
+   ],
+   [
+    0.1993105113506317,
+    0.9798787832260132,
+    -0.010627531446516514,
+    -0.01675146073102951
+   ],
+   [
+    0.7129542827606201,
+    -0.13755981624126434,
+    0.6875852346420288,
+    -0.07450434565544128
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "34",
+  "34_5"
+ ]
+}

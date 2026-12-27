@@ -1,0 +1,97 @@
+{
+ "files": [
+  "0",
+  "3"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Cliff_Palace-Colorado-Mesa_Verde_NP.jpg/960px-Cliff_Palace-Colorado-Mesa_Verde_NP.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ec/Cliff_Palace%2C_Mesa_Verde_Park%2C_Colorado%2C_US_%2836%29.jpg/500px-Cliff_Palace%2C_Mesa_Verde_Park%2C_Colorado%2C_US_%2836%29.jpg"
+ ],
+ "method": "DA3-LARGE perspective depth estimation, ground-plane fit and relative terrain surface",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  378
+ ],
+ "points": 239232,
+ "consistent": [
+  93371
+ ],
+ "fused": 93371,
+ "cells": [
+  7060,
+  7130,
+  6868,
+  6456,
+  5560,
+  5954,
+  5242,
+  5162,
+  5588
+ ],
+ "triangles": 55020,
+ "camera": [
+  [
+   1211.325927734375,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   1095.677734375,
+   189.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    9.28332083276473e-05,
+    4.997583891963586e-05,
+    -2.533558836148586e-05
+   ],
+   [
+    -9.28276203921996e-05,
+    1.0,
+    -0.00011192820966243744,
+    2.8534504963317886e-05
+   ],
+   [
+    -4.998623262508772e-05,
+    0.0001119235748774372,
+    1.0,
+    6.102378392824903e-05
+   ]
+  ],
+  [
+   [
+    0.6915683746337891,
+    -0.16308391094207764,
+    0.7036595940589905,
+    -0.6617066264152527
+   ],
+   [
+    0.058606091886758804,
+    0.9836351871490479,
+    0.17037352919578552,
+    -0.16798248887062073
+   ],
+   [
+    -0.7199295163154602,
+    -0.07658621668815613,
+    0.68980872631073,
+    0.544569730758667
+   ]
+  ]
+ ],
+ "geometry": "relative terrain with projected image",
+ "attributionKeys": [
+  "79",
+  "79_3"
+ ]
+}

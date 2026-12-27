@@ -1,0 +1,121 @@
+{
+ "files": [
+  "2",
+  "0",
+  "3"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e9/Independence_Hall_in_Independence_National_Historical_Park_from_Chestnut_Street.jpeg/960px-Independence_Hall_in_Independence_National_Historical_Park_from_Chestnut_Street.jpeg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Independence_Hall.jpg/960px-Independence_Hall.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/56/Independence_Hall_at_Night.jpg/500px-Independence_Hall_at_Night.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 146795,
+ "consistent": [
+  115588,
+  96474
+ ],
+ "fused": 126866,
+ "cells": [
+  4524,
+  5574,
+  4292,
+  7600,
+  7600,
+  7390,
+  4622,
+  5796,
+  4284
+ ],
+ "triangles": 51682,
+ "camera": [
+  [
+   486.2748718261719,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   487.72412109375,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    0.00016607170982751995,
+    -0.00027939985739067197,
+    6.871356890769675e-05
+   ],
+   [
+    -0.0001660931739024818,
+    1.0,
+    -7.680032285861671e-05,
+    3.1540494092041627e-05
+   ],
+   [
+    0.0002793871099129319,
+    7.684672164032236e-05,
+    0.9999999403953552,
+    -1.3352171663427725e-05
+   ]
+  ],
+  [
+   [
+    0.8567987084388733,
+    0.16241665184497833,
+    0.48940449953079224,
+    -0.41164064407348633
+   ],
+   [
+    -0.0921793133020401,
+    0.9820550084114075,
+    -0.16453254222869873,
+    0.12165582180023193
+   ],
+   [
+    -0.5073449611663818,
+    0.09585831314325333,
+    0.85639488697052,
+    0.5945595502853394
+   ]
+  ],
+  [
+   [
+    0.896721363067627,
+    -0.1471492052078247,
+    -0.4174181818962097,
+    0.29911378026008606
+   ],
+   [
+    0.13529060781002045,
+    0.9891043901443481,
+    -0.058042388409376144,
+    0.12132993340492249
+   ],
+   [
+    0.42141106724739075,
+    -0.004424914252012968,
+    0.9068589210510254,
+    0.38222551345825195
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "78_2",
+  "78",
+  "78_3"
+ ]
+}

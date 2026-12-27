@@ -1,0 +1,145 @@
+{
+ "files": [
+  "4",
+  "2",
+  "3",
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/The_Acropolis_of_Athens_as_seen_from_the_Pnyx_in_October_2025.jpg/960px-The_Acropolis_of_Athens_as_seen_from_the_Pnyx_in_October_2025.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a7/The_Acropolis_of_Athens_viewed_from_the_Hill_of_the_Muses_%2814220794964%29.jpg/500px-The_Acropolis_of_Athens_viewed_from_the_Hill_of_the_Muses_%2814220794964%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Erechtheum_Acropolis_Athens.jpg/500px-Erechtheum_Acropolis_Athens.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2c/1029_Acropolis_of_Athens_in_Greece_at_night_Photo_by_Giles_Laurent.jpg/960px-1029_Acropolis_of_Athens_in_Greece_at_night_Photo_by_Giles_Laurent.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  378
+ ],
+ "points": 30474,
+ "consistent": [
+  37783,
+  179,
+  51613
+ ],
+ "fused": 58543,
+ "cells": [
+  3440,
+  3194,
+  3235,
+  6822,
+  7600,
+  7600,
+  3300,
+  4824,
+  3810
+ ],
+ "triangles": 43825,
+ "camera": [
+  [
+   1642.6766357421875,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   1500.062744140625,
+   189.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    -0.0003202526713721454,
+    -0.00018898388952948153,
+    0.00018773665942717344
+   ],
+   [
+    0.00032021733932197094,
+    0.9999999403953552,
+    -0.0001868860999820754,
+    0.00012033935490762815
+   ],
+   [
+    0.0001890437415568158,
+    0.00018682557856664062,
+    0.9999999403953552,
+    0.0003198825288563967
+   ]
+  ],
+  [
+   [
+    0.7736893892288208,
+    0.011918805539608002,
+    0.6334529519081116,
+    -0.7428381443023682
+   ],
+   [
+    -0.010664014145731926,
+    0.9999263882637024,
+    -0.005789368413388729,
+    0.002431879285722971
+   ],
+   [
+    -0.6334753632545471,
+    -0.0022759793791919947,
+    0.7737594842910767,
+    0.13087934255599976
+   ]
+  ],
+  [
+   [
+    0.5170440673828125,
+    -0.06391336023807526,
+    -0.8535692095756531,
+    0.9132817387580872
+   ],
+   [
+    0.06679850071668625,
+    0.9971800446510315,
+    -0.03420385345816612,
+    0.060531340539455414
+   ],
+   [
+    0.8533483147621155,
+    -0.03933224827051163,
+    0.5198553800582886,
+    -0.303552508354187
+   ]
+  ],
+  [
+   [
+    0.7697407007217407,
+    0.007373491767793894,
+    0.6383140683174133,
+    -0.7579923272132874
+   ],
+   [
+    0.006048944313079119,
+    0.9998041391372681,
+    -0.018843648955225945,
+    0.007489942945539951
+   ],
+   [
+    -0.638327956199646,
+    0.018365850672125816,
+    0.769545316696167,
+    0.31405407190322876
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "68_4",
+  "68_2",
+  "68_3",
+  "68"
+ ]
+}

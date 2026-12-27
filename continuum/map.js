@@ -7,9 +7,10 @@ export function setupMap(refresh,done,flash){
   if(!pics.has(id))pics.set(id,blob(bytes('shot'+id),'image/jpeg'))
   return pics.get(id)
  }
- const type=s=>s.kind==='laser'?'激光点云':s.kind==='mvs'?'多视角重建':'邮戳浮雕'
- const n=sites.filter(s=>s.model).length
- $('legend').textContent='◆ '+n+' 处三维重建　● '+(sites.length-n)+' 枚地理浮雕'
+ const type=s=>s.kind==='laser'?'激光点云':s.kind==='mvs'?'摄影测量':s.views>1?'多图推断':'单图推断'
+ const colors={mvs:'#e66e2a',laser:'#8f499f',inferred:'#126487'}
+ const allowed=s=>(mode!=='real'||s.id<100)&&(mode!=='chosen'||ids.includes(s.id))&&(!$('sourceKind').value||s.kind===$('sourceKind').value)
+ $('legend').textContent='◆ 摄影测量 15　■ 激光 38　● 推断 87'
  let ids=[],mode='all',near=[],hover=-1
 const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
 const project=(lon,lat)=>[lon*Math.cos(lat*pi/340)**.72,9-lat*1.12]
@@ -38,11 +39,12 @@ function draw(){
  ids.forEach((id,i)=>{let [x,y]=points[id];if(i===0)g.moveTo(x,y);else{let [a,b]=points[ids[i-1]];g.quadraticCurveTo((x+a)/2,(y+b)/2-Math.min(70,Math.abs(a-x)*.19),x,y)}})
  g.stroke();g.setLineDash([])
  for(let id=sites.length-1;id>=0;id--){
+  if(!allowed(sites[id]))continue
   const [x,y]=points[id],hot=id===hover||near.includes(id)
   if(x< -20||y< -20||x>w+20||y>h+20)continue
-  g.save();g.translate(x,y);g.fillStyle=hot?'#fff1b4':sites[id].model?'#ed7834':'#196c89'
-  if(hot||sites[id].model){g.beginPath();g.arc(0,0,hot?12:9,0,pi*2);g.fillStyle=hot?'#f1bd7842':'#f1bd7824';g.fill();g.fillStyle='#ed7834'}
-  g.beginPath();if(sites[id].model){g.rotate(pi/4);g.rect(-4.1,-4.1,8.2,8.2)}else g.arc(0,0,hot?5:w<600?3:3.7,0,pi*2)
+  const kind=sites[id].kind;g.save();g.translate(x,y);g.fillStyle=colors[kind]
+  if(hot){g.beginPath();g.arc(0,0,hot?12:9,0,pi*2);g.fillStyle=hot?'#f1bd7842':'#f1bd7824';g.fill();g.fillStyle='#ed7834'}
+  g.beginPath();if(kind!=='inferred'){if(kind==='mvs')g.rotate(pi/4);g.rect(-4.1,-4.1,8.2,8.2)}else g.arc(0,0,hot?5:w<600?3:3.7,0,pi*2)
   g.fill();g.strokeStyle='#fffbee';g.lineWidth=1;g.stroke();g.restore()
  }
  const placed=[]
@@ -85,7 +87,7 @@ function tooltip(id){
   t.style.top=clamp(y-t.offsetHeight*.6,1,h-t.offsetHeight)+'px'
  }
 }
-const around=(x,y,r)=>points.map(([a,b],id)=>({id,d:Math.hypot(a-x,b-y)})).filter(p=>p.d<r).sort((a,b)=>a.d-b.d).map(p=>p.id)
+const around=(x,y,r)=>points.map(([a,b],id)=>({id,d:Math.hypot(a-x,b-y)})).filter(p=>p.d<r&&allowed(sites[p.id])).sort((a,b)=>a.d-b.d).map(p=>p.id)
 let down
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);down=[...coord(e),tx,ty];tooltip(-1)}
 canvas.onpointermove=e=>{
@@ -112,12 +114,13 @@ function toggle(id){
  else return flash('已选满六处，请先移除一站。')
  update()
 }
-function filter(v){tooltip(-1);$('library').scrollTop=0;mode=v;if(v!=='near')near=[];$('search').value='';list();draw()}
+function filter(v){tooltip(-1);$('library').scrollTop=0;mode=v;if(v!=='near'){near=[];$('sourceKind').value=''}$('search').value='';list();draw()}
 for(let key of ['all','chosen','real'])$(key).onclick=()=>filter(key)
+$('sourceKind').onchange=()=>{near=[];if(mode==='near')mode='all';tooltip(-1);list();draw()}
 $('search').oninput=()=>{if(mode==='near')mode='all';near=[];list();draw()}
 function list(){
  const q=$('search').value.toLowerCase().trim()
- const entries=(mode==='near'?near:mode==='chosen'?ids:sites.map(a=>a.id)).map(i=>sites[i]).filter(a=>(mode!=='real'||a.model)&&(a.n+a.c+a.en).toLowerCase().includes(q))
+ const entries=(mode==='near'?near:mode==='chosen'?ids:sites.map(a=>a.id)).map(i=>sites[i]).filter(a=>allowed(a)&&(a.n+a.c+a.en).toLowerCase().includes(q))
  for(let key of ['all','chosen','real'])$(key).classList.toggle('on',key===mode)
  $('listTitle').textContent=mode==='near'?'附近的建筑':'建筑名录'
  $('total').textContent=entries.length
@@ -149,6 +152,7 @@ function update(){
 }
 $('clear').onclick=()=>{ids=[];filter('all');update()}
 
+ $('classic').onclick=()=>{ids=[7,21,95,14,81,13];filter('real');update()}
  $('tour').onclick=()=>{ids=['liberty','Cendere','Gyeongju','Xidashen','Haines','notredame'].map(m=>sites.find(a=>a.model===m).id);filter('all');update()}
  $('example').onclick=()=>{ids=preset.slice();filter('all');update()}
  $('send').onclick=()=>{if(ids.length===6)done(ids.slice())}

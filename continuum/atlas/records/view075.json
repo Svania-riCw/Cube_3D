@@ -1,0 +1,97 @@
+{
+ "files": [
+  "0",
+  "2"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Torre_Bel%C3%A9m_April_2009-4a.jpg/960px-Torre_Bel%C3%A9m_April_2009-4a.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Lisbon_Torre_de_Bel%C3%A9m_BW_2018-10-03_16-34-03.jpg/500px-Lisbon_Torre_de_Bel%C3%A9m_BW_2018-10-03_16-34-03.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  644
+ ],
+ "points": 174885,
+ "consistent": [
+  27166
+ ],
+ "fused": 27166,
+ "cells": [
+  3754,
+  4658,
+  3194,
+  5332,
+  7600,
+  7538,
+  3194,
+  4432,
+  3636
+ ],
+ "triangles": 43338,
+ "camera": [
+  [
+   1057.083251953125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   1012.4170532226562,
+   322.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    4.6521861804649234e-05,
+    0.00013762085291091353,
+    -0.00014176234253682196
+   ],
+   [
+    -4.6509787352988496e-05,
+    1.0,
+    -8.77465499797836e-05,
+    3.571916386135854e-05
+   ],
+   [
+    -0.00013762492744717747,
+    8.774015441304073e-05,
+    1.0,
+    6.817124085500836e-05
+   ]
+  ],
+  [
+   [
+    -0.4449007511138916,
+    0.16776934266090393,
+    0.8797253966331482,
+    -0.8209503889083862
+   ],
+   [
+    -0.3479081690311432,
+    0.8727710247039795,
+    -0.34238961338996887,
+    0.5292728543281555
+   ],
+   [
+    -0.8252413272857666,
+    -0.45839306712150574,
+    -0.3299281597137451,
+    1.34615957736969
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "75",
+  "75_2"
+ ]
+}

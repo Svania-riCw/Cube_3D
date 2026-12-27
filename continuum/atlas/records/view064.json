@@ -1,0 +1,97 @@
+{
+ "files": [
+  "1",
+  "2"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/da/Suomenlinna.jpg/960px-Suomenlinna.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/68/Suomenlinna_merelt%C3%A4_5.jpg/500px-Suomenlinna_merelt%C3%A4_5.jpg"
+ ],
+ "method": "DA3-LARGE perspective depth estimation, ground-plane fit and relative terrain surface",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 151547,
+ "consistent": [
+  0
+ ],
+ "fused": 0,
+ "cells": [
+  5714,
+  6528,
+  5946,
+  5698,
+  6428,
+  5884,
+  4968,
+  5218,
+  4962
+ ],
+ "triangles": 51346,
+ "camera": [
+  [
+   699.0233764648438,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   696.7064819335938,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    2.668340925993107e-07,
+    1.703446832834743e-05,
+    -2.632059113238938e-05
+   ],
+   [
+    -2.6646921469364315e-07,
+    1.0,
+    -2.142070843547117e-05,
+    4.478536357055418e-05
+   ],
+   [
+    -1.7034475604305044e-05,
+    2.1420704797492363e-05,
+    1.0,
+    2.556621257099323e-05
+   ]
+  ],
+  [
+   [
+    0.2710344195365906,
+    -0.117705337703228,
+    0.955345869064331,
+    0.01975686475634575
+   ],
+   [
+    0.030615661293268204,
+    0.9930473566055298,
+    0.1136646643280983,
+    -0.01052326150238514
+   ],
+   [
+    -0.9620826244354248,
+    -0.0015584912616759539,
+    0.27275365591049194,
+    -0.08739430457353592
+   ]
+  ]
+ ],
+ "geometry": "relative terrain with projected image",
+ "attributionKeys": [
+  "64_1",
+  "64_2"
+ ]
+}

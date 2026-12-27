@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ac/Tiebele_village_in_Burkina_Faso_02.jpg/960px-Tiebele_village_in_Burkina_Faso_02.jpg"
+ ],
+ "method": "DA3-LARGE perspective depth estimation, ground-plane fit and relative terrain surface",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 289632,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  5986,
+  6044,
+  6014,
+  6704,
+  5648,
+  5938,
+  5816,
+  5954,
+  5566
+ ],
+ "triangles": 53670,
+ "camera": [
+  [
+   831.6657104492188,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   825.0328369140625,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    0.00031444287742488086,
+    4.835582876694389e-05,
+    -3.97625844925642e-05
+   ],
+   [
+    -0.0003144438669551164,
+    0.9999999403953552,
+    2.0286228391341865e-05,
+    3.7835656257811934e-05
+   ],
+   [
+    -4.8349451390095055e-05,
+    -2.03014315047767e-05,
+    1.0,
+    0.00010544177348492667
+   ]
+  ]
+ ],
+ "geometry": "relative terrain with projected image",
+ "attributionKeys": [
+  "43"
+ ]
+}

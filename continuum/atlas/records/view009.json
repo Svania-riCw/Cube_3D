@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1a/20260322_Hegui_Lou.jpg/960px-20260322_Hegui_Lou.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 88640,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3738,
+  4514,
+  3374,
+  7568,
+  7600,
+  7511,
+  3202,
+  3194,
+  3194
+ ],
+ "triangles": 43895,
+ "camera": [
+  [
+   580.0626220703125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   578.7582397460938,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    7.587679283460602e-05,
+    0.00018221566278953105,
+    -6.676123302895576e-05
+   ],
+   [
+    -7.58932510507293e-05,
+    1.0,
+    9.031200170284137e-05,
+    4.631727279047482e-05
+   ],
+   [
+    -0.00018220879428554326,
+    -9.032583329826593e-05,
+    1.0,
+    0.00011704915959853679
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "9"
+ ]
+}

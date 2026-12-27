@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Delhi_fort.jpg/960px-Delhi_fort.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  308
+ ],
+ "points": 69776,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3740,
+  4334,
+  3726,
+  5210,
+  6264,
+  5328,
+  3932,
+  4008,
+  3814
+ ],
+ "triangles": 40356,
+ "camera": [
+  [
+   864.5309448242188,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   775.2821044921875,
+   154.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    -7.751820521662012e-05,
+    0.0002864647831302136,
+    -0.00013191199104767293
+   ],
+   [
+    7.753061800030991e-05,
+    1.0,
+    -4.3315088987583295e-05,
+    7.510297291446477e-05
+   ],
+   [
+    -0.0002864613779820502,
+    4.333729884820059e-05,
+    0.9999999403953552,
+    0.00010344392649130896
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "25"
+ ]
+}

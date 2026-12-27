@@ -1,0 +1,121 @@
+{
+ "files": [
+  "0",
+  "3",
+  "4"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ef/Schloss_Neuschwanstein_%2845_mm%29.jpg/960px-Schloss_Neuschwanstein_%2845_mm%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/37/Neuschwanstein_castle.jpg/500px-Neuschwanstein_castle.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Neuschwanstein_Castle_2.jpg/500px-Neuschwanstein_Castle_2.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  518
+ ],
+ "points": 84280,
+ "consistent": [
+  91225,
+  0
+ ],
+ "fused": 91225,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  7600,
+  7600,
+  7594,
+  5674,
+  6286,
+  4148
+ ],
+ "triangles": 48484,
+ "camera": [
+  [
+   1363.5643310546875,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   1359.045654296875,
+   259.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    9.482907626079395e-05,
+    -0.00011553223157534376,
+    3.869011561619118e-05
+   ],
+   [
+    -9.483875328442082e-05,
+    1.0,
+    -8.385364344576374e-05,
+    5.156706174602732e-05
+   ],
+   [
+    0.00011552427895367146,
+    8.38646010379307e-05,
+    1.0,
+    6.493874388979748e-05
+   ]
+  ],
+  [
+   [
+    0.3088376522064209,
+    0.0015275634359568357,
+    0.9511135816574097,
+    -0.9118289351463318
+   ],
+   [
+    0.2930983901023865,
+    0.9511795043945312,
+    -0.09670014679431915,
+    0.1008518859744072
+   ],
+   [
+    -0.9048274755477905,
+    0.308634489774704,
+    0.29331231117248535,
+    0.7878589630126953
+   ]
+  ],
+  [
+   [
+    0.9739747047424316,
+    -0.0277594905346632,
+    -0.22495035827159882,
+    0.2479955554008484
+   ],
+   [
+    0.015082262456417084,
+    0.9982096552848816,
+    -0.05787964537739754,
+    0.06804724037647247
+   ],
+   [
+    0.22615434229373932,
+    0.05298055335879326,
+    0.9726496338844299,
+    0.3147709369659424
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "58",
+  "58_3",
+  "58_4"
+ ]
+}

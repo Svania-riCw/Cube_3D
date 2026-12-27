@@ -1,0 +1,121 @@
+{
+ "files": [
+  "6",
+  "4",
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/Kinderdijk-1-2019-Luka-Peternel.jpg/960px-Kinderdijk-1-2019-Luka-Peternel.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d0/Kinderdijk_windmills_with_reflections.jpg/500px-Kinderdijk_windmills_with_reflections.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/ff/KinderdijkMolens02.jpg/960px-KinderdijkMolens02.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 31209,
+ "consistent": [
+  0,
+  0
+ ],
+ "fused": 0,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  4534,
+  7600,
+  4157,
+  3194,
+  3194,
+  3194
+ ],
+ "triangles": 35455,
+ "camera": [
+  [
+   630.5368041992188,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   609.845458984375,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999998211860657,
+    8.989514026325196e-05,
+    -0.0005804278189316392,
+    0.0007158326334320009
+   ],
+   [
+    -8.994082600111142e-05,
+    1.0,
+    -7.86689342930913e-05,
+    4.380163227324374e-05
+   ],
+   [
+    0.0005804207175970078,
+    7.872113201301545e-05,
+    0.9999998211860657,
+    3.0899686862539966e-06
+   ]
+  ],
+  [
+   [
+    0.22711509466171265,
+    -0.1768197864294052,
+    -0.9576812386512756,
+    0.11409611999988556
+   ],
+   [
+    -0.06892556697130203,
+    0.9779945611953735,
+    -0.19691604375839233,
+    -0.08509491384029388
+   ],
+   [
+    0.9714256525039673,
+    0.110731340944767,
+    0.2099299430847168,
+    1.0056811571121216
+   ]
+  ],
+  [
+   [
+    -0.7809488773345947,
+    0.08722861856222153,
+    0.6184740662574768,
+    -0.7442758083343506
+   ],
+   [
+    0.020829003304243088,
+    0.9932863712310791,
+    -0.11379073560237885,
+    0.02277260273694992
+   ],
+   [
+    -0.624247670173645,
+    -0.07598253339529037,
+    -0.7775226831436157,
+    -0.15049350261688232
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "59_6",
+  "59_4",
+  "59"
+ ]
+}

@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/50/Biblioteca_de_la_Universidad_Central_de_Venezuela.jpg/960px-Biblioteca_de_la_Universidad_Central_de_Venezuela.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  364
+ ],
+ "points": 53367,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  4336,
+  6776,
+  6174,
+  3194,
+  3194,
+  3194
+ ],
+ "triangles": 36450,
+ "camera": [
+  [
+   611.5864868164062,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   558.8370361328125,
+   182.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    4.901403372059576e-05,
+    -0.00015586322115268558,
+    0.0007195735815912485
+   ],
+   [
+    -4.899347550235689e-05,
+    1.0,
+    0.0001318708818871528,
+    0.00018111211829818785
+   ],
+   [
+    0.00015586966765113175,
+    -0.00013186325668357313,
+    1.0,
+    -4.572535181068815e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "94"
+ ]
+}

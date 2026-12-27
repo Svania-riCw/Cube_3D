@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Fort_Jesus_at_the_Mombasa_Island.jpg/960px-Fort_Jesus_at_the_Mombasa_Island.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  364
+ ],
+ "points": 72599,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3720,
+  4576,
+  3328,
+  6930,
+  7600,
+  7599,
+  3236,
+  3880,
+  3624
+ ],
+ "triangles": 44493,
+ "camera": [
+  [
+   1085.5894775390625,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   993.571533203125,
+   182.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999998211860657,
+    -0.00021507764176931232,
+    0.0005250147078186274,
+    -5.6266690080519766e-06
+   ],
+   [
+    0.00021506196935661137,
+    1.0,
+    2.9930017262813635e-05,
+    8.047329902183264e-05
+   ],
+   [
+    -0.0005250211688689888,
+    -2.9817103495588526e-05,
+    0.9999998807907104,
+    8.868295844877139e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "40"
+ ]
+}

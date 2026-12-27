@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Askia.jpg/960px-Askia.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 181606,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  5048,
+  7166,
+  5012,
+  7600,
+  7600,
+  7600,
+  4992,
+  7162,
+  5056
+ ],
+ "triangles": 57236,
+ "camera": [
+  [
+   525.83447265625,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   522.9452514648438,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    5.290988980277689e-08,
+    0.0002238816232420504,
+    -6.606799433939159e-05
+   ],
+   [
+    -6.260032137106464e-08,
+    1.0,
+    4.328371869632974e-05,
+    2.2366049961419776e-05
+   ],
+   [
+    -0.0002238816232420504,
+    -4.328373324824497e-05,
+    1.0,
+    2.9275979613885283e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "44"
+ ]
+}

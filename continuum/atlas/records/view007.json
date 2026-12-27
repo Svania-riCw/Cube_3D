@@ -1,0 +1,145 @@
+{
+ "files": [
+  "0",
+  "4",
+  "1",
+  "3"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Temple_of_Heaven_20160323_01.jpg/960px-Temple_of_Heaven_20160323_01.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Temple_of_Heaven_-_Imperial_Vault_of_Heaven_02.jpg/500px-Temple_of_Heaven_-_Imperial_Vault_of_Heaven_02.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bb/Temple_of_Heaven_-_Imperial_Vault_of_Heaven_01.jpg/500px-Temple_of_Heaven_-_Imperial_Vault_of_Heaven_01.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/89/Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests_03.jpg/500px-Temple_of_Heaven_-_Hall_of_Prayer_for_Good_Harvests_03.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 57822,
+ "consistent": [
+  0,
+  901,
+  8252
+ ],
+ "fused": 8252,
+ "cells": [
+  3242,
+  3854,
+  3236,
+  5494,
+  7600,
+  5588,
+  3288,
+  3876,
+  3296
+ ],
+ "triangles": 39474,
+ "camera": [
+  [
+   822.4714965820312,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   817.20068359375,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    1.7960997865884565e-05,
+    -8.691838593222201e-05,
+    1.9993083697045222e-05
+   ],
+   [
+    -1.7964419384952635e-05,
+    1.0,
+    -3.9359940274152905e-05,
+    5.791931107523851e-05
+   ],
+   [
+    8.691767288837582e-05,
+    3.936150824301876e-05,
+    1.0,
+    2.9013785024289973e-05
+   ]
+  ],
+  [
+   [
+    0.7404763102531433,
+    -0.17734572291374207,
+    -0.6482617259025574,
+    0.8039038777351379
+   ],
+   [
+    0.12736371159553528,
+    0.9841068983078003,
+    -0.12374220788478851,
+    0.04198717698454857
+   ],
+   [
+    0.6599040031433105,
+    0.00906315352767706,
+    0.751295268535614,
+    -0.2640676498413086
+   ]
+  ],
+  [
+   [
+    0.7194847464561462,
+    -0.21822349727153778,
+    -0.6593331694602966,
+    0.7463878393173218
+   ],
+   [
+    0.2713086009025574,
+    0.9622313976287842,
+    -0.022415224462747574,
+    -0.0732484981417656
+   ],
+   [
+    0.6393225193023682,
+    -0.1627553403377533,
+    0.7515166997909546,
+    -0.4900161325931549
+   ]
+  ],
+  [
+   [
+    0.8838042616844177,
+    -0.10743173956871033,
+    -0.4553552567958832,
+    0.5256631970405579
+   ],
+   [
+    0.22720462083816528,
+    0.9493620991706848,
+    0.2170015573501587,
+    -0.24368718266487122
+   ],
+   [
+    0.4089841842651367,
+    -0.2952457368373871,
+    0.8634592890739441,
+    -0.558998167514801
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "7",
+  "7_4",
+  "7_1",
+  "7_3"
+ ]
+}

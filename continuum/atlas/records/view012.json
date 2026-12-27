@@ -1,0 +1,121 @@
+{
+ "files": [
+  "0",
+  "3",
+  "6"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/61292-Yungang-Grottoes_%2828498548881%29.jpg/960px-61292-Yungang-Grottoes_%2828498548881%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f9/Statue_at_the_Yungang_Grottoes.jpg/500px-Statue_at_the_Yungang_Grottoes.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Buddhas_in_collapsed_cave_Yungang.jpg/500px-Buddhas_in_collapsed_cave_Yungang.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 224587,
+ "consistent": [
+  0,
+  85936
+ ],
+ "fused": 85936,
+ "cells": [
+  5780,
+  7600,
+  6542,
+  7600,
+  7600,
+  7600,
+  7600,
+  7600,
+  3194
+ ],
+ "triangles": 61116,
+ "camera": [
+  [
+   732.6593017578125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   723.9208374023438,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    5.025184145779349e-05,
+    -3.857348474411992e-06,
+    -3.402092261239886e-05
+   ],
+   [
+    -5.0251834181835875e-05,
+    1.0,
+    1.903420411508705e-06,
+    4.8208963562501594e-05
+   ],
+   [
+    3.8574439713556785e-06,
+    -1.9032265754503896e-06,
+    1.0,
+    7.006782834650949e-05
+   ]
+  ],
+  [
+   [
+    0.992438018321991,
+    -0.010056400671601295,
+    -0.12233394384384155,
+    0.10943923890590668
+   ],
+   [
+    -0.0016845944337546825,
+    0.9954285025596619,
+    -0.09549502283334732,
+    0.1496850848197937
+   ],
+   [
+    0.12273501604795456,
+    0.09497898817062378,
+    0.9878841638565063,
+    0.10079776495695114
+   ]
+  ],
+  [
+   [
+    0.405551552772522,
+    0.14405301213264465,
+    0.9026498198509216,
+    -0.8195964097976685
+   ],
+   [
+    -0.2600870728492737,
+    0.9648711085319519,
+    -0.03712831810116768,
+    0.04315222054719925
+   ],
+   [
+    -0.8762891888618469,
+    -0.2197100967168808,
+    0.4287712574005127,
+    0.28930220007896423
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "12",
+  "12_3",
+  "12_6"
+ ]
+}

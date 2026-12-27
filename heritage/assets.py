@@ -70,6 +70,7 @@ def build(sites,name,cube,credit=None):
    prim=[]
    for j in [0,3]:
     pos,faces,nor=[asset['arr_'+str(i*6+j+k)] for k in range(3)]
+    if not len(faces):continue
     if j==3:pos=np.column_stack((pos,(pos[:,0]+pos[:,1])/.991,pos[:,2]*.5))
     material=mat if j==0 else a.side
     if len(pos)<65536:prim.append(a.prim(pos,faces,nor,material))

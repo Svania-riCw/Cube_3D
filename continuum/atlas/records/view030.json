@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/2018-09-21_Iran%2C_Persepolis%2C_Tachara_%28from_the_southeast%29.jpg/960px-2018-09-21_Iran%2C_Persepolis%2C_Tachara_%28from_the_southeast%29.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 127287,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  4152,
+  4440,
+  4154,
+  7600,
+  7600,
+  7600,
+  4126,
+  4034,
+  4278
+ ],
+ "triangles": 47984,
+ "camera": [
+  [
+   525.3253173828125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   515.1836547851562,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    8.968167821876705e-05,
+    -0.00011381391959730536,
+    6.192014552652836e-05
+   ],
+   [
+    -8.968434849521145e-05,
+    1.0,
+    -2.3481976313632913e-05,
+    7.628985622432083e-05
+   ],
+   [
+    0.00011381180956959724,
+    2.3492180844186805e-05,
+    1.0,
+    1.7133997971541248e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "30"
+ ]
+}

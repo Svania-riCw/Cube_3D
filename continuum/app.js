@@ -93,7 +93,9 @@ const remain=()=>s.steps.length&&(s.route.length===0||s.pos<s.route.length)
 const activeMoves=()=>s.steps.concat(s.route.slice(0,s.pos))
 const intro=()=>ch===5&&sub!=='cube'
 function homeView(){
- zoom=1;az=one>=0||intro()?.23:.65;el=one>=0||intro()?.58:.44;dirty=true
+ zoom=1;az=one>=0||intro()?.23:.65;el=one>=0||intro()?.58:.44
+ if(ch===6&&one>=0&&!preview&&sites[ids[order.indexOf(one)]]?.kind==='inferred'){az=.18;el=.32}
+ dirty=true
 }
 function dissolve(){
  let c=$('after');if(!canvas.width||$('studio').hidden)return
@@ -139,7 +141,7 @@ on('brand',()=>go(0));on('leaveScan',()=>go(0))
 async function updateMap(a){
  const version=++revision
  ids=a
- try{await ensureSites(a)}catch{if(version===revision)flash('模型解压失败，请用新版 Chrome 或 Edge 打开。');return}
+ try{await ensureSites(a)}catch{if(version===revision)flash('场景载入失败，请检查模型文件或使用新版浏览器。');return}
  if(version!==revision||ch!==6||finale)return
  papers=setJourney(a)
  const c=$('mCube'),r=c.getBoundingClientRect();if(!r.width||!r.height)return
@@ -289,6 +291,10 @@ function updateControls(){
   let b=box.children[pos]||box.lastChild
   if(b)box.scrollTop+=b.getBoundingClientRect().top-box.getBoundingClientRect().top-3
  }
+ if(ch===6&&one>=0&&!preview){
+  const a=sites[ids[order.indexOf(one)]]
+  message=a.n+' · '+(a.kind==='inferred'?a.views+' 张实拍推断 · 遮挡处为估计':a.kind==='laser'?'激光点云 · 立面为近似纹理':a.views+' 张实拍 · 多视角摄影测量')
+ }
  txt('status',message)
  dirty=true
 }
@@ -407,15 +413,15 @@ const notes=[
  ['不看原图，能拼回去吗？','每块四条有方向的 RGB 边，共 216 条。浏览器求解线程只收到打乱后的边带。枚举六个中心的 4⁶ 种朝向，按边界色差分别匹配棱块和角块，检查三阶魔方的物理约束。','从拼图到转层','先展开查看匹配结果，再把求出的动作作用到三维魔方上。最终核对 54 个位置和朝向，包括六个中心。','A100 离线实验','短片采用已有微调权重与接缝模型的实验记录。四种数字切片组合各 6 轮，共 24 轮，均恢复 54 格位置与朝向。此处的现场盲拼使用浏览器边界匹配。'],
  ['为什么叫 2.5D？','一个平面位置对应一个高度。整幅图先经过单目相对深度估计，统一处理起伏，再由九块网格采同一张高度图。每块网格沿两轴各细分 60 段。','观察侧影','高度滑杆改变几何位移，光照随法线改变。深度没有绝对尺度，一条视线也只保留一层表面。转到古桥侧面，试着找出桥洞下方缺少的信息。'],
  ['从照片到桥拱','真德雷古桥的 135 张照片提供了不同的观察方向。通过多视图几何恢复空间点，生成网格并贴上照片纹理。实拍、点云与网格视图使用同一座桥的素材。','建筑怎样转动','把每个场景归一化到一个面，按九宫格剖切，并将片段绑定到对应小块。建筑魔方展示六处实景，可以复用图案盲拼得到的转层，或另选 A100 实验回放。未完成图案求解时，同局按钮按原动作逆转。','数据来源','FUNES.WORLD Research Team · Open 3D Architecture Dataset，CC BY-NC 4.0。重建、补洞、烘焙、归一化及切片均为离线处理。'],
- [sites.length+' 个地点，六个选择','地图按经纬度投影。点位密集时可缩放、拖动或通过名录搜索。按选取顺序装到下、前、右、左、后、上六面。','两种表示','15 处由多视角实拍重建，35 处来自 IGN 与 USGS 实测激光点云。机载扫描适合观察屋顶与体量，立面颜色由正射影像近似，遮挡处经过补面。另 90 处为地理邮戳浮雕。各地独立缩放。','任意六站怎样求解','每一面有对应的平面邮戳。对打乱后的邮戳边带进行盲拼，再把求解动作同步到共用相同小块的建筑与浮雕。可下载复原态 GLB。']
+ [sites.length+' 个地点，六个选择','地图按经纬度投影。点位密集时可缩放、拖动或通过名录搜索。按选取顺序装到下、前、右、左、后、上六面。','每处模型的依据','原图鉴 100 处和后来加入的 40 处均可拆分。15 处采用多视角摄影测量，38 处由 IGN 或 USGS 的实测激光点云重建，立面颜色由正射影像近似。其余 87 处用 DA3-LARGE 估计相机与深度，用 SegFormer 分离天空、建筑与地面。','为什么标注推断？','37 处只有一个参考视角，50 处输入多张照片。跨视角深度一致时才做融合。未观察到的背面、屋顶及部分支撑按轮廓与结构先验补全。地形场景采用相对高程表面。所有场景独立缩放，不能用于测绘。','任意六站怎样求解','每一面有对应的平面邮戳。对打乱后的邮戳边带进行盲拼，再把求解动作同步到共用相同小块的建筑与浮雕。可下载复原态 GLB。']
 ]
 function tech(){
  let [title,...a]=notes[ch];txt('techTitle',title)
  let b=$('techBody');b.innerHTML=a.map((x,i)=>i%2?'<h3>'+x+'</h3>':'<p>'+x+'</p>').join('')
  if(ch===6){
   const credits=document.createElement('details');credits.innerHTML='<summary>照片与测绘来源</summary>'
-  for(const s of sites){
-   const c=photoCredits[s.shot],link=document.createElement('a')
+  for(const s of sites)for(const shot of s.refs||[s.shot]){
+   const c=photoCredits[shot],link=document.createElement('a')
    link.href=c?.source||(s.aerial?'https://geoservices.ign.fr/bdortho':s.url)
    link.target='_blank';link.rel='noreferrer';link.textContent=s.n+' · '+(c?[c.author,c.license].filter(Boolean).join(' · ')||'Wikimedia Commons':s.aerial?'© IGN · Licence Ouverte 2.0':'FUNES.WORLD · CC BY-NC 4.0')
    credits.append(link,document.createElement('br'))

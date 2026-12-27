@@ -1,0 +1,141 @@
+﻿图鉴编号,分组,名称,所在地,纬度,经度,几何来源,输入照片数,跨图深度融合像素数,三角面数,切片数,模型相对路径,资料页
+1,原图鉴,玉皇阁,中国·蔚县,39.841001,114.588973,多视角摄影测量,216,,56294,9,Heritage_3D/Yuhuang.glb,https://funes.world/entities/yuhuang-pavilion
+2,原图鉴,塞利米耶清真寺,土耳其·埃迪尔内,41.678279,26.559193,多视角摄影测量,228,,54310,9,Heritage_3D/Selimiye.glb,https://funes.world/entities/selimiye-mosque-and-selimiye-arasta-bazaar
+3,原图鉴,真德雷古桥,土耳其·阿德亚曼,37.932914,38.60849,多视角摄影测量,135,,52028,9,Heritage_3D/Cendere.glb,https://funes.world/entities/cendere-bridge
+4,原图鉴,富丽敦大厦,新加坡,1.286294,103.852999,多视角摄影测量,214,,60832,9,Heritage_3D/Fullerton.glb,https://funes.world/entities/fullerton-hotel
+5,原图鉴,底特律天文台,美国·安娜堡,42.281667,-83.731667,多视角摄影测量,134,,50038,9,Heritage_3D/Detroit.glb,https://funes.world/entities/detroit-observatory
+6,原图鉴,马里安曼庙,新加坡,1.283008,103.845168,多视角摄影测量,206,,52234,9,Heritage_3D/Mariamman.glb,https://funes.world/entities/sri-mariamman-temple
+7,原图鉴,北京故宫,中国,39.917118,116.397151,照片推断 · 轮廓补全,1,0,46342,9,CUBE_3D/view006.glb,https://whc.unesco.org/en/list/439/
+8,原图鉴,天坛,中国,39.882167,116.406667,照片推断 · 轮廓补全,4,8252,39474,9,CUBE_3D/view007.glb,https://whc.unesco.org/en/list/881/
+9,原图鉴,八达岭长城,中国,40.35,116.016667,照片推断 · 相对地形,1,0,59304,9,CUBE_3D/view008.glb,https://whc.unesco.org/en/list/438/
+10,原图鉴,和贵楼,中国,24.661111,117.0875,照片推断 · 轮廓补全,1,0,43895,9,CUBE_3D/view009.glb,https://whc.unesco.org/en/list/1113/
+11,原图鉴,布达拉宫,中国,29.655485,91.118418,照片推断 · 轮廓补全,5,85875,52892,9,CUBE_3D/view010.glb,https://whc.unesco.org/en/list/707/
+12,原图鉴,莫高窟,中国,40.13333,94.81667,照片推断 · 轮廓补全,1,0,46214,9,CUBE_3D/view011.glb,https://whc.unesco.org/en/list/440/
+13,原图鉴,云冈石窟,中国,40.10972,113.12222,照片推断 · 轮廓补全,3,85936,61116,9,CUBE_3D/view012.glb,https://whc.unesco.org/en/list/1039/
+14,原图鉴,姬路城,日本,34.833333,134.7,照片推断 · 轮廓补全,3,13545,45948,9,CUBE_3D/view013.glb,https://whc.unesco.org/en/list/661/
+15,原图鉴,严岛神社,日本,34.294417,132.324639,照片推断 · 轮廓补全,3,9148,38352,9,CUBE_3D/view014.glb,https://whc.unesco.org/en/list/776/
+16,原图鉴,昌德宫,韩国,37.578889,126.991111,照片推断 · 轮廓补全,1,0,54222,9,CUBE_3D/view015.glb,https://whc.unesco.org/en/list/816/
+17,原图鉴,海印寺,韩国,35.801672,128.098711,照片推断 · 相对地形,1,0,56166,9,CUBE_3D/view016.glb,https://whc.unesco.org/en/list/737/
+18,原图鉴,吴哥古迹,柬埔寨,13.438889,103.867778,照片推断 · 轮廓补全,1,0,37998,9,CUBE_3D/view017.glb,https://whc.unesco.org/en/list/668/
+19,原图鉴,婆罗浮屠,印度尼西亚,-7.607778,110.203861,照片推断 · 轮廓补全,2,0,49808,9,CUBE_3D/view018.glb,https://whc.unesco.org/en/list/592/
+20,原图鉴,普兰巴南,印度尼西亚,-7.75222,110.49167,照片推断 · 轮廓补全,4,7050,38104,9,CUBE_3D/view019.glb,https://whc.unesco.org/en/list/642/
+21,原图鉴,丹布勒金寺,斯里兰卡,7.856667,80.649167,照片推断 · 轮廓补全,1,0,51970,9,CUBE_3D/view020.glb,https://whc.unesco.org/en/list/561/
+22,原图鉴,泰姬陵,印度,27.17417,78.04222,照片推断 · 轮廓补全,4,17346,43210,9,CUBE_3D/view021.glb,https://whc.unesco.org/en/list/252/
+23,原图鉴,简塔·曼塔天文台,印度,26.924722,75.825,照片推断 · 轮廓补全,3,2467,46410,9,CUBE_3D/view022.glb,https://whc.unesco.org/en/list/1338/
+24,原图鉴,孟买贾特拉帕蒂车站,印度,18.940122,72.836203,照片推断 · 轮廓补全,3,10031,49788,9,CUBE_3D/view023.glb,https://whc.unesco.org/en/list/945/
+25,原图鉴,科纳拉克太阳神庙,印度,19.8875,86.09472,照片推断 · 轮廓补全,1,0,40938,9,CUBE_3D/view024.glb,https://whc.unesco.org/en/list/246/
+26,原图鉴,德里红堡,印度,28.655556,77.240833,照片推断 · 轮廓补全,1,0,40356,9,CUBE_3D/view025.glb,https://whc.unesco.org/en/list/231/
+27,原图鉴,顾特卜塔,印度,28.52583,77.18528,照片推断 · 轮廓补全,4,0,30774,9,CUBE_3D/view026.glb,https://whc.unesco.org/en/list/233/
+28,原图鉴,摩亨佐达罗,巴基斯坦,27.329167,68.138889,照片推断 · 相对地形,3,17592,49978,9,CUBE_3D/view027.glb,https://whc.unesco.org/en/list/138/
+29,原图鉴,亚萨维陵,哈萨克斯坦,43.297694,68.271056,照片推断 · 轮廓补全,3,5305,44394,9,CUBE_3D/view028.glb,https://whc.unesco.org/en/list/1103/
+30,原图鉴,贾姆宣礼塔,阿富汗,34.396417,64.515889,照片推断 · 轮廓补全,3,20483,31026,9,CUBE_3D/view029.glb,https://whc.unesco.org/en/list/211/
+31,原图鉴,波斯波利斯,伊朗,29.93444,52.89028,照片推断 · 轮廓补全,1,0,47984,9,CUBE_3D/view030.glb,https://whc.unesco.org/en/list/114/
+32,原图鉴,巴比伦遗址,伊拉克,32.541969,44.420833,照片推断 · 轮廓补全,1,0,45686,9,CUBE_3D/view031.glb,https://whc.unesco.org/en/list/278/
+33,原图鉴,佩特拉古城,约旦,30.33056,35.44333,照片推断 · 轮廓补全,3,154318,51616,9,CUBE_3D/view032.glb,https://whc.unesco.org/en/list/326/
+34,原图鉴,格加尔德修道院,亚美尼亚,40.140439,44.818525,照片推断 · 相对地形,2,8814,55654,9,CUBE_3D/view033.glb,https://whc.unesco.org/en/list/960/
+35,原图鉴,迪夫里伊大清真寺,土耳其,39.371271,38.121826,照片推断 · 轮廓补全,2,119413,53178,9,CUBE_3D/view034.glb,https://whc.unesco.org/en/list/358/
+36,原图鉴,吉萨金字塔群,埃及,29.97604,31.13041,照片推断 · 轮廓补全,3,0,49172,9,CUBE_3D/view035.glb,https://whc.unesco.org/en/list/86/
+37,原图鉴,阿布辛贝神庙,埃及,22.337222,31.625806,照片推断 · 轮廓补全,1,0,53927,9,CUBE_3D/view036.glb,https://whc.unesco.org/en/list/88/
+38,原图鉴,杰姆圆形竞技场,突尼斯,35.29639,10.70694,照片推断 · 轮廓补全,3,64225,53980,9,CUBE_3D/view037.glb,https://whc.unesco.org/en/list/38/
+39,原图鉴,拉利贝拉岩石教堂,埃塞俄比亚,12.033333,38.816667,照片推断 · 相对地形,2,0,54784,9,CUBE_3D/view038.glb,https://whc.unesco.org/en/list/18/
+40,原图鉴,法西尔盖比城堡,埃塞俄比亚,12.607909,37.4697,照片推断 · 轮廓补全,3,36912,54347,9,CUBE_3D/view039.glb,https://whc.unesco.org/en/list/19/
+41,原图鉴,耶稣堡,肯尼亚,-4.062778,39.679444,照片推断 · 轮廓补全,1,0,44493,9,CUBE_3D/view040.glb,https://whc.unesco.org/en/list/1295/
+42,原图鉴,大津巴布韦遗址,津巴布韦,-20.27117,30.933269,照片推断 · 轮廓补全,2,0,57991,9,CUBE_3D/view041.glb,https://whc.unesco.org/en/list/364/
+43,原图鉴,阿波美王宫,贝宁,7.1875,1.992222,照片推断 · 轮廓补全,3,0,46914,9,CUBE_3D/view042.glb,https://whc.unesco.org/en/list/323/
+44,原图鉴,铁贝莱王宫,布基纳法索,11.089222,-0.961861,照片推断 · 相对地形,1,0,53670,9,CUBE_3D/view043.glb,https://whc.unesco.org/en/list/1713/
+45,原图鉴,阿斯基亚王陵,马里,16.2898,-0.04456,照片推断 · 轮廓补全,1,0,57236,9,CUBE_3D/view044.glb,https://whc.unesco.org/en/list/1139/
+46,原图鉴,卡苏比王陵,乌干达,0.329713,32.55421,照片推断 · 轮廓补全,1,0,53634,9,CUBE_3D/view045.glb,https://whc.unesco.org/en/list/1022/
+47,原图鉴,安布希曼加行宫,马达加斯加,-18.75917,47.56278,照片推断 · 相对地形,1,0,48284,9,CUBE_3D/view046.glb,https://whc.unesco.org/en/list/950/
+48,原图鉴,骑士堡,叙利亚,34.756667,36.294444,照片推断 · 轮廓补全,2,149655,42512,9,CUBE_3D/view047.glb,https://whc.unesco.org/en/list/1229/
+49,原图鉴,伦敦塔,英国,51.508056,-0.076111,照片推断 · 相对地形,3,3524,58738,9,CUBE_3D/view048.glb,https://whc.unesco.org/en/list/488/
+50,原图鉴,乔德雷尔班克天文台,英国,53.233917,-2.303861,照片推断 · 轮廓补全,3,0,34770,9,CUBE_3D/view049.glb,https://whc.unesco.org/en/list/1594/
+51,原图鉴,福斯桥,英国,56.001111,-3.388889,照片推断 · 轮廓补全,1,0,35344,9,CUBE_3D/view050.glb,https://whc.unesco.org/en/list/1485/
+52,原图鉴,巨石阵,英国,51.178861,-1.825444,照片推断 · 轮廓补全,1,0,44078,9,CUBE_3D/view051.glb,https://whc.unesco.org/en/list/373/
+53,原图鉴,凡尔赛宫,法国,48.80476,2.12031,激光点云,,,43198,9,CUBE_3D/versailles.glb,https://whc.unesco.org/en/list/83/
+54,原图鉴,圣米歇尔山,法国,48.63556,-1.51056,激光点云,,,43198,9,CUBE_3D/surveymont.glb,https://whc.unesco.org/en/list/80/
+55,原图鉴,加德桥,法国,43.947222,4.535278,激光点云,,,45952,9,CUBE_3D/surveygard.glb,https://whc.unesco.org/en/list/344/
+56,原图鉴,科尔杜昂灯塔,法国,45.58646,-1.17328,激光点云,,,43198,9,CUBE_3D/cordouan.glb,https://whc.unesco.org/en/list/1625/
+57,原图鉴,沙特尔大教堂,法国,48.4475,1.487222,照片推断 · 轮廓补全,1,0,43358,9,CUBE_3D/view056.glb,https://whc.unesco.org/en/list/81/
+58,原图鉴,科隆大教堂,德国,50.941111,6.957222,照片推断 · 轮廓补全,3,12247,41310,9,CUBE_3D/view057.glb,https://whc.unesco.org/en/list/292/
+59,原图鉴,新天鹅堡,德国,47.5575,10.749444,照片推断 · 轮廓补全,3,91225,48484,9,CUBE_3D/view058.glb,https://whc.unesco.org/en/list/1726/
+60,原图鉴,金德代克风车群,荷兰,51.8825,4.649444,照片推断 · 轮廓补全,3,0,35455,9,CUBE_3D/view059.glb,https://whc.unesco.org/en/list/818/
+61,原图鉴,艾辛哈天文馆,荷兰,53.187375,5.543753,照片推断 · 轮廓补全,1,0,45946,9,CUBE_3D/view060.glb,https://whc.unesco.org/en/list/1683/
+62,原图鉴,格里梅顿无线电台,瑞典,57.1,12.383333,照片推断 · 轮廓补全,1,0,44626,9,CUBE_3D/view061.glb,https://whc.unesco.org/en/list/1134/
+63,原图鉴,奥尔内斯木教堂,挪威,61.298258,7.322678,照片推断 · 轮廓补全,4,33276,45734,9,CUBE_3D/view062.glb,https://whc.unesco.org/en/list/58/
+64,原图鉴,克伦堡,丹麦,56.03889,12.620833,照片推断 · 相对地形,3,1853,49932,9,CUBE_3D/view063.glb,https://whc.unesco.org/en/list/696/
+65,原图鉴,芬兰堡,芬兰,60.14722,24.98722,照片推断 · 相对地形,2,0,51346,9,CUBE_3D/view064.glb,https://whc.unesco.org/en/list/583/
+66,原图鉴,基日岛木教堂,俄罗斯,62.067583,35.224361,照片推断 · 轮廓补全,3,3799,38774,9,CUBE_3D/view065.glb,https://whc.unesco.org/en/list/544/
+67,原图鉴,马尔堡城堡,波兰,54.041,19.029722,照片推断 · 轮廓补全,1,0,39212,9,CUBE_3D/view066.glb,https://whc.unesco.org/en/list/847/
+68,原图鉴,美泉宫,奥地利,48.186667,16.313333,照片推断 · 相对地形,2,16123,58066,9,CUBE_3D/view067.glb,https://whc.unesco.org/en/list/786/
+69,原图鉴,雅典卫城,希腊,37.97087,23.72618,照片推断 · 轮廓补全,4,58543,43825,9,CUBE_3D/view068.glb,https://whc.unesco.org/en/list/404/
+70,原图鉴,尼姆方形神殿,法国,43.838222,4.356194,激光点云,,,38902,9,CUBE_3D/surveymaison.glb,https://whc.unesco.org/en/list/1569/
+71,原图鉴,蒙特城堡,意大利,41.084806,16.270944,照片推断 · 轮廓补全,3,2543,52700,9,CUBE_3D/view070.glb,https://whc.unesco.org/en/list/398/
+72,原图鉴,阿尔贝罗贝洛石屋,意大利,40.782217,17.236944,照片推断 · 轮廓补全,2,0,53122,9,CUBE_3D/view071.glb,https://whc.unesco.org/en/list/787/
+73,原图鉴,比萨大教堂广场,意大利,43.723056,10.396389,照片推断 · 轮廓补全,4,89584,55040,9,CUBE_3D/view072.glb,https://whc.unesco.org/en/list/395/
+74,原图鉴,奥朗日古罗马剧场,法国,44.13568,4.80839,激光点云,,,43200,9,CUBE_3D/orange.glb,https://whc.unesco.org/en/list/163/
+75,原图鉴,比斯开桥,西班牙,43.323175,-3.016833,照片推断 · 轮廓补全,1,0,35402,9,CUBE_3D/view074.glb,https://whc.unesco.org/en/list/1217/
+76,原图鉴,贝伦塔,葡萄牙,38.691597,-9.21598,照片推断 · 轮廓补全,2,27166,43338,9,CUBE_3D/view075.glb,https://whc.unesco.org/en/list/263/
+77,原图鉴,莫斯塔尔古桥,波黑,43.337306,17.815,照片推断 · 轮廓补全,3,2817,37429,9,CUBE_3D/view076.glb,https://whc.unesco.org/en/list/946/
+78,原图鉴,自由女神像,美国,40.68925,-74.04451,激光点云,,,48306,9,CUBE_3D/liberty.glb,https://whc.unesco.org/en/list/307/
+79,原图鉴,独立大厅,美国,39.948611,-75.15,照片推断 · 轮廓补全,3,126866,51682,9,CUBE_3D/view078.glb,https://whc.unesco.org/en/list/78/
+80,原图鉴,梅萨维德崖居,美国,37.261667,-108.485556,照片推断 · 相对地形,2,93371,55020,9,CUBE_3D/view079.glb,https://whc.unesco.org/en/list/27/
+81,原图鉴,陶斯印第安村,美国,36.438,-105.546,照片推断 · 轮廓补全,1,0,61974,9,CUBE_3D/view080.glb,https://whc.unesco.org/en/list/492/
+82,原图鉴,奇琴伊察,墨西哥,20.682739,-88.568654,照片推断 · 轮廓补全,2,39366,49112,9,CUBE_3D/view081.glb,https://whc.unesco.org/en/list/483/
+83,原图鉴,特奥蒂瓦坎,墨西哥,19.69167,-98.84167,照片推断 · 轮廓补全,3,68261,46388,9,CUBE_3D/view082.glb,https://whc.unesco.org/en/list/414/
+84,原图鉴,帕伦克,墨西哥,17.48333,-92.05,照片推断 · 轮廓补全,1,0,42578,9,CUBE_3D/view083.glb,https://whc.unesco.org/en/list/411/
+85,原图鉴,腾布里克水道桥,墨西哥,19.835278,-98.662567,照片推断 · 轮廓补全,1,0,39184,9,CUBE_3D/view084.glb,https://whc.unesco.org/en/list/1463/
+86,原图鉴,蒂卡尔,危地马拉,17.216667,-89.616667,照片推断 · 轮廓补全,3,0,40360,9,CUBE_3D/view085.glb,https://whc.unesco.org/en/list/64/
+87,原图鉴,莱昂大教堂,尼加拉瓜,12.435,-86.878056,照片推断 · 轮廓补全,1,0,50696,9,CUBE_3D/view086.glb,https://whc.unesco.org/en/list/1236/
+88,原图鉴,圣佩德罗堡,古巴,19.968446,-75.870441,照片推断 · 轮廓补全,2,10661,57120,9,CUBE_3D/view087.glb,https://whc.unesco.org/en/list/841/
+89,原图鉴,马丘比丘,秘鲁,-13.184934,-72.533443,照片推断 · 相对地形,2,0,62542,9,CUBE_3D/view088.glb,https://whc.unesco.org/en/list/274/
+90,原图鉴,长基罗观象台,秘鲁,-9.556861,-78.235917,照片推断 · 相对地形,1,0,38252,9,CUBE_3D/view089.glb,https://whc.unesco.org/en/list/1624/
+91,原图鉴,蒂瓦纳科,玻利维亚,-16.555003,-68.673278,照片推断 · 轮廓补全,1,0,41962,9,CUBE_3D/view090.glb,https://whc.unesco.org/en/list/567/
+92,原图鉴,仁慈耶稣圣殿,巴西,-20.508201,-43.860806,照片推断 · 轮廓补全,1,0,43251,9,CUBE_3D/view091.glb,https://whc.unesco.org/en/list/334/
+93,原图鉴,布雷·马克思庄园,巴西,-23.022378,-43.546222,照片推断 · 轮廓补全,1,0,47856,9,CUBE_3D/view092.glb,https://whc.unesco.org/en/list/1620/
+94,原图鉴,阿特兰蒂达教堂,乌拉圭,-34.743919,-55.766408,照片推断 · 轮廓补全,1,0,45810,9,CUBE_3D/view093.glb,https://whc.unesco.org/en/list/1612/
+95,原图鉴,加拉加斯大学城,委内瑞拉,10.49073,-66.89068,照片推断 · 轮廓补全,1,0,36450,9,CUBE_3D/view094.glb,https://whc.unesco.org/en/list/986/
+96,原图鉴,悉尼歌剧院,澳大利亚,-33.856667,151.215278,照片推断 · 轮廓补全,3,0,38302,9,CUBE_3D/view095.glb,https://whc.unesco.org/en/list/166/
+97,原图鉴,皇家展览馆,澳大利亚,-37.80446,144.971693,照片推断 · 轮廓补全,4,38854,38812,9,CUBE_3D/view096.glb,https://whc.unesco.org/en/list/1131/
+98,原图鉴,南马都尔,密克罗尼西亚,6.839722,158.330833,照片推断 · 相对地形,2,0,46546,9,CUBE_3D/view097.glb,https://whc.unesco.org/en/list/1503/
+99,原图鉴,弗里曼特尔监狱,澳大利亚,-32.055,115.753611,照片推断 · 轮廓补全,1,0,49346,9,CUBE_3D/view098.glb,https://whc.unesco.org/en/list/1306/
+100,原图鉴,拉帕努伊石像群,智利,-27.074403,-109.365683,照片推断 · 轮廓补全,1,0,37612,9,CUBE_3D/view099.glb,https://whc.unesco.org/en/list/715/
+101,扩展,海恩斯鞋屋,美国·约克,39.9990093,-76.63714569999999,多视角摄影测量,132,,56560,9,CUBE_3D/Haines.glb,https://funes.world/entities/haines-shoe-house
+102,扩展,万世桥交番,日本·东京,35.715737681460254,139.5125112106741,多视角摄影测量,67,,56766,9,CUBE_3D/Mansei.glb,https://funes.world/entities/police-box-at-the-mansei-bridge
+103,扩展,咖啡壶旅馆,美国·布鲁克黑文,31.56807509999999,-90.4447139,多视角摄影测量,132,,51596,9,CUBE_3D/CoffeePot.glb,https://funes.world/entities/coffee-pot-inn
+104,扩展,西大神堡,中国·河北,40.01394003704391,114.77142882621342,多视角摄影测量,132,,44712,9,CUBE_3D/Xidashen.glb,https://funes.world/entities/xidashen-fortress
+105,扩展,庆州塔,韩国·庆州,35.8312589,129.2893624,多视角摄影测量,132,,57968,9,CUBE_3D/Gyeongju.glb,https://funes.world/entities/gyeongju-tower
+106,扩展,佛国寺莲华桥与七宝桥,韩国·庆州,35.78969309999999,129.3316511,多视角摄影测量,86,,52620,9,CUBE_3D/Bulguksa.glb,https://funes.world/entities/bulguk-monastery-yeonhwa-and-chilbo-bridges
+107,扩展,上沙城中村,中国·深圳,22.523942836430095,114.03300748343125,多视角摄影测量,132,,54204,9,CUBE_3D/Shangsha.glb,https://funes.world/entities/shangsha-urban-village
+108,扩展,釜山电影殿堂,韩国·釜山,35.1711778,129.1271956,多视角摄影测量,132,,52458,9,CUBE_3D/Busan.glb,https://funes.world/entities/biff-cinema-center
+109,扩展,阿里帕夏集市,土耳其·埃迪尔内,41.6755358,26.5525449,多视角摄影测量,132,,50090,9,CUBE_3D/Bazaar.glb,https://funes.world/entities/ali-pasha-bazaar
+110,扩展,巴黎圣母院,法国·巴黎,48.85304,2.34991,激光点云,,,72900,9,CUBE_3D/notredame.glb,https://en.wikipedia.org/wiki/Notre-Dame_de_Paris
+111,扩展,凯旋门,法国·巴黎,48.87379,2.29503,激光点云,,,63718,9,CUBE_3D/triomphe.glb,https://en.wikipedia.org/wiki/Arc_de_Triomphe
+112,扩展,先贤祠,法国·巴黎,48.84622,2.34605,激光点云,,,48600,9,CUBE_3D/pantheon.glb,https://en.wikipedia.org/wiki/Panthéon
+113,扩展,加尼叶歌剧院,法国·巴黎,48.87198,2.3316,激光点云,,,53460,9,CUBE_3D/garnier.glb,https://en.wikipedia.org/wiki/Palais_Garnier
+114,扩展,荣军院圆顶教堂,法国·巴黎,48.85503,2.31257,激光点云,,,48600,9,CUBE_3D/invalides.glb,https://en.wikipedia.org/wiki/Les_Invalides
+115,扩展,圣心大教堂,法国·巴黎,48.88668,2.3431,激光点云,,,48600,9,CUBE_3D/sacre.glb,"https://en.wikipedia.org/wiki/Sacré-Cœur,_Paris"
+116,扩展,玛德莲教堂,法国·巴黎,48.86985,2.32443,激光点云,,,53460,9,CUBE_3D/madeleine.glb,"https://en.wikipedia.org/wiki/La_Madeleine,_Paris"
+117,扩展,卢浮宫方形庭院,法国·巴黎,48.86042,2.33828,激光点云,,,43144,9,CUBE_3D/louvre.glb,https://en.wikipedia.org/wiki/Louvre_Palace
+118,扩展,奥赛博物馆,法国·巴黎,48.86003,2.32655,激光点云,,,43200,9,CUBE_3D/orsay.glb,https://en.wikipedia.org/wiki/Musée_d'Orsay
+119,扩展,大皇宫,法国·巴黎,48.86612,2.31244,激光点云,,,42316,9,CUBE_3D/grand.glb,https://en.wikipedia.org/wiki/Grand_Palais
+120,扩展,蓬皮杜中心,法国·巴黎,48.86064,2.35223,激光点云,,,43200,9,CUBE_3D/pompidou.glb,https://en.wikipedia.org/wiki/Centre_Pompidou
+121,扩展,尼姆竞技场,法国·尼姆,43.83494,4.35943,激光点云,,,43104,9,CUBE_3D/nimes.glb,https://en.wikipedia.org/wiki/Arena_of_Nîmes
+122,扩展,香波堡,法国·卢瓦尔河谷,47.61617,1.51681,激光点云,,,42780,9,CUBE_3D/chambord.glb,https://en.wikipedia.org/wiki/Château_de_Chambord
+123,扩展,舍农索城堡,法国·卢瓦尔河谷,47.32494,1.07096,激光点云,,,43200,9,CUBE_3D/chenonceau.glb,https://en.wikipedia.org/wiki/Château_de_Chenonceau
+124,扩展,教皇宫,法国·阿维尼翁,43.95081,4.80755,激光点云,,,47348,9,CUBE_3D/avignon.glb,https://en.wikipedia.org/wiki/Palais_des_Papes
+125,扩展,鲁昂大教堂,法国·鲁昂,49.44021,1.09414,激光点云,,,43200,9,CUBE_3D/rouen.glb,https://en.wikipedia.org/wiki/Rouen_Cathedral
+126,扩展,斯特拉斯堡大教堂,法国·斯特拉斯堡,48.58187,7.75097,激光点云,,,41458,9,CUBE_3D/strasbourg.glb,https://en.wikipedia.org/wiki/Strasbourg_Cathedral
+127,扩展,兰斯大教堂,法国·兰斯,49.25391,4.03414,激光点云,,,43200,9,CUBE_3D/reims.glb,https://en.wikipedia.org/wiki/Reims_Cathedral
+128,扩展,亚眠大教堂,法国·亚眠,49.89464,2.30187,激光点云,,,47520,9,CUBE_3D/amiens.glb,https://en.wikipedia.org/wiki/Amiens_Cathedral
+129,扩展,富维耶圣母院,法国·里昂,45.76231,4.82262,激光点云,,,42964,9,CUBE_3D/lyon.glb,https://en.wikipedia.org/wiki/Basilica_of_Notre-Dame_de_Fourvière
+130,扩展,守护圣母圣殿,法国·马赛,43.28408,5.37118,激光点云,,,43200,9,CUBE_3D/marseille.glb,https://en.wikipedia.org/wiki/Notre-Dame_de_la_Garde
+131,扩展,波尔多交易所广场,法国·波尔多,44.84147,-0.56973,激光点云,,,43200,9,CUBE_3D/bordeaux.glb,https://en.wikipedia.org/wiki/Place_de_la_Bourse
+132,扩展,卡尔卡松伯爵城堡,法国·卡尔卡松,43.20654,2.36245,激光点云,,,43200,9,CUBE_3D/carcassonne.glb,https://en.wikipedia.org/wiki/Cité_de_Carcassonne
+133,扩展,圣塞尔南圣殿,法国·图卢兹,43.60841,1.44187,激光点云,,,43200,9,CUBE_3D/basilica.glb,"https://en.wikipedia.org/wiki/Basilica_of_Saint-Sernin,_Toulouse"
+134,扩展,文森城堡主塔,法国·文森,48.84271,2.43574,激光点云,,,43010,9,CUBE_3D/vincennes.glb,https://en.wikipedia.org/wiki/Château_de_Vincennes
+135,扩展,圣但尼圣殿,法国·圣但尼,48.93549,2.35983,激光点云,,,47520,9,CUBE_3D/saintdenis.glb,https://en.wikipedia.org/wiki/Basilica_of_Saint-Denis
+136,扩展,熨斗大厦,美国·纽约,40.74109,-73.9897,激光点云,,,48058,9,CUBE_3D/flatiron.glb,https://en.wikipedia.org/wiki/Flatiron_Building
+137,扩展,帝国大厦,美国·纽约,40.74845,-73.98566,激光点云,,,73440,9,CUBE_3D/empire.glb,https://en.wikipedia.org/wiki/Empire_State_Building
+138,扩展,古根海姆博物馆,美国·纽约,40.78302,-73.95894,激光点云,,,43190,9,CUBE_3D/guggenheim.glb,https://en.wikipedia.org/wiki/Solomon_R._Guggenheim_Museum
+139,扩展,大都会艺术博物馆,美国·纽约,40.77949,-73.96323,激光点云,,,73440,9,CUBE_3D/metropol.glb,https://en.wikipedia.org/wiki/Metropolitan_Museum_of_Art
+140,扩展,布鲁克林博物馆,美国·纽约,40.67119,-73.96364,激光点云,,,48600,9,CUBE_3D/brooklyn.glb,https://en.wikipedia.org/wiki/Brooklyn_Museum

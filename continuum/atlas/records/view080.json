@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Taos_Pueblo_2017-05-05.jpg/960px-Taos_Pueblo_2017-05-05.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 237995,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  6434,
+  7598,
+  5982,
+  7600,
+  7600,
+  7600,
+  6682,
+  7078,
+  5400
+ ],
+ "triangles": 61974,
+ "camera": [
+  [
+   842.8097534179688,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   850.8886108398438,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999995827674866,
+    0.0009306632564403117,
+    8.57220875332132e-05,
+    1.979959779419005e-05
+   ],
+   [
+    -0.0009306826977990568,
+    0.9999995231628418,
+    0.00022708982578478754,
+    0.00011998193804174662
+   ],
+   [
+    -8.551071368856356e-05,
+    -0.00022716949752066284,
+    1.0,
+    -3.5422930523054674e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "80"
+ ]
+}

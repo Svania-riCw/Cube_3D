@@ -1,0 +1,72 @@
+{
+ "files": [
+  "3"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/40/Forbidden_City_%2825737200388%29.jpg/960px-Forbidden_City_%2825737200388%29.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 29842,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3550,
+  5498,
+  3826,
+  7128,
+  7600,
+  6530,
+  3722,
+  5012,
+  3476
+ ],
+ "triangles": 46342,
+ "camera": [
+  [
+   669.9771118164062,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   663.7200927734375,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    -2.1984817067277618e-05,
+    0.0003403870214242488,
+    5.304013484419556e-06
+   ],
+   [
+    2.194041371694766e-05,
+    1.0,
+    0.00013045854575466365,
+    5.3073054004926234e-05
+   ],
+   [
+    -0.0003403898735996336,
+    -0.0001304510806221515,
+    0.9999999403953552,
+    0.00011872000322910026
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "6_3"
+ ]
+}

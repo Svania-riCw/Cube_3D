@@ -1,0 +1,97 @@
+{
+ "files": [
+  "0",
+  "6"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/46/Castillo_del_Morro_by_Glogg_4.jpg/960px-Castillo_del_Morro_by_Glogg_4.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4a/San_Pedro_de_la_Roca_Castle%2C_Santiago_de_Cuba-112464.jpg/500px-San_Pedro_de_la_Roca_Castle%2C_Santiago_de_Cuba-112464.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  434
+ ],
+ "points": 133406,
+ "consistent": [
+  10661
+ ],
+ "fused": 10661,
+ "cells": [
+  6104,
+  7268,
+  4576,
+  7600,
+  7600,
+  7600,
+  5354,
+  5600,
+  5418
+ ],
+ "triangles": 57120,
+ "camera": [
+  [
+   373.343994140625,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   363.60870361328125,
+   217.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    1.5372763300547376e-05,
+    0.00020058588415849954,
+    2.151382068404928e-05
+   ],
+   [
+    -1.540418634249363e-05,
+    1.0,
+    0.00015665711543988436,
+    2.5021654437296093e-05
+   ],
+   [
+    -0.00020058348309248686,
+    -0.00015666018589399755,
+    0.9999999403953552,
+    3.656386979855597e-05
+   ]
+  ],
+  [
+   [
+    -0.8764184713363647,
+    0.04511807858943939,
+    -0.47943195700645447,
+    0.02537381649017334
+   ],
+   [
+    -0.10080984234809875,
+    0.9563503265380859,
+    0.2742835581302643,
+    -0.35010719299316406
+   ],
+   [
+    0.47088003158569336,
+    0.28871864080429077,
+    -0.833614706993103,
+    1.9835827350616455
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "87",
+  "87_6"
+ ]
+}

@@ -1,0 +1,97 @@
+{
+ "files": [
+  "0",
+  "1"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Wien_-_Schloss_Sch%C3%B6nbrunn.JPG/960px-Wien_-_Schloss_Sch%C3%B6nbrunn.JPG",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/63/Sch%C3%B6nbrunn_palace.jpg/500px-Sch%C3%B6nbrunn_palace.jpg"
+ ],
+ "method": "DA3-LARGE perspective depth estimation, ground-plane fit and relative terrain surface",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  462
+ ],
+ "points": 77952,
+ "consistent": [
+  16123
+ ],
+ "fused": 16123,
+ "cells": [
+  7046,
+  7126,
+  6856,
+  6724,
+  5296,
+  6828,
+  6048,
+  6186,
+  5956
+ ],
+ "triangles": 58066,
+ "camera": [
+  [
+   1151.17822265625,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   1135.052734375,
+   231.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    2.7748405045713298e-05,
+    0.00014538202958647162,
+    0.00016481310012750328
+   ],
+   [
+    -2.7755781047744676e-05,
+    1.0,
+    5.074051659903489e-05,
+    0.0001248995104106143
+   ],
+   [
+    -0.0001453806326026097,
+    -5.074454747955315e-05,
+    1.0,
+    9.610826964490116e-05
+   ]
+  ],
+  [
+   [
+    0.9998923540115356,
+    0.005334942601621151,
+    0.01366704236716032,
+    0.009370755404233932
+   ],
+   [
+    -0.008386040106415749,
+    0.9721923470497131,
+    0.23403358459472656,
+    -0.18407733738422394
+   ],
+   [
+    -0.012038438580930233,
+    -0.23412300646305084,
+    0.9721324443817139,
+    -0.41029077768325806
+   ]
+  ]
+ ],
+ "geometry": "relative terrain with projected image",
+ "attributionKeys": [
+  "67",
+  "67_1"
+ ]
+}

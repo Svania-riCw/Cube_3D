@@ -1,0 +1,145 @@
+{
+ "files": [
+  "0",
+  "1",
+  "5",
+  "3"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/66/Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg/960px-Yogyakarta_Indonesia_Prambanan-temple-complex-02.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Prambanan_Complex_1.jpg/500px-Prambanan_Complex_1.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d5/Candi_Prambanan%3B_candi_Hindu_terindah_di_Asia_Tenggara.jpg/500px-Candi_Prambanan%3B_candi_Hindu_terindah_di_Asia_Tenggara.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Prambanan_Java243.jpg/500px-Prambanan_Java243.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  308
+ ],
+ "points": 47566,
+ "consistent": [
+  7050,
+  0,
+  827
+ ],
+ "fused": 7050,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  6064,
+  7600,
+  5266,
+  3194,
+  3200,
+  3198
+ ],
+ "triangles": 38104,
+ "camera": [
+  [
+   1228.158935546875,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   1083.70703125,
+   154.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    -2.2600250304094516e-05,
+    4.763006654684432e-05,
+    7.261388964252546e-05
+   ],
+   [
+    2.260406472487375e-05,
+    1.0,
+    -8.004830306163058e-05,
+    9.184147347696126e-05
+   ],
+   [
+    -4.7628262109356e-05,
+    8.004937990335748e-05,
+    1.0,
+    0.00011328717664582655
+   ]
+  ],
+  [
+   [
+    0.3179659843444824,
+    0.06673408299684525,
+    0.9457505941390991,
+    -1.0013668537139893
+   ],
+   [
+    -0.1027325764298439,
+    0.9940716028213501,
+    -0.03560452163219452,
+    0.022224869579076767
+   ],
+   [
+    -0.9425198435783386,
+    -0.08583837747573853,
+    0.3229367136955261,
+    0.37092119455337524
+   ]
+  ],
+  [
+   [
+    0.9677543044090271,
+    -0.02335231564939022,
+    -0.25081124901771545,
+    0.2899671494960785
+   ],
+   [
+    0.021868672221899033,
+    0.999722957611084,
+    -0.008701146580278873,
+    0.020395765081048012
+   ],
+   [
+    0.25094497203826904,
+    0.002935662865638733,
+    0.9679968953132629,
+    0.18721821904182434
+   ]
+  ],
+  [
+   [
+    0.8667583465576172,
+    -0.04998558387160301,
+    -0.49621710181236267,
+    0.6813653707504272
+   ],
+   [
+    0.039431244134902954,
+    0.9987184405326843,
+    -0.03172837197780609,
+    0.0009552482515573502
+   ],
+   [
+    0.4971671402454376,
+    0.007934371940791607,
+    0.8676185607910156,
+    -0.18555080890655518
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "19",
+  "19_1",
+  "19_5",
+  "19_3"
+ ]
+}

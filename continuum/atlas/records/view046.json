@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6d/View_of_Ambohimanga_sacred_hill_Madagascar.JPG/960px-View_of_Ambohimanga_sacred_hill_Madagascar.JPG"
+ ],
+ "method": "DA3-LARGE perspective depth estimation, ground-plane fit and relative terrain surface",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 242106,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  5570,
+  5960,
+  6566,
+  4996,
+  5096,
+  5066,
+  5056,
+  5076,
+  4898
+ ],
+ "triangles": 48284,
+ "camera": [
+  [
+   711.3487548828125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   714.5213012695312,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999822974205017,
+    -0.002677030162885785,
+    0.005316863767802715,
+    -0.001327012199908495
+   ],
+   [
+    0.0026637581177055836,
+    0.9999933242797852,
+    0.0025018006563186646,
+    0.000690906890667975
+   ],
+   [
+    -0.00532352551817894,
+    -0.002487593563273549,
+    0.9999827146530151,
+    -8.119051199173555e-05
+   ]
+  ]
+ ],
+ "geometry": "relative terrain with projected image",
+ "attributionKeys": [
+  "46"
+ ]
+}

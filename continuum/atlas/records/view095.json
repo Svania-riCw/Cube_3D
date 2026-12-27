@@ -1,0 +1,121 @@
+{
+ "files": [
+  "0",
+  "6",
+  "1"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/38/Sydney_opera_house_side_view.jpg/960px-Sydney_opera_house_side_view.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Sydney_Opera_House_construction_1968.jpg/500px-Sydney_Opera_House_construction_1968.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Sydney_Opera_House_%28Front_2%29.jpg/500px-Sydney_Opera_House_%28Front_2%29.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 67857,
+ "consistent": [
+  0,
+  0
+ ],
+ "fused": 0,
+ "cells": [
+  3194,
+  3662,
+  3684,
+  5160,
+  6972,
+  5124,
+  3442,
+  3712,
+  3352
+ ],
+ "triangles": 38302,
+ "camera": [
+  [
+   553.6344604492188,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   520.3580322265625,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    -5.941865674685687e-05,
+    -0.0002930054906755686,
+    0.00020510598551481962
+   ],
+   [
+    5.9387424698797986e-05,
+    1.0,
+    -0.00010661868145689368,
+    0.00012226188846398145
+   ],
+   [
+    0.00029301183531060815,
+    0.00010660127009032294,
+    0.9999999403953552,
+    -7.520939834648743e-05
+   ]
+  ],
+  [
+   [
+    -0.3313244581222534,
+    0.10076982527971268,
+    0.9381203055381775,
+    -0.9538936614990234
+   ],
+   [
+    -0.069388248026371,
+    0.9889854788780212,
+    -0.13074007630348206,
+    0.08078791201114655
+   ],
+   [
+    -0.940962016582489,
+    -0.10841190069913864,
+    -0.3206827640533447,
+    1.2684178352355957
+   ]
+  ],
+  [
+   [
+    -0.28099656105041504,
+    0.09034706652164459,
+    0.9554466605186462,
+    -0.8917561173439026
+   ],
+   [
+    -0.23431462049484253,
+    0.9589718580245972,
+    -0.15959228575229645,
+    0.17742688953876495
+   ],
+   [
+    -0.930665135383606,
+    -0.26872000098228455,
+    -0.24829816818237305,
+    0.7529376149177551
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "95",
+  "95_6",
+  "95_1"
+ ]
+}

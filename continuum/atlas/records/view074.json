@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/21/Zubia_jun.jpg/960px-Zubia_jun.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  280
+ ],
+ "points": 10328,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  5752,
+  4888,
+  5598,
+  3194,
+  3194,
+  3194
+ ],
+ "triangles": 35402,
+ "camera": [
+  [
+   701.8460693359375,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   611.6810302734375,
+   140.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999996423721313,
+    -0.00017553172074258327,
+    0.000830771925393492,
+    0.00037695528590120375
+   ],
+   [
+    0.00017510510224383324,
+    0.9999998807907104,
+    0.0005135497776791453,
+    0.00017104536527767777
+   ],
+   [
+    -0.0008308619144372642,
+    -0.0005134042003192008,
+    0.9999995231628418,
+    0.00012967501243110746
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "74"
+ ]
+}

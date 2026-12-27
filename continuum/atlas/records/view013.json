@@ -1,0 +1,121 @@
+{
+ "files": [
+  "0",
+  "2",
+  "6"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c1/Himeji_castle_in_may_2015.jpg/960px-Himeji_castle_in_may_2015.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f1/Himeji_Castle_with_cherry_blossoms_from_front.jpg/500px-Himeji_Castle_with_cherry_blossoms_from_front.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Blue_Himeji_Castle_at_night_09.jpg/500px-Blue_Himeji_Castle_at_night_09.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 68441,
+ "consistent": [
+  13545,
+  0
+ ],
+ "fused": 13545,
+ "cells": [
+  3526,
+  4316,
+  3194,
+  7600,
+  7600,
+  6550,
+  3566,
+  4726,
+  4870
+ ],
+ "triangles": 45948,
+ "camera": [
+  [
+   939.1276245117188,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   927.8372192382812,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    0.00022391843958757818,
+    -0.00019662643899209797,
+    4.980173252988607e-05
+   ],
+   [
+    -0.0002239197783637792,
+    1.0,
+    -6.7064947870676406e-06,
+    6.416430551325902e-05
+   ],
+   [
+    0.00019662494014482945,
+    6.750522516085766e-06,
+    1.0,
+    8.632519893581048e-05
+   ]
+  ],
+  [
+   [
+    0.9449641108512878,
+    0.041063204407691956,
+    0.3245868980884552,
+    -0.27433478832244873
+   ],
+   [
+    -0.02329661324620247,
+    0.9980193376541138,
+    -0.058435533195734024,
+    0.1187286376953125
+   ],
+   [
+    -0.3263435363769531,
+    0.04765770956873894,
+    0.944049060344696,
+    1.122439980506897
+   ]
+  ],
+  [
+   [
+    0.9984559416770935,
+    -0.020212478935718536,
+    -0.05174103006720543,
+    0.2852998971939087
+   ],
+   [
+    0.020226968452334404,
+    0.9997953772544861,
+    -0.00024367423611693084,
+    0.10870414972305298
+   ],
+   [
+    0.051735371351242065,
+    -0.0008032661862671375,
+    0.9986605048179626,
+    0.39310967922210693
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "13",
+  "13_2",
+  "13_6"
+ ]
+}

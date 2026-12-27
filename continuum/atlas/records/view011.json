@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/cc/Jiucenglou_of_Mogao_Caves.jpg/960px-Jiucenglou_of_Mogao_Caves.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  504
+ ],
+ "points": 136592,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3214,
+  6068,
+  4218,
+  6146,
+  7600,
+  7600,
+  3584,
+  3918,
+  3866
+ ],
+ "triangles": 46214,
+ "camera": [
+  [
+   528.34814453125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   526.77978515625,
+   252.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    6.083936750655994e-05,
+    6.436965486500412e-05,
+    0.00013117714843247086
+   ],
+   [
+    -6.084100459702313e-05,
+    1.0,
+    2.543206028349232e-05,
+    7.792147516738623e-05
+   ],
+   [
+    -6.436811963794753e-05,
+    -2.543597474868875e-05,
+    1.0,
+    4.2587571442709304e-06
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "11"
+ ]
+}

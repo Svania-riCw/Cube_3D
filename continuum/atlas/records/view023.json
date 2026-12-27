@@ -1,0 +1,121 @@
+{
+ "files": [
+  "0",
+  "1",
+  "5"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Chhatrapati_shivaji_terminus%2C_esterno_01.jpg/960px-Chhatrapati_shivaji_terminus%2C_esterno_01.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Chatrapati_Shivaji_Terminus_%28Victoria_Terminus_Station%29.jpg/500px-Chatrapati_Shivaji_Terminus_%28Victoria_Terminus_Station%29.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/32/Victoria_Terminus_on_Republic_Day_eve.jpg/500px-Victoria_Terminus_on_Republic_Day_eve.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  434
+ ],
+ "points": 131905,
+ "consistent": [
+  10031,
+  290
+ ],
+ "fused": 10031,
+ "cells": [
+  4530,
+  5110,
+  4552,
+  7600,
+  7138,
+  7600,
+  4732,
+  3874,
+  4652
+ ],
+ "triangles": 49788,
+ "camera": [
+  [
+   1120.9783935546875,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   1103.1148681640625,
+   217.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    0.00016466267697978765,
+    -0.0002642623148858547,
+    0.00022849002561997622
+   ],
+   [
+    -0.0001646858436288312,
+    1.0,
+    -8.771495777182281e-05,
+    0.00012037945271003991
+   ],
+   [
+    0.0002642478793859482,
+    8.775847527431324e-05,
+    0.9999999403953552,
+    5.993728700559586e-05
+   ]
+  ],
+  [
+   [
+    0.9985206127166748,
+    0.001124445698224008,
+    0.054363228380680084,
+    -0.05605868250131607
+   ],
+   [
+    -0.004421922378242016,
+    0.9981539249420166,
+    0.060574233531951904,
+    -0.08358188718557358
+   ],
+   [
+    -0.054194752126932144,
+    -0.06072500720620155,
+    0.9966822266578674,
+    -0.5305074453353882
+   ]
+  ],
+  [
+   [
+    0.3661390542984009,
+    0.12680913507938385,
+    0.9218793511390686,
+    -0.5644636750221252
+   ],
+   [
+    -0.19397109746932983,
+    0.9793106317520142,
+    -0.05767037719488144,
+    -0.052764907479286194
+   ],
+   [
+    -0.910119354724884,
+    -0.15770258009433746,
+    0.38316118717193604,
+    -0.27798768877983093
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "23",
+  "23_1",
+  "23_5"
+ ]
+}

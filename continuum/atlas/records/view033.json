@@ -1,0 +1,97 @@
+{
+ "files": [
+  "0",
+  "2"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7b/Monasterio_de_Geghard%2C_Armenia%2C_2016-10-02%2C_DD_63.jpg/960px-Monasterio_de_Geghard%2C_Armenia%2C_2016-10-02%2C_DD_63.jpg",
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6c/Monasterio_de_Geghard%2C_Armenia%2C_2016-10-02%2C_DD_92.jpg/500px-Monasterio_de_Geghard%2C_Armenia%2C_2016-10-02%2C_DD_92.jpg"
+ ],
+ "method": "DA3-LARGE perspective depth estimation, ground-plane fit and relative terrain surface",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  434
+ ],
+ "points": 262752,
+ "consistent": [
+  8814
+ ],
+ "fused": 8814,
+ "cells": [
+  5996,
+  6770,
+  5448,
+  5660,
+  7084,
+  6098,
+  5162,
+  6664,
+  6772
+ ],
+ "triangles": 55654,
+ "camera": [
+  [
+   1149.203125,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   1161.4239501953125,
+   217.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    1.0,
+    -9.935039997799322e-05,
+    0.0001431167620467022,
+    7.165339775383472e-05
+   ],
+   [
+    9.936124843079597e-05,
+    1.0,
+    -7.580004603369161e-05,
+    5.9918096667388454e-05
+   ],
+   [
+    -0.0001431092241546139,
+    7.581425597891212e-05,
+    1.0,
+    5.6223820138257e-05
+   ]
+  ],
+  [
+   [
+    0.9435787200927734,
+    0.03933381661772728,
+    -0.32880398631095886,
+    0.289259672164917
+   ],
+   [
+    0.0989728644490242,
+    0.9140378832817078,
+    0.3933689594268799,
+    -0.3290831446647644
+   ],
+   [
+    0.31601202487945557,
+    -0.4037172496318817,
+    0.8585736751556396,
+    -0.5557785630226135
+   ]
+  ]
+ ],
+ "geometry": "relative terrain with projected image",
+ "attributionKeys": [
+  "33",
+  "33_2"
+ ]
+}

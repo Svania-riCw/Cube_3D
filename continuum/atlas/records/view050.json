@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e0/Forth_Bridge_2022.jpg/960px-Forth_Bridge_2022.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  350
+ ],
+ "points": 19642,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3194,
+  3194,
+  3194,
+  4726,
+  6136,
+  5318,
+  3194,
+  3194,
+  3194
+ ],
+ "triangles": 35344,
+ "camera": [
+  [
+   582.1209106445312,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   508.789306640625,
+   175.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999997019767761,
+    0.0002497451496310532,
+    -0.0006961108301766217,
+    0.0007857616292312741
+   ],
+   [
+    -0.0002497058594599366,
+    0.9999999403953552,
+    5.6525652325944975e-05,
+    0.00018906044715549797
+   ],
+   [
+    0.0006961249746382236,
+    -5.63518115086481e-05,
+    0.9999997615814209,
+    -5.245597640168853e-05
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "50"
+ ]
+}

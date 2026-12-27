@@ -1,0 +1,72 @@
+{
+ "files": [
+  "0"
+ ],
+ "urls": [
+  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/Congonhas_santuario_matosinhos.jpg/960px-Congonhas_santuario_matosinhos.jpg"
+ ],
+ "method": "DA3-LARGE camera and depth prediction, cross-view depth agreement, silhouette-constrained solid completion",
+ "device": "NVIDIA A100",
+ "resolution": [
+  672,
+  448
+ ],
+ "points": 86388,
+ "consistent": [],
+ "fused": 0,
+ "cells": [
+  3202,
+  4552,
+  3658,
+  4919,
+  7600,
+  7460,
+  3668,
+  4290,
+  3902
+ ],
+ "triangles": 43251,
+ "camera": [
+  [
+   989.0995483398438,
+   0.0,
+   336.0
+  ],
+  [
+   0.0,
+   988.1439208984375,
+   224.0
+  ],
+  [
+   0.0,
+   0.0,
+   1.0
+  ]
+ ],
+ "poses": [
+  [
+   [
+    0.9999999403953552,
+    -6.09177841397468e-05,
+    0.0002699975739233196,
+    -0.00011732839629985392
+   ],
+   [
+    6.090941678849049e-05,
+    1.0,
+    3.100561298197135e-05,
+    3.092090628342703e-05
+   ],
+   [
+    -0.0002699994365684688,
+    -3.098916567978449e-05,
+    0.9999999403953552,
+    0.00011251027171965688
+   ]
+  ]
+ ],
+ "geometry": "volumetric completion from depth and silhouette",
+ "attributionKeys": [
+  "91"
+ ]
+}

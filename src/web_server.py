@@ -133,9 +133,33 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
 
+        if path.startswith('/cube/3d/'):
+            # Only serve the bundled site meshes. Model identifiers are alphanumeric.
+            name = path[len('/cube/3d/'):]
+            if not (name.endswith('.glb') and name[:-4].isascii() and name[:-4].isalnum()):
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            filename = os.path.join(os.path.dirname(WEB_DIR), 'demo', 'CUBE_3D', name)
+            if not os.path.isfile(filename):
+                self.send_error(HTTPStatus.NOT_FOUND)
+                return
+            with open(filename, 'rb') as model:
+                self.send_response(HTTPStatus.OK)
+                self.send_header('Content-Type', 'model/gltf-binary')
+                self.send_header('Content-Length', str(os.fstat(model.fileno()).st_size))
+                self.send_header('Cache-Control', 'private, max-age=600')
+                self.end_headers()
+                try:
+                    self.copyfile(model, self.wfile)
+                except (BrokenPipeError, ConnectionResetError):
+                    pass
+            return
+
         if path in ('/cube', '/cube/'):
             # Keep the interactive exhibit and the existing scanner API on one origin.
-            filename = os.path.join(os.path.dirname(WEB_DIR), 'demo', 'CUBE.html')
+            filename = os.path.join(os.path.dirname(WEB_DIR), 'demo', 'CUBE_Live.html')
+            if not os.path.isfile(filename):
+                filename = os.path.join(os.path.dirname(WEB_DIR), 'demo', 'CUBE.html')
             if not os.path.isfile(filename):
                 self.send_error(HTTPStatus.NOT_FOUND, 'Build the CUBE exhibit first')
                 return
