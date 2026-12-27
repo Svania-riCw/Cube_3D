@@ -1,8 +1,15 @@
-import sites from '../postmark/sites.json'
+import sites from './atlas/catalog.json'
 import land from '../postmark/land.json'
-import {$,preset,order,faces} from './core.js'
+import {$,blob,bytes,preset,order,faces} from './core.js'
 export function setupMap(refresh,done,flash){
- const canvas=$('geo'),ctx=canvas.getContext('2d'),pi=Math.PI,num=i=>('0'+i).slice(-2),roles=order.map(f=>faces[f]+' 面')
+ const canvas=$('geo'),ctx=canvas.getContext('2d'),pi=Math.PI,num=i=>String(i).padStart(2,'0'),roles=order.map(f=>faces[f]+' 面')
+ const pics=new Map(),photo=id=>{
+  if(!pics.has(id))pics.set(id,blob(bytes('shot'+id),'image/jpeg'))
+  return pics.get(id)
+ }
+ const type=s=>s.kind==='laser'?'激光点云':s.kind==='mvs'?'多视角重建':'邮戳浮雕'
+ const n=sites.filter(s=>s.model).length
+ $('legend').textContent='◆ '+n+' 处三维重建　● '+(sites.length-n)+' 枚地理浮雕'
  let ids=[],mode='all',near=[],hover=-1
 const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
 const project=(lon,lat)=>[lon*Math.cos(lat*pi/340)**.72,9-lat*1.12]
@@ -17,25 +24,26 @@ function resize(){
  canvas.width=w*dpr;canvas.height=h*dpr
  scale=Math.min((w-15)/360,(h-35)/170)
  draw()
+ if(ids.length&&$('map').offsetWidth)refresh(ids.slice())
 }
 function draw(){
  if(!w)return
  let g=ctx,z=scale*k,cx=w/2+tx,cy=(h-18)/2+ty
  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,w,h)
  g.save();g.translate(cx,cy);g.scale(z,z)
- g.strokeStyle='#bfd9d729';g.lineWidth=.65/z;g.stroke(grid)
- g.fillStyle='#28515c';g.fill(world);g.strokeStyle='#659197';g.lineWidth=.65/z;g.stroke(world);g.restore()
+ g.strokeStyle='#1759802e';g.lineWidth=.65/z;g.stroke(grid)
+ g.fillStyle='#94c868';g.fill(world);g.strokeStyle='#3d854b';g.lineWidth=.65/z;g.stroke(world);g.restore()
  points=sites.map(s=>{let [x,y]=project(s.lon,s.lat);return [cx+x*z,cy+y*z]})
- g.strokeStyle='#f1c68b';g.lineWidth=1.35;g.setLineDash([4,4]);g.beginPath()
+ g.strokeStyle='#b55b21';g.lineWidth=1.35;g.setLineDash([4,4]);g.beginPath()
  ids.forEach((id,i)=>{let [x,y]=points[id];if(i===0)g.moveTo(x,y);else{let [a,b]=points[ids[i-1]];g.quadraticCurveTo((x+a)/2,(y+b)/2-Math.min(70,Math.abs(a-x)*.19),x,y)}})
  g.stroke();g.setLineDash([])
- for(let id=99;id>=0;id--){
+ for(let id=sites.length-1;id>=0;id--){
   const [x,y]=points[id],hot=id===hover||near.includes(id)
   if(x< -20||y< -20||x>w+20||y>h+20)continue
-  g.save();g.translate(x,y);g.fillStyle=hot?'#fff1b4':id<6?'#f4bd77':'#a2e0d8'
-  if(hot||id<6){g.beginPath();g.arc(0,0,hot?12:9,0,pi*2);g.fillStyle=hot?'#f1bd7842':'#f1bd7824';g.fill();g.fillStyle='#f4bd77'}
-  g.beginPath();if(id<6){g.rotate(pi/4);g.rect(-4.1,-4.1,8.2,8.2)}else g.arc(0,0,hot?5:w<600?3:3.7,0,pi*2)
-  g.fill();g.strokeStyle='#f6f2e9';g.lineWidth=1;g.stroke();g.restore()
+  g.save();g.translate(x,y);g.fillStyle=hot?'#fff1b4':sites[id].model?'#ed7834':'#196c89'
+  if(hot||sites[id].model){g.beginPath();g.arc(0,0,hot?12:9,0,pi*2);g.fillStyle=hot?'#f1bd7842':'#f1bd7824';g.fill();g.fillStyle='#ed7834'}
+  g.beginPath();if(sites[id].model){g.rotate(pi/4);g.rect(-4.1,-4.1,8.2,8.2)}else g.arc(0,0,hot?5:w<600?3:3.7,0,pi*2)
+  g.fill();g.strokeStyle='#fffbee';g.lineWidth=1;g.stroke();g.restore()
  }
  const placed=[]
  ids.forEach((id,i)=>{
@@ -45,7 +53,7 @@ function draw(){
   }
   placed.push([X,Y]);g.beginPath();g.moveTo(x,y);g.lineTo(X,Y);g.stroke()
   g.beginPath();g.arc(X,Y,10,0,pi*2);g.fillStyle='#a65232';g.fill();g.strokeStyle='#fff8e8';g.stroke()
-  g.fillStyle='#fff8e8';g.font='bold 12px Arial';g.textAlign='center';g.fillText(i+1,X,Y+4);g.strokeStyle='#f1c68b'
+  g.fillStyle='#fff8e8';g.font='bold 12px Arial';g.textAlign='center';g.fillText(i+1,X,Y+4);g.strokeStyle='#b55b21'
  })
 }
 function zoom(next,x=w/2,y=(h-18)/2){
@@ -63,9 +71,18 @@ function tooltip(id){
  const t=$('tooltip');t.hidden=id===-1
  if(id!==-1){
   const a=sites[id],[x,y]=points[id]
-  t.textContent=a.n+' · '+a.c
-  t.style.left=clamp(x+10,0,w-t.offsetWidth)+'px'
-  t.style.top=clamp(y-41,1,h-t.offsetHeight)+'px'
+  if(t.dataset.id!==String(id)){
+   t.dataset.id=id
+   t.innerHTML='<img alt=""><b></b><div></div>'
+   t.firstChild.src=photo(id);t.firstChild.alt=a.n
+   t.children[1].textContent=a.n
+   t.lastChild.textContent=a.c+(a.aerial?' · 航拍':'')
+   const caption=document.createElement('div')
+   caption.textContent=type(a)+(a.views?' · '+a.views+' 张照片':a.points?' · '+(a.points/10000).toFixed(1)+' 万点':'')
+   t.append(caption)
+  }
+  t.style.left=clamp(x+t.offsetWidth+18<w?x+15:x-t.offsetWidth-15,0,w-t.offsetWidth)+'px'
+  t.style.top=clamp(y-t.offsetHeight*.6,1,h-t.offsetHeight)+'px'
  }
 }
 const around=(x,y,r)=>points.map(([a,b],id)=>({id,d:Math.hypot(a-x,b-y)})).filter(p=>p.d<r).sort((a,b)=>a.d-b.d).map(p=>p.id)
@@ -95,12 +112,12 @@ function toggle(id){
  else return flash('已选满六处，请先移除一站。')
  update()
 }
-function filter(v){$('library').scrollTop=0;mode=v;if(v!=='near')near=[];$('search').value='';list();draw()}
+function filter(v){tooltip(-1);$('library').scrollTop=0;mode=v;if(v!=='near')near=[];$('search').value='';list();draw()}
 for(let key of ['all','chosen','real'])$(key).onclick=()=>filter(key)
-$('search').oninput=()=>{mode='all';near=[];list();draw()}
+$('search').oninput=()=>{if(mode==='near')mode='all';near=[];list();draw()}
 function list(){
  const q=$('search').value.toLowerCase().trim()
- const entries=(mode==='near'?near:mode==='chosen'?ids:sites.map(a=>a.id)).map(i=>sites[i]).filter(a=>(mode!=='real'||a.id<6)&&(a.n+a.c+a.en).toLowerCase().includes(q))
+ const entries=(mode==='near'?near:mode==='chosen'?ids:sites.map(a=>a.id)).map(i=>sites[i]).filter(a=>(mode!=='real'||a.model)&&(a.n+a.c+a.en).toLowerCase().includes(q))
  for(let key of ['all','chosen','real'])$(key).classList.toggle('on',key===mode)
  $('listTitle').textContent=mode==='near'?'附近的建筑':'建筑名录'
  $('total').textContent=entries.length
@@ -109,11 +126,11 @@ function list(){
  for(let s of entries){
   const b=document.createElement('button'),i=ids.indexOf(s.id)
   b.dataset.id=s.id;b.className=i>=0?'picked':''
-  b.innerHTML='<small class="'+(s.id<6?'red':'hint')+'">'+num(s.id+1)+'</small><div class="list-text"><b>'+s.n+'</b><span class="tiny">'+s.c+(s.id<6?'　◆ 实景':'')+'</span></div><em>'+(i>=0?'✓':'＋')+'</em>'
-  b.onclick=()=>toggle(s.id)
+  b.innerHTML='<img loading=lazy alt="" src="'+photo(s.id)+'"><div class="list-text"><b>'+s.n+'</b><span class="tiny">'+s.c+' · '+type(s)+'</span></div><em>'+(i>=0?'✓':'＋')+'</em>'
+  b.onclick=()=>{tooltip(-1);toggle(s.id)}
   b.onpointerenter=()=>{tooltip(s.id);draw()}
   b.onpointerleave=()=>{tooltip(-1);draw()}
-  lib.append(b)
+  b.onfocus=b.onpointerenter;b.onblur=b.onpointerleave;lib.append(b)
  }
  if(!entries.length)lib.textContent=mode==='chosen'?'在地图或名录中选择地点。':'没有匹配的建筑。'
  lib.scrollTop=scroll
@@ -132,6 +149,7 @@ function update(){
 }
 $('clear').onclick=()=>{ids=[];filter('all');update()}
 
+ $('tour').onclick=()=>{ids=['liberty','Cendere','Gyeongju','Xidashen','Haines','notredame'].map(m=>sites.find(a=>a.model===m).id);filter('all');update()}
  $('example').onclick=()=>{ids=preset.slice();filter('all');update()}
  $('send').onclick=()=>{if(ids.length===6)done(ids.slice())}
  new ResizeObserver(resize).observe(canvas)

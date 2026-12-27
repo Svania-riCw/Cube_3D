@@ -64,6 +64,17 @@ let streaming=false,source,pts=null,enc=0,track,wait,drag=-1,paused=false,
  selected=0,taken=Array(6).fill(null),localActive=false,lastQuad,hostActive=false
 const $field=$('sourceCanvas'),pen=$field.getContext('2d'),video=document.createElement('video')
 const mini=$('localHint'),feed=$('onlineCam'),local=$('localCam')
+const anchor=document.createComment('camera')
+local.before(anchor)
+function wide(yes){
+ if(yes)document.body.append(local)
+ else anchor.after(local)
+ document.body.classList.toggle('wide',yes)
+ $('wideCam').textContent=yes?'返回工作台':'全屏'
+ window.dispatchEvent(new Event('resize'))
+}
+on('wideCam',()=>wide(!document.body.classList.contains('wide')))
+addEventListener('keydown',e=>{if(e.key==='Escape'&&localActive)wide(false)})
 function finishStream(){
  enc++;clearTimeout(wait);streaming=false;track?.getTracks().forEach(t=>t.stop());track=null;video.srcObject=null
  $('freezeLocal').disabled=true
@@ -122,6 +133,7 @@ async function infer(){
  }catch(e){console.error("Local pose inference",e.message);if(id===enc){finishStream();pts=defaults();preview();mini.textContent='已切换到手动定位，请拖动四角。'}}
 }
 on('startLocal',async()=>{
+ wide(true)
  finishStream();const id=enc
  try{
   let t=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280}},audio:false})
@@ -168,6 +180,7 @@ on('collect',()=>{
  taken[selected]=lastQuad;classify()
  let n=taken.filter(Boolean).length
  if(n<6)selected=taken.indexOf(null)
+ else {finishStream();wide(false)}
  faceButtons();mini.textContent='已采集 '+n+' / 6 面 · '+(n===6?'请核色后带入复原':'六面采齐后按中心色重新分类')
 })
 on('spinLocal',()=>{
@@ -179,7 +192,7 @@ on('localExample',example)
 function resetCapture(){taken=Array(6).fill(null);selected=0;faceButtons()}
 el.btnResetEmpty.addEventListener('click',resetCapture)
 const useLocal=async yes=>{
- localActive=yes;parent.cubeBridge.mode(yes);document.body.classList.toggle('browser',yes);local.hidden=!yes;feed.hidden=yes
+ wide(yes);localActive=yes;parent.cubeBridge.mode(yes);document.body.classList.toggle('browser',yes);local.hidden=!yes;feed.hidden=yes
  if(yes){if(hostActive)await pauseHost();if(!source)await example();faceButtons()}
  else{finishStream();if(!paused)wakeHost()}
 }
@@ -195,6 +208,7 @@ async function pauseHost(){
 window.scanPause=()=>{paused=true;stopPlayback();finishStream();pauseHost()}
 window.scanResume=()=>{paused=false;if(!localActive)wakeHost();window.dispatchEvent(new Event('resize'))}
 window.scanQuick=s=>{
+ wide(false);finishStream()
  stopPlayback();resetCapture()
  if(textureModeEnabled)el.btnTextureMode.click()
  setFullCubeState(s)

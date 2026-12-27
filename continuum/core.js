@@ -3,7 +3,7 @@ import * as T from 'three'
 
 import {loadSurface,sculptTile,setHeight} from '../web/relief.js'
 import {stamp} from '../postmark/viewer.js'
-import sites from '../postmark/sites.json'
+import sites from './atlas/catalog.json'
 
 import log from '../heritage/data/trials.json'
 export const $=id=>document.getElementById(id),faces='URFDLB',pi=Math.PI,vec=(...a)=>new T.Vector3(...a)
@@ -30,7 +30,8 @@ const group=(...objs)=>{let g=new T.Group();for(let o of objs)g.add(o);return g}
 const list=(len,fn)=>Array.from({length:len},(_,i)=>fn(i))
 const graph=new Map()
 async function site(id){
- const b=bytes('site'+id),end=20+new DataView(b.buffer).getUint32(12,true)
+ const b=id<6?bytes('site'+id):new Uint8Array(await new Response(new Blob([bytes('packed'+id)]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+ const end=20+new DataView(b.buffer).getUint32(12,true)
  const o=JSON.parse(new TextDecoder().decode(b.subarray(20,end)))
  const att=k=>{
   let a=o.accessors[k],v=o.bufferViews[a.bufferView],C=a.componentType===5123?Uint16Array:Float32Array
@@ -120,13 +121,29 @@ haze.add(dots)
 graph.set('real',await Promise.all(list(6,site)))
 const patch=sticker(),finish=c=>new T.MeshPhongMaterial({color:c,specular:0x25201d,shininess:45})
 graph.set('color',cubeColors.map(c=>{let mat=finish(c);return list(9,i=>mesh(patch,mat))}))
+graph.set('cover',[graph.get('real')[2],...graph.get('color').slice(1)])
 graph.set('scan',list(6,i=>list(9,j=>mesh(patch,finish(0x314650)))))
 export function scanColors(colors){
  graph.get('scan').flat().forEach((o,i)=>o.material.color.set(colors[i]??0x304650))
 }
 let disposed=[],lastLevel=-1,lastKind=''
 await activate('edo')
+const cache=new Map()
+export async function ensureSites(ids){
+ const real=graph.get('real')
+ await Promise.all(ids.filter(id=>id>=6&&sites[id].model).map(async id=>{
+  if(!cache.has(id))cache.set(id,site(id).catch(e=>{cache.delete(id);throw e}))
+  real[id]=await cache.get(id)
+ }))
+}
 export function setJourney(ids){
+ for(const id of cache.keys()){
+  if(cache.size<=10)break
+  const real=graph.get('real')
+  if(!real[id]||ids.includes(id))continue
+  for(const g of real[id])g.traverse(m=>{m.geometry?.dispose();m.material?.map?.dispose();m.material?.dispose()})
+  cache.delete(id);delete real[id]
+ }
  for(let x of disposed)x.dispose()
  disposed=[]
  let posters=[],parts=[],paper=[]
@@ -135,7 +152,7 @@ export function setJourney(ids){
   const f=order[j],im=stamp(sites[id],j),map=texture(im),m=new T.MeshBasicMaterial({map})
   disposed.push(m,map);paper[f]=im
   posters[f]=list(9,i=>{let g=plane(i);disposed.push(g);return mesh(g,m)})
-  if(id<6)parts[f]=graph.get('real')[id]
+  if(sites[id].model)parts[f]=graph.get('real')[id]
   else{
    const field=im.getContext('2d').getImageData(0,0,768,768).data
    let mat=lam({map});disposed.push(mat)
@@ -201,7 +218,7 @@ export function render({kind='real',f=-1,az=.66,el=.48,level=1,span=7.35,x=.5,y=
  dots.material.size=Math.max(1,1.94*w/1700);gcloud.setDrawRange(0,Math.round(points*count))
  root.quaternion.identity();if(turn)root.quaternion.copy(turn)
  const single=!root.visible
- let natural=['real','arch','custom','cloud'].includes(kind)
+ let natural=['real','arch','custom','cloud','cover'].includes(kind)
  key.intensity=natural?.81:kind==='art'?2.55:1.47;sky.intensity=natural?2.48:kind==='art'?1.65:1.98
  fill.intensity=natural?.45:.68
  key.position.copy(single?vec(-3.8+sun,-4.2,kind==='art'?2.2:7):vec(4,7,5))

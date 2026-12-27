@@ -1,0 +1,59 @@
+{
+  "sources": [
+    "https://usgs-lidar-public.s3.amazonaws.com/NY_NewYorkCity/ept.json",
+    "https://orthos.its.ny.gov/arcgis/rest/services/wms/Latest/MapServer/export?bbox=-8236356.227,4974998.371,-8235735.767,4975618.831&bboxSR=3857&imageSR=3857&size=1024,1024&format=jpg&f=image"
+  ],
+  "count": 784912,
+  "xy": [
+    -8236045.997204267,
+    4975308.600806665
+  ],
+  "cells": [
+    [
+      5400,
+      0.23127907586232385
+    ],
+    [
+      20520,
+      0.2571316015901411
+    ],
+    [
+      5400,
+      0.2951614176361546
+    ],
+    [
+      5400,
+      0.24483896825901416
+    ],
+    [
+      10260,
+      0.426897936854225
+    ],
+    [
+      5400,
+      0.27727122524686615
+    ],
+    [
+      5400,
+      0.23231279267535299
+    ],
+    [
+      5400,
+      0.24537641472846952
+    ],
+    [
+      10260,
+      0.23962881989699125
+    ]
+  ],
+  "triangles": 73440,
+  "device": "NVIDIA A100-SXM4-80GB",
+  "points": 784912,
+  "width": 470.06,
+  "resolution": [
+    420,
+    420,
+    440
+  ],
+  "method": "Airborne LiDAR occupancy reconstruction + orthophoto projection"
+}

@@ -48,8 +48,9 @@ class File:
   j=json.dumps(self.obj,separators=(',',':'),allow_nan=False).encode()
   j+=b' '*((-len(j))%4)
   (out/(name+'.glb')).write_bytes(pack('<III',0x46546c67,2,len(j)+len(self.b)+28)+pack('<II',len(j),0x4e4f534a)+j+pack('<II',len(self.b),0x004e4942)+self.b)
-def build(sites,name,cube):
+def build(sites,name,cube,credit=None):
  a=File()
+ if credit:a.obj['asset']['copyright']=credit
  rot=[Rotation.from_euler('xy',d,degrees=True) for d in [[-90,0],[0,90],[0,0],[90,0],[0,-90],[0,180]]]
  root=a.node(None,name,None if cube else rot[0])
  holders={}
@@ -70,7 +71,13 @@ def build(sites,name,cube):
    for j in [0,3]:
     pos,faces,nor=[asset['arr_'+str(i*6+j+k)] for k in range(3)]
     if j==3:pos=np.column_stack((pos,(pos[:,0]+pos[:,1])/.991,pos[:,2]*.5))
-    prim.append(a.prim(pos,faces,nor,mat if j==0 else a.side))
+    material=mat if j==0 else a.side
+    if len(pos)<65536:prim.append(a.prim(pos,faces,nor,material))
+    else:
+     # Partition into 16-bit primitives without dropping geometry.
+     for off in range(0,len(faces),20000):
+      ids,idx=np.unique(faces[off:off+20000],return_inverse=True)
+      prim.append(a.prim(pos[ids],idx.reshape(-1,3),nor[ids],material))
    idx=a.push('meshes',dict(primitives=prim))
    if cube:
     parent=holders[tuple(np.rint(rot[f].apply([x,y,1])).astype(int))]

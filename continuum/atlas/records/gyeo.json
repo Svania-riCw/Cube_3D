@@ -1,0 +1,56 @@
+{
+  "cameras": 132,
+  "coverage": 0.9768225874420565,
+  "resolution": 1984,
+  "name": "gyeongju-tower",
+  "id": "gyeo",
+  "source": "https://huggingface.co/datasets/FUNESWORLD/open-3d-architecture-dataset/resolve/main/pinhole_1600/gyeongju-tower.zip",
+  "mvs": {
+    "sec": 169.74813199043274,
+    "cameras": 132,
+    "options": "PatchMatchOptions(max_image_size=1088, gpu_index='0,1,2,3,4,5,6,7', depth_min=-1.0, depth_max=-1.0, window_radius=4, window_step=2, sigma_spatial=-1.0, sigma_color=0.20000000298023224, num_samples=7, ncc_sigma=0.6000000238418579, min_triangulation_angle=1.0, incident_angle_sigma=0.8999999761581421, num_iterations=3, geom_consistency=True, geom_consistency_regularizer=0.30000001192092896, geom_consistency_max_cost=3.0, filter=True, filter_min_ncc=0.10000000149011612, filter_min_triangulation_angle=1.5, filter_min_num_consistent=2, filter_geom_consistency_max_cost=1.0, cache_size=18.0, allow_missing_files=False, write_consistency_graph=False, num_threads=12)",
+    "fusion": "StereoFusionOptions(mask_path=., num_threads=16, max_image_size=1088, min_num_pixels=3, max_num_pixels=10000, max_traversal_depth=100, max_reproj_error=2.25, max_depth_error=0.012, max_normal_error=19.0, check_num_images=24, use_cache=False, cache_size=32.0, bounding_box=(array([-3.4028235e+38, -3.4028235e+38, -3.4028235e+38], dtype=float32), array([3.4028235e+38, 3.4028235e+38, 3.4028235e+38], dtype=float32)))",
+    "version": "4.2.1"
+  },
+  "volume": 3.0276994831086665,
+  "cells": [
+    [
+      1362,
+      0.10035225400440552
+    ],
+    [
+      1896,
+      0.10349551914204842
+    ],
+    [
+      3284,
+      0.17032554941264338
+    ],
+    [
+      1928,
+      0.1078939119491883
+    ],
+    [
+      24632,
+      1.8009146739201012
+    ],
+    [
+      9662,
+      0.17722674893677168
+    ],
+    [
+      2624,
+      0.1562863684519303
+    ],
+    [
+      8754,
+      0.20557170616082673
+    ],
+    [
+      3826,
+      0.20563275113075097
+    ]
+  ],
+  "points": 1384811,
+  "triangles": 57968
+}

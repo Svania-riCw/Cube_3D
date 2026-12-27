@@ -8,6 +8,8 @@ def parametrize(s,W):
  corner=v[f]
  # Omit the introduced section walls and the flat backing from the photo atlas.
  outside=np.any((abs(abs(corner[:,:,:2])-1.5)<1e-5).all(1),1)|(corner[:,:,2]<-.0879).all(1)
+ if s in ('poli','bulg'):
+  outside|=(corner[:,:,2]>(1.093 if s=='poli' else .916)).all(1)
  f=f[~outside]
  a.add_mesh(v,f)
  pack=xa.PackOptions();pack.padding=4;pack.resolution=W;pack.bilinear=True

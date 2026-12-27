@@ -3,10 +3,14 @@ from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 from pathlib import Path
 import json
 demo=Path('demo')
-assert len(json.loads(Path('postmark/sites.json').read_text()) )==100
+places=json.loads(Path('continuum/atlas/catalog.json').read_text())
+verified=json.loads(Path('continuum/atlas/validation.json').read_text())
+assert len(places)==140 and len(verified)==50
+assert set(verified)=={x['model'] for x in places if 'model' in x}
+assert all(x['errors']==x['warnings']==0 and len(x['blocks'])==9 and min(x['blocks'])>0 for x in verified.values())
 audit=json.loads(Path('journey/data/audit.json').read_text())
 assert len(audit['trials'])==24 and all(t['verified'] and t['metrics']['exact_stickers']==54 for t in audit['trials'])
-target=demo/'CUBE.zip'
+target=demo/'CUBE.zip.part'
 with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=2) as z:
  def put(f,inside=None):
   p=Path(f)
@@ -14,7 +18,7 @@ with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=2) as z:
   z.write(p,'CUBE/'+(inside or p.as_posix()),compress_type=ZIP_STORED if p.suffix in {'.pt','.mp4','.jpg','.png'} else ZIP_DEFLATED)
  for f in ['run_web.py','run_cube.sh','requirements.txt','LICENSE','demo/THIRD_PARTY.txt']:
   put(f)
- for f in ['CUBE.html','CUBE.md','CUBE.jpg','CUBE.mp4','CUBE.glb','CUBE_Studio.jpg','CUBE_Scan.jpg']:
+ for f in ['CUBE.html','CUBE.md','CUBE.jpg','CUBE.mp4','CUBE.glb','CUBE_Studio.jpg','CUBE_Scan.jpg','CUBE_Map.jpg','CUBE_50.jpg','CUBE_World.jpg']:
   put(demo/f)
  for p in sorted(Path('src').glob('*.py')):put(p)
  for p in sorted(Path('src/translations').glob('*.json')):put(p)
@@ -26,8 +30,15 @@ with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=2) as z:
    if p.suffix in ['.jpg','.glb'] and p.name!='HeritageCube.glb':put(p)
  for f,n in [('journey/data/audit.json','audit.json'),('heritage/data/trials.json','buildings.json'),('journey/data/photos.json','bridge-views.json'),('journey/cv/trial.json','bridge-solve.json'),('web/assets/picture_cube/edo/sources.json','art-sources.json')]:
   put(f,'Evidence/'+n)
- places=json.loads(Path('postmark/sites.json').read_text())
- for a in places:a.pop('t',None)
+ put('continuum/atlas/validation.json','Evidence/validation.json')
+ put('continuum/atlas/credits.json','Evidence/photo-credits.json')
+ for p in Path('continuum/fonts').rglob('*.txt'):put(p,'Licenses/FusionPixel/'+str(p.relative_to('continuum/fonts')))
+ for a in places:
+  if not a.get('model'):continue
+  if a['id']>=6:put(verified[a['model']]['path'])
+  k=a['shot'] if a['kind']=='mvs' else a['model']
+  src=Path('heritage/data' if a['id']<6 else 'continuum/atlas/records')/(k+'.json')
+  put(src,'Evidence/reconstruction/'+a['model']+'.json')
  z.writestr('CUBE/Evidence/sites.json',json.dumps(places,ensure_ascii=False,indent=2))
  for f,n in [('journey/ORT_LICENSE.txt','ORT.txt'),('journey/CUBEJS_LICENSE.txt','cubejs.txt'),('.cube-local/journey/ultralytics-8.3.170.dist-info/licenses/LICENSE','Ultralytics.txt'),('.cube-local/journey/onnxruntime/ThirdPartyNotices.txt','ORT-ThirdPartyNotices.txt')]:
   put(f,'Licenses/'+n)
@@ -37,5 +48,7 @@ with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=2) as z:
 ''')
 with ZipFile(target) as z:
  assert z.testzip() is None
- assert len([n for n in z.namelist() if n.endswith('.glb')])==7
+ assert len([n for n in z.namelist() if n.endswith('.glb')])==51
+ target.replace(demo/'CUBE.zip')
+ target=demo/'CUBE.zip'
  print('Archive verified:',len(z.namelist()),target.stat().st_size)

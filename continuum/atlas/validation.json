@@ -1,0 +1,902 @@
+{
+ "Yuhuang": {
+  "name": "玉皇阁",
+  "path": "demo/Heritage_3D/Yuhuang.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 56294,
+  "blocks": [
+   5522,
+   6366,
+   6346,
+   6096,
+   5948,
+   7452,
+   7994,
+   4542,
+   6028
+  ]
+ },
+ "Selimiye": {
+  "name": "塞利米耶清真寺",
+  "path": "demo/Heritage_3D/Selimiye.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 54310,
+  "blocks": [
+   5648,
+   8212,
+   6242,
+   7536,
+   8260,
+   4932,
+   4480,
+   5102,
+   3898
+  ]
+ },
+ "Cendere": {
+  "name": "真德雷古桥",
+  "path": "demo/Heritage_3D/Cendere.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 52028,
+  "blocks": [
+   4152,
+   3194,
+   5032,
+   8224,
+   7708,
+   8684,
+   5190,
+   2934,
+   6910
+  ]
+ },
+ "Fullerton": {
+  "name": "富丽敦大厦",
+  "path": "demo/Heritage_3D/Fullerton.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 60832,
+  "blocks": [
+   3796,
+   12102,
+   8068,
+   7988,
+   10364,
+   5102,
+   936,
+   9634,
+   2842
+  ]
+ },
+ "Detroit": {
+  "name": "底特律天文台",
+  "path": "demo/Heritage_3D/Detroit.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 50038,
+  "blocks": [
+   2984,
+   5218,
+   3970,
+   3290,
+   7178,
+   10234,
+   2992,
+   4226,
+   9946
+  ]
+ },
+ "Mariamman": {
+  "name": "马里安曼庙",
+  "path": "demo/Heritage_3D/Mariamman.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 52234,
+  "blocks": [
+   5704,
+   6312,
+   5862,
+   7270,
+   13918,
+   5572,
+   1378,
+   2312,
+   3906
+  ]
+ },
+ "versailles": {
+  "name": "凡尔赛宫",
+  "path": "demo/CUBE_3D/versailles.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43198,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4798,
+   4800,
+   4800
+  ]
+ },
+ "cordouan": {
+  "name": "科尔杜昂灯塔",
+  "path": "demo/CUBE_3D/cordouan.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43198,
+  "blocks": [
+   4800,
+   4800,
+   4798,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "orange": {
+  "name": "奥朗日古罗马剧场",
+  "path": "demo/CUBE_3D/orange.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43200,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "liberty": {
+  "name": "自由女神像",
+  "path": "demo/CUBE_3D/liberty.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 48306,
+  "blocks": [
+   7398,
+   7680,
+   4754,
+   4474,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "Haines": {
+  "name": "海恩斯鞋屋",
+  "path": "demo/CUBE_3D/Haines.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 56560,
+  "blocks": [
+   4386,
+   6654,
+   4222,
+   5394,
+   12350,
+   13138,
+   2736,
+   5090,
+   2590
+  ]
+ },
+ "Mansei": {
+  "name": "万世桥交番",
+  "path": "demo/CUBE_3D/Mansei.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 56766,
+  "blocks": [
+   6908,
+   7162,
+   4172,
+   7986,
+   5106,
+   7232,
+   6100,
+   6606,
+   5494
+  ]
+ },
+ "CoffeePot": {
+  "name": "咖啡壶旅馆",
+  "path": "demo/CUBE_3D/CoffeePot.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 51596,
+  "blocks": [
+   3590,
+   8370,
+   5678,
+   4288,
+   8888,
+   7630,
+   2892,
+   5660,
+   4600
+  ]
+ },
+ "Xidashen": {
+  "name": "西大神堡",
+  "path": "demo/CUBE_3D/Xidashen.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 44712,
+  "blocks": [
+   1010,
+   4878,
+   6008,
+   6626,
+   3186,
+   5710,
+   2734,
+   8398,
+   6162
+  ]
+ },
+ "Gyeongju": {
+  "name": "庆州塔",
+  "path": "demo/CUBE_3D/Gyeongju.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 57968,
+  "blocks": [
+   1362,
+   1896,
+   3284,
+   1928,
+   24632,
+   9662,
+   2624,
+   8754,
+   3826
+  ]
+ },
+ "Bulguksa": {
+  "name": "佛国寺莲华桥与七宝桥",
+  "path": "demo/CUBE_3D/Bulguksa.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 52620,
+  "blocks": [
+   8422,
+   7284,
+   5476,
+   2966,
+   15822,
+   3148,
+   2742,
+   3946,
+   2814
+  ]
+ },
+ "Shangsha": {
+  "name": "上沙城中村",
+  "path": "demo/CUBE_3D/Shangsha.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 54204,
+  "blocks": [
+   4548,
+   4676,
+   5878,
+   8292,
+   7574,
+   8820,
+   4784,
+   5110,
+   4522
+  ]
+ },
+ "Busan": {
+  "name": "釜山电影殿堂",
+  "path": "demo/CUBE_3D/Busan.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 52458,
+  "blocks": [
+   2678,
+   5058,
+   6040,
+   4070,
+   8858,
+   9164,
+   3060,
+   6440,
+   7090
+  ]
+ },
+ "Bazaar": {
+  "name": "阿里帕夏集市",
+  "path": "demo/CUBE_3D/Bazaar.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 50090,
+  "blocks": [
+   5144,
+   6072,
+   5676,
+   5548,
+   4822,
+   4986,
+   5550,
+   5846,
+   6446
+  ]
+ },
+ "notredame": {
+  "name": "巴黎圣母院",
+  "path": "demo/CUBE_3D/notredame.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 72900,
+  "blocks": [
+   10260,
+   10260,
+   10260,
+   5400,
+   10260,
+   5400,
+   5400,
+   5400,
+   10260
+  ]
+ },
+ "triomphe": {
+  "name": "凯旋门",
+  "path": "demo/CUBE_3D/triomphe.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 63718,
+  "blocks": [
+   5400,
+   5400,
+   5400,
+   5400,
+   20520,
+   5398,
+   5400,
+   5400,
+   5400
+  ]
+ },
+ "pantheon": {
+  "name": "先贤祠",
+  "path": "demo/CUBE_3D/pantheon.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 48600,
+  "blocks": [
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400
+  ]
+ },
+ "garnier": {
+  "name": "加尼叶歌剧院",
+  "path": "demo/CUBE_3D/garnier.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 53460,
+  "blocks": [
+   5400,
+   5400,
+   10260,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400
+  ]
+ },
+ "invalides": {
+  "name": "荣军院圆顶教堂",
+  "path": "demo/CUBE_3D/invalides.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 48600,
+  "blocks": [
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400
+  ]
+ },
+ "sacre": {
+  "name": "圣心大教堂",
+  "path": "demo/CUBE_3D/sacre.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 48600,
+  "blocks": [
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400
+  ]
+ },
+ "madeleine": {
+  "name": "玛德莲教堂",
+  "path": "demo/CUBE_3D/madeleine.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 53460,
+  "blocks": [
+   5400,
+   5400,
+   10260,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400
+  ]
+ },
+ "louvre": {
+  "name": "卢浮宫方形庭院",
+  "path": "demo/CUBE_3D/louvre.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43144,
+  "blocks": [
+   4744,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "orsay": {
+  "name": "奥赛博物馆",
+  "path": "demo/CUBE_3D/orsay.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43200,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "grand": {
+  "name": "大皇宫",
+  "path": "demo/CUBE_3D/grand.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 42316,
+  "blocks": [
+   3916,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "pompidou": {
+  "name": "蓬皮杜中心",
+  "path": "demo/CUBE_3D/pompidou.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43200,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "nimes": {
+  "name": "尼姆竞技场",
+  "path": "demo/CUBE_3D/nimes.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43104,
+  "blocks": [
+   4704,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "chambord": {
+  "name": "香波堡",
+  "path": "demo/CUBE_3D/chambord.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 42780,
+  "blocks": [
+   4800,
+   4800,
+   4382,
+   4798,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "chenonceau": {
+  "name": "舍农索城堡",
+  "path": "demo/CUBE_3D/chenonceau.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43200,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "avignon": {
+  "name": "教皇宫",
+  "path": "demo/CUBE_3D/avignon.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 47348,
+  "blocks": [
+   4800,
+   4800,
+   9120,
+   4800,
+   4800,
+   4628,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "rouen": {
+  "name": "鲁昂大教堂",
+  "path": "demo/CUBE_3D/rouen.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43200,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "strasbourg": {
+  "name": "斯特拉斯堡大教堂",
+  "path": "demo/CUBE_3D/strasbourg.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 41458,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   3058,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "reims": {
+  "name": "兰斯大教堂",
+  "path": "demo/CUBE_3D/reims.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43200,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "amiens": {
+  "name": "亚眠大教堂",
+  "path": "demo/CUBE_3D/amiens.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 47520,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   9120,
+   4800
+  ]
+ },
+ "lyon": {
+  "name": "富维耶圣母院",
+  "path": "demo/CUBE_3D/lyon.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 42964,
+  "blocks": [
+   4764,
+   4800,
+   4800,
+   4800,
+   4600,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "marseille": {
+  "name": "守护圣母圣殿",
+  "path": "demo/CUBE_3D/marseille.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43200,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "bordeaux": {
+  "name": "波尔多交易所广场",
+  "path": "demo/CUBE_3D/bordeaux.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43200,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "carcassonne": {
+  "name": "卡尔卡松伯爵城堡",
+  "path": "demo/CUBE_3D/carcassonne.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43200,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "basilica": {
+  "name": "圣塞尔南圣殿",
+  "path": "demo/CUBE_3D/basilica.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43200,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "vincennes": {
+  "name": "文森城堡主塔",
+  "path": "demo/CUBE_3D/vincennes.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43010,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   4800,
+   4798,
+   4800,
+   4612,
+   4800
+  ]
+ },
+ "saintdenis": {
+  "name": "圣但尼圣殿",
+  "path": "demo/CUBE_3D/saintdenis.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 47520,
+  "blocks": [
+   4800,
+   4800,
+   4800,
+   4800,
+   9120,
+   4800,
+   4800,
+   4800,
+   4800
+  ]
+ },
+ "flatiron": {
+  "name": "熨斗大厦",
+  "path": "demo/CUBE_3D/flatiron.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 48058,
+  "blocks": [
+   5400,
+   5400,
+   4860,
+   5398,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400
+  ]
+ },
+ "empire": {
+  "name": "帝国大厦",
+  "path": "demo/CUBE_3D/empire.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 73440,
+  "blocks": [
+   5400,
+   20520,
+   5400,
+   5400,
+   10260,
+   5400,
+   5400,
+   5400,
+   10260
+  ]
+ },
+ "guggenheim": {
+  "name": "古根海姆博物馆",
+  "path": "demo/CUBE_3D/guggenheim.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 43190,
+  "blocks": [
+   4796,
+   4800,
+   4800,
+   4796,
+   4800,
+   4800,
+   4798,
+   4800,
+   4800
+  ]
+ },
+ "metropol": {
+  "name": "大都会艺术博物馆",
+  "path": "demo/CUBE_3D/metropol.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 73440,
+  "blocks": [
+   10260,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   20520,
+   10260
+  ]
+ },
+ "brooklyn": {
+  "name": "布鲁克林博物馆",
+  "path": "demo/CUBE_3D/brooklyn.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 48600,
+  "blocks": [
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400,
+   5400
+  ]
+ }
+}

@@ -1,0 +1,56 @@
+{
+  "cameras": 132,
+  "coverage": 0.977659198988236,
+  "resolution": 1984,
+  "name": "haines-shoe-house",
+  "id": "hain",
+  "source": "https://huggingface.co/datasets/FUNESWORLD/open-3d-architecture-dataset/resolve/main/pinhole_1600/haines-shoe-house.zip",
+  "mvs": {
+    "sec": 146.36761665344238,
+    "cameras": 132,
+    "options": "PatchMatchOptions(max_image_size=1088, gpu_index='0,1,2,3,4,5,6,7', depth_min=-1.0, depth_max=-1.0, window_radius=4, window_step=2, sigma_spatial=-1.0, sigma_color=0.20000000298023224, num_samples=7, ncc_sigma=0.6000000238418579, min_triangulation_angle=1.0, incident_angle_sigma=0.8999999761581421, num_iterations=3, geom_consistency=True, geom_consistency_regularizer=0.30000001192092896, geom_consistency_max_cost=3.0, filter=True, filter_min_ncc=0.10000000149011612, filter_min_triangulation_angle=1.5, filter_min_num_consistent=2, filter_geom_consistency_max_cost=1.0, cache_size=18.0, allow_missing_files=False, write_consistency_graph=False, num_threads=12)",
+    "fusion": "StereoFusionOptions(mask_path=., num_threads=16, max_image_size=1088, min_num_pixels=3, max_num_pixels=10000, max_traversal_depth=100, max_reproj_error=2.25, max_depth_error=0.012, max_normal_error=19.0, check_num_images=24, use_cache=False, cache_size=32.0, bounding_box=(array([-3.4028235e+38, -3.4028235e+38, -3.4028235e+38], dtype=float32), array([3.4028235e+38, 3.4028235e+38, 3.4028235e+38], dtype=float32)))",
+    "version": "4.2.1"
+  },
+  "volume": 3.439687566080166,
+  "cells": [
+    [
+      4386,
+      0.3044723713738232
+    ],
+    [
+      6654,
+      0.3813612225172869
+    ],
+    [
+      4222,
+      0.27744640996567116
+    ],
+    [
+      5394,
+      0.46064636963147537
+    ],
+    [
+      12350,
+      0.8534439831274276
+    ],
+    [
+      13138,
+      0.4921520543044141
+    ],
+    [
+      2736,
+      0.19891030316234276
+    ],
+    [
+      5090,
+      0.2741797200066833
+    ],
+    [
+      2590,
+      0.1970751319910418
+    ]
+  ],
+  "points": 2606562,
+  "triangles": 56560
+}

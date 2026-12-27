@@ -15,7 +15,7 @@ def coords(A,B):
  det=np.maximum(1e-28,a*c-b*b)
  x=(d*c-e*b)/det;y=(e*a-d*b)/det
  return np.stack([1-x-y,x,y],-1)
-def cut(s):
+def cut(s, output=None):
  a=np.load(D/(s+'uv.npz'))
  m=tr.load(D/(s+'fixed.ply'),process=False)
  assert np.allclose(a['v'][a['f']],m.triangles[a['keep']])
@@ -24,6 +24,10 @@ def cut(s):
  # A 180 degree turn presents the entrance of the observatory to the viewer.
  if s=='det':m.vertices[:,:2]*=-1
  orig=md.Manifold(md.Mesh64(np.array(m.vertices),np.array(m.faces,'uint64'),face_id=np.arange(1,len(m.faces)+1,dtype='uint64')))
+ # Keep a common footing below the irregular perimeter of the fortress.
+ if s=='xida':
+  pad=md.Manifold.cube([3,3,.051]).translate([-1.5,-1.5,-.088])
+  orig=orig+pad
  V=m.vertices; F=m.faces
  cells=[];total=0;counts=[]
  for j in range(9):
@@ -36,6 +40,7 @@ def cut(s):
   t=tr.Trimesh(p,f,process=False)
   assert t.is_watertight and t.is_winding_consistent
   ids=np.array(raw.face_id).astype('i')
+  if s=="xida":ids[(p[f][:,:,2]<-.06299).all(1)|(ids>=len(T))]=0
   wall=np.any((abs(abs(p[f][:,:,:2]-[x,y])-.5)<.000001).all(1),1)
   tex=(T[ids,0,0]>=0)&~wall
   part=ids[tex];orig_tri=V[F[part-1]]
@@ -64,12 +69,13 @@ def cut(s):
  image=cv2.imread(str(D/(s+'top.png')))
  if s=='det':image=cv2.rotate(image,cv2.ROTATE_180)
  assert image.shape==(1152,1152,3)
- cv2.imwrite('heritage/data/'+FACE[SCENES.index(s)]+'.png',image)
+ folder=Path(output or 'heritage/data')
+ cv2.imwrite(str(folder/((s if output else FACE[SCENES.index(s)])+'.png')),image)
  info=json.loads((D/(s+'bake.json')).read_text())
  n=archive(s).stem
  metadata=json.loads((N/n/'meta.json').read_text())
  info.update(name=n,id=s,source='https://huggingface.co/datasets/FUNESWORLD/open-3d-architecture-dataset/resolve/main/pinhole_1600/'+n+'.zip',mvs=metadata,volume=orig.volume(),cells=counts,points=len(PlyData.read(N/n/'fused.ply')['vertex']),triangles=sum(x[0] for x in counts))
- Path('heritage/data/'+s+'.json').write_text(json.dumps(info,indent=2))
- Path('heritage/data/'+s+'_views.json').write_bytes((N/n/'selected.json').read_bytes())
+ (folder/(s+'.json')).write_text(json.dumps(info,indent=2))
+ (folder/(s+'_views.json')).write_bytes((N/n/'selected.json').read_bytes())
 if __name__=='__main__':
  for s in sys.argv[1:]:cut(s)

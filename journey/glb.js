@@ -1,6 +1,6 @@
 // Export rigid groups with local pivots and embedded terrain maps, no external URIs.
 export function glb(root,name,plane){
- const doc={asset:{version:'2.0',generator:'World in a Cube',copyright:'FUNES.WORLD Research Team, Open 3D Architecture Dataset (CC BY-NC 4.0), Natural Earth, UNESCO, Art Institute of Chicago. See accompanying credits.'},scene:0,scenes:[{name,nodes:[0]}],nodes:[],meshes:[],accessors:[],materials:[],images:[],textures:[],buffers:[],bufferViews:[]}
+ const doc={asset:{version:'2.0',generator:'World in a Cube',copyright:'FUNES.WORLD Research Team, Open 3D Architecture Dataset (CC BY-NC 4.0), IGN LiDAR HD & BD ORTHO (Licence Ouverte 2.0), USGS 3DEP, NYS Orthoimagery, Natural Earth, UNESCO, Art Institute of Chicago. See accompanying credits.'},scene:0,scenes:[{name,nodes:[0]}],nodes:[],meshes:[],accessors:[],materials:[],images:[],textures:[],buffers:[],bufferViews:[]}
  const blocks=[],matIds=new Map(),meshIds=new Map()
  let length=0
  function store(array,target){

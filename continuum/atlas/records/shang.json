@@ -1,0 +1,56 @@
+{
+  "cameras": 132,
+  "coverage": 0.8278698919023075,
+  "resolution": 1984,
+  "name": "shangsha-urban-village",
+  "id": "shang",
+  "source": "https://huggingface.co/datasets/FUNESWORLD/open-3d-architecture-dataset/resolve/main/pinhole_1600/shangsha-urban-village.zip",
+  "mvs": {
+    "sec": 155.4449906349182,
+    "cameras": 132,
+    "options": "PatchMatchOptions(max_image_size=1088, gpu_index='0,1,2,3,4,5,6,7', depth_min=-1.0, depth_max=-1.0, window_radius=4, window_step=2, sigma_spatial=-1.0, sigma_color=0.20000000298023224, num_samples=7, ncc_sigma=0.6000000238418579, min_triangulation_angle=1.0, incident_angle_sigma=0.8999999761581421, num_iterations=3, geom_consistency=True, geom_consistency_regularizer=0.30000001192092896, geom_consistency_max_cost=3.0, filter=True, filter_min_ncc=0.10000000149011612, filter_min_triangulation_angle=1.5, filter_min_num_consistent=2, filter_geom_consistency_max_cost=1.0, cache_size=18.0, allow_missing_files=False, write_consistency_graph=False, num_threads=12)",
+    "fusion": "StereoFusionOptions(mask_path=., num_threads=16, max_image_size=1088, min_num_pixels=3, max_num_pixels=10000, max_traversal_depth=100, max_reproj_error=2.25, max_depth_error=0.012, max_normal_error=19.0, check_num_images=24, use_cache=False, cache_size=32.0, bounding_box=(array([-3.4028235e+38, -3.4028235e+38, -3.4028235e+38], dtype=float32), array([3.4028235e+38, 3.4028235e+38, 3.4028235e+38], dtype=float32)))",
+    "version": "4.2.1"
+  },
+  "volume": 5.429597399620898,
+  "cells": [
+    [
+      4548,
+      0.4440846410736664
+    ],
+    [
+      4676,
+      0.4949385633556249
+    ],
+    [
+      5878,
+      0.5659065194560491
+    ],
+    [
+      8292,
+      0.2741216823528421
+    ],
+    [
+      7574,
+      0.41898758167852634
+    ],
+    [
+      8820,
+      0.5797751513802829
+    ],
+    [
+      4784,
+      0.6393405749690121
+    ],
+    [
+      5110,
+      0.9554429413765742
+    ],
+    [
+      4522,
+      1.0569997439783205
+    ]
+  ],
+  "points": 4368903,
+  "triangles": 54204
+}

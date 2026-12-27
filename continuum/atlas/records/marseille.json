@@ -1,0 +1,59 @@
+{
+  "sources": [
+    "https://data.geopf.fr/telechargement/download/LiDARHD-NUALID/NUALHD_1-0__LAZ_LAMB93_PQ_2025-03-14/LHD_FXX_0892_6246_PTS_LAMB93_IGN69.copc.laz",
+    "https://data.geopf.fr/wms-r/wms?SERVICE=WMS&VERSION=1.3.0&REQUEST=GetMap&LAYERS=ORTHOIMAGERY.ORTHOPHOTOS&STYLES=&CRS=EPSG:2154&BBOX=892457.96,6245572.85,892629.4,6245744.29&WIDTH=1536&HEIGHT=1536&FORMAT=image/jpeg"
+  ],
+  "count": 921077,
+  "xy": [
+    892543.6764033085,
+    6245658.566754715
+  ],
+  "cells": [
+    [
+      4800,
+      0.27176304656337863
+    ],
+    [
+      4800,
+      0.4752163728459305
+    ],
+    [
+      4800,
+      0.3802684021588428
+    ],
+    [
+      4800,
+      0.5269946860774162
+    ],
+    [
+      4800,
+      0.8763400722432754
+    ],
+    [
+      4800,
+      0.44969408853041504
+    ],
+    [
+      4800,
+      0.34059634936064964
+    ],
+    [
+      4800,
+      0.5506222866321252
+    ],
+    [
+      4800,
+      0.5277858760072882
+    ]
+  ],
+  "triangles": 43200,
+  "device": "NVIDIA A100-SXM4-80GB",
+  "points": 921077,
+  "width": 171.44,
+  "resolution": [
+    420,
+    420,
+    356
+  ],
+  "method": "Airborne LiDAR occupancy reconstruction + orthophoto projection"
+}

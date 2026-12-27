@@ -1,0 +1,160 @@
+{
+ "poli": {
+  "label": "万世桥交番",
+  "center": [
+   -0.01,
+   8.37,
+   -3.21
+  ],
+  "width": 14.8,
+  "angle": -50,
+  "floor": -0.58,
+  "ceiling": 6.5,
+  "up": [
+   -0.00285,
+   0.999992,
+   0.002715
+  ],
+  "name": "Mansei"
+ },
+ "hain": {
+  "label": "海恩斯鞋屋",
+  "center": [
+   0.48,
+   7.02,
+   -3.55
+  ],
+  "width": 2.95,
+  "angle": 70,
+  "floor": -0.13,
+  "ceiling": 1.95,
+  "up": [
+   -0.028475,
+   0.859416,
+   0.510484
+  ],
+  "name": "Haines"
+ },
+ "bulg": {
+  "label": "佛国寺莲华桥与七宝桥",
+  "center": [
+   0.55,
+   5.1,
+   -1.42
+  ],
+  "width": 13.2,
+  "angle": -21,
+  "floor": -0.53,
+  "ceiling": 9.6,
+  "up": [
+   -0.000572,
+   0.998108,
+   -0.061477
+  ],
+  "name": "Bulguksa"
+ },
+ "coff": {
+  "label": "咖啡壶旅馆",
+  "center": [
+   -5.68,
+   -10,
+   85.18
+  ],
+  "width": 20.4,
+  "angle": -5,
+  "floor": -1.04,
+  "ceiling": 8.9,
+  "name": "CoffeePot"
+ },
+ "xida": {
+  "label": "西大神堡",
+  "center": [
+   27,
+   -23,
+   889.85
+  ],
+  "width": 76,
+  "angle": 5,
+  "floor": -4.65,
+  "ceiling": 20.1,
+  "name": "Xidashen"
+ },
+ "kent": {
+  "label": "肯塔基巨石阵",
+  "center": [
+   39,
+   38,
+   96.7
+  ],
+  "width": 46,
+  "angle": 1,
+  "floor": -1.9,
+  "ceiling": 11,
+  "name": "Kentucky"
+ },
+ "gyeo": {
+  "label": "庆州塔",
+  "center": [
+   -2.5,
+   -62,
+   -13.2
+  ],
+  "width": 106,
+  "angle": -1,
+  "floor": -4.2,
+  "ceiling": 92,
+  "name": "Gyeongju"
+ },
+ "sund": {
+  "label": "植物园日晷",
+  "center": [
+   -0.03,
+   0.45,
+   21.93
+  ],
+  "width": 3.9,
+  "angle": 21,
+  "floor": -0.15,
+  "ceiling": 2.8,
+  "name": "Sundial"
+ },
+ "shang": {
+  "label": "上沙城中村",
+  "center": [
+   -88,
+   -16,
+   106
+  ],
+  "width": 115,
+  "angle": 12,
+  "floor": -6,
+  "ceiling": 70,
+  "name": "Shangsha"
+ },
+ "biff": {
+  "center": [
+   -32,
+   106,
+   -100.5
+  ],
+  "width": 182,
+  "angle": 32,
+  "floor": -5,
+  "ceiling": 70,
+  "label": "釜山电影殿堂",
+  "name": "Busan"
+ },
+ "ali-": {
+  "center": [
+   26,
+   22,
+   -13.3
+  ],
+  "width": 90,
+  "angle": 6,
+  "floor": -4.5,
+  "ceiling": 29,
+  "label": "阿里帕夏集市",
+  "name": "Bazaar"
+ }
+}
