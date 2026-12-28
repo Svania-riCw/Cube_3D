@@ -653,6 +653,7 @@ function startPipeline(slots,step=0,auto=false,meta={},initP=0){
 function applyLabSwitch(){
  // If already inside the 4-step 54-tile pipeline, re-observe & re-solve IN-PLACE on the EXACT SAME step & scramble!
  if(job?.type==='pipeline'&&s.steps.length){
+  job.auto=false
   const keepStep=job.step
   buildUI()
   compute(keepStep,true)
@@ -878,17 +879,11 @@ async function compute(stayStep=0,inPlace=false){
    for(let i=0;i<54;i++)if(a.res[i]===4*actual[i][0]+actual[i][1])exactCount++
    const validSolve=!!a.valid&&exactCount===54&&state(s.steps.concat(a.moves)).every(([id,r],i)=>id===i&&r===0)
    failed=!validSolve
-   if(failed&&((ch===3&&artSolver==='baseline_l2')||(ch===6&&geoSolver==='baseline_l2'))){
+   if(failed){
+    // NEVER kick user out to the 3D cube with a cryptic error: stay in the 54-tile view & show honest diagnostics!
     const slots=a.res.map(x=>[x>>2,x&3])
-    s.slots=slots;s.route=[];s.note=pipeMeta.method+' 失败（'+exactCount+'/54）'
+    s.slots=slots;s.route=[];s.note=(pipeMeta.method||'盲拼')+'（'+exactCount+'/54）'
     s.pipeMeta={...pipeMeta,gtSlots:actual,exactCount,valid:!!a.valid,failed:true}
-    startPipeline(slots,stayStep,false,s.pipeMeta,initP)
-    return
-   }
-   if(failed&&ch===6&&(geoSolver==='geo_only'||clayMode)){
-    const slots=a.res.map(x=>[x>>2,x&3])
-    s.slots=slots;s.route=a.valid?a.moves:[];s.note='纯 3D 几何匹配 ('+exactCount+'/54)'
-    s.pipeMeta={...pipeMeta,gtSlots:actual,exactCount,valid:!!a.valid,failed:exactCount<54}
     startPipeline(slots,stayStep,false,s.pipeMeta,initP)
     return
    }
@@ -906,7 +901,7 @@ async function compute(stayStep=0,inPlace=false){
   }else{
    job=null;playing=true;buildUI()
   }
- }catch(e){if(token===epoch){job=null;s.note=e.message;updateControls()}}
+ }catch(e){if(token===epoch){if(!inPlace||job?.type!=='pipeline')job=null;s.note=e.message;flash(e.message);updateControls()}}
 }
 
 let prev=0

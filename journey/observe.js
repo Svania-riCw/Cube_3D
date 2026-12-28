@@ -40,10 +40,10 @@ const FACE_LIGHTS=[
 ]
 
 // Build genuinely physically degraded 54 scrambled tiles (for BOTH live display AND solver input!)
-// bezel: physically crops away 8px/side on 128px tile (=6px/side on 96px, 12.5% missing across every seam!) + draws visible black Rubik's bezel.
+// bezel: physically crops away outer sticker margins across every seam + draws crisp visible 6px black Rubik's bezel.
 // lighting: applies strong per-observed-face affine lighting & color-temp shifts AFTER scrambling.
 export function observeDegraded(images,steps,{bezel=false,lighting=false}={}){
- const S=128,crop=bezel?8:0,visBezel=bezel?8:0
+ const S=128,crop=bezel?4:0,visBezel=bezel?6:0
  // 1. Slice 6 source images into 54 home tiles (with true physical crop if bezel=true)
  const srcC=document.createElement('canvas');srcC.width=srcC.height=3*S
  const srcG=srcC.getContext('2d',{willReadFrequently:true})
@@ -71,16 +71,17 @@ export function observeDegraded(images,steps,{bezel=false,lighting=false}={}){
   perm=next
  }
  const scrambledTiles=[]
- const rawEdges=[] // Uint8Array(B*3) outermost visible pixel (downsampled into B=32 clean bins for speed & gap tolerance)
- const inEdges=[]  // Uint8Array(B*3) 3px inward pixel (for MGC gradient & bezel extrapolation)
- const deepEdges=[]// Uint8Array(B*3) 6px inward pixel (for robust strip average)
+ const rawEdges=[] // Uint8Array(B*3) outermost clean sticker pixel (inset=0 inside sticker, zero black bleed)
+ const inEdges=[]  // Uint8Array(B*3) 1px inward pixel (for outward MGC gradient extrapolation)
+ const deepEdges=[]// Uint8Array(B*3) 2px inward pixel
  const pad=visBezel
- const L=S-2*pad,B=32
+ const L=S-2*pad,B=48
 
  for(let s=0;s<54;s++){
   const [k,r]=perm[s]
   const c=document.createElement('canvas');c.width=c.height=S
   const g=c.getContext('2d',{willReadFrequently:true})
+  g.imageSmoothingEnabled=false
   g.save();g.translate(S/2,S/2);g.rotate((r===3?-1:r)*Math.PI/2)
   g.drawImage(homeTiles[k],-S/2,-S/2)
   g.restore()
@@ -122,8 +123,8 @@ export function observeDegraded(images,steps,{bezel=false,lighting=false}={}){
    return a
   }
   rawEdges.push(...sampleRing(0))
-  inEdges.push(...sampleRing(3))
-  deepEdges.push(...sampleRing(6))
+  inEdges.push(...sampleRing(1))
+  deepEdges.push(...sampleRing(2))
  }
  return {tiles:scrambledTiles,rawEdges,inEdges,deepEdges,bezel,lighting}
 }

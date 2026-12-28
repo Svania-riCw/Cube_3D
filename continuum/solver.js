@@ -81,63 +81,146 @@ function toPerceptual(rgb){
  return out
 }
 
-// 3. Self-developed LI-MGC (Affine Lighting-Invariant + Mahalanobis Gradient Extrapolation)
-function costLiMgc(rawEdges,inEdges,deepEdges,bezel=false,lighting=false){
+// 3. Self-developed 2-Stage LI-MGC (Unbiased Symmetric Extrapolated MGC + Cauchy-IRLS Cross-Face Exposure Recovery)
+// Notice: NO raw division by per-edge std (which without +log(det) biases noisy edges to pair with each other!).
+function costLiMgcStage(rawEdges,inEdges,deepEdges,bezel=false,lighting=false){
  const n=216,L=rawEdges[0].length/3
- const extrap=[],strip=[],zNorm=[],invStd=[],chromaMean=[]
- const alpha=bezel?0.42:0.20
+ const alpha=bezel?0.55:0.15
+ const base=[],extrap=[],zNorm=[]
  for(let i=0;i<n;i++){
-  const e0=toPerceptual(rawEdges[i]),e1=toPerceptual(inEdges[i]),e2=toPerceptual(deepEdges[i])
-  const ex=new Float32Array(L*3),st=new Float32Array(L*3),zn=new Float32Array(L*3)
-  const gVar=[10,7,7],mean=[0,0,0],sq=[0,0,0]
+  const e0=rawEdges[i],e1=inEdges[i],e2=deepEdges[i]
+  const bs=new Float32Array(L*3),ex=new Float32Array(L*3),zn=new Float32Array(L*3)
+  const mean=[0,0,0],sq=[0,0,0]
   for(let p=0;p<L;p++){
    for(let c=0;c<3;c++){
     const k=3*p+c,v0=e0[k],v1=e1[k],v2=e2[k]
-    const grad=v0-v1
+    // Outward linear extrapolation into the physical bezel gap (bridges gap instead of widening it!)
+    const grad=Math.max(-24,Math.min(24,0.65*(v0-v1)+0.35*(v1-v2)))
     const xv=v0+alpha*grad
-    const sv=0.46*v0+0.34*v1+0.20*v2
-    ex[k]=xv;st[k]=sv
-    gVar[c]+=grad*grad
-    mean[c]+=sv
+    bs[k]=v0;ex[k]=xv
+    mean[c]+=xv
    }
   }
   mean[0]/=L;mean[1]/=L;mean[2]/=L
-  for(let p=0;p<L;p++)for(let c=0;c<3;c++){const d=st[3*p+c]-mean[c];sq[c]+=d*d}
-  const sd=[Math.sqrt(sq[0]/L+36),Math.sqrt(sq[1]/L+20),Math.sqrt(sq[2]/L+20)]
-  for(let p=0;p<L;p++)for(let c=0;c<3;c++)zn[3*p+c]=(st[3*p+c]-mean[c])/sd[c]
-  extrap.push(ex);strip.push(st);zNorm.push(zn);chromaMean.push(mean)
-  invStd.push([1/Math.sqrt(gVar[0]/L+24),1/Math.sqrt(gVar[1]/L+16),1/Math.sqrt(gVar[2]/L+16)])
+  for(let p=0;p<L;p++)for(let c=0;c<3;c++){const d=ex[3*p+c]-mean[c];sq[c]+=d*d}
+  const sd=[Math.sqrt(sq[0]/L+64),Math.sqrt(sq[1]/L+64),Math.sqrt(sq[2]/L+64)]
+  for(let p=0;p<L;p++)for(let c=0;c<3;c++)zn[3*p+c]=(ex[3*p+c]-mean[c])/sd[c]
+  base.push(bs);extrap.push(ex);zNorm.push(zn)
  }
  return seq(n,i=>{
-  const ea=extrap[i],sa=strip[i],za=zNorm[i],ia=invStd[i],ma=chromaMean[i]
+  const ba=base[i],ea=extrap[i],za=zNorm[i]
   const row=new Float64Array(n)
   for(let j=0;j<n;j++){
-   const eb=extrap[j],sb=strip[j],zb=zNorm[j],ib=invStd[j],mb=chromaMean[j]
+   const bb=base[j],eb=extrap[j],zb=zNorm[j]
    let m0=0,m1=0,m2=0
    for(let p=0;p<L;p++){
     const q=L-1-p,kp=3*p,kq=3*q
-    m0+=ea[kp]-eb[kq];m1+=ea[kp+1]-eb[kq+1];m2+=ea[kp+2]-eb[kq+2]
+    m0+=(ea[kp]-eb[kq])
+    m1+=(ea[kp+1]-eb[kq+1])
+    m2+=(ea[kp+2]-eb[kq+2])
    }
    m0/=L;m1/=L;m2/=L
    let absSum=0,invSum=0,znSum=0
-   const w0=(ia[0]+ib[0])*.5,w1=(ia[1]+ib[1])*.5,w2=(ia[2]+ib[2])*.5
    for(let p=0;p<L;p++){
     const q=L-1-p,kp=3*p,kq=3*q
     const d0=ea[kp]-eb[kq],d1=ea[kp+1]-eb[kq+1],d2=ea[kp+2]-eb[kq+2]
-    absSum+=Math.abs(d0)*w0+Math.abs(d1)*w1+Math.abs(d2)*w2
-    invSum+=Math.abs(d0-m0)*w0+Math.abs(d1-m1)*w1+Math.abs(d2-m2)*w2
+    absSum+=Math.abs(d0)+Math.abs(d1)+Math.abs(d2)
+    invSum+=Math.abs(d0-m0)+Math.abs(d1-m1)+Math.abs(d2-m2)
     znSum+=Math.abs(za[kp]-zb[kq])+Math.abs(za[kp+1]-zb[kq+1])+Math.abs(za[kp+2]-zb[kq+2])
    }
-   // Under cross-face lighting shifts, rely heavily on affine-invariant Z-norm + mean-centered MGC
    if(lighting){
-    const mildTint=(Math.abs(ma[1]-mb[1])+Math.abs(ma[2]-mb[2]))*0.008
-    row[j]=(0.52*invSum+0.48*znSum)/L+mildTint
+    row[j]=(0.65*invSum+0.35*(znSum*20.0))/L
    }else{
-    row[j]=(0.42*absSum+0.36*invSum+0.22*znSum)/L
+    row[j]=(0.85*absSum+0.15*invSum)/L
    }
   }
   return row
  })
+}
+
+// Stage 2: Cauchy-IRLS Cross-Face Exposure & Color-Temp Recovery from Stage-1 Matched Seams
+// Fits per-observed-face affine correction u_f * I_f + v_f across all 72 interior seams of `res`
+// so u_{fa}*I_a(p) + v_{fa} ≈ u_{fb}*I_b(q) + v_{fb}, with Cauchy downweighting of outlier seams!
+function irlsCorrectFaces(res,rawEdges,inEdges,deepEdges){
+ const L=rawEdges[0].length/3
+ // Build home-slot -> (observedSlot, rotToHome) lookup
+ const homeToObs=new Array(54)
+ for(let obs=0;obs<54;obs++)homeToObs[res[obs]>>2]=[obs,res[obs]&3]
+ // Collect all 72 interior home seams (horizontal + vertical inside each of the 6 3x3 faces)
+ const pairs=[]
+ for(let f=0;f<6;f++){
+  for(let r=0;r<3;r++)for(let c=0;c<3;c++){
+   const h=f*9+r*3+c
+   const [oa,ra]=homeToObs[h],fa=oa/9|0
+   if(c<2){
+    const [ob,rb]=homeToObs[h+1],fb=ob/9|0
+    if(fa!==fb)pairs.push([oa*4+((1+ra)&3),ob*4+((3+rb)&3),fa,fb])
+   }
+   if(r<2){
+    const [ob,rb]=homeToObs[h+3],fb=ob/9|0
+    if(fa!==fb)pairs.push([oa*4+((2+ra)&3),ob*4+((0+rb)&3),fa,fb])
+   }
+  }
+ }
+ if(pairs.length<6)return [rawEdges,inEdges,deepEdges]
+ // Fit per-channel (u[0..5], v[0..5]) via 12 iterations of Cauchy-weighted coordinate descent
+ const u=seq(3,()=>Float64Array.from([1,1,1,1,1,1]))
+ const v=seq(3,()=>new Float64Array(6))
+ const cScale=18.0
+ for(let ch=0;ch<3;ch++){
+  const uc=u[ch],vc=v[ch]
+  for(let iter=0;iter<14;iter++){
+   for(let f=0;f<6;f++){
+    let sw=0,sx=0,sy=0,sxx=0,sxy=0
+    for(const [eaIdx,ebIdx,fa,fb] of pairs){
+     if(fa!==f&&fb!==f)continue
+     const ea=rawEdges[eaIdx],eb=rawEdges[ebIdx]
+     // Seam residual for Cauchy weight
+     let resSum=0
+     for(let p=0;p<L;p++){
+      const q=L-1-p
+      const va=uc[fa]*ea[3*p+ch]+vc[fa],vb=uc[fb]*eb[3*q+ch]+vc[fb]
+      resSum+=Math.abs(va-vb)
+     }
+     const rMean=resSum/L
+     const w=1/(1+(rMean/cScale)*(rMean/cScale))
+     for(let p=0;p<L;p++){
+      const q=L-1-p
+      const x=fa===f?ea[3*p+ch]:eb[3*q+ch]
+      const y=fa===f?(uc[fb]*eb[3*q+ch]+vc[fb]):(uc[fa]*ea[3*p+ch]+vc[fa])
+      sw+=w;sx+=w*x;sy+=w*y;sxx+=w*x*x;sxy+=w*x*y
+     }
+    }
+    if(sw>1e-3){
+     // Mild Tikhonov prior toward (u=1, v=0) prevents degenerate collapse
+     const lamU=0.15*sw,lamV=0.02*sw
+     const mx=sx/sw,my=sy/sw
+     const denom=(sxx-sw*mx*mx)+lamU*400
+     let nu=((sxy-sw*mx*my)+lamU*400)/denom
+     nu=Math.max(0.65,Math.min(1.55,nu))
+     let nv=(sy-nu*sx)/(sw+lamV)
+     nv=Math.max(-55,Math.min(55,nv))
+     uc[f]=nu;vc[f]=nv
+    }
+   }
+   // Re-anchor gauge so geometric mean(u)=1 and mean(v)=0
+   let uAvg=0,vAvg=0
+   for(let f=0;f<6;f++){uAvg+=uc[f];vAvg+=vc[f]}
+   uAvg/=6;vAvg/=6
+   for(let f=0;f<6;f++){uc[f]/=uAvg;vc[f]=(vc[f]-vAvg)/uAvg}
+  }
+ }
+ const applyRing=arr=>arr.map((e,i)=>{
+  const f=(i>>2)/9|0,out=new Float32Array(e.length)
+  for(let p=0;p<L;p++){
+   const k=3*p
+   out[k]=Math.max(0,Math.min(255,u[0][f]*e[k]+v[0][f]))
+   out[k+1]=Math.max(0,Math.min(255,u[1][f]*e[k+1]+v[1][f]))
+   out[k+2]=Math.max(0,Math.min(255,u[2][f]*e[k+2]+v[2][f]))
+  }
+  return out
+ })
+ return [applyRing(rawEdges),applyRing(inEdges),applyRing(deepEdges)]
 }
 
 // 4. Innovation 1: SO(2)-Invariant 3D Cut-Plane Geometry Seam Cost
@@ -284,9 +367,16 @@ self.onmessage=({data})=>{
    return postMessage({moves,score,res,valid})
   }
   if(data.mode==='li_mgc_ecc'){
-   const cost=costLiMgc(data.rawEdges,data.inEdges,data.deepEdges,!!data.bezel,!!data.lighting)
-   const {res,score,valid}=matchCost(cost,true)
-   return postMessage({moves:short(res),score,res,valid})
+   const bez=!!data.bezel,lt=!!data.lighting
+   const cost1=costLiMgcStage(data.rawEdges,data.inEdges,data.deepEdges,bez,lt)
+   let sol=matchCost(cost1,true)
+   if(lt){
+    // Stage 2: Cauchy-IRLS cross-face exposure & white-balance recovery, then clean LI-MGC+ECC refine!
+    const [r2,i2,d2]=irlsCorrectFaces(sol.res,data.rawEdges,data.inEdges,data.deepEdges)
+    const cost2=costLiMgcStage(r2,i2,d2,bez,false)
+    sol=matchCost(cost2,true)
+   }
+   return postMessage({moves:short(sol.res),score:sol.score,res:sol.res,valid:sol.valid})
   }
   if(data.mode==='geo_only'){
    const cost=costGeometry3D(data.geoBorders)
