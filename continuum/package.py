@@ -1,7 +1,11 @@
-"""Create a standalone player and a runnable companion scanner in a single archive."""
+"""Check the unpacked demo. Only write an archive if explicitly requested."""
+import argparse
 from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 from pathlib import Path
 import base64, hashlib, json, mmap
+parser=argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--zip',action='store_true',help='Also export demo/CUBE.zip')
+args=parser.parse_args()
 demo=Path('demo')
 version=hashlib.sha256()
 for filename in ['CUBE.mp4','CUBE.webm']:
@@ -22,6 +26,12 @@ assert set(verified)=={x['model'] for x in places if 'model' in x}
 assert all(x['errors']==x['warnings']==0 and len(x['blocks'])==9 and min(x['blocks'])>0 for x in verified.values())
 audit=json.loads(Path('journey/data/audit.json').read_text())
 assert len(audit['trials'])==24 and all(t['verified'] and t['metrics']['exact_stickers']==54 for t in audit['trials'])
+for model in verified.values():
+ path=Path(model['path'])
+ assert path.is_file() and path.stat().st_size>0,path
+print('Demo verified:',len(verified),'sites, video version',version.hexdigest()[:16])
+if not args.zip:
+ raise SystemExit(0)
 target=demo/'CUBE.zip.part'
 with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=2) as z:
  def put(f,inside=None):

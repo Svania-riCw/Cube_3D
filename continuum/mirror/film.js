@@ -1,4 +1,5 @@
-import {bytes,pic,gallery,render,resize,ease,pi,mix,clamp,sets,select,photos} from '../core.js'
+import {landscape} from './horizon.js'
+import {pic,gallery,render,resize,ease,pi,mix,clamp,sets,select,photos} from '../core.js'
 import {sample,rectified,net,state,approach} from '../sequence.js'
 import pose from '../../journey/cv/pose.json'
 import trial from '../../journey/cv/trial.json'
@@ -7,16 +8,9 @@ const c=document.getElementById('movie'),S=innerWidth/1920
 c.width=innerWidth;c.height=innerHeight
 const g=c.getContext('2d',{alpha:false,willReadFrequently:true})
 const W=1920,H=1080,ivory='#fff6df',gold='#ffd295',sea='#87eced',night='#041121'
-document.fonts.add(await new FontFace('Pixel',bytes('pixel')).load())
-const [clouds,woods]=await Promise.all(['clouds','woods'].map(k=>pic(k,'image/svg+xml')))
 await gallery('art',12)
-function meadow(t){
- grad(0,H,'#478af6','#c4edff')
- g.imageSmoothingEnabled=false
- for(let x=-t*18%1440;x<W;x+=1440)g.drawImage(clouds,x,10,1440,465)
- g.drawImage(woods,0,H-454,W,454)
- g.imageSmoothingEnabled=true
-}
+const serif='"Noto Serif CJK SC",serif'
+const horizon=landscape(sheet)
 const sans='"Noto Sans CJK SC",sans-serif',mono='monospace'
 const ramp=(t,a,b)=>ease((t-a)/(b-a))
 const lerp=(t,a,b,x,y)=>mix(x,y,ramp(t,a,b))
@@ -31,19 +25,16 @@ function caption(s){
  g.save()
   grad(805,275,'#04121a00','#04121ae0')
   g.shadowColor='#031124';g.shadowBlur=9
-  text(s,960,970,47,ivory,600,sans)
+  text(s,960,973,44,ivory,500,sans)
  g.restore()
 }
 function tag(k,title,en){
  g.save()
- g.font='32px Pixel'
- const width=g.measureText(title).width+56
- rect(76,73,width,60,'#41240e')
- rect(80,77,width-8,52,'#ffe8ac')
- rect(85,82,6,42,'#d48130')
- text(title,102,114,32,'#512d14',400,'Pixel','left')
- g.shadowColor='#03132a';g.shadowBlur=8
- text(en,81,165,21,ivory,600,mono,'left')
+ grad(0,235,'#030b16af','#030b1600')
+ g.shadowColor='#010c17';g.shadowBlur=8
+ text(title,84,114,45,ivory,600,serif,'left')
+ line([[86,149],[125,149]],gold,2)
+ text('0'+k+'   /   '+en,145,156,20,gold,500,mono,'left')
  g.restore()
 }
 function stage(opts,x=0,y=0,w=W,h=H){
@@ -59,15 +50,6 @@ function dust(t,n=1){
  }
 }
 function sheet(w,h){let q=document.createElement('canvas');q.width=w;q.height=h;return q}
-const sky=sheet(W,H)
-function setsky(){
- let ctx=sky.getContext('2d')
- let a=ctx.createRadialGradient(1020,492,6,970,530,1060)
- for(let [x,color] of [[0,'#37626d'],[.5,'#122e42'],[1,'#030b18']])a.addColorStop(x,color)
- ctx.fillStyle=a;ctx.fillRect(0,0,W,H)
- for(let i=0;i<93000;i++){ctx.fillStyle=i%2?'#e6faff0b':'#03072721';ctx.fillRect(W*rnd(),H*rnd(),1.5,1.5)}
-}
-setsky()
 function aperture(t,r=401,x=960,y=513){
  g.save();g.translate(x,y)
  for(let k of [0,1,2]){
@@ -121,8 +103,8 @@ function capture(t){
  caption('四个角，定出九格颜色。')
 }
 function main(t){
- g.drawImage(sky,0,0)
- dust(t)
+ horizon(g,t,t<13?.29:t<26?.57:t<32?.27:t<40?.42:t<45?.25:t<53?.16:.97)
+ dust(t,.45)
  if(t<13){capture(t);return}
  if(t<20){
   const u=clamp((t-13.4)/6)
@@ -190,14 +172,14 @@ function main(t){
   tag(5,t<48.45?'融合点云':t<50.35?'网格剖切':'实景纹理',t<48.45?'3,737,275 PTS':t<50.35?'WIREFRAME':'TEXTURE')
  }else{
   let p=(t-53)/6,u=.42*p+.58*ease(p)
-  grad(0,H,'#709fb7','#fff1cf');grad(710,370,'#fff1cf00','#466475')
+  grad(0,740,'#9bbdcb75','#ffe3b845')
   stage(approach(u))
   alpha(1-ramp(t,54.8,56.2),()=>caption('现在，从桥下穿过去。'))
   alpha(ramp(t,57.85,59),()=>rect(0,0,W,H,'#fff2d5'))
  }
 }
 const depth=await pic('hbridge2','image/png')
-const finale=await coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha,aperture,dust,sky,sheet,ivory,gold,sea,night,mono,meadow})
+const finale=await coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha,aperture,dust,horizon,ivory,gold,mono,serif})
 function draw(t){
  g.setTransform(S,0,0,S,0,0);g.globalAlpha=1;rect(0,0,W,H,night)
  if(t>=6&&t<59)main(t)

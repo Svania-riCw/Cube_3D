@@ -6,7 +6,7 @@ import land from '../../postmark/land.json'
 import sites from '../atlas/catalog.json'
 import trial from '../../journey/cv/trial.json'
 
-export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha,aperture,dust,sky,ivory,gold,sea,night,mono,meadow}){
+export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha,aperture,dust,horizon,ivory,gold,mono,serif}){
  const nyc=PRESET_CUBES.find(c=>c.id==='nyc-mirror').ids
  const trio=['silk-road','shanghai','nyc-mirror'].map(id=>PRESET_CUBES.find(c=>c.id===id))
  const thumbs=[]
@@ -29,7 +29,6 @@ export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha
  }
  function home(t){
   const glide=ramp(t,-.8,3.8),pull=ramp(t,2.9,5.88)
-  meadow(t)
   const focus=vec(.48*(1-glide),1.53*(1-pull),.47*(1-glide))
   stage({kind:'custom',span:.73+1.79*glide+5.5*pull,focus,
    az:-.48+.54*glide+.61*pull,el:.29+.74*glide-.55*pull,
@@ -37,13 +36,13 @@ export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha
   alpha(1-ramp(t,3.15,3.95),()=>{
    grad(0,320,'#09212efc','#12313900')
    g.shadowColor='#0c2638';g.shadowBlur=9
-   text('上海科技大学',82,110,61,'#fff4cf',400,'Pixel','left')
+   text('上海科技大学',82,110,61,'#fff4cf',600,serif,'left')
    text('SHANGHAITECH   /   张江校区',85,164,26,ivory,600,mono,'left')
   })
   alpha(ramp(t,3.42,4.15),()=>caption('把上海，折进掌心。'))
   g.save()
   g.shadowColor='#08251a';g.shadowBlur=6
-  rect(1286,1007,634,55,'#0c2638b8')
+
   text('地图建模   ·   © OpenStreetMap contributors',1848,1040,21,ivory,500,mono,'right')
   g.restore()
  }
@@ -81,17 +80,17 @@ export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha
    const size=(i===1?618:540)*v
    const x=960+(i-1)*605
    g.drawImage(im,x-size/2,495-size/2,size,size)
-   alpha(v,()=>text(trio[i].name,x,821,36,ivory,400,'Pixel'))
+   alpha(v,()=>text(trio[i].name,x,821,36,ivory,600,serif))
   })
   caption('147 处地标，选出你的六面。')
  }
  return t=>{
-  g.drawImage(sky,0,0)
+  if(t<6||t>=65)horizon(g,t,t<6||t>=86.9?1:t<75?.46:t<78?.22:t<84?.55:.21)
   const selected=t<6?opening:nyc
   if(active!==selected){setJourney(selected);active=selected}
   if(t<6){home(t);return}
   if(t<65){tunnel(t);return}
-  dust(t)
+  dust(t,.52)
   if(t<75){
    const u=ramp(t,65,72),v=ramp(t,72,75)
    aperture(t,478-76*u)
@@ -110,14 +109,14 @@ export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha
   }else if(t<86.9)atlas(t)
   else{
    const u=ramp(t,86.9,89.8)
-   meadow(t)
-   stage({kind:'custom',x:.72,y:.465,az:.26+.48*u,el:.52,span:9.55})
-   g.save();g.shadowColor='#532709';g.shadowOffsetY=9;g.shadowOffsetX=5
-   text('方寸世界',524,513,183,'#fff0b9',400,'Pixel')
+   grad(0,720,"#06162984","#06162900")
+    stage({kind:'custom',x:.72,y:.465,az:.26+.48*u,el:.52,span:9.55})
+   g.save();g.shadowColor='#081423c9';g.shadowBlur=18
+   text('方 寸 世 界',539,513,144,'#fff3d9',600,serif)
+   line([[187,585],[300,585]],gold,2)
+   line([[777,585],[890,585]],gold,2)
+   text('W O R L D S   W I T H I N',540,595,29,'#fff4d3',500,mono)
    g.restore()
-   rect(190,566,664,61,'#502e14')
-   text('C U B E    /    WORLDS WITHIN',522,608,32,ivory,600,mono)
-   rect(0,1015,1920,65,'#112136e6')
    text('FUNES.WORLD  ·  CC BY-NC 4.0     /     IGN     /     USGS     /     Natural Earth     /     © OpenStreetMap contributors     /     C. Yurtman     /     Art Institute of Chicago',960,1056,21,ivory,500)
   }
  }

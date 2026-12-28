@@ -1,6 +1,6 @@
 # 方寸世界构建与检查
 
-在仓库根目录操作。演示命令和场景说明见 [交付说明](../demo/CUBE.md)。构建依赖当前工作区已有的 web、journey、postmark、heritage 和 demo/Heritage_3D 素材。发布包可单独演示，重新构建则使用本仓库。
+在仓库根目录操作。演示命令和场景说明见 [交付说明](../demo/CUBE.md)。构建依赖当前工作区已有的 web、journey、postmark、heritage 和 demo/Heritage_3D 素材。demo/CUBE.html 可单独演示，重新构建则使用本仓库。
 
 ```bash
 npm ci --prefix continuum
@@ -13,7 +13,7 @@ node continuum/validate.mjs
 
 `embed.mjs` 从原 web/index.html 和 web/app.js 编译同源识别工作台，追加 scanner.js 适配器。修改原网页后需重新构建。四套高度图已缓存，重新生成需要已有的深度模型及其环境，运行 `python continuum/prepare.py`。
 
-短片渲染与打包使用项目已有音轨和本地许可文件。高清帧缓存在 $MIRROR_WORK/frames。中断后可以在同一个目录继续运行 film.sh，重新构建 film.html 会让旧帧失效。发布在线版需要将 CUBE.mp4、CUBE.webm 与 CUBE_Live.html 放在 demo 下。更新视频后重新构建在线和离线两版网页，打包脚本会核对在线视频版本与离线页内嵌的 WebM。
+短片使用项目已有音轨。山景、水面和天光由 mirror/horizon.js 逐帧绘制，中文片名使用 Noto Serif CJK SC。高清帧缓存在 $MIRROR_WORK/frames。中断后可以在同一个目录继续运行 film.sh，重新构建 film.html 会让旧帧失效。发布在线版需要将 CUBE.mp4、CUBE.webm 与 CUBE_Live.html 放在 demo 下。更新视频后重新构建在线和离线两版网页，直接使用 demo 目录中的文件。最后一条命令检查模型清单、在线视频版本和离线页内嵌的 WebM，默认不生成压缩包。
 
 ```bash
 export MIRROR_WORK="$(mktemp -d /tmp/cube-film.XXXXXXXX)"

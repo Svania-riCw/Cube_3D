@@ -22,7 +22,7 @@
 
 ## 课堂启动
 
-**接入原识别网页**　在有摄像头的演示电脑上解压整个包，在含有 `run_web.py` 的目录运行下面的命令。已有项目环境可直接运行最后一行。Linux 工作区也可用 `./run_cube.sh`。
+**接入原识别网页**　在有摄像头的演示电脑上，进入含有 `run_web.py` 的目录并运行下面的命令。已有项目环境可直接运行最后一行。Linux 工作区也可用 `./run_cube.sh`。
 
 ```bash
 python -m pip install -r requirements.txt
@@ -30,9 +30,9 @@ python -m pip install ultralytics torchvision
 python run_web.py --cube
 ```
 
-本地服务会按选择载入独立 GLB，启动时无需读入全部建筑。请保留 demo 目录结构，单文件离线版用 CUBE.html。打开 [方寸世界](http://127.0.0.1:8765/cube)，点「开始识别」。摄像头由「开启摄像头」启动。第二条安装命令用于启用原版 YOLO 单面、三面检测及神经网络颜色识别，包内附对应权重。原网页仍可从 [原版入口](http://127.0.0.1:8765/) 进入。若投影电脑和运行 Python 的主机分开，请使用「使用本机浏览器」从投影电脑采集。浏览器相机需要本机回环地址或安全上下文和相机授权。
+本地服务会按选择载入独立 GLB，启动时无需读入全部建筑。请保留 demo 目录结构，单文件离线版用 CUBE.html。打开 [方寸世界](http://127.0.0.1:8765/cube)，点「开始识别」。摄像头由「开启摄像头」启动。第二条安装命令用于启用原版 YOLO 单面、三面检测及神经网络颜色识别，对应权重位于项目的 models 目录。原网页仍可从 [原版入口](http://127.0.0.1:8765/) 进入。若投影电脑和运行 Python 的主机分开，请使用「使用本机浏览器」从投影电脑采集。浏览器相机需要本机回环地址或安全上下文和相机授权。
 
-**离线演示**　用支持 WebGL 2 的桌面 Chrome 或 Edge 直接打开解压后的 [CUBE.html](CUBE.html)。图片、网格、角点模型与 WebM 短片均已嵌入。浏览器识别直接占满窗口，点「开镜头」授权或用「照片」导入。六面采齐自动回到原工作台，按 Esc 或点「返回工作台」可以提前核色。建议课前复制到演示电脑本地并预先打开。若权限受限，可点「六面样例 → 带入复原」完成后续演示。投屏机器图形性能有限时，可直接播放 [1080p 短片](CUBE.mp4)。
+**离线演示**　用支持 WebGL 2 的桌面 Chrome 或 Edge 直接打开 [CUBE.html](CUBE.html)。图片、网格、角点模型与 WebM 短片均已嵌入。浏览器识别直接占满窗口，点「开镜头」授权或用「照片」导入。六面采齐自动回到原工作台，按 Esc 或点「返回工作台」可以提前核色。建议课前复制到演示电脑本地并预先打开。若权限受限，可点「六面样例 → 带入复原」完成后续演示。投屏机器图形性能有限时，可直接播放 [1080p 短片](CUBE.mp4)。
 
 ## 一次完整的现场演示
 
@@ -53,23 +53,23 @@ python run_web.py --cube
 
 - **读色**　浏览器单面模式用项目的 ONNX 角点模型与透视采样。按 U、R、F、D、L、B 录入，分别对应白、红、绿、黄、橙、蓝。拍 U 面时朝上的是 B，拍 D 面时朝上的是 F，其他面以 U 为上。六面采齐后按六个中心色重新分类，最后可手动修色。示例照片只说明单面处理，六面样例来自独立数字打乱。
 - **交接**　原页面交出当前 54 格及选定解法。若原服务纠正了整面方向，两章共用校正结果。第二章用解法的逆操作重建姿态，逐格核对输入。纯色中心自转角不能从颜色确定，带入图案时以重建姿态约定。直接进入第二章会使用数字样例。
-- **图案盲拼**　现场运算只向浏览器工作线程提供 216 条有向 RGB 边带。求解器枚举中心朝向，做棱块和角块指派并检查排列约束。转层完成后再与输入生成过程核验。短片与建筑实验回放沿用已有 A100 记录和项目微调权重。随包 Evidence/audit.json 记录四种数字素材组合共 24 轮，Evidence/buildings.json 记录六处建筑实验。本次整合没有重训模型。
+- **图案盲拼**　现场运算只向浏览器工作线程提供 216 条有向 RGB 边带。求解器枚举中心朝向，做棱块和角块指派并检查排列约束。转层完成后再与输入生成过程核验。短片与建筑实验回放沿用已有 A100 记录和项目微调权重。[图案实验记录](../journey/data/audit.json) 记录四种数字素材组合共 24 轮，[建筑实验记录](../heritage/data/trials.json) 记录六处建筑实验。本次整合没有重训模型。
 - **2.5D 和 3D**　浮雕使用整面单目相对深度。古桥路线的六处建筑由 1,133 张带标定的照片离线重建，其中真德雷古桥 135 张。点云在网页中抽样显示。模型分别归一化并剖切成九格，展示数字转层，未模拟突出物的机械碰撞。可查看 [古桥的留出视角对照](Heritage_Evidence/Cendere.jpg)。
 - **摄影测量与激光扫描**　15 处使用 2,210 张带标定照片，经过多视图立体匹配、点云融合、网格化和纹理烘焙。万世桥交番和佛国寺桥梯的部分不可见区域用简化表面封口。38 处来自实测机载激光点云，在 Yingxy 的 A100 上生成三维体素，再提取等值面并投影正射影像。加德桥结合侧向回波补出拱洞轮廓。各场景分别缩放，部分包含周边建筑。
 - **照片推断**　87 处使用 182 张照片。37 处仅有一个参考视角，50 处输入多张照片。使用 DA3-LARGE 估计深度和相机，SegFormer 区分建筑、天空与地面。按重投影深度与置信度筛选观测，36 处有跨视角深度通过筛选。72 处按轮廓、深度和局部形状先验补全实体，未观测到的背面和顶面有估计成分。八达岭、马丘比丘等 15 处采用相对起伏地形加实拍投影，适合看整体地貌。此类地形没有恢复每一栋建筑的独立背面。具体类型见 [逐项清单](CUBE_Atlas.csv)。
 - **地图盲拼**　浏览器对六面网格做正射渲染，提取 216 条有向边。弱纹理区域匹配失败时，联合测绘底图再匹配并核对 54 格的位置和朝向。147 处场景共 6,863,167 个三角面，1,323 片均通过非空、覆盖范围和 glTF 格式检查。
 - **上海与校园**　[上科大独立模型](CUBE_3D/ShanghaiTech.glb) 支持全景、六个分区视角和环绕航线。七处场景的建筑轮廓、道路与水系取自 [© OpenStreetMap contributors，ODbL 1.0](https://www.openstreetmap.org/copyright)。地标采用程序化几何，楼高缺失处按楼层或用途估算。立面、植被和材质经过艺术化处理。点云来自模型采样。
-- **来源复核**　独立模型保存在 demo/Heritage_3D 和 demo/CUBE_3D。[逐项清单](CUBE_Atlas.csv) 的路径相对 demo 目录。Evidence/sites.json 保存位置与图源键，Evidence/reconstruction 中有每处的重建记录，Evidence/photo-credits.json 按键列出原图、作者和许可，Evidence/validation.json 列出逐块三角面数和校验结果。
-- **验证**　在 Chromium 检查了本地服务和直接打开文件两条路径。六张合成面图的 54 格全部匹配。对同一数字样例，原版两阶段法 8 步、层先法 118 步，均用独立魔方库复核。四套图案和自选混合六站均实际打乱并复原。当前计算节点没有实体摄像头，现场光照、焦距与自动录入需用演示设备试一次。随包的六面示范模型 CUBE.glb 有 27 个独立小块、54 个面片组和 326,324 个三角面，glTF Validator 零错误、零警告。短片完整解码 2,160 帧，MP4 与 WebM 音频峰值分别为 −5.1 dB 和 −5.5 dB，未人工监听。
+- **来源复核**　独立模型保存在 demo/Heritage_3D 和 demo/CUBE_3D。[逐项清单](CUBE_Atlas.csv) 的路径相对 demo 目录。[地标目录](../continuum/atlas/catalog.json) 保存位置与图源键，[地标档案](../continuum/atlas/records) 与 [古桥等六站资料](../heritage/data) 中有每处的重建记录，[照片署名](../continuum/atlas/credits.json) 按键列出原图、作者和许可，[验证记录](../continuum/atlas/validation.json) 列出逐块三角面数和校验结果。
+- **验证**　在 Chromium 检查了本地服务和直接打开文件两条路径。六张合成面图的 54 格全部匹配。对同一数字样例，原版两阶段法 8 步、层先法 118 步，均用独立魔方库复核。四套图案和自选混合六站均实际打乱并复原。当前计算节点没有实体摄像头，现场光照、焦距与自动录入需用演示设备试一次。项目的六面示范模型 CUBE.glb 有 27 个独立小块、54 个面片组和 326,324 个三角面，glTF Validator 零错误、零警告。短片完整解码 2,160 帧，MP4 与 WebM 音频峰值分别为 −5.1 dB 和 −5.5 dB，未人工监听。
 
 ## 素材与许可
 
-多视角实拍数据来自 FUNES.WORLD Research Team 的 [Open 3D Architecture Dataset](https://funes.world/datasets/open-3d-architecture)，经重建、补洞、烘焙、缩放、切片与动画处理，依 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 仅限非商业使用，转发请保留署名及许可。浮世绘来自芝加哥艺术博物馆公有领域馆藏，详见 Evidence/art-sources.json。名画和自然摄影沿用项目原有图案素材，外部分发前请复核其来源和许可。
+多视角实拍数据来自 FUNES.WORLD Research Team 的 [Open 3D Architecture Dataset](https://funes.world/datasets/open-3d-architecture)，经重建、补洞、烘焙、缩放、切片与动画处理，依 [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) 仅限非商业使用，转发请保留署名及许可。浮世绘来自芝加哥艺术博物馆公有领域馆藏，详见 [浮世绘来源](../web/assets/picture_cube/edo/sources.json)。名画和自然摄影沿用项目原有图案素材，外部分发前请复核其来源和许可。
 
-实拍示例来自 [Cemrecan Yurtman](https://unsplash.com/photos/a-person-holding-a-rubik-cube-in-their-hand-WMhJYL-cVZU)，按 [Unsplash License](https://unsplash.com/license) 使用。底图采用 [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/)，遗产坐标参考 [UNESCO Datahub](https://data.unesco.org/explore/assets/whc001/)，部分坐标取建筑群代表点。配乐沿用项目通过 Sound 生成的原创器乐。依赖许可见随包 LICENSE、Licenses 和 [THIRD_PARTY.txt](THIRD_PARTY.txt)。
-
-
-激光点云与正射影像采用法国 IGN 的 [LiDAR HD](https://geoservices.ign.fr/lidarhd) 与 [BD ORTHO](https://geoservices.ign.fr/bdortho)（Licence Ouverte 2.0），美国 [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) 与 [纽约州正射影像](https://orthos.its.ny.gov/)。重建记录含原始数据地址。地图预览来自 FUNES、IGN 和 Wikimedia Commons，各张照片的署名、文件链接及许可见地图技术解析及包内 Evidence/photo-credits.json。界面采用 [缝合像素字体](https://github.com/TakWolf/fusion-pixel-font)，随包保留字体许可。
+实拍示例来自 [Cemrecan Yurtman](https://unsplash.com/photos/a-person-holding-a-rubik-cube-in-their-hand-WMhJYL-cVZU)，按 [Unsplash License](https://unsplash.com/license) 使用。底图采用 [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/)，遗产坐标参考 [UNESCO Datahub](https://data.unesco.org/explore/assets/whc001/)，部分坐标取建筑群代表点。配乐沿用项目通过 Sound 生成的原创器乐。依赖许可见[项目许可](../LICENSE) 和 [THIRD_PARTY.txt](THIRD_PARTY.txt)。
 
 
-推断模型使用 [Depth Anything 3 Large](https://huggingface.co/depth-anything/DA3-LARGE) 和 [SegFormer B2 ADE20K](https://huggingface.co/nvidia/segformer-b2-finetuned-ade-512-512)，模型权重不随包分发。仅作非商业教学演示。照片经缩放、主体分离、几何投影等处理。再次使用时请查阅 Evidence/photo-credits.json 并保留各图的署名和相应许可，包括适用的相同方式共享条款。
+激光点云与正射影像采用法国 IGN 的 [LiDAR HD](https://geoservices.ign.fr/lidarhd) 与 [BD ORTHO](https://geoservices.ign.fr/bdortho)（Licence Ouverte 2.0），美国 [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) 与 [纽约州正射影像](https://orthos.its.ny.gov/)。重建记录含原始数据地址。地图预览来自 FUNES、IGN 和 Wikimedia Commons，各张照片的署名、文件链接及许可见地图技术解析及[照片署名](../continuum/atlas/credits.json)。界面采用 [缝合像素字体](https://github.com/TakWolf/fusion-pixel-font)，[字体许可](../continuum/fonts) 随源文件保留。
+
+
+推断模型使用 [Depth Anything 3 Large](https://huggingface.co/depth-anything/DA3-LARGE) 和 [SegFormer B2 ADE20K](https://huggingface.co/nvidia/segformer-b2-finetuned-ade-512-512)，项目不分发这些模型的权重。仅作非商业教学演示。照片经缩放、主体分离、几何投影等处理。再次使用时请查阅 [照片署名](../continuum/atlas/credits.json) 并保留各图的署名和相应许可，包括适用的相同方式共享条款。
