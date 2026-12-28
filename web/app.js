@@ -384,23 +384,29 @@ function render2DNet() {
   }
 }
 
-// Camera status polling (skips when tab is hidden to avoid wasting connections)
+// Camera status polling (skips when tab is hidden & prevents overlapping requests from starving HTTP pool)
+let statusInFlight = false;
+let globalOptInFlight = false;
 async function pollStatus() {
   if (document.hidden) return;
+  if (statusInFlight) return;
+  statusInFlight = true;
   try {
     const res = await fetch('/api/status');
     const status = await res.json();
     latestCamStatus = status;
     renderCameraStatus(status);
-    // Refresh tiny warped preview via short-lived HTTP request instead of holding a 2nd infinite MJPEG socket
+    // Refresh tiny warped preview ONLY when cube is detected (avoid needless HTTP churn while idle)
     const now = Date.now();
-    if (status.camera_running && status.camera_ok && now - lastWarpedRefreshTs >= 250) {
+    if (status.camera_running && status.camera_ok && status.detected && now - lastWarpedRefreshTs >= 360) {
       lastWarpedRefreshTs = now;
       el.warpedFeed.src = `/api/warped_latest.jpg?t=${now}`;
     }
   } catch {
     el.camBadge.className = 'badge badge-err';
     el.camBadge.textContent = '离线';
+  } finally {
+    statusInFlight = false;
   }
 }
 
@@ -484,12 +490,14 @@ function renderCameraStatus(s) {
     }
   }
 
-  // Sync RPCA Albedo UV textures when backend texture_version advances
+  // Sync RPCA Albedo UV textures ONLY when texture mode or CV inspector is enabled (avoid 6x JPEG storm on every capture!)
   if (typeof s.texture_version === 'number' && s.texture_version !== lastSyncedTexVersion) {
     lastSyncedTexVersion = s.texture_version;
     const texFaces = Array.isArray(s.captured_textures) ? s.captured_textures : [];
-    for (const fc of texFaces) {
-      cube3d.setFaceTexture(fc, `/api/textures/${fc}.jpg?v=${s.texture_version}`);
+    if (textureModeEnabled) {
+      for (const fc of texFaces) {
+        cube3d.setFaceTexture(fc, `/api/textures/${fc}.jpg?v=${s.texture_version}`);
+      }
     }
     if (el.btnTextureMode) {
       el.btnTextureMode.disabled = texFaces.length === 0;
@@ -503,7 +511,7 @@ function renderCameraStatus(s) {
       el.rpcaPreview.src = `/api/rpca_latest.jpg?v=${s.texture_version}`;
       el.rpcaPreview.classList.remove('hidden');
     }
-    updateCvInspectMeta(s);
+    if (cvInspectEnabled) updateCvInspectMeta(s);
   }
 
   const prog = s.detector_mode === 'triface'
@@ -668,44 +676,56 @@ async function applyAutoScanEvent(ev) {
 }
 
 async function handleGlobalColorOptimize({ autoSolve = false } = {}) {
-  const res = await apiPost('/api/global_color_optimize', { use_white_balance: true });
-  if (!res.ok) {
-    return false;
-  }
-
-  stopPlayback();
-  clearSolutionUI();
-  cubeState = res.state;
-  scannedFaces = new Set(FACE_ORDER);
-  lastUncertainty54 = Array.isArray(res.uncertainty_54) ? res.uncertainty_54 : null;
-  lastEccRescuedSlots = new Set(Array.isArray(res.ecc_rescued_slots) ? res.ecc_rescued_slots : []);
-  lastGainStats = res.gain_stats || null;
-  if (typeof res.texture_version === 'number' && Array.isArray(res.captured_textures)) {
-    lastSyncedTexVersion = res.texture_version;
-    for (const fc of res.captured_textures) {
-      cube3d.setFaceTexture(fc, `/api/textures/${fc}.jpg?v=${res.texture_version}`);
-    }
-    if (el.btnTextureMode) el.btnTextureMode.disabled = res.captured_textures.length === 0;
-  }
-  updateCvInspectMeta(latestCamStatus);
-  syncCubeViews();
-
-  const align = res.orientation_alignment;
-  if (!(align && align.ok)) {
-    const suspect = res.suspect_face;
-    const tip = suspect
-      ? `请将${FACE_META[suspect].faceLabel}再次对准镜头`
-      : '请重新扫描反光面';
-    if (autoSolve) {
-      showSolverAlert(tip, 'error');
+  if (globalOptInFlight) return false;
+  globalOptInFlight = true;
+  try {
+    const res = await apiPost('/api/global_color_optimize', { use_white_balance: true });
+    if (!res.ok) {
       return false;
     }
-  }
 
-  if (autoSolve) {
-    await handleSolve({ autoTriggered: true });
+    stopPlayback();
+    clearSolutionUI();
+    cubeState = res.state;
+    scannedFaces = new Set(FACE_ORDER);
+    lastUncertainty54 = Array.isArray(res.uncertainty_54) ? res.uncertainty_54 : null;
+    lastEccRescuedSlots = new Set(Array.isArray(res.ecc_rescued_slots) ? res.ecc_rescued_slots : []);
+    lastGainStats = res.gain_stats || null;
+    if (typeof res.texture_version === 'number' && Array.isArray(res.captured_textures)) {
+      lastSyncedTexVersion = res.texture_version;
+      if (textureModeEnabled) {
+        for (const fc of res.captured_textures) {
+          cube3d.setFaceTexture(fc, `/api/textures/${fc}.jpg?v=${res.texture_version}`);
+        }
+      }
+      if (el.btnTextureMode) el.btnTextureMode.disabled = res.captured_textures.length === 0;
+    }
+    if (cvInspectEnabled) updateCvInspectMeta(latestCamStatus);
+    syncCubeViews();
+
+    const align = res.orientation_alignment;
+    if (!(align && align.ok)) {
+      const suspect = res.suspect_face;
+      const tip = suspect
+        ? `请将${FACE_META[suspect].faceLabel}再次对准镜头`
+        : '请重新扫描反光面';
+      if (autoSolve) {
+        showSolverAlert(tip, 'error');
+        return false;
+      }
+    }
+
+    if (autoSolve) {
+      // Stop auto-scan after completing a valid 6-face recognition so holding the cube doesn't trigger endless RPCA+TTA+solve loops!
+      if (latestCamStatus && latestCamStatus.auto_scan_mode) {
+        apiPost('/api/autoscan', { enabled: false }).catch(() => {});
+      }
+      await handleSolve({ autoTriggered: true });
+    }
+    return true;
+  } finally {
+    globalOptInFlight = false;
   }
-  return true;
 }
 
 async function handleCaptureFace() {

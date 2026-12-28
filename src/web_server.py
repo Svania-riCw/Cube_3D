@@ -113,10 +113,10 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
 
         try:
             last_sent = None
-            while True:
+            while self.server.scanner._running:
                 frame = frame_getter()
                 if frame is None or frame is last_sent:
-                    time.sleep(0.010)
+                    time.sleep(0.025)
                     continue
                 last_sent = frame
                 self.wfile.write(b'--frame\r\n')
@@ -125,8 +125,8 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
                 self.wfile.write(frame)
                 self.wfile.write(b'\r\n')
                 self.wfile.flush()
-                time.sleep(0.010)
-        except (BrokenPipeError, ConnectionResetError):
+                time.sleep(0.035)
+        except (BrokenPipeError, ConnectionResetError, OSError):
             pass
 
     def _cube_film(self, path):

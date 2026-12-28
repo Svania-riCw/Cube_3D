@@ -1,8 +1,7 @@
-// Zero-Dependency Pure-JS Browser Inference Engine for Scratch-Trained TinyDepthNet (Scheme B)
-// Exact bit-accurate forward pass matching scripts/train_tiny_depth_net.py (CoordConv U-Net, 137,601 params, Float16).
+// Zero-Dependency Pure-JS Browser Inference Engine for Scratch-Trained TinyDepthNet-v2 (Scheme B)
+// Exact bit-accurate forward pass matching scripts/train_tiny_depth_net.py (80x80 Dilated CoordConv U-Net, BN-folded Float16).
 import weightsData from './tiny_depth_weights.json'
 
-// IEEE-754 binary16 -> Float32 decoder
 function decodeF16B64(b64) {
  const bin = atob(b64)
  const n = bin.length >> 1
@@ -32,14 +31,14 @@ function getLayers() {
  return decoded
 }
 
-// Conv2d 3x3 padding=1 + optional ReLU (CHW layout)
-function conv3x3(inp, cIn, H, W, weight, bias, cOut, relu = true) {
+// Conv2d 3x3 (dilation=1 or 2, padding=dilation) + ReLU (CHW layout)
+function conv3x3(inp, cIn, H, W, weight, bias, cOut, dilation = 1, relu = true) {
  const out = new Float32Array(cOut * H * W)
  const HW = H * W
+ const d = dilation
  for (let oc = 0; oc < cOut; oc++) {
   const oBase = oc * HW
-  const bVal = bias[oc]
-  out.fill(bVal, oBase, oBase + HW)
+  out.fill(bias[oc], oBase, oBase + HW)
   const wOc = oc * cIn * 9
   for (let ic = 0; ic < cIn; ic++) {
    const iBase = ic * HW
@@ -49,21 +48,21 @@ function conv3x3(inp, cIn, H, W, weight, bias, cOut, relu = true) {
    const w20 = weight[wBase + 6], w21 = weight[wBase + 7], w22 = weight[wBase + 8]
    for (let y = 0; y < H; y++) {
     const yOff = y * W
-    const ym = y > 0 ? (y - 1) * W : -1
-    const yp = y + 1 < H ? (y + 1) * W : -1
+    const ym = y >= d ? (y - d) * W : -1
+    const yp = y + d < H ? (y + d) * W : -1
     for (let x = 0; x < W; x++) {
      let s = inp[iBase + yOff + x] * w11
-     if (x > 0) s += inp[iBase + yOff + x - 1] * w10
-     if (x + 1 < W) s += inp[iBase + yOff + x + 1] * w12
+     if (x >= d) s += inp[iBase + yOff + x - d] * w10
+     if (x + d < W) s += inp[iBase + yOff + x + d] * w12
      if (ym >= 0) {
       s += inp[iBase + ym + x] * w01
-      if (x > 0) s += inp[iBase + ym + x - 1] * w00
-      if (x + 1 < W) s += inp[iBase + ym + x + 1] * w02
+      if (x >= d) s += inp[iBase + ym + x - d] * w00
+      if (x + d < W) s += inp[iBase + ym + x + d] * w02
      }
      if (yp >= 0) {
       s += inp[iBase + yp + x] * w21
-      if (x > 0) s += inp[iBase + yp + x - 1] * w20
-      if (x + 1 < W) s += inp[iBase + yp + x + 1] * w22
+      if (x >= d) s += inp[iBase + yp + x - d] * w20
+      if (x + d < W) s += inp[iBase + yp + x + d] * w22
      }
      out[oBase + yOff + x] += s
     }
@@ -76,7 +75,6 @@ function conv3x3(inp, cIn, H, W, weight, bias, cOut, relu = true) {
  return out
 }
 
-// Conv2d 1x1 + Sigmoid
 function conv1x1Sigmoid(inp, cIn, H, W, weight, bias) {
  const HW = H * W
  const out = new Float32Array(HW)
@@ -89,7 +87,6 @@ function conv1x1Sigmoid(inp, cIn, H, W, weight, bias) {
  return out
 }
 
-// AvgPool2d 2x2 stride 2
 function avgPool2(inp, C, H, W) {
  const h2 = H >> 1, w2 = W >> 1
  const out = new Float32Array(C * h2 * w2)
@@ -110,7 +107,6 @@ function avgPool2(inp, C, H, W) {
  return out
 }
 
-// Bilinear 2x upsample (matches PyTorch align_corners=False) + channel concat with skip
 function upsampleConcat(low, cLow, hLow, wLow, skip, cSkip) {
  const H = hLow * 2, W = wLow * 2
  const HW = H * W, HWl = hLow * wLow
@@ -138,19 +134,14 @@ function upsampleConcat(low, cLow, hLow, wLow, skip, cSkip) {
 
 export const TINY_DEPTH_PARAMS = weightsData.params
 
-/**
- * Run scratch-trained TinyDepthNet directly in browser JS on an Image/Canvas.
- * Returns { raw: Uint8ClampedArray(64*64*4), size: 64, canvas: HTMLCanvasElement }.
- */
 export function estimateTinyNetDepth(image) {
- const N = weightsData.size || 64
+ const N = weightsData.size || 80
  const c = document.createElement('canvas')
  c.width = c.height = N
  const ctx = c.getContext('2d', { willReadFrequently: true })
  ctx.drawImage(image, 0, 0, N, N)
  const d = ctx.getImageData(0, 0, N, N).data
 
- // Build 5-channel CoordConv input: [R, G, B, coordX, coordY]
  const HW = N * N
  const inp = new Float32Array(5 * HW)
  for (let y = 0; y < N; y++) {
@@ -166,19 +157,19 @@ export function estimateTinyNetDepth(image) {
  }
 
  const L = getLayers()
- const c3 = (x, ci, h, w, name) => conv3x3(x, ci, h, w, L[name + '.weight'].data, L[name + '.bias'].data, L[name + '.bias'].shape[0], true)
+ const c3 = (x, ci, h, w, name, dil = 1) => conv3x3(x, ci, h, w, L[name + '.weight'].data, L[name + '.bias'].data, L[name + '.bias'].shape[0], dil, true)
 
- const s1 = c3(c3(inp, 5, 64, 64, 'e1a'), 16, 64, 64, 'e1b')
- const s2 = c3(c3(avgPool2(s1, 16, 64, 64), 16, 32, 32, 'e2a'), 24, 32, 32, 'e2b')
- const s3 = c3(c3(avgPool2(s2, 24, 32, 32), 24, 16, 16, 'e3a'), 40, 16, 16, 'e3b')
- const b = c3(c3(avgPool2(s3, 40, 16, 16), 40, 8, 8, 'e4a'), 56, 8, 8, 'e4b')
+ const n2 = N >> 1, n4 = N >> 2, n8 = N >> 3
+ const s1 = c3(c3(inp, 5, N, N, 'e1a'), 20, N, N, 'e1b')
+ const s2 = c3(c3(avgPool2(s1, 20, N, N), 20, n2, n2, 'e2a'), 36, n2, n2, 'e2b')
+ const s3 = c3(c3(avgPool2(s2, 36, n2, n2), 36, n4, n4, 'e3a'), 56, n4, n4, 'e3b')
+ const b = c3(c3(avgPool2(s3, 56, n4, n4), 56, n8, n8, 'e4a', 1), 80, n8, n8, 'e4b', 2)
 
- const u3 = c3(upsampleConcat(b, 56, 8, 8, s3, 40), 96, 16, 16, 'd3')
- const u2 = c3(upsampleConcat(u3, 40, 16, 16, s2, 24), 64, 32, 32, 'd2')
- const u1 = c3(upsampleConcat(u2, 24, 32, 32, s1, 16), 40, 64, 64, 'd1')
- const pred = conv1x1Sigmoid(u1, 16, 64, 64, L['head.weight'].data, L['head.bias'].data)
+ const u3 = c3(c3(upsampleConcat(b, 80, n8, n8, s3, 56), 136, n4, n4, 'd3a'), 56, n4, n4, 'd3b')
+ const u2 = c3(upsampleConcat(u3, 56, n4, n4, s2, 36), 92, n2, n2, 'd2')
+ const u1 = c3(upsampleConcat(u2, 36, n2, n2, s1, 20), 56, N, N, 'd1')
+ const pred = conv1x1Sigmoid(u1, 20, N, N, L['head.weight'].data, L['head.bias'].data)
 
- // Robust 2%-98% percentile stretch for crisp 2.5D relief contrast
  const sorted = Float32Array.from(pred).sort()
  const lo = sorted[Math.floor(HW * 0.02)]
  const hi = sorted[Math.min(HW - 1, Math.floor(HW * 0.98))]

@@ -138,6 +138,11 @@ export class RubiksCube3D {
     this.controls.enablePan = false;
     this.controls.minDistance = 4.6;
     this.controls.maxDistance = 12.0;
+    this.paused = false;
+    this._dirty = true;
+    this._rafId = 0;
+    this._lastCamSig = '';
+    this.controls.addEventListener('change', () => { this._dirty = true; });
 
     // Studio lighting
     const hemi = new THREE.HemisphereLight(0xffffff, 0x1e293b, 1.35);
@@ -185,7 +190,24 @@ export class RubiksCube3D {
 
     this._lastTime = performance.now();
     this._renderLoop = this._renderLoop.bind(this);
-    if (!this.manual) requestAnimationFrame(this._renderLoop);
+    if (!this.manual) this._rafId = requestAnimationFrame(this._renderLoop);
+  }
+
+  markDirty() {
+    this._dirty = true;
+  }
+
+  setPaused(paused) {
+    const next = Boolean(paused);
+    if (this.paused === next) return;
+    this.paused = next;
+    if (next) {
+      if (this._rafId) { cancelAnimationFrame(this._rafId); this._rafId = 0; }
+    } else if (!this.manual && !this._rafId) {
+      this._dirty = true;
+      this._lastTime = performance.now();
+      this._rafId = requestAnimationFrame(this._renderLoop);
+    }
   }
 
   _buildCubies() {
@@ -307,6 +329,7 @@ export class RubiksCube3D {
         this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
         this.renderer.setSize(w, h, false);
       }
+      this._dirty = true;
     };
     updateSize();
     const ro = new ResizeObserver(updateSize);
@@ -427,6 +450,7 @@ export class RubiksCube3D {
       }
       this._applyStickerMaterial(sticker);
     }
+    this._dirty = true;
   }
 
   _applyStickerMaterial(sticker) {
@@ -458,6 +482,7 @@ export class RubiksCube3D {
     for (const sticker of this.stickerMeshes) {
       this._applyStickerMaterial(sticker);
     }
+    this._dirty = true;
   }
 
   /** Load or update the real fused camera photo texture for one canonical face ('U'..'B') */
@@ -744,11 +769,14 @@ export class RubiksCube3D {
   }
 
   _renderLoop(now) {
-    if (!this.manual) requestAnimationFrame(this._renderLoop);
+    if (this.paused) { this._rafId = 0; return; }
+    if (!this.manual) this._rafId = requestAnimationFrame(this._renderLoop);
     const dt = Math.min(60, now - this._lastTime);
     this._lastTime = now;
 
+    let needRender = this._dirty;
     if (this.activeAnimation) {
+      needRender = true;
       this.activeAnimation.elapsed += dt;
       const t = Math.min(1, this.activeAnimation.elapsed / this.activeAnimation.duration);
       const eased = easeInOutCubic(t);
@@ -759,6 +787,7 @@ export class RubiksCube3D {
     }
 
     if (this.camTargetPos) {
+      needRender = true;
       this.camera.position.lerp(this.camTargetPos, 0.14);
       if (this.camera.position.distanceTo(this.camTargetPos) < 0.05) {
         this.camera.position.copy(this.camTargetPos);
@@ -767,6 +796,14 @@ export class RubiksCube3D {
     }
 
     this.controls.update();
+    const p = this.camera.position;
+    const sig = `${p.x.toFixed(4)},${p.y.toFixed(4)},${p.z.toFixed(4)}`;
+    if (sig !== this._lastCamSig) {
+      this._lastCamSig = sig;
+      needRender = true;
+    }
+    if (!needRender) return;
+    this._dirty = false;
     if (this.useCanvasFallback) {
       this._renderCanvas2D();
     } else {

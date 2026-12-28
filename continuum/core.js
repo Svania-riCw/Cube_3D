@@ -203,7 +203,9 @@ export function getArtDepthInfo(name,engine='classical',faceIdx=2){
  if(!da2||!alt)return null
  const f=faceIdx>=0&&faceIdx<6?faceIdx:2
  const dA=da2[f].canvas.getContext('2d').getImageData(0,0,64,64).data
- const dB=alt[f].canvas.getContext('2d').getImageData(0,0,64,64).data
+ const tmp=document.createElement('canvas');tmp.width=tmp.height=64
+ tmp.getContext('2d').drawImage(alt[f].canvas,0,0,64,64)
+ const dB=tmp.getContext('2d').getImageData(0,0,64,64).data
  let mA=0,mB=0,N=4096
  for(let i=0;i<N;i++){mA+=dA[i*4];mB+=dB[i*4]}
  mA/=N;mB/=N

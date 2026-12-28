@@ -196,17 +196,25 @@ const useLocal=async yes=>{
  if(yes){if(hostActive)await pauseHost();if(!source)await example();faceButtons()}
  else{finishStream();if(!paused)wakeHost()}
 }
+const BLANK_GIF='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'
 let poll
 function wakeHost(){
  if(hostActive||!engine)return
- hostActive=true;pollStatus();poll=setInterval(pollStatus,240)
+ hostActive=true
+ if(latestCamStatus&&!latestCamStatus.camera_running){
+  fetch('/api/camera/start',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{})
+ }
+ pollStatus();poll=setInterval(pollStatus,300)
 }
 async function pauseHost(){
- hostActive=false;clearInterval(poll);el.videoFeed.removeAttribute('src');el.warpedFeed.removeAttribute('src')
+ hostActive=false;clearInterval(poll)
+ // Force Chrome to abort the underlying MJPEG TCP stream immediately instead of leaking sockets
+ el.videoFeed.src=BLANK_GIF;el.videoFeed.removeAttribute('src')
+ el.warpedFeed.src=BLANK_GIF;el.warpedFeed.removeAttribute('src')
  if(engine&&latestCamStatus?.camera_running)await fetch('/api/camera/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{})
 }
-window.scanPause=()=>{paused=true;stopPlayback();finishStream();pauseHost()}
-window.scanResume=()=>{paused=false;if(!localActive)wakeHost();window.dispatchEvent(new Event('resize'))}
+window.scanPause=()=>{paused=true;stopPlayback();finishStream();cube3d.setPaused(true);pauseHost()}
+window.scanResume=()=>{paused=false;cube3d.setPaused(false);if(!localActive)wakeHost();window.dispatchEvent(new Event('resize'))}
 window.scanQuick=s=>{
  wide(false);finishStream()
  stopPlayback();resetCapture()

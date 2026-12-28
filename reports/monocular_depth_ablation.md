@@ -1,30 +1,31 @@
-# Chapter 04 Monocular 2.5D Depth: Zero-Weight Classical CV (Scheme A) vs Scratch-Trained TinyDepthNet (Scheme B) vs Depth Anything V2
+# Chapter 04 Monocular 2.5D Depth: Zero-Weight Classical CV (Scheme A) vs Multi-Domain Scratch TinyDepthNet-v2 (Scheme B)
 
-> **Zero external pretrained weights** in both Scheme A (pure classical CV math) and Scheme B (Kaiming-random CoordConv U-Net trained from scratch solely on our own 147 real `.glb` 3D landmarks).
+> **Zero external pretrained weights** in both Scheme A (0 params) and Scheme B (`TinyDepthNet-v2`, `304,161` BN-folded params = `793 KB` Float16, Kaiming random init, trained strictly from scratch on `3,288` real 3D + real-sensor RGB-D pairs: 120 `.glb` landmarks + DIODE FARO LiDAR + NYU Depth v2 Kinect).
 
-## 1. Held-Out Real 3D Building Benchmark (27 Unseen `.glb` Landmarks, 270 Views vs Exact Metric 3D Z-Buffer GT)
+## 1. Held-Out Real 3D Building Benchmark (27 Unseen `.glb` Landmarks, 270 Views vs Metric 3D Z-Buffer GT)
 
 | Method | External Pretrained Weights | Params | Pearson $r$ ↑ | Spearman $\rho$ ↑ | Scale-Inv MAE ↓ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| Classical SfS + Frankot-Chellappa Poisson Only | None (0) | 0 | -0.360 | -0.373 | 1.394 |
-| Classical Dark Channel Prior (DCP) Only | None (0) | 0 | 0.549 | 0.515 | 0.750 |
-| **Scheme A: Classical Multi-Cue + Guided Filter (Ours)** | **None (0)** | **0** | **0.573** | **0.588** | **0.694** |
-| **Scheme B: Scratch-Trained TinyDepthNet (Ours)** | **None (0)** | **137,601 (~200 KB)** | **0.857** | **0.858** | **0.351** |
+| Classical SfS + Frankot-Chellappa Poisson Only | None (0) | 0 | -0.151 | -0.150 | 1.249 |
+| Classical Dark Channel Prior (DCP) Only | None (0) | 0 | 0.498 | 0.469 | 0.778 |
+| **Scheme A: Classical Multi-Cue + Guided Filter (Ours)** | **None (0)** | **0** | **0.624** | **0.625** | **0.657** |
+| **Scheme B v2: Scratch TinyDepthNet-v2 (Ours)** | **None (0)** | **304,161 (793 KB)** | **0.882** | **0.874** | **0.322** |
 
-## 2. Zero-Shot Cross-Domain Generalization on Chapter 04 (24 Images vs Depth Anything V2 ViT-L Reference)
+## 2. Held-Out Real-Sensor RGB-D Benchmarks (Unseen DIODE LiDAR & NYU Kinect Scenes)
 
-| Chapter 04 Theme (6 Faces Each) | SfS Only ($r$) | DCP Only ($r$) | **Scheme A: Classical CV ($r$ / $\rho$)** | **Scheme B: TinyDepthNet ($r$ / $\rho$)** |
+| Real-Sensor Held-Out Test Split | Views | Scheme A Classical CV ($r$ / $\rho$) | **Scheme B v2 TinyDepthNet-v2 ($r$ / $\rho$ / SI-MAE)** |
+| :--- | :---: | :---: | :---: |
+| DIODE Outdoor+Indoor LiDAR | 25 | 0.321 / 0.335 | **0.576 / 0.562 / 0.677** |
+| NYU Depth v2 Indoor Kinect | 77 | 0.274 / 0.272 | **0.907 / 0.906 / 0.248** |
+
+## 3. Zero-Shot Cross-Domain Generalization on Chapter 04 (24 Images vs Depth Anything V2 ViT-L Reference)
+
+| Chapter 04 Theme (6 Faces Each) | SfS Only ($r$) | DCP Only ($r$) | **Scheme A: Classical CV ($r$ / $\rho$)** | **Scheme B v2: TinyDepthNet-v2 ($r$ / $\rho$)** |
 | :--- | :---: | :---: | :---: | :---: |
-| 古桥实拍 (真实建筑) | 0.035 | -0.025 | **0.375 / 0.413** | **0.644 / 0.625** |
-| 浮世绘 (版画) | -0.306 | 0.470 | **0.577 / 0.538** | **0.621 / 0.624** |
-| 世界名画 (油画) | -0.198 | 0.361 | **0.382 / 0.369** | **0.539 / 0.530** |
-| 自然摄影 (实拍) | -0.543 | 0.460 | **0.376 / 0.404** | **0.759 / 0.793** |
-| **All 24 Images Average** | **-0.253** | **0.317** | **0.427 / 0.431** | **0.641 / 0.643** |
+| 古桥实拍 (真实建筑) | 0.043 | -0.030 | **0.365 / 0.400** | **0.608 / 0.578** |
+| 浮世绘 (版画) | -0.249 | 0.473 | **0.597 / 0.581** | **0.667 / 0.661** |
+| 世界名画 (油画) | -0.164 | 0.355 | **0.405 / 0.396** | **0.497 / 0.482** |
+| 自然摄影 (实拍) | -0.486 | 0.480 | **0.466 / 0.478** | **0.735 / 0.749** |
+| **All 24 Images Average** | **-0.214** | **0.320** | **0.458 / 0.464** | **0.627 / 0.617** |
 
-## 3. Key Scientific Takeaways (For CV Defense)
-
-1. **In-Domain 3D Learning Power (Scheme B > Scheme A on Unseen Real 3D Buildings):** On the 27 completely held-out `.glb` landmarks (270 views, zero overlap with training, including unseen Cendere Bridge), our scratch-trained 102k-parameter `TinyDepthNet` learns genuine monocular 3D architectural geometry directly from our self-rendered Z-buffer ground truth — jumping from Classical CV's $r = 0.573$ to **$r = 0.857$** ($\rho = 0.858$).
-2. **Honest Domain-Gap Analysis on 2D Paintings & Prints:** On out-of-domain 2D artworks (`世界名画` oil paintings, `浮世绘` woodblock prints) that never appeared in the 3D building training set, both zero-weight approaches expose classic monocular depth challenges (Albedo-Shading Ambiguity for Scheme A; Architectural-to-Painting Domain Gap for Scheme B), cleanly demonstrating *why* 335M-parameter foundation models like Depth Anything V2 (2,800× larger) rely on web-scale diverse training data.
-3. **Ultra-Compact Zero-Dependency Deployment:** `TinyDepthNet` exports to just `359.3 KB` of Float16 weights and runs live in pure JavaScript right alongside Scheme A and Depth Anything V2 in Chapter 04.
-
-*Reproducibility: `python3 scripts/train_tiny_depth_net.py` (fixed seed `42`, dataset render `18.8s`, 65-epoch RTX 4060 training `32.0s`).*
+*Reproducibility: `python3 scripts/fetch_rgbd_subset.py && python3 scripts/train_tiny_depth_net.py` (fixed seed `42`, 3D render `10.6s`, 120-epoch RTX 4060 training `294.3s`).*
