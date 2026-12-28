@@ -18,3 +18,62 @@ body.wide #localCam{position:fixed;inset:0;z-index:1000;margin:0;display:grid;gr
 .wide #previewLocal{grid-template-columns:repeat(3,clamp(15px,3.2vh,34px));padding:6px}.wide #previewLocal span{height:auto;aspect-ratio:1}
 #localCam .btn{white-space:nowrap}#localCam .faceKey{box-shadow:0 2px 0 #815121;border:2px solid #6c3919;border-radius:0}
 @media(max-height:650px),(max-width:680px){body.wide #localCam{gap:0;padding:11px}.wide #localHint,.wide #orient{font-size:12px}.wide h2{display:none}#localCam .btn{font-size:12px;padding:4px 6px}}
+
+/* Single-viewport zero-scroll layout inside Chapter 01 iframe */
+@media(min-width:821px){
+ html,body{height:100dvh!important;min-height:0!important;overflow:hidden!important}
+ body{display:grid!important;grid-template-rows:auto minmax(0,1fr)!important}
+ .topbar{padding:5px 16px!important;min-height:0!important}
+ .topbar .brand h1{font-size:15px!important}
+ .topbar .brand-icon{width:24px!important;height:24px!important}
+ .topbar .btn{padding:4px 9px!important;font-size:12px!important}
+ .workspace{
+  height:100%!important;min-height:0!important;overflow:hidden!important;
+  padding:8px 14px 10px!important;gap:12px!important;
+  grid-template-columns:minmax(340px,410px) minmax(0,1fr)!important;
+  align-items:stretch!important
+ }
+ .panel{height:100%!important;min-height:0!important;display:flex!important;flex-direction:column!important;gap:8px!important;overflow:hidden!important}
+ .card:not([hidden]):not(.hidden){padding:8px 11px!important;min-height:0!important;display:flex;flex-direction:column;overflow:hidden!important}
+ .card-header,.solver-top{margin-bottom:5px!important;flex-shrink:0}
+ .card-header h2,.solver-top h2,.line h2{font-size:14px!important}
+ /* Left column: active camera card + 2D net */
+ .panel-left>.camera-card:not([hidden]):not(.hidden),
+ .panel-left>#localCam:not([hidden]):not(.hidden){flex:1.25 1 0!important;min-height:0!important}
+ .panel-left>.net-card{flex:0 0 auto!important}
+ .video-wrap{flex:1 1 0!important;min-height:110px!important;height:auto!important;aspect-ratio:auto!important;max-height:none!important}
+ .video-wrap img{width:100%!important;height:100%!important;object-fit:contain!important}
+ #shotArea{flex:1 1 0!important;min-height:100px!important;margin:4px 0!important}
+ #sourceCanvas{height:100%!important;width:100%!important;max-height:none!important}
+ #localHint,#orient{font-size:11px!important;line-height:1.35!important;margin:2px 0!important;flex-shrink:0}
+ #localFaces{margin:3px 0!important;flex-shrink:0}
+ .faceKey{height:22px!important;font-size:12px!important}
+ .cv-pipeline-strip{margin-top:5px!important;padding:5px 7px!important;gap:8px!important;flex-shrink:0}
+ .warped-box{width:50px!important;height:50px!important}
+ .scan-controls-inline{margin-top:5px!important;gap:8px!important;flex-shrink:0}
+ .mini-grid-3x3{grid-template-columns:repeat(3,10px)!important;grid-template-rows:repeat(3,10px)!important;gap:2px!important;padding:3px!important;width:auto!important;height:auto!important}
+ .calibrate-panel{margin-top:5px!important;padding:6px 8px!important;flex-shrink:0}
+ /* Left bottom: 2D Net */
+ .color-count-bar{margin-bottom:4px!important;gap:4px!important;flex-shrink:0}
+ .count-chip{padding:2px 5px!important;font-size:11px!important}
+ .net-2d{gap:5px!important;padding:2px 0!important;align-content:center!important}
+ .net-face{
+  grid-template-columns:repeat(3,clamp(14px,2.25vh,21px))!important;
+  grid-template-rows:repeat(3,clamp(14px,2.25vh,21px))!important;
+  gap:2px!important;padding:3px!important
+ }
+ .net-sticker{font-size:10px!important}
+ /* Right column: 3D Cube Stage + compact Solver */
+ .panel-right>.stage-card{flex:1 1 0!important;min-height:0!important;gap:6px!important}
+ .stage-wrap{flex:1 1 0!important;min-height:0!important;height:100%!important}
+ .cube-3d-container{height:100%!important;min-height:0!important}
+ .brush-bar{padding:4px 8px!important;flex-shrink:0}
+ .panel-right>.solver-card{flex:0 0 auto!important;gap:5px!important}
+ .solver-card .alert{padding:5px 9px!important;font-size:12px!important;margin:0!important}
+ .player-bar{gap:6px!important}
+ .btn-ctrl{padding:5px 8px!important;min-height:30px!important;font-size:12px!important}
+ .move-pills{max-height:42px!important;overflow-y:auto!important;margin-top:2px!important}
+ .manual-turns{margin-top:2px!important;padding-top:4px!important}
+ .manual-turn-buttons{gap:4px!important}
+ .manual-turn-buttons .btn{padding:3px 6px!important;font-size:11px!important}
+}

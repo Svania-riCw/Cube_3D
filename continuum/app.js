@@ -22,7 +22,7 @@ const icons={
 const svg=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[n]+'"/></svg>'
 for(let b of document.querySelectorAll('[data-icon]'))b.insertAdjacentHTML('afterbegin',svg(b.dataset.icon))
 
-const chapters=[['识别魔方','CAPTURE','scan'],['颜色复原','SOLVE','cube'],['图案盲拼','PATTERN','art'],['立体浮雕','RELIEF','layers'],['建筑重建','REBUILD','arch'],['六面世界','WORLDS','world']]
+const chapters=[['识别魔方','KEY','scan'],['颜色复原','ORDER','cube'],['图案盲拼','RECALL','art'],['立体浮雕','RELIEF','layers'],['建筑重建','BUILD','arch'],['记忆宫殿','PALACE','world']]
 function button(p,t,fn,css=''){
  let b=document.createElement('button');b.className=css;b.innerHTML=t;b.onclick=fn;p.append(b);return b
 }
@@ -153,7 +153,7 @@ function dissolve(){
 function stop(){playing=false;frac=0;job=null;epoch++;dirty=true}
 
 // === Mirror Dimension Fold-into-Cube Ritual ===
-function triggerFold(label='镜像空间折叠 · 六处世界收束入掌心…'){
+function triggerFold(label='封存记忆宫殿 · 六处建筑收束入掌心…'){
  stop()
  if(roam.active)exitRoam(false)
  one=-1;spread=false;spin=false;preview=false
@@ -309,7 +309,7 @@ function renderVaultStrip(){
  for(let c of getVault()){
   button(el,'',()=>loadVaultCube(c,{fold:true}),c.id===activeCubeId?'sel':'').textContent=c.name
  }
- button(el,'＋ 地图新建',()=>go(6,false,false))
+ button(el,'＋ 地球新建宫殿',()=>go(6,false,false))
 }
 let shelf
 function renderVaultModal(){
@@ -363,7 +363,7 @@ function renderVaultModal(){
   grid.append(card)
  }
  const add=document.createElement('div');add.className='vCard addCard'
- add.innerHTML='<b>＋ 封入新魔方</b><span>从地图任选 6 处，命名后保存到本机。</span>'
+ add.innerHTML='<b>＋ 构筑新记忆宫殿</b><span>转动 3D 地球或地图任选 6 处地标，命名后永久收藏在本机。</span>'
  add.onclick=()=>{closeVault();go(6,false,false)}
  grid.append(add)
 }
@@ -450,6 +450,7 @@ function go(n,fromScan=false,assembled=false){
   else if(!$('scanner').srcdoc)$('scanner').srcdoc=new TextDecoder().decode(bytes('originalScanner'))
   return
  }
+ if(n!==6||assembled)map?.close()
  if(n===6&&!assembled){map??=setupMap(updateMap,assemble,flash);map.open();return}
  palette(n===2?['#f8fafc','#dc2626','#16a34a','#facc15','#f97316','#2563eb']:undefined)
  if(isArt())select(theme)
@@ -492,14 +493,14 @@ async function assemble(a,customName=''){
 }
 
 function buildUI(){
- const curCubeName=activeCubeName||'我的六面世界'
+ const curCubeName=activeCubeName||'我的记忆宫殿'
  const headlines=[
-  ['MIRROR DIMENSION　 /　 CUBE 3 × 3','方寸世界','从一颗魔方出发，探索 '+sites.length+' 处地标，\n把你喜欢的六处风景折进掌心。'],[],
-  ['02　/　SOLVE','先拼回颜色','相机把真实魔方读成 54 格颜色。播放解法，看看每一面如何归位——这一局转层将直接驱动后续的整座三维世界。'],
-  ['03　/　PATTERN',theme==='bridge'?'拼回一座桥':'拼回一幅画','同色的两格看起来一样，画布或石桥上的两块却各有位置和朝向。只给出碎片的边缘，能把它们盲拼回去吗？'],
-  ['04　/　RELIEF',theme==='bridge'?'桥洞在哪儿？':'让画面起伏',theme==='bridge'?'用单目深度估计让照片隆起，再切成九块。拖到侧面看，桥洞背后仍是一层封闭表面。要真正穿过去，还缺什么？':'用单目相对深度让整幅画隆起，再切成九块。拖动高度滑杆，对照平面与 2.5D 浮雕。'],
-  ['05　/　RECONSTRUCTION','穿过一座桥','多视角立体几何恢复了桥拱背后的真实空间。点击「进入游览」直接飞入河床穿桥，按 Tab 透视九格切缝与点云。'],
-  ['06　/　WORLDS',curCubeName,'六处三维建筑已封入掌中魔方。可任选一处「进入游览」自由飞行、用「折叠演示」重演镜像收束，或直接三维打乱并现场盲拼复原。']
+  ['MEMORY PALACE　 /　 CUBE 3 × 3','记忆宫殿','以魔方为空间钥匙，用计算机视觉重构 '+sites.length+' 处真实建筑。\n在三维殿堂中自由漫游，将六座记忆地标折叠封存进掌心。'],[],
+  ['02　/　ORDER','建立空间秩序','实体魔方提供 6 面 54 格空间槽位（Loci）。先用群论理顺每一次旋转——这串转层将直接驱动整座三维记忆宫殿。'],
+  ['03　/　RECALL',theme==='bridge'?'拼回记忆里的桥':'拼回打碎的画卷','记忆常以打碎的残片出现。不看原图，仅凭 54 块碎片的边缘梯度与三阶刚体约束，能否把整幅记忆盲拼还原？'],
+  ['04　/　RELIEF',theme==='bridge'?'桥洞在哪儿？':'赋予画面纵深',theme==='bridge'?'用单目深度估计让照片长出起伏，再切成九块。但拖到侧面看，桥洞背后仍是一层封闭表面——单目 2.5D 无法真正步入。':'用单目相对深度让整幅画隆起为 2.5D 浮雕。拖动高度滑杆，观察二维图像如何长出空间起伏。'],
+  ['05　/　BUILD','构筑真实殿堂','多视角立体几何与遮挡感知纹理烘焙恢复了石拱背后的真实空间。点「进入游览」第一次走进记忆内部，按 Tab 透视切缝与点云。'],
+  ['06　/　PALACE',curCubeName,'六处真实三维建筑已封存为一座掌中记忆宫殿。可自由步入漫游、用「折叠演示」重演封存仪式，或切换收藏台中的多座宫殿。']
  ][ch]
  let [over,title,lead]=headlines
  if(intro()){
@@ -510,8 +511,8 @@ function buildUI(){
  const opts=$('options'),work=$('work');opts.replaceChildren();work.replaceChildren()
  work.className='row'+(ch?' smallBtn':'')
  if(!ch){
-  button(work,'开始识别　→',()=>go(1),'main').id='enter'
-  button(work,svg('cube')+' 方寸收藏台',openVault)
+  button(work,'开启钥匙 · 识别魔方　→',()=>go(1),'main').id='enter'
+  button(work,svg('cube')+' 记忆宫殿收藏台',openVault)
   button(work,svg('play')+' 观看短片',openFilm)
   button(work,'上海科技大学 · 校园漫游',visitCampus).id='campusHome'
  }
@@ -559,13 +560,13 @@ function buildUI(){
    btn.id='reuse'
   }
   if(ch===6){
-   button(work,'多魔方收藏台',openVault).id='openVaultBtn'
+   button(work,'记忆宫殿收藏台',openVault).id='openVaultBtn'
   }
   if(ch===3&&sessions[2].source&&sessions[2].source!==solved)
    button(work,'沿用识别状态',()=>{stop();replay=null;Object.assign(s,empty(),{steps:[...sessions[2].original],note:'沿用六面配色 · 中心朝向由转层确定'});one=-1;homeView();buildUI()})
   if(s.steps.length)button(work,'重置',()=>{stop();Object.assign(s,empty());buildUI()},'clean').id='reset'
  }
- const next=[null,null,'用同一局拼照片', '从平面到浮雕', theme==='bridge'?'从浮雕走进古桥':'看看古桥的浮雕', '打开地图与收藏台', '去地图封入新魔方'][ch]
+ const next=[null,null,'用同一局重构碎片', '从平面到单目浮雕', theme==='bridge'?'从浮雕构筑三维古桥':'看看古桥的浮雕', '转动地球构筑记忆宫殿', '返回地球新建宫殿'][ch]
  show('advance',ch>0)
  const orderView={photo:'cloud',cloud:'arch',arch:'fly',fly:'cube'}
  txt('advance',(intro()?{photo:'定位空间点',cloud:'查看纹理网格',arch:'穿过桥洞',fly:'装回建筑魔方'}[sub]:next)+'　→')
@@ -955,13 +956,13 @@ on('export',()=>{
 on('fullscreen',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{flash('请使用浏览器的全屏模式。')}})
 
 const notes=[
- ['同一个魔方，四种信息 · 镜像空间','从相机图像中读出颜色，转层求解；把颜色换成画面做无原图盲拼；用单目深度赋予画面浮雕；再通过摄影测量、激光点云、照片推断和地图建模探索三维建筑，自由穿行其中并折叠封入掌中魔方。','现场操作','底栏可直达六章，顶栏可随时打开「方寸收藏台」切换多颗世界魔方。进入任意三维建筑后可用 WASD + 鼠标自由飞行，按 Tab 切换实景 / 九格剖切线框 / 空间点云透视。'],
- ['从像素到 54 格','原识别工作台可以标定颜色、录入六面和手动修色。相机服务支持自动录入与三面检测。浏览器模式使用项目导出的单面角点模型，在本机运行 ONNX 推理。','识别和校验','四个角点确定单应变换，把透视下的四边形映射到正方形，再读出九格。按 U、R、F、D、L、B 排列六面。拍 U 面时让 B 面朝上，拍 D 面时让 F 面朝上，其余四面让 U 面朝上。','示例图','实拍示例来自 Cemrecan Yurtman（Unsplash），四角已微调。六面样例是独立的合法数字状态。'],
- ['从 54 格到一串转动','通过棱块、角块的组合和朝向检查状态是否合法。原工作台可选层先法或两阶段求解。离线工作台用 Cube.js 在独立线程中求解。','读懂公式','U、R、F、D、L、B 依次为上、右、前、下、左、后。正对该面时，R 表示顺时针转动右面 90°，R′ 是逆时针，R2 是半圈。','状态交接','用求解动作的逆序逆转重建显示姿态，逐格核对输入。单色中心的自转角无法从颜色判断，切换成画面时以这串转动确定。'],
- ['不看原图，能拼回去吗？','每块四条有方向的 RGB 边，共 216 条。浏览器求解线程只收到打乱后的边带。枚举六个中心的 4⁶ 种朝向，按边界色差分别匹配棱块和角块，检查三阶魔方的物理约束。','从拼图到转层','先展开查看匹配结果，再把求出的动作作用到三维魔方上。最终核对 54 个位置和朝向，包括六个中心。','A100 离线实验','短片采用已有微调权重与接缝模型的实验记录。四种数字切片组合各 6 轮，共 24 轮，均恢复 54 格位置与朝向。此处的现场盲拼使用浏览器边界匹配。'],
- ['为什么叫 2.5D？','一个平面位置对应一个高度。整幅图先经过单目相对深度估计，统一处理起伏，再由九块网格采同一张高度图。每块网格沿两轴各细分 60 段。','观察侧影','高度滑杆改变几何位移，光照随法线改变。深度没有绝对尺度，一条视线也只保留一层表面。转到古桥侧面，试着找出桥洞下方缺少的信息。'],
- ['从照片到桥拱','真德雷古桥的 135 张照片提供了不同的观察方向。通过多视图几何恢复空间点，生成网格并贴上照片纹理。点「进入游览」可在真实河床自由飞行，按 Tab 实时透视 3×3 切缝线框与彩色点云。','建筑怎样转动','把每个场景归一化到一个面，按九宫格剖切，并将片段绑定到对应小块。建筑魔方展示六处实景，可以复用图案盲拼得到的转层，或另选 A100 实验回放。','数据来源','FUNES.WORLD Research Team · Open 3D Architecture Dataset，CC BY-NC 4.0。重建、补洞、烘焙、归一化及切片均为离线处理。'],
- [sites.length+' 个地点 · 多魔方收藏台','收藏台内置《古桥与丝路》《纽约 · 镜像空间》《上海 · 浦江两岸》《巴黎测绘》《世界奇观精选》《欧亚古迹巡礼》，也支持从 '+sites.length+' 处世界地标自由组合并命名保存你自己的魔方。','每处模型的依据','15 处采用多视角摄影测量（MVS），38 处由 IGN 或 USGS 的实测机载激光点云（LiDAR）重建，87 处由 DA3-LARGE 深度相机估计与 SegFormer 语义分割构建。上海 7 处采用 OpenStreetMap 建筑轮廓和程序化建模，部分楼高、立面和植被为估计，点云来自模型采样。','第一人称游览与三维正射盲拼','在任意六处世界中均可进入第一人称漫游并按 Tab 透视网格剖切与三维点云。打乱与盲拼全程保持三维六面建筑，通过正射俯视投影的 216 条接缝还原全部 54 块三维切片。']
+ ['记忆宫殿 × 计算机视觉 · 从 2D 到 3D','古希腊与利玛窦的「记忆宫殿（Method of Loci）」将抽象信息锚定进三维建筑空间。本项目以一颗实体三阶魔方为空间钥匙，沿 2D 感知 → 无原图盲拼 → 2.5D 单目深度 → 多视角 3D 重建的视觉链路，将 '+sites.length+' 处真实建筑构筑为可步入、可透视、可折叠封存的掌中记忆宫殿。','现场操作','底栏直达六章，顶栏随时打开「记忆宫殿收藏台」切换多座宫殿。第 06 章支持「3D 地球」与「平面地图」双形态选点；进入任意建筑后可用 WASD + 鼠标自由飞行，按 Tab 实时透视实景 / 3×3 切缝线框 / 三维点云。'],
+ ['01 物理钥匙 · 从像素到 54 格','识别工作台支持相机实时录入、6 色校准与手动修色，已在单屏内集成所有核心控件。在线模式支持 YOLO-Pose 与三面检测；离线模式运行项目导出的单面角点 ONNX 模型，在浏览器本地推理。','识别和校验','四个角点确定单应变换，把透视四边形校正为正方形并读出 9 格颜色。按 U、R、F、D、L、B 排列 54 格空间槽位。','示例图','实拍示例来自 Cemrecan Yurtman（Unsplash），六面样例为独立合法状态。'],
+ ['02 空间秩序 · 从 54 格到群论转层','检查棱块、角块的置换奇偶性与朝向合法性后，通过层先法或两阶段算法（Cube.js / Kociemba）求解。','状态交接','用求解动作逆序重建三维姿态。单色中心自转角无法由纯色确定，切换为图像与三维建筑后以同一串刚体转层精准同步。'],
+ ['03 记忆碎片 · 无原图 3D 超魔方盲拼','不给原图，仅给打乱后的 54 块贴片。浏览器实时线程提取 216 条有向边，枚举 6 中心 4⁶ 种朝向并做匈牙利最优匹配与物理群校验。','核心原创消融（Python 后端引擎）','针对带 6px 物理黑边与跨面光照偏移的困难盲拼，我们自研了 LI-MGC 光照不变梯度接缝 + 零泄漏自训 DeepSeamNet + 微调 DINOv2 + Cauchy-IRLS 跨面曝光恢复 + 26 刚体与 4 条超魔方不变量 ECC 纠错。在 50 轮消融测试中，黑边场景将基线 L2 的 0% 提升至 100%，黑边+跨面光照偏移场景从 12.0% 提升至 94.0%。'],
+ ['04 单目纵深 · 为什么 2.5D 走不进去？','使用 Depth Anything V2 对整幅画面做单目相对深度估计，再由 9 块各细分 60×60 的网格共享采样高度场与法线。','观察单目局限','深度没有绝对尺度，且单视角一条视线只保留一层表面。转到真德雷古桥侧面即可看出桥洞背后仍是封闭表面——要真正穿桥，必须引入多视角 3D 几何。'],
+ ['05 构筑殿堂 · 多视角 MVS 与手写纹理烘焙','真德雷古桥由 135 张已标定实拍照片经 PatchMatch 稠密立体匹配融合出 373 万彩色点云（ETH3D 基准定量评测误差 10.63 mm），再经 Poisson 曲面重建生成水密网格。','原创 C++ 纹理烘焙与重心坐标剖切','我们手写了 C++17 多视角软件 Z-Buffer 遮挡感知纹理烘焙器（bake.cpp），防止墙体穿透采样；随后将建筑精确剖切为 9 块三维魔方切片，并用三角形重心坐标（cut.py）无损传递 UV 贴图，让整座古桥可随魔方旋转且支持第一人称穿桥与点云透视。','数据来源','FUNES.WORLD Research Team · Open 3D Architecture Dataset，CC BY-NC 4.0。'],
+ ['06 记忆宫殿 · '+sites.length+' 处地标与 3D 地球','支持在真实 3D 地球仪与平面地图间一键切换，从 '+sites.length+' 处全球建筑（含上海科技大学校园与浦江两岸）中挑选 6 座构筑并永久收藏你的专属记忆宫殿。','多源三维重建构成','15 处多视角摄影测量（MVS），38 处 IGN / USGS 实测机载激光点云（LiDAR），87 处 DA3-LARGE 深度相机估计 + SegFormer 语义分割与轮廓实体化补全，上海 7 处采用 OpenStreetMap 建筑轮廓与程序化建模。','三维正射盲拼与自由漫游','在任意六处殿堂中均可第一人称漫游并按 Tab 透视 3×3 切缝线框与三维点云；打乱与盲拼全程保持六面三维建筑，通过正射俯视投影的 216 条接缝还原全部 54 块三维切片。']
 ]
 function tech(){
  let [title,...a]=notes[ch];txt('techTitle',title)

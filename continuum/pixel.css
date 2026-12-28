@@ -202,3 +202,16 @@ h1,.home h1{font-weight:400;font-size:clamp(36px,3.35vw,68px);line-height:1.2;le
  .vaultHead .row{gap:6px}.vaultHead button{font-size:13px;padding:6px}
 }
 @media(prefers-reduced-motion:reduce){.vPreview:hover canvas{transform:none}}
+
+/* === 3D Realistic Earth Globe Mode & Mode Switcher === */
+#field.globe-mode{background:#040b16;border-color:#264766}
+#field.globe-mode #geo{cursor:grab}
+#field.globe-mode #geo:active{cursor:grabbing}
+#mapMode{position:absolute;top:10px;left:10px;z-index:5;display:inline-flex;gap:4px;padding:3px;background:#091829cc;border:1px solid #4c7ba888;backdrop-filter:blur(6px)}
+#field:not(.globe-mode) #mapMode{background:#fff1c9e8;border:2px solid var(--ink)}
+#mapMode button{padding:5px 11px!important;font-size:13px!important;box-shadow:none!important}
+#field.globe-mode #mapMode button{background:#0f2640cc;color:#c9e2f8;border:1px solid #3c6790}
+#field.globe-mode #mapMode button:hover{background:#193c61;color:#fff}
+#field.globe-mode #mapMode button.sel{background:#ffd36e;color:#0e2034;border-color:#ffe7a6}
+#field.globe-mode #mapZoom button{background:#0c2036d9;color:#d6e9fa;border:1px solid #3f6c94;box-shadow:none}
+#field.globe-mode #mapZoom button:hover{background:#17395c;color:#fff}

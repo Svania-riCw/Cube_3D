@@ -85,12 +85,12 @@ export function getVault(){
 
 export function addCustomCube(name,ids){
  const custom=readCustom()
- const clean=(name||'').trim()||('自选世界 #'+(custom.length+1))
+ const clean=(name||'').trim()||('记忆宫殿 #'+(custom.length+1))
  const names=ids.map(i=>sites[i]?.n||'').filter(Boolean)
  const item={
   id:'custom-'+Date.now(),
   name:clean,
-  tag:'自定义收藏',
+  tag:'专属记忆宫殿',
   sub:names.slice(0,4).join(' · ')+(names.length>4?' 等 6 处':''),
   ids:ids.slice(0,6),
   custom:true
