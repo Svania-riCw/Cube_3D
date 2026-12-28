@@ -215,3 +215,14 @@ h1,.home h1{font-weight:400;font-size:clamp(36px,3.35vw,68px);line-height:1.2;le
 #field.globe-mode #mapMode button.sel{background:#ffd36e;color:#0e2034;border-color:#ffe7a6}
 #field.globe-mode #mapZoom button{background:#0c2036d9;color:#d6e9fa;border:1px solid #3f6c94;box-shadow:none}
 #field.globe-mode #mapZoom button:hover{background:#17395c;color:#fff}
+
+/* === 4-Step CV Blind-Solve Pipeline Bar === */
+#cvStepBar{position:absolute;bottom:1.5%;left:50%;transform:translateX(-50%);z-index:7;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;width:min(96%,860px);padding:8px 12px;background:#102534ee;border:2px solid #f5bf6a;box-shadow:4px 5px #06111988}
+.cvPills{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.cvPills button{padding:5px 10px;font-size:13px;background:#1a364a;color:#c9dfe8;border:1px solid #497592;box-shadow:none}
+.cvPills button:hover{background:#254b66;color:#fff}
+.cvPills button.sel{background:#ffcf42;color:#3d1e09;border-color:#ffe799}
+.cvPills button.done{border-color:#68d6c2;color:#9cf0e2}
+.cvBtns{display:flex;align-items:center;gap:7px;margin-left:auto}
+.cvBtns button{padding:6px 13px;font-size:13px}
+@media(max-width:800px){#cvStepBar{padding:6px 8px;gap:6px}.cvPills button,.cvBtns button{padding:4px 7px;font-size:11px}}

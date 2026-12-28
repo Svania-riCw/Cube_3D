@@ -1,7 +1,7 @@
 import {displayCase} from './display.js'
 import {openMirror} from './mirror/interactive.js'
 import {$,faces,pi,vec,clamp,mix,ease,pic,bytes,blob,sets,select,gallery,palette,render,resize,photos,order,rot,ensureSites,setJourney,exportCube,heritage,captureFaces,surveyViews,renderThumb} from './core.js'
-import {net,state,approach,sample,rectified,a100} from './sequence.js'
+import {net,drawBlindStep,state,approach,sample,rectified,a100} from './sequence.js'
 import {setupMap} from './map.js'
 import {SHANGHAI,renameCustomCube,getVault,addCustomCube,removeCustomCube,findVaultCube,siteShot,getCubeThumb,setCubeThumb} from './vault.js'
 import {observe} from '../journey/observe.js'
@@ -22,7 +22,7 @@ const icons={
 const svg=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[n]+'"/></svg>'
 for(let b of document.querySelectorAll('[data-icon]'))b.insertAdjacentHTML('afterbegin',svg(b.dataset.icon))
 
-const chapters=[['识别魔方','KEY','scan'],['颜色复原','ORDER','cube'],['图案盲拼','RECALL','art'],['立体浮雕','RELIEF','layers'],['建筑重建','BUILD','arch'],['记忆宫殿','PALACE','world']]
+const chapters=[['识别魔方','CAPTURE','scan'],['颜色复原','SOLVE','cube'],['图案盲拼','PATTERN','art'],['立体浮雕','RELIEF','layers'],['建筑重建','REBUILD','arch'],['六面世界','WORLDS','world']]
 function button(p,t,fn,css=''){
  let b=document.createElement('button');b.className=css;b.innerHTML=t;b.onclick=fn;p.append(b);return b
 }
@@ -493,14 +493,14 @@ async function assemble(a,customName=''){
 }
 
 function buildUI(){
- const curCubeName=activeCubeName||'我的记忆宫殿'
+ const curCubeName=activeCubeName||'我的六面世界'
  const headlines=[
-  ['MEMORY PALACE　 /　 CUBE 3 × 3','记忆宫殿','以魔方为空间钥匙，用计算机视觉重构 '+sites.length+' 处真实建筑。\n在三维殿堂中自由漫游，将六座记忆地标折叠封存进掌心。'],[],
-  ['02　/　ORDER','建立空间秩序','实体魔方提供 6 面 54 格空间槽位（Loci）。先用群论理顺每一次旋转——这串转层将直接驱动整座三维记忆宫殿。'],
-  ['03　/　RECALL',theme==='bridge'?'拼回记忆里的桥':'拼回打碎的画卷','记忆常以打碎的残片出现。不看原图，仅凭 54 块碎片的边缘梯度与三阶刚体约束，能否把整幅记忆盲拼还原？'],
-  ['04　/　RELIEF',theme==='bridge'?'桥洞在哪儿？':'赋予画面纵深',theme==='bridge'?'用单目深度估计让照片长出起伏，再切成九块。但拖到侧面看，桥洞背后仍是一层封闭表面——单目 2.5D 无法真正步入。':'用单目相对深度让整幅画隆起为 2.5D 浮雕。拖动高度滑杆，观察二维图像如何长出空间起伏。'],
-  ['05　/　BUILD','构筑真实殿堂','多视角立体几何与遮挡感知纹理烘焙恢复了石拱背后的真实空间。点「进入游览」第一次走进记忆内部，按 Tab 透视切缝与点云。'],
-  ['06　/　PALACE',curCubeName,'六处真实三维建筑已封存为一座掌中记忆宫殿。可自由步入漫游、用「折叠演示」重演封存仪式，或切换收藏台中的多座宫殿。']
+  ['COMPUTER VISION　 /　 CUBE 3 × 3','方寸世界','从一颗魔方出发，用计算机视觉重构 '+sites.length+' 处真实建筑。\n在三维空间中自由穿行，将珍藏的六处风景封存进你的「记忆宫殿」。'],[],
+  ['02　/　SOLVE','先拼回颜色','相机把真实魔方读成 54 格颜色。播放解法，看看每一面如何归位——这一局转层将直接驱动后续的整座三维世界。'],
+  ['03　/　PATTERN',theme==='bridge'?'拼回一座桥':'拼回一幅画','同色的两格看起来一样，画布或石桥上的两块却各有位置和朝向。点击「现场盲拼」，分步观看算法如何不看原图拼回六面并复原魔方。'],
+  ['04　/　RELIEF',theme==='bridge'?'桥洞在哪儿？':'让画面起伏',theme==='bridge'?'用单目深度估计让照片隆起，再切成九块。拖到侧面看，桥洞背后仍是一层封闭表面——要真正穿过去，还缺什么？':'用单目相对深度让整幅画隆起为 2.5D 浮雕。拖动高度滑杆，对照平面与浮雕。'],
+  ['05　/　REBUILD','穿过一座桥','多视角立体几何与遮挡感知纹理烘焙恢复了桥拱背后的真实空间。点「进入游览」直接飞入河床穿桥，按 Tab 透视切缝与点云。'],
+  ['06　/　WORLDS',curCubeName,'六处真实三维建筑已封存为一座「记忆宫殿」。可自由步入漫游、重演折叠封存、分步展示三维盲拼，或在收藏台切换你的多座记忆宫殿。']
  ][ch]
  let [over,title,lead]=headlines
  if(intro()){
@@ -511,7 +511,7 @@ function buildUI(){
  const opts=$('options'),work=$('work');opts.replaceChildren();work.replaceChildren()
  work.className='row'+(ch?' smallBtn':'')
  if(!ch){
-  button(work,'开启钥匙 · 识别魔方　→',()=>go(1),'main').id='enter'
+  button(work,'开始识别　→',()=>go(1),'main').id='enter'
   button(work,svg('cube')+' 记忆宫殿收藏台',openVault)
   button(work,svg('play')+' 观看短片',openFilm)
   button(work,'上海科技大学 · 校园漫游',visitCampus).id='campusHome'
@@ -564,9 +564,10 @@ function buildUI(){
   }
   if(ch===3&&sessions[2].source&&sessions[2].source!==solved)
    button(work,'沿用识别状态',()=>{stop();replay=null;Object.assign(s,empty(),{steps:[...sessions[2].original],note:'沿用六面配色 · 中心朝向由转层确定'});one=-1;homeView();buildUI()})
+  if(s.slots&&s.route.length)button(work,'分步回看盲拼',()=>startPipeline(s.slots,0,false)).id='replaySteps'
   if(s.steps.length)button(work,'重置',()=>{stop();Object.assign(s,empty());buildUI()},'clean').id='reset'
  }
- const next=[null,null,'用同一局重构碎片', '从平面到单目浮雕', theme==='bridge'?'从浮雕构筑三维古桥':'看看古桥的浮雕', '转动地球构筑记忆宫殿', '返回地球新建宫殿'][ch]
+ const next=[null,null,'用同一局拼照片', '从平面到浮雕', theme==='bridge'?'从浮雕走进古桥':'看看古桥的浮雕', '转动地球选六处世界', '返回地球新建记忆宫殿'][ch]
  show('advance',ch>0)
  const orderView={photo:'cloud',cloud:'arch',arch:'fly',fly:'cube'}
  txt('advance',(intro()?{photo:'定位空间点',cloud:'查看纹理网格',arch:'穿过桥洞',fly:'装回建筑魔方'}[sub]:next)+'　→')
@@ -610,6 +611,51 @@ function faceBar(){
  }
 }
 
+const stepMeta=[
+ {short:'1. 54 张乱图',next:'下一步：接缝匹配 →',label:'步骤 1 / 4 · 观测 54 张乱图，提取 216 条有向边界'},
+ {short:'2. 接缝匹配',next:'下一步：拼回六面 →',label:'步骤 2 / 4 · 4⁶ 中心朝向枚举 + 匈牙利接缝匹配与群约束校验'},
+ {short:'3. 拼回六面',next:'下一步：三维魔方复原 →',label:'步骤 3 / 4 · 按匹配结果无原图重建 6 面完整目标图（54 / 54）'},
+ {short:'4. 魔方复原',next:'',label:'步骤 4 / 4 · 驱动三维魔方逐层复原'}
+]
+function startPipeline(slots,step=0,auto=false){
+ playing=false;frac=0;one=-1;spread=false;spin=false
+ job={type:'pipeline',step,p:0,auto,hold:0,slots,label:stepMeta[step].label}
+ updateControls()
+}
+function setPipelineStep(step){
+ if(step>=3){finishPipelineTo3D();return}
+ if(!job||job.type!=='pipeline')return
+ job.step=step;job.p=0;job.hold=0;job.label=stepMeta[step].label
+ updateControls()
+}
+function finishPipelineTo3D(){
+ job=null;s.pos=0;frac=0;one=-1;playing=true
+ buildUI()
+}
+function renderCvStepBar(){
+ const active=job?.type==='pipeline'
+ show('cvStepBar',active)
+ if(!active)return
+ const pills=$('cvPills');pills.replaceChildren()
+ stepMeta.forEach((m,i)=>{
+  const cls=i===job.step?'sel':i<job.step?'done':''
+  button(pills,m.short,()=>setPipelineStep(i),cls)
+ })
+ txt('cvAuto',job.auto?'暂停自动':'自动演示')
+ $('cvAuto').classList.toggle('sel',job.auto)
+ txt('cvNext',stepMeta[job.step].next)
+}
+on('cvNext',()=>{
+ if(job?.type!=='pipeline')return
+ job.auto=false
+ setPipelineStep(job.step+1)
+})
+on('cvAuto',()=>{
+ if(job?.type!=='pipeline')return
+ job.auto=!job.auto;job.hold=0
+ renderCvStepBar()
+})
+
 function updateControls(){
  const n=s.route.length,pos=s.pos,busy=!!job,transport=!!n&&!intro()&&!busy
  show('work',!!$('work').childElementCount)
@@ -621,16 +667,18 @@ function updateControls(){
   if($('roamBtn'))$('roamBtn').disabled=busy||playing
   if($('cityBtn'))$('cityBtn').disabled=busy||playing
   if($('foldBtn'))$('foldBtn').disabled=busy||playing
+  if($('replaySteps'))$('replaySteps').disabled=busy||playing
   if(ch===3&&remain()&&!n){$('shuffle').classList.remove('main');$('solve').classList.add('main')}
   if(ch===3&&remain())txt('advance',(n?'查看浮雕进度':'先用接缝盲拼')+'　→')
   if(ch===3&&!remain())txt('advance','从平面到浮雕　→')
  }
  show('export',!!ch&&!intro());show('explode',!intro())
  $('rotate').classList.toggle('on',spin);$('explode').classList.toggle('on',spread)
- $('stage').classList.toggle('flat',sub==='photo'||sub==='fly'||job?.type==='net')
- document.querySelector('.toolbox').hidden=['photo','fly'].includes(sub)||job?.type==='net'||roam.active
+ $('stage').classList.toggle('flat',sub==='photo'||sub==='fly'||job?.type==='net'||job?.type==='pipeline')
+ document.querySelector('.toolbox').hidden=['photo','fly'].includes(sub)||job?.type==='net'||job?.type==='pipeline'||roam.active
  faceBar()
  renderVaultStrip()
+ renderCvStepBar()
  if(!ch)return
  if($('solve'))$('solve').hidden=!!n
  let message=job?.label||s.note
@@ -707,9 +755,12 @@ async function compute(){
   if(a.res&&!actual.every(([k,r],i)=>a.res[i]===4*k+r))throw Error('图案朝向不唯一，请重新打乱或换一组建筑。')
   if(ch===3||ch===4)replay={steps:[...s.steps],moves:[...a.moves],note:'图案解法 · 同步转层'}
   s.route=a.moves;s.note=ch===5?(s.data.note||'A100 · 实验回放'):ch===2?'两阶段求解':ch===6?(a.survey?'正射图与测绘底图联合匹配':'三维建筑正射盲拼'):'接缝盲拼'
-  if(a.res)job={type:'net',p:0,slots:a.res.map(x=>[x>>2,x&3]),label:'54 / 54　'+s.note+' · 展开核对'}
-  else{job=null;playing=true}
-  updateControls()
+  if(a.res){
+   s.slots=a.res.map(x=>[x>>2,x&3])
+   startPipeline(s.slots,0,false)
+  }else{
+   job=null;playing=true;buildUI()
+  }
  }catch(e){if(token===epoch){job=null;s.note=e.message;updateControls()}}
 }
 
@@ -773,6 +824,18 @@ function frame(t){
    s.steps=job.target;if(ch===2){origin=[...s.steps];replay=null}if(isArt())replay=null;job=null;s.note=ch===5?'按 A100 实验打乱 · 可回放求解':'三维打乱完成 · '+s.steps.length+' 次转层';buildUI()
   }
   dirty=true
+ }else if(job?.type==='pipeline'){
+  const dur=job.step===2?2.6:job.step===1?1.9:1.6
+  if(job.p<1){
+   job.p=clamp(job.p+dt/dur)
+   dirty=true
+  }else if(job.auto){
+   job.hold+=dt
+   if(job.hold>=(job.step===2?1.2:1.45)){
+    if(job.step<2)setPipelineStep(job.step+1)
+    else finishPipelineTo3D()
+   }
+  }
  }else if(job?.type==='net'){
   job.p+=dt/2.4
   if(job.p>=1){job=null;playing=true;updateControls()}
@@ -875,6 +938,11 @@ function paint(){
   return
  }
 
+ if(job?.type==='pipeline'){
+  const faceNames=ch===6?faces.split('').map((_,f)=>sites[ids[order.indexOf(f)]]?.n||faces[f]+' 面'):null
+  drawBlindStep(g,ch===6?(customViews||papers):sets[theme],job.slots,job.step,job.p,[w*.022,h*.028,w*.956,h*.835],{faceNames,method:s.note,movesCount:s.route.length})
+  return
+ }
  if(job?.type==='net'){
   net(g,ch===6?(customViews||papers):sets[theme],job.slots,clamp((job.p-.14)/.7),[w*.035,h*.06,w*.93,h*.88],true)
   return
@@ -956,7 +1024,7 @@ on('export',()=>{
 on('fullscreen',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{flash('请使用浏览器的全屏模式。')}})
 
 const notes=[
- ['记忆宫殿 × 计算机视觉 · 从 2D 到 3D','古希腊与利玛窦的「记忆宫殿（Method of Loci）」将抽象信息锚定进三维建筑空间。本项目以一颗实体三阶魔方为空间钥匙，沿 2D 感知 → 无原图盲拼 → 2.5D 单目深度 → 多视角 3D 重建的视觉链路，将 '+sites.length+' 处真实建筑构筑为可步入、可透视、可折叠封存的掌中记忆宫殿。','现场操作','底栏直达六章，顶栏随时打开「记忆宫殿收藏台」切换多座宫殿。第 06 章支持「3D 地球」与「平面地图」双形态选点；进入任意建筑后可用 WASD + 鼠标自由飞行，按 Tab 实时透视实景 / 3×3 切缝线框 / 三维点云。'],
+ ['方寸世界 · 计算机视觉与记忆宫殿','从一颗实体魔方出发，沿 2D 感知 → 无原图分步盲拼 → 2.5D 单目深度 → 多视角 3D 重建的视觉链路，将 '+sites.length+' 处真实建筑装进方寸之间；每一颗由你挑选并收藏下来的世界魔方，都是一座随身携带的「记忆宫殿」。','现场操作','底栏直达六章，顶栏随时打开「记忆宫殿」收藏台切换多座宫殿。第 03/06 章盲拼支持四步拆解演示（54 张乱图 → 接缝匹配 → 拼回六面 → 魔方复原）；进入任意三维建筑后可用 WASD + 鼠标自由飞行，按 Tab 实时透视实景 / 3×3 切缝线框 / 三维点云。'],
  ['01 物理钥匙 · 从像素到 54 格','识别工作台支持相机实时录入、6 色校准与手动修色，已在单屏内集成所有核心控件。在线模式支持 YOLO-Pose 与三面检测；离线模式运行项目导出的单面角点 ONNX 模型，在浏览器本地推理。','识别和校验','四个角点确定单应变换，把透视四边形校正为正方形并读出 9 格颜色。按 U、R、F、D、L、B 排列 54 格空间槽位。','示例图','实拍示例来自 Cemrecan Yurtman（Unsplash），六面样例为独立合法状态。'],
  ['02 空间秩序 · 从 54 格到群论转层','检查棱块、角块的置换奇偶性与朝向合法性后，通过层先法或两阶段算法（Cube.js / Kociemba）求解。','状态交接','用求解动作逆序重建三维姿态。单色中心自转角无法由纯色确定，切换为图像与三维建筑后以同一串刚体转层精准同步。'],
  ['03 记忆碎片 · 无原图 3D 超魔方盲拼','不给原图，仅给打乱后的 54 块贴片。浏览器实时线程提取 216 条有向边，枚举 6 中心 4⁶ 种朝向并做匈牙利最优匹配与物理群校验。','核心原创消融（Python 后端引擎）','针对带 6px 物理黑边与跨面光照偏移的困难盲拼，我们自研了 LI-MGC 光照不变梯度接缝 + 零泄漏自训 DeepSeamNet + 微调 DINOv2 + Cauchy-IRLS 跨面曝光恢复 + 26 刚体与 4 条超魔方不变量 ECC 纠错。在 50 轮消融测试中，黑边场景将基线 L2 的 0% 提升至 100%，黑边+跨面光照偏移场景从 12.0% 提升至 94.0%。'],
@@ -1057,6 +1125,11 @@ addEventListener('keydown',e=>{
   return
  }
  if(filmOpen){if(e.code==='Space'){e.preventDefault();toggleFilm()}return}
+ if(job?.type==='pipeline'){
+  if(e.code==='Space'||e.code==='ArrowRight'){e.preventDefault();$('cvNext').click()}
+  else if(e.code==='ArrowLeft'&&job.step>0){e.preventDefault();job.auto=false;setPipelineStep(job.step-1)}
+  return
+ }
  if($('playerBar').hidden||$('studio').hidden)return
  if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();$(e.code==='Space'?'start':e.code==='ArrowLeft'?'prev':'next').click()}
 })
