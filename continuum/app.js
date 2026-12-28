@@ -562,9 +562,11 @@ function buildUI(){
    $('height').oninput=e=>{depth=+e.target.value/100;txt('percent',e.target.value+'%');dirty=true}
    const lab=document.createElement('div');lab.className='cvLab';opts.append(lab)
    const r1=document.createElement('div');r1.className='cvLabRow';r1.innerHTML='<small>深度引擎</small>';lab.append(r1)
-   button(r1,'Depth Anything V2 (大模型)',()=>{reliefEngine='da2';setArtDepthEngine(theme,'da2');dirty=true;buildUI()},reliefEngine==='da2'?'sel':'').id='engDa2'
-   button(r1,'自研零权重 CV (SfS+DCP+泊松)',()=>{reliefEngine='classical';setArtDepthEngine(theme,'classical');dirty=true;buildUI()},reliefEngine==='classical'?'sel':'').id='engClassical'
-   const info=getArtDepthInfo(theme,'classical',one>=0?one:2)
+   button(r1,'DA2 大模型',()=>{reliefEngine='da2';setArtDepthEngine(theme,'da2');dirty=true;buildUI()},reliefEngine==='da2'?'sel':'').id='engDa2'
+   button(r1,'零权重 CV (SfS+DCP)',()=>{reliefEngine='classical';setArtDepthEngine(theme,'classical');dirty=true;buildUI()},reliefEngine==='classical'?'sel':'').id='engClassical'
+   button(r1,'自训 TinyDepthNet',()=>{reliefEngine='tiny_unet';setArtDepthEngine(theme,'tiny_unet');dirty=true;buildUI()},reliefEngine==='tiny_unet'?'sel':'').id='engTinyNet'
+   const cmpEngine=reliefEngine==='tiny_unet'?'tiny_unet':'classical'
+   const info=getArtDepthInfo(theme,cmpEngine,one>=0?one:2)
    if(info){
     const cmp=document.createElement('div');cmp.className='depthCmp';lab.append(cmp)
     const mkBox=(title,src,active)=>{
@@ -573,12 +575,14 @@ function buildUI(){
      const sp=document.createElement('span');sp.textContent=title
      b.append(c,sp);return b
     }
-    cmp.append(mkBox('DA2 参考深度',info.da2Canvas,reliefEngine==='da2'))
-    cmp.append(mkBox('零权重 CV 深度',info.altCanvas,reliefEngine==='classical'))
+    cmp.append(mkBox('DA2 (335M)',info.da2Canvas,reliefEngine==='da2'))
+    cmp.append(mkBox(cmpEngine==='tiny_unet'?'自训 137K':'零权重 CV',info.altCanvas,reliefEngine!=='da2'))
     const meta=document.createElement('div');meta.className='depthMeta'
-    meta.innerHTML='<b>'+(reliefEngine==='classical'?'零权重实时推理':'预训练 ViT-L 大模型')+'</b>'
-     +'<small>SfS + 2D FFT 泊松 + DCP + 引导滤波</small>'
-     +'<small>当前面相关系数 r = '+info.corr.toFixed(2)+(info.ms!=null?' · '+info.ms+' ms':'')+'</small>'
+    const head=reliefEngine==='tiny_unet'?'自建 147 建筑从零训 · 0 预训练':reliefEngine==='classical'?'纯数学零权重实时推理':'Depth Anything V2 预训练大模型'
+    const subLine=cmpEngine==='tiny_unet'?'CoordConv U-Net · 137K 参数 (纯 JS)':'SfS + 2D FFT 泊松 + DCP + 引导滤波'
+    meta.innerHTML='<b>'+head+'</b>'
+     +'<small>'+subLine+'</small>'
+     +'<small>与 DA2 相关 r = '+info.corr.toFixed(2)+(info.ms!=null?' · '+info.ms+' ms':'')+'</small>'
     cmp.append(meta)
    }
   }
@@ -1205,7 +1209,7 @@ const notes=[
  ['01 物理钥匙 · 从像素到 54 格','识别工作台支持相机实时录入、6 色校准与手动修色，已在单屏内集成所有核心控件。在线模式支持 YOLO-Pose 与三面检测；离线模式运行项目导出的单面角点 ONNX 模型，在浏览器本地推理。','识别和校验','四个角点确定单应变换，把透视四边形校正为正方形并读出 9 格颜色。按 U、R、F、D、L、B 排列 54 格空间槽位。','示例图','实拍示例来自 Cemrecan Yurtman（Unsplash），六面样例为独立合法状态。'],
  ['02 空间秩序 · 从 54 格到群论转层','检查棱块、角块的置换奇偶性与朝向合法性后，通过层先法或两阶段算法（Cube.js / Kociemba）求解。','状态交接','用求解动作逆序重建三维姿态。单色中心自转角无法由纯色确定，切换为图像与三维建筑后以同一串刚体转层精准同步。'],
  ['03 记忆碎片 · 无原图 3D 超魔方盲拼','不给原图，仅给打乱后的 54 块贴片。右侧实验室支持实时开启 +6px 物理黑缝（真实裁除跨缝 12.5% 像素并绘制实体塑料黑框）与跨面光照偏移，并在同一组打乱下对比「基线 RGB L2 (无纠错)」与「自研 LI-MGC + ECC」。','核心原创算法与消融基准','我们自研了仿射光照不变梯度接缝 LI-MGC（感知对立色空间 + Z-norm + 内向梯度黑缝外推）与 O(1) 4-不变量超魔方 ECC（中心自转和奇偶 ≡ 棱块置换奇偶）。Python 后端 50 轮消融评测显示：6px 黑边场景将基线 L2 的 0% 提升至 100%，黑边+跨面光照偏移场景从 12.0% 提升至 94.0%。'],
- ['04 单目纵深 · 经典零权重 CV vs 大模型','支持在同一颗魔方上实时切换「Depth Anything V2（预训练大模型）」与我们完全零权重手写的「经典 CV 单目深度引擎（SfS + Frankot-Chellappa 2D FFT 泊松积分 + 暗通道 DCP + 纹理高频 + 保边引导滤波）」，并同屏对比深度图与相关系数。','经典零权重 CV 与大模型对照','经典 CV 仅靠物理明暗与大气透视公式即可毫秒级生成建筑肌理浮雕，但在油画亮暗反差处会诚实暴露「反照率-明暗歧义（Albedo-Shading Ambiguity）」；大模型则补上了高层语义前后景先验。而两者共享同一个物理局限：单视角一条视线只保留一层表面（真德雷古桥侧面桥洞背后仍是封闭实体），要真正穿桥必须进入第 05 章多视角三维重建。'],
+ ['04 单目纵深 · 零权重 CV / 自训小网络 / 大模型三方同台','支持在同一颗魔方上实时切换三代单目深度引擎：① 方案 A 零权重经典 CV（SfS + Frankot-Chellappa 2D FFT 泊松积分 + 暗通道 DCP + 引导滤波，0 参数）；② 方案 B 自训 TinyDepthNet（137,601 参数 CoordConv U-Net，0 外部预训练权重，完全由本项目 120 处真实 .glb 三维建筑自渲染 1,200 张 Z-Buffer 真值深度从零训练，以 Float16 纯 JS 在浏览器实时推理）；③ Depth Anything V2（335M 预训练 ViT-L 大模型）。','定量消融对照（严守零泄漏划分）','在留出的 27 处未见真实三维建筑（含真德雷古桥，共 270 视角 vs 真实 3D Z-Buffer 深度）上，自训 TinyDepthNet 将经典 CV 的 r = 0.573 跃升至 r = 0.857（ρ = 0.858，尺度不变 MAE 减半 0.694 → 0.351）；在跨领域 24 张测试图上，TinyDepthNet 均相关 r = 0.641（古桥实拍 0.644、自然摄影 0.759）全面超越经典 CV（0.427），同时在油画/版画处诚实展示小数据集与 2,400× 大模型的跨域差距。而三者共享同一物理局限：单视角一条视线只保留一层表面，要穿桥必须进入第 05 章多视角三维重建。'],
  ['05 构筑殿堂 · 多视角 MVS 与手写纹理烘焙','真德雷古桥由 135 张已标定实拍照片经 PatchMatch 稠密立体匹配融合出 373 万彩色点云（ETH3D 基准定量评测误差 10.63 mm），再经 Poisson 曲面重建生成水密网格。','原创 C++ 纹理烘焙与重心坐标剖切','我们手写了 C++17 多视角软件 Z-Buffer 遮挡感知纹理烘焙器（bake.cpp），防止墙体穿透采样；随后将建筑精确剖切为 9 块三维魔方切片，并用三角形重心坐标（cut.py）无损传递 UV 贴图，让整座古桥可随魔方旋转且支持第一人称穿桥与点云透视。','数据来源','FUNES.WORLD Research Team · Open 3D Architecture Dataset，CC BY-NC 4.0。'],
  ['06 记忆宫殿 · '+sites.length+' 处地标与 3D 地球','支持在真实 3D 地球仪与平面地图间一键切换，从 '+sites.length+' 处全球建筑（含上海科技大学校园与浦江两岸）中挑选 6 座构筑并永久收藏你的专属记忆宫殿。','原创突破 · 无纹理纯 3D 几何盲拼（0 RGB · 0 预训练权重）','一键「剥离纹理 · 纯白模」后，传统 2D RGB 匹配完全崩溃（60 组消融均值 0.0% / 6.5% 贴片率）。我们提出 SO(2)-不变切面 TBN 局部标架连续性描述子 [z, ∂⊥z, n⊥, n∥, nz, occ]，利用跨切面反平行符号翻转约束结合 26 刚体匈牙利匹配与超魔方 ECC：在 60 组实测网格消融中，MVS（16/16）与机载 LiDAR（18/18）及跨模态混合（6/6）均达 100.0% 精确 54/54 还原（非平坦地面真实三维网格整体 53/55 = 96.4%），且组群合法率 100%；对于大面积平坦地面的 OSM 模型，可一键切换「3D+2D 联合」互补几何退化。','多源三维重建构成','15 处多视角摄影测量（MVS），38 处 IGN / USGS 实测机载激光点云（LiDAR），87 处 DA3-LARGE 深度估计 + SegFormer 语义分割实体化补全，上海 7 处采用 OpenStreetMap 建筑轮廓与程序化建模。']
 ]

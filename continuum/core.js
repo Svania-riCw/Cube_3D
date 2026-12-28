@@ -3,6 +3,7 @@ import * as T from 'three'
 
 import {loadSurface,sculptTile,setHeight} from '../web/relief.js'
 import {estimateClassicalDepth} from './classical_depth.js'
+import {estimateTinyNetDepth} from './tiny_depth.js'
 import {stamp} from '../postmark/viewer.js'
 import sites from './atlas/catalog.json'
 
@@ -183,15 +184,24 @@ export function ensureClassicalSurfaces(name){
  }
  return artSurfaces.get(key)
 }
+export function ensureTinyNetSurfaces(name){
+ const key=name+':tiny_unet'
+ if(!artSurfaces.has(key)&&sets[name]){
+  const t0=performance.now()
+  const list6=sets[name].map(im=>estimateTinyNetDepth(im))
+  list6.ms=Math.round(performance.now()-t0)
+  artSurfaces.set(key,list6)
+ }
+ return artSurfaces.get(key)
+}
 export function registerArtSurfaces(name,engine,surfaces){
  artSurfaces.set(name+':'+engine,surfaces)
 }
 export function getArtDepthInfo(name,engine='classical',faceIdx=2){
  const da2=artSurfaces.get(name+':da2')
- const alt=engine==='classical'?ensureClassicalSurfaces(name):artSurfaces.get(name+':'+engine)
+ const alt=engine==='tiny_unet'?ensureTinyNetSurfaces(name):ensureClassicalSurfaces(name)
  if(!da2||!alt)return null
  const f=faceIdx>=0&&faceIdx<6?faceIdx:2
- // Compute fast Pearson correlation on 64x64 canvases between alt and DA2 reference
  const dA=da2[f].canvas.getContext('2d').getImageData(0,0,64,64).data
  const dB=alt[f].canvas.getContext('2d').getImageData(0,0,64,64).data
  let mA=0,mB=0,N=4096
@@ -206,6 +216,7 @@ export function setArtDepthEngine(name,engine='da2'){
  const gal=galleries.get(name)
  if(!gal)return
  if(engine==='classical')ensureClassicalSurfaces(name)
+ else if(engine==='tiny_unet')ensureTinyNetSurfaces(name)
  const surfs=artSurfaces.get(name+':'+engine)||artSurfaces.get(name+':da2')
  if(!surfs)return
  for(let f=0;f<6;f++){

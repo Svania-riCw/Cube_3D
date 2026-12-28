@@ -236,16 +236,16 @@ h1,.home h1{font-weight:400;font-size:clamp(36px,3.35vw,68px);line-height:1.2;le
 @media(max-width:800px){#cvStepBar{padding:6px 8px;gap:5px}.cvPills button,.cvBtns button,.cvLiveLab button{padding:3px 7px!important;font-size:11px!important}}
 
 /* === Innovation 1 & 2 Compact CV Lab Control Strip === */
-.cvLab{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#f7e2ad;border:2px solid #8c5222}
-.cvLabRow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cvLab{display:flex;flex-direction:column;gap:5px;padding:6px 8px;background:#f7e2ad;border:2px solid #8c5222}
+.cvLabRow{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .cvLabRow small{font:12px Pixel;color:#6c3712;margin-right:2px}
-.cvLabRow button{padding:4px 8px!important;font-size:12px!important}
+.cvLabRow button{padding:4px 7px!important;font-size:12px!important}
 .cvLabRow button.danger.sel{background:#d9483b!important;color:#fff6e6!important;border-color:#5a1610!important;box-shadow:inset 0 2px #ff8578,inset 0 -3px #942319!important}
-.depthCmp{display:flex;align-items:center;gap:8px;padding-top:4px;border-top:1px dashed #c4924c}
-.depthThumb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px;background:#fff4d4;border:2px solid #9a6633}
+.depthCmp{display:flex;align-items:center;gap:7px;padding-top:4px;border-top:1px dashed #c4924c}
+.depthThumb{display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px;background:#fff4d4;border:2px solid #9a6633}
 .depthThumb.active{border-color:#d47d15;background:#ffe28a}
-.depthThumb canvas{width:50px;height:50px;display:block;image-rendering:auto;border:1px solid #3c220c}
+.depthThumb canvas{width:42px;height:42px;display:block;image-rendering:auto;border:1px solid #3c220c}
 .depthThumb span{font:10px Pixel;color:#5a2d0d;white-space:nowrap}
-.depthMeta{display:flex;flex-direction:column;gap:2px;font-size:11px;color:#5c3111;line-height:1.35;min-width:0}
+.depthMeta{display:flex;flex-direction:column;gap:1px;font-size:11px;color:#5c3111;line-height:1.3;min-width:0}
 .depthMeta b{font:12px Pixel;color:#3d1d07}
 .depthMeta small{color:#78461c;font-size:11px}
