@@ -91,8 +91,8 @@ const cutGrid=(()=>{
  return new T.LineSegments(g,new T.LineBasicMaterial({color:0xffcf52,transparent:true,opacity:.62}))
 })()
 const ortho=new T.OrthographicCamera(-1.5,1.5,1.5,-1.5,-10,20)
-const clayMat=new T.MeshStandardMaterial({color:0xe5e0d6,roughness:.85,metalness:.03})
-const flatClayMat=new T.MeshBasicMaterial({color:0xe2ded4})
+const clayMat=new T.MeshStandardMaterial({color:0xeceae4,roughness:.88,metalness:.02})
+const flatClayMat=new T.MeshBasicMaterial({color:0xe8e6e0})
 const heightMat=new T.ShaderMaterial({
  vertexShader:`varying float vZ;void main(){vec4 wp=modelMatrix*vec4(position,1.0);vZ=wp.z;gl_Position=projectionMatrix*viewMatrix*wp;}`,
  fragmentShader:`varying float vZ;void main(){
@@ -401,18 +401,7 @@ export function captureClayFaces(kind='custom'){
  if(prevW>1&&prevH>1)resize(prevW,prevH)
  return out
 }
-// Scientific elevation colormap (deep indigo -> teal -> emerald -> amber -> ivory peak)
-function elevColor(h){
- const stops=[[0,18,32,58],[.22,26,96,126],[.45,56,162,138],[.72,226,184,84],[1,252,244,218]]
- for(let i=1;i<stops.length;i++){
-  if(h<=stops[i][0]){
-   const a=stops[i-1],b=stops[i],t=(h-a[0])/(b[0]-a[0])
-   return [a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,a[3]+(b[3]-a[3])*t]
-  }
- }
- return [252,244,218]
-}
-// Capture GPU-exact 3D Elevation (16-bit z) + World Normal (nx,ny,nz) + visual topographic map for all 6 faces
+// Capture GPU-exact 3D Elevation (z) + World Normal (nx,ny,nz) + monochrome white-clay 3D relief for all 6 faces
 export function captureGeoFaces(kind='custom'){
  const prevW=surfaceCanvas.width,prevH=surfaceCanvas.height,size=384
  resize(size,size)
@@ -454,23 +443,24 @@ export function captureGeoFaces(kind='custom'){
   }
   facesData.push({size,height,occ,nx,ny,nz})
 
-  // Pass 3: Synthesize crisp Hillshaded Topographic Elevation Map for 4-step visual display
+  // Pass 3: Synthesize crisp Monochrome White-Clay 3D Relief (ZERO color/hue!) for 4-step visual display
   const visC=document.createElement('canvas');visC.width=visC.height=size
   const vg=visC.getContext('2d'),vImg=vg.createImageData(size,size)
   const span=Math.max(0.02,hMax-hMin)
   for(let i=0;i<N;i++){
    const k=i*4
    if(!occ[i]){
-    vImg.data[k]=14;vImg.data[k+1]=26;vImg.data[k+2]=42;vImg.data[k+3]=255
+    // Neutral dark charcoal backdrop so white clay relief pops with zero color cast
+    vImg.data[k]=22;vImg.data[k+1]=24;vImg.data[k+2]=28;vImg.data[k+3]=255
     continue
    }
    const normH=clamp((height[i]-hMin)/span)
-   const [r,g2,b]=elevColor(normH)
-   // Directional hillshade from true 3D surface normals
-   const shade=clamp(0.46+0.54*(nx[i]*(-0.45)+ny[i]*(-0.45)+nz[i]*0.77))
-   vImg.data[k]=Math.min(255,r*shade+12)
-   vImg.data[k+1]=Math.min(255,g2*shade+12)
-   vImg.data[k+2]=Math.min(255,b*shade+14)
+   // Pure achromatic white-plaster shading driven strictly by 3D surface normals + elevation
+   const lambert=clamp(0.42+0.58*(nx[i]*(-0.46)+ny[i]*(-0.42)+nz[i]*0.78))
+   const lum=Math.round(clamp((0.46+0.34*normH)*(0.58+0.52*lambert))*248)
+   vImg.data[k]=lum
+   vImg.data[k+1]=lum
+   vImg.data[k+2]=lum
    vImg.data[k+3]=255
   }
   vg.putImageData(vImg,0,0)

@@ -538,11 +538,11 @@ function buildUI(){
   if(ch===3){
    const lab=document.createElement('div');lab.className='cvLab';opts.append(lab)
    const r1=document.createElement('div');r1.className='cvLabRow';r1.innerHTML='<small>退化压力</small>';lab.append(r1)
-   button(r1,'+6px 物理黑缝',()=>{degBezel=!degBezel;s.route=[];s.slots=null;s.pos=0;stop();buildUI()},degBezel?'sel':'').id='toggleBezel'
-   button(r1,'+跨面光照偏移',()=>{degLight=!degLight;s.route=[];s.slots=null;s.pos=0;stop();buildUI()},degLight?'sel':'').id='toggleLight'
+   button(r1,'+6px 物理黑缝',()=>{degBezel=!degBezel;applyLabSwitch()},degBezel?'sel':'').id='toggleBezel'
+   button(r1,'+跨面光照偏移',()=>{degLight=!degLight;applyLabSwitch()},degLight?'sel':'').id='toggleLight'
    const r2=document.createElement('div');r2.className='cvLabRow';r2.innerHTML='<small>求解算法</small>';lab.append(r2)
-   button(r2,'自研 LI-MGC + ECC',()=>{artSolver='li_mgc_ecc';s.route=[];s.slots=null;s.pos=0;stop();buildUI()},artSolver==='li_mgc_ecc'?'sel':'').id='algLiMgc'
-   button(r2,'基线 RGB L2 (无纠错)',()=>{artSolver='baseline_l2';s.route=[];s.slots=null;s.pos=0;stop();buildUI()},artSolver==='baseline_l2'?'sel danger':'').id='algBaseL2'
+   button(r2,'自研 LI-MGC + ECC',()=>{artSolver='li_mgc_ecc';applyLabSwitch()},artSolver==='li_mgc_ecc'?'sel':'').id='algLiMgc'
+   button(r2,'基线 RGB L2 (无纠错)',()=>{artSolver='baseline_l2';applyLabSwitch()},artSolver==='baseline_l2'?'sel danger':'').id='algBaseL2'
   }
   if(ch===4){
    opts.insertAdjacentHTML('beforeend','<label class="rail">浮雕高度<input id="height" type="range" min="0" max="125" value="'+Math.round(depth*100)+'"><output id="percent">'+Math.round(depth*100)+'%</output></label>')
@@ -552,12 +552,12 @@ function buildUI(){
  if(ch===6){
   const lab=document.createElement('div');lab.className='cvLab';opts.append(lab)
   const r1=document.createElement('div');r1.className='cvLabRow';r1.innerHTML='<small>表面形态</small>';lab.append(r1)
-  button(r1,'实景纹理',()=>{clayMode=false;dirty=true;buildUI()},!clayMode?'sel':'').id='surfTex'
-  button(r1,'剥离纹理 · 纯白模',()=>{clayMode=true;dirty=true;buildUI()},clayMode?'sel':'').id='surfClay'
+  button(r1,'实景纹理',()=>{clayMode=false;applyLabSwitch()},!clayMode?'sel':'').id='surfTex'
+  button(r1,'剥离纹理 · 纯白模',()=>{clayMode=true;applyLabSwitch()},clayMode?'sel':'').id='surfClay'
   const r2=document.createElement('div');r2.className='cvLabRow';r2.innerHTML='<small>三维盲拼</small>';lab.append(r2)
-  button(r2,'纯 3D 几何 (高程+法向)',()=>{geoSolver='geo_only';s.route=[];s.slots=null;s.pos=0;stop();buildUI()},geoSolver==='geo_only'?'sel':'').id='algGeoOnly'
-  button(r2,'3D+2D 联合',()=>{geoSolver='geo_hybrid';s.route=[];s.slots=null;s.pos=0;stop();buildUI()},geoSolver==='geo_hybrid'?'sel':'').id='algGeoHybrid'
-  button(r2,'基线 2D RGB',()=>{geoSolver='baseline_l2';s.route=[];s.slots=null;s.pos=0;stop();buildUI()},geoSolver==='baseline_l2'?'sel danger':'').id='algGeoBase'
+  button(r2,'纯 3D 几何 (高程+法向)',()=>{geoSolver='geo_only';applyLabSwitch()},geoSolver==='geo_only'?'sel':'').id='algGeoOnly'
+  button(r2,'3D+2D 联合',()=>{geoSolver='geo_hybrid';applyLabSwitch()},geoSolver==='geo_hybrid'?'sel':'').id='algGeoHybrid'
+  button(r2,'基线 2D RGB',()=>{geoSolver='baseline_l2';applyLabSwitch()},geoSolver==='baseline_l2'?'sel danger':'').id='algGeoBase'
  }
  if(ch===5){
   let row=document.createElement('div');row.className='row smallBtn';opts.append(row)
@@ -641,25 +641,43 @@ const stepMeta=[
  {short:'3. 拼回六面',next:'下一步：三维魔方复原 →',label:'步骤 3 / 4 · 按匹配结果无原图重建 6 面完整目标图（54 / 54）'},
  {short:'4. 魔方复原',next:'',label:'步骤 4 / 4 · 驱动三维魔方逐层复原'}
 ]
-function startPipeline(slots,step=0,auto=false,meta={}){
+function stepLabel(step,meta={}){
+ if(step===2&&meta?.failed)return '步骤 3 / 4 · 退化/无纹理基线错配（'+(meta.exactCount??0)+' / 54 · 群约束失败）'
+ return stepMeta[step]?.label||''
+}
+function startPipeline(slots,step=0,auto=false,meta={},initP=0){
  playing=false;frac=0;one=-1;spread=false;spin=false
- job={type:'pipeline',step,p:0,auto,hold:0,slots,meta,label:stepMeta[step].label}
+ job={type:'pipeline',step,p:initP,auto,hold:0,slots,meta,label:stepLabel(step,meta)}
  updateControls()
+}
+function applyLabSwitch(){
+ // If already inside the 4-step 54-tile pipeline, re-observe & re-solve IN-PLACE on the EXACT SAME step & scramble!
+ if(job?.type==='pipeline'&&s.steps.length){
+  const keepStep=job.step
+  buildUI()
+  compute(keepStep,true)
+  return
+ }
+ // Otherwise we are on the 3D cube view: reset stale route (except pure visual clay toggle when already solved)
+ if(ch===3||(ch===6&&s.steps.length)){
+  s.route=[];s.slots=null;s.pos=0
+ }
+ dirty=true
+ buildUI()
 }
 function setPipelineStep(step){
  if(step>=3){
   if(job?.meta?.failed){
-   // One-click upgrade from failed baseline to our self-developed algorithm on the EXACT SAME scramble!
+   // One-click upgrade from failed baseline to our self-developed algorithm on the EXACT SAME scramble & stay on Step 3!
    if(ch===3)artSolver='li_mgc_ecc'
    else if(ch===6)geoSolver='geo_only'
-   s.route=[];s.slots=null;s.pos=0;job=null
-   buildUI();compute()
+   buildUI();compute(2,true)
    return
   }
   finishPipelineTo3D();return
  }
  if(!job||job.type!=='pipeline')return
- job.step=step;job.p=0;job.hold=0;job.label=stepMeta[step].label
+ job.step=step;job.p=0;job.hold=0;job.label=stepLabel(step,job.meta)
  updateControls()
 }
 function finishPipelineTo3D(){
@@ -670,6 +688,27 @@ function renderCvStepBar(){
  const active=job?.type==='pipeline'
  show('cvStepBar',active)
  if(!active)return
+ const live=$('cvLiveLab');live.replaceChildren()
+ const showLive=ch===3||ch===6
+ show('cvLiveLab',showLive)
+ if(ch===3){
+  const l1=document.createElement('small');l1.textContent='退化';live.append(l1)
+  button(live,'+6px 物理黑缝',()=>{degBezel=!degBezel;applyLabSwitch()},degBezel?'sel':'')
+  button(live,'+跨面光照偏移',()=>{degLight=!degLight;applyLabSwitch()},degLight?'sel':'')
+  const sep=document.createElement('span');sep.className='cvSep';live.append(sep)
+  const l2=document.createElement('small');l2.textContent='算法';live.append(l2)
+  button(live,'自研 LI-MGC + ECC',()=>{artSolver='li_mgc_ecc';applyLabSwitch()},artSolver==='li_mgc_ecc'?'sel':'')
+  button(live,'基线 RGB L2 (无纠错)',()=>{artSolver='baseline_l2';applyLabSwitch()},artSolver==='baseline_l2'?'sel danger':'')
+ }else if(ch===6){
+  const l1=document.createElement('small');l1.textContent='表面';live.append(l1)
+  button(live,'实景纹理',()=>{clayMode=false;applyLabSwitch()},!clayMode?'sel':'')
+  button(live,'剥离纹理 · 纯白模',()=>{clayMode=true;applyLabSwitch()},clayMode?'sel':'')
+  const sep=document.createElement('span');sep.className='cvSep';live.append(sep)
+  const l2=document.createElement('small');l2.textContent='盲拼';live.append(l2)
+  button(live,'纯 3D 几何',()=>{geoSolver='geo_only';applyLabSwitch()},geoSolver==='geo_only'?'sel':'')
+  button(live,'3D+2D 联合',()=>{geoSolver='geo_hybrid';applyLabSwitch()},geoSolver==='geo_hybrid'?'sel':'')
+  button(live,'基线 2D RGB',()=>{geoSolver='baseline_l2';applyLabSwitch()},geoSolver==='baseline_l2'?'sel danger':'')
+ }
  const pills=$('cvPills');pills.replaceChildren()
  stepMeta.forEach((m,i)=>{
   const cls=i===job.step?'sel':i<job.step?'done':''
@@ -753,11 +792,18 @@ function shuffle(){
  buildUI()
 }
 
-async function compute(){
+async function compute(stayStep=0,inPlace=false){
+ if(typeof stayStep!=='number')stayStep=0
  const token=++epoch
  preview=false
- job={type:'wait',label:ch===2?'正在计算合法转层…':ch===5?'核对转层记录…':ch===6?(geoSolver==='geo_only'?'正在提取 54 块三维高程/法向剖面并求解 216 条几何接缝…':geoSolver==='baseline_l2'?'正在运行纯 2D RGB 基线对比…':'正在联合三维几何与正射纹理求解 216 条接缝…'):(artSolver==='baseline_l2'?'正在运行纯 RGB L2 基线（无纠错）…':'正在运行 LI-MGC 光照不变接缝 + 超魔方群论 ECC…')}
- updateControls()
+ const waitMsg=ch===2?'正在计算合法转层…':ch===5?'核对转层记录…':ch===6?(geoSolver==='geo_only'?'正在提取 54 块三维高程/法向剖面并求解 216 条几何接缝…':geoSolver==='baseline_l2'?'正在运行纯 2D RGB 基线对比…':'正在联合三维几何与正射纹理求解 216 条接缝…'):(artSolver==='baseline_l2'?'正在运行纯 RGB L2 基线（无纠错）…':'正在运行 LI-MGC 光照不变接缝 + 超魔方群论 ECC…')
+ if(inPlace&&job?.type==='pipeline'){
+  job.label='正在实时切换条件并重算…'
+  txt('status',waitMsg)
+ }else{
+  job={type:'wait',label:waitMsg}
+  updateControls()
+ }
  try{
   let a,pipeMeta={}
   const actual=state(s.steps)
@@ -766,7 +812,7 @@ async function compute(){
   }else if(ch===2){
    a=await solve({colors:colorString(s.steps)})
   }else if(ch===6){
-   // Innovation 1: 3D Geometry-Aware Blind Solving (Pure Clay or Textured)
+   // Innovation 1: 3D Geometry-Aware Blind Solving (Pure Monochrome Clay or Textured)
    if(!customViews)customViews=captureFaces('custom',papers)
    if(!customGeo)customGeo=captureGeoFaces('custom')
    if(clayMode&&!customClay)customClay=captureClayFaces('custom')
@@ -774,13 +820,18 @@ async function compute(){
    const matches=result=>result?.moves?.length>=0&&state(steps.concat(result.moves)).every(([id,r],i)=>id===i&&r===0)
    if(geoSolver==='baseline_l2'){
     const srcImgs=clayMode?customClay:customViews
+    if(inPlace&&job?.type==='pipeline'){job.meta={...job.meta,isGeo3D:false,clay:clayMode,displayImages:srcImgs};dirty=true}
     a=await solve({mode:'baseline_l2',borders:observe(srcImgs,steps)})
     pipeMeta={isGeo3D:false,clay:clayMode,displayImages:srcImgs,method:'基线 2D RGB L2'}
    }else if(geoSolver==='geo_only'){
+    const dispImgs=clayMode?customGeo.visCanvases:customViews
+    if(inPlace&&job?.type==='pipeline'){job.meta={...job.meta,isGeo3D:true,clay:clayMode,displayImages:dispImgs};dirty=true}
     const geoBorders=observeGeometry(customGeo.facesData,steps)
     a=await solve({mode:'geo_only',geoBorders})
-    pipeMeta={isGeo3D:true,clay:clayMode,displayImages:customGeo.visCanvases,method:'纯 3D 几何 (高程+坡度+TBN法向+ECC)'}
+    pipeMeta={isGeo3D:true,clay:clayMode,displayImages:dispImgs,method:'纯 3D 几何 (高程+坡度+TBN法向+ECC)'}
    }else{
+    const dispImgs=clayMode?customGeo.visCanvases:customViews
+    if(inPlace&&job?.type==='pipeline'){job.meta={...job.meta,isGeo3D:clayMode,clay:clayMode,displayImages:dispImgs};dirty=true}
     const geoBorders=observeGeometry(customGeo.facesData,steps)
     const srcImgs=clayMode?customClay:customViews
     try{
@@ -790,16 +841,23 @@ async function compute(){
     }
     if(token!==epoch)return
     if(!a||!matches(a)){
-     job.label='弱纹理区域 · 切换纯 3D 几何+测绘复核接缝'
-     updateControls()
-     const survey=surveyViews(customViews,papers)
-     a=await solve({mode:'geo_hybrid',geoBorders,borders:observe(survey,steps)})
+     if(clayMode){
+      a=await solve({mode:'geo_only',geoBorders})
+     }else{
+      if(!inPlace){job.label='弱纹理区域 · 切换纯 3D 几何+测绘复核接缝';updateControls()}
+      const survey=surveyViews(customViews,papers)
+      a=await solve({mode:'geo_hybrid',geoBorders,borders:observe(survey,steps)})
+     }
     }
     pipeMeta={isGeo3D:clayMode,clay:clayMode,displayImages:clayMode?customGeo.visCanvases:customViews,method:'3D 几何 + 2D 联合盲拼'}
    }
   }else if(ch===3){
    // Innovation 2: Physical Degradation Stress-Test (6px Bezel + Cross-Face Lighting) + Baseline vs LI-MGC+ECC
    const obs=observeDegraded(sets[theme],s.steps,{bezel:degBezel,lighting:degLight})
+   if(inPlace&&job?.type==='pipeline'){
+    job.meta={...job.meta,scrambledTiles:obs.tiles,bezel:degBezel,lighting:degLight}
+    dirty=true
+   }
    if(artSolver==='baseline_l2'){
     a=await solve({mode:'baseline_l2',borders:obs.rawEdges})
     pipeMeta={scrambledTiles:obs.tiles,bezel:degBezel,lighting:degLight,method:'基线 RGB L2 (无纠错)'}
@@ -812,6 +870,7 @@ async function compute(){
   }
   if(token!==epoch)return
 
+  const initP=inPlace?(stayStep===0?1:0.25):0
   // Compute exact sticker accuracy vs ground truth for honest live CV diagnostics
   let exactCount=54,failed=false
   if(a.res){
@@ -819,21 +878,18 @@ async function compute(){
    for(let i=0;i<54;i++)if(a.res[i]===4*actual[i][0]+actual[i][1])exactCount++
    const validSolve=!!a.valid&&exactCount===54&&state(s.steps.concat(a.moves)).every(([id,r],i)=>id===i&&r===0)
    failed=!validSolve
-   // If a non-baseline solver ever didn't achieve exact match (e.g. symmetric flat roofs in geo_only),
-   // fall back cleanly on hybrid only if user didn't pick baseline; otherwise show honest diagnostics!
    if(failed&&((ch===3&&artSolver==='baseline_l2')||(ch===6&&geoSolver==='baseline_l2'))){
     const slots=a.res.map(x=>[x>>2,x&3])
     s.slots=slots;s.route=[];s.note=pipeMeta.method+' 失败（'+exactCount+'/54）'
     s.pipeMeta={...pipeMeta,gtSlots:actual,exactCount,valid:!!a.valid,failed:true}
-    startPipeline(slots,0,false,s.pipeMeta)
+    startPipeline(slots,stayStep,false,s.pipeMeta,initP)
     return
    }
-   if(failed&&ch===6&&geoSolver==='geo_only'){
-    // Show honest geometric score even if a particular site had symmetric flat walls
+   if(failed&&ch===6&&(geoSolver==='geo_only'||clayMode)){
     const slots=a.res.map(x=>[x>>2,x&3])
     s.slots=slots;s.route=a.valid?a.moves:[];s.note='纯 3D 几何匹配 ('+exactCount+'/54)'
     s.pipeMeta={...pipeMeta,gtSlots:actual,exactCount,valid:!!a.valid,failed:exactCount<54}
-    startPipeline(slots,0,false,s.pipeMeta)
+    startPipeline(slots,stayStep,false,s.pipeMeta,initP)
     return
    }
   }
@@ -846,7 +902,7 @@ async function compute(){
   if(a.res){
    s.slots=a.res.map(x=>[x>>2,x&3])
    s.pipeMeta={...pipeMeta,gtSlots:actual,exactCount,valid:true,failed:false}
-   startPipeline(s.slots,0,false,s.pipeMeta)
+   startPipeline(s.slots,stayStep,false,s.pipeMeta,initP)
   }else{
    job=null;playing=true;buildUI()
   }
@@ -1018,10 +1074,10 @@ function paint(){
   let opts
   if(roam.archAuto&&roam.siteId===2){
    const ap=approach(ease(roam.archP))
-   opts={kind:roam.xray===0?'arch':kind(),f:roam.xray===0?-1:roam.faceIdx,eye:ap.eye,look:ap.look,fov:ap.fov,xray:roam.xray,siteId:2}
+   opts={kind:roam.xray===0?'arch':kind(),f:roam.xray===0?-1:roam.faceIdx,eye:ap.eye,look:ap.look,fov:ap.fov,xray:roam.xray,siteId:2,clay:ch===6&&clayMode}
   }else{
    const lookDir=vec(Math.sin(roam.yaw)*Math.cos(roam.pitch),Math.cos(roam.yaw)*Math.cos(roam.pitch),Math.sin(roam.pitch))
-   opts={kind:kind(),f:roam.faceIdx,eye:roam.pos,look:roam.pos.clone().add(lookDir),fov:54,xray:roam.xray,siteId:roam.siteId,y:.5}
+   opts={kind:kind(),f:roam.faceIdx,eye:roam.pos,look:roam.pos.clone().add(lookDir),fov:54,xray:roam.xray,siteId:roam.siteId,y:.5,clay:ch===6&&clayMode}
   }
   resize(w,h);g.drawImage(render(opts),0,0)
   return
@@ -1030,7 +1086,8 @@ function paint(){
  if(job?.type==='pipeline'){
   const faceNames=ch===6?faces.split('').map((_,f)=>sites[ids[order.indexOf(f)]]?.n||faces[f]+' 面'):null
   const displayImgs=job.meta?.displayImages||(ch===6?(customViews||papers):sets[theme])
-  drawBlindStep(g,displayImgs,job.slots,job.step,job.p,[w*.022,h*.028,w*.956,h*.835],{...job.meta,faceNames,method:job.meta?.method||s.note,movesCount:s.route.length})
+  const boxH=(ch===3||ch===6)?h*.765:h*.835
+  drawBlindStep(g,displayImgs,job.slots,job.step,job.p,[w*.022,h*.022,w*.956,boxH],{...job.meta,faceNames,method:job.meta?.method||s.note,movesCount:s.route.length})
   return
  }
  if(job?.type==='net'){
