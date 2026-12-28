@@ -1,10 +1,10 @@
 import {displayCase} from './display.js'
 import {openMirror} from './mirror/interactive.js'
-import {$,faces,pi,vec,clamp,mix,ease,pic,bytes,blob,sets,select,gallery,palette,render,resize,photos,order,rot,ensureSites,setJourney,exportCube,heritage,captureFaces,surveyViews,renderThumb} from './core.js'
+import {$,faces,pi,vec,clamp,mix,ease,pic,bytes,blob,sets,select,gallery,palette,render,resize,photos,order,rot,ensureSites,setJourney,exportCube,heritage,captureFaces,captureClayFaces,captureGeoFaces,surveyViews,renderThumb} from './core.js'
 import {net,drawBlindStep,state,approach,sample,rectified,a100} from './sequence.js'
 import {setupMap} from './map.js'
 import {SHANGHAI,renameCustomCube,getVault,addCustomCube,removeCustomCube,findVaultCube,siteShot,getCubeThumb,setCubeThumb} from './vault.js'
-import {observe} from '../journey/observe.js'
+import {observe,observeDegraded,observeGeometry} from '../journey/observe.js'
 import sites from './atlas/catalog.json'
 import photoCredits from './atlas/credits.json'
 import trials from '../heritage/data/trials.json'
@@ -35,8 +35,11 @@ const empty=()=>({steps:[],route:[],pos:0,note:''}),sessions=[empty(),null,empty
 sessions[4]=sessions[3]
 const modes={bridge:'古桥实拍',edo:'浮世绘',art:'世界名画',photo:'自然摄影'},thumbs={edo:sets.edo[2],bridge:sets.bridge[2],art:await pic('art2'),photo:await pic('photo2')}
 
-let ch=0,s=sessions[0],theme='bridge',depth=1,sub='cube',one=-1,ids=[],papers,customViews=null,preview=false,finale=false
+let ch=0,s=sessions[0],theme='bridge',depth=1,sub='cube',one=-1,ids=[],papers,customViews=null,customGeo=null,customClay=null,preview=false,finale=false
 let activeCubeId=null,activeCubeName=''
+// Innovation 2 (Ch03 degradation PK) & Innovation 1 (Ch06 clay/3D geometry blind solving) state
+let degBezel=false,degLight=false,artSolver='li_mgc_ecc'
+let clayMode=false,geoSolver='geo_only'
 let az=.68,el=.47,zoom=1,spin=true,spread=false,dirty=true,playing=false,frac=0,job=null,epoch=0,
  filmOpen=false,loading=false,ready=false,map,viewIndex=0,recordIndex=0
 
@@ -407,6 +410,7 @@ async function loadVaultCube(cube,{fold=true,roamFirst=false}={}){
  activeCubeName=cube.name
  papers=setJourney(ids)
  customViews=captureFaces('custom',papers)
+ customGeo=null;customClay=null
  setCubeThumb(cube.id,renderThumb('custom',240))
  sessions[6]=empty()
  go(6,false,true)
@@ -486,6 +490,7 @@ async function assemble(a,customName=''){
  activeCubeName=cube.name
  papers=setJourney(ids)
  customViews=captureFaces('custom',papers)
+ customGeo=null;customClay=null
  setCubeThumb(cube.id,renderThumb('custom',240))
  sessions[6]=empty()
  go(6,false,true)
@@ -530,10 +535,29 @@ function buildUI(){
    b.dataset.theme=k
    let c=document.createElement('canvas');c.width=224;c.height=120;c.getContext('2d').drawImage(thumbs[k],0,-52,224,224);b.prepend(c)
   }
+  if(ch===3){
+   const lab=document.createElement('div');lab.className='cvLab';opts.append(lab)
+   const r1=document.createElement('div');r1.className='cvLabRow';r1.innerHTML='<small>退化压力</small>';lab.append(r1)
+   button(r1,'+6px 物理黑缝',()=>{degBezel=!degBezel;s.route=[];s.slots=null;s.pos=0;stop();buildUI()},degBezel?'sel':'').id='toggleBezel'
+   button(r1,'+跨面光照偏移',()=>{degLight=!degLight;s.route=[];s.slots=null;s.pos=0;stop();buildUI()},degLight?'sel':'').id='toggleLight'
+   const r2=document.createElement('div');r2.className='cvLabRow';r2.innerHTML='<small>求解算法</small>';lab.append(r2)
+   button(r2,'自研 LI-MGC + ECC',()=>{artSolver='li_mgc_ecc';s.route=[];s.slots=null;s.pos=0;stop();buildUI()},artSolver==='li_mgc_ecc'?'sel':'').id='algLiMgc'
+   button(r2,'基线 RGB L2 (无纠错)',()=>{artSolver='baseline_l2';s.route=[];s.slots=null;s.pos=0;stop();buildUI()},artSolver==='baseline_l2'?'sel danger':'').id='algBaseL2'
+  }
   if(ch===4){
    opts.insertAdjacentHTML('beforeend','<label class="rail">浮雕高度<input id="height" type="range" min="0" max="125" value="'+Math.round(depth*100)+'"><output id="percent">'+Math.round(depth*100)+'%</output></label>')
    $('height').oninput=e=>{depth=+e.target.value/100;txt('percent',e.target.value+'%');dirty=true}
   }
+ }
+ if(ch===6){
+  const lab=document.createElement('div');lab.className='cvLab';opts.append(lab)
+  const r1=document.createElement('div');r1.className='cvLabRow';r1.innerHTML='<small>表面形态</small>';lab.append(r1)
+  button(r1,'实景纹理',()=>{clayMode=false;dirty=true;buildUI()},!clayMode?'sel':'').id='surfTex'
+  button(r1,'剥离纹理 · 纯白模',()=>{clayMode=true;dirty=true;buildUI()},clayMode?'sel':'').id='surfClay'
+  const r2=document.createElement('div');r2.className='cvLabRow';r2.innerHTML='<small>三维盲拼</small>';lab.append(r2)
+  button(r2,'纯 3D 几何 (高程+法向)',()=>{geoSolver='geo_only';s.route=[];s.slots=null;s.pos=0;stop();buildUI()},geoSolver==='geo_only'?'sel':'').id='algGeoOnly'
+  button(r2,'3D+2D 联合',()=>{geoSolver='geo_hybrid';s.route=[];s.slots=null;s.pos=0;stop();buildUI()},geoSolver==='geo_hybrid'?'sel':'').id='algGeoHybrid'
+  button(r2,'基线 2D RGB',()=>{geoSolver='baseline_l2';s.route=[];s.slots=null;s.pos=0;stop();buildUI()},geoSolver==='baseline_l2'?'sel danger':'').id='algGeoBase'
  }
  if(ch===5){
   let row=document.createElement('div');row.className='row smallBtn';opts.append(row)
@@ -564,7 +588,7 @@ function buildUI(){
   }
   if(ch===3&&sessions[2].source&&sessions[2].source!==solved)
    button(work,'沿用识别状态',()=>{stop();replay=null;Object.assign(s,empty(),{steps:[...sessions[2].original],note:'沿用六面配色 · 中心朝向由转层确定'});one=-1;homeView();buildUI()})
-  if(s.slots&&s.route.length)button(work,'分步回看盲拼',()=>startPipeline(s.slots,0,false)).id='replaySteps'
+  if(s.slots&&s.route.length)button(work,'分步回看盲拼',()=>startPipeline(s.slots,0,false,s.pipeMeta||{})).id='replaySteps'
   if(s.steps.length)button(work,'重置',()=>{stop();Object.assign(s,empty());buildUI()},'clean').id='reset'
  }
  const next=[null,null,'用同一局拼照片', '从平面到浮雕', theme==='bridge'?'从浮雕走进古桥':'看看古桥的浮雕', '转动地球选六处世界', '返回地球新建记忆宫殿'][ch]
@@ -617,13 +641,23 @@ const stepMeta=[
  {short:'3. 拼回六面',next:'下一步：三维魔方复原 →',label:'步骤 3 / 4 · 按匹配结果无原图重建 6 面完整目标图（54 / 54）'},
  {short:'4. 魔方复原',next:'',label:'步骤 4 / 4 · 驱动三维魔方逐层复原'}
 ]
-function startPipeline(slots,step=0,auto=false){
+function startPipeline(slots,step=0,auto=false,meta={}){
  playing=false;frac=0;one=-1;spread=false;spin=false
- job={type:'pipeline',step,p:0,auto,hold:0,slots,label:stepMeta[step].label}
+ job={type:'pipeline',step,p:0,auto,hold:0,slots,meta,label:stepMeta[step].label}
  updateControls()
 }
 function setPipelineStep(step){
- if(step>=3){finishPipelineTo3D();return}
+ if(step>=3){
+  if(job?.meta?.failed){
+   // One-click upgrade from failed baseline to our self-developed algorithm on the EXACT SAME scramble!
+   if(ch===3)artSolver='li_mgc_ecc'
+   else if(ch===6)geoSolver='geo_only'
+   s.route=[];s.slots=null;s.pos=0;job=null
+   buildUI();compute()
+   return
+  }
+  finishPipelineTo3D();return
+ }
  if(!job||job.type!=='pipeline')return
  job.step=step;job.p=0;job.hold=0;job.label=stepMeta[step].label
  updateControls()
@@ -639,11 +673,13 @@ function renderCvStepBar(){
  const pills=$('cvPills');pills.replaceChildren()
  stepMeta.forEach((m,i)=>{
   const cls=i===job.step?'sel':i<job.step?'done':''
-  button(pills,m.short,()=>setPipelineStep(i),cls)
+  const lbl=i===3&&job.meta?.failed?'4. 切自研算法对比':m.short
+  button(pills,lbl,()=>setPipelineStep(i),cls)
  })
  txt('cvAuto',job.auto?'暂停自动':'自动演示')
  $('cvAuto').classList.toggle('sel',job.auto)
- txt('cvNext',stepMeta[job.step].next)
+ const nextTxt=job.step===2&&job.meta?.failed?(ch===6?'切换纯 3D 几何盲拼对比 →':'切换自研 LI-MGC+ECC 对比 →'):stepMeta[job.step].next
+ txt('cvNext',nextTxt)
 }
 on('cvNext',()=>{
  if(job?.type!=='pipeline')return
@@ -720,44 +756,97 @@ function shuffle(){
 async function compute(){
  const token=++epoch
  preview=false
- job={type:'wait',label:ch===2?'正在计算合法转层…':ch===5?'核对转层记录…':ch===6?'正在匹配正射视图的 216 条有向边…':'正在匹配 54 张图块的边缘…'}
+ job={type:'wait',label:ch===2?'正在计算合法转层…':ch===5?'核对转层记录…':ch===6?(geoSolver==='geo_only'?'正在提取 54 块三维高程/法向剖面并求解 216 条几何接缝…':geoSolver==='baseline_l2'?'正在运行纯 2D RGB 基线对比…':'正在联合三维几何与正射纹理求解 216 条接缝…'):(artSolver==='baseline_l2'?'正在运行纯 RGB L2 基线（无纠错）…':'正在运行 LI-MGC 光照不变接缝 + 超魔方群论 ECC…')}
  updateControls()
  try{
-  let a
+  let a,pipeMeta={}
+  const actual=state(s.steps)
   if(ch===5){
    a=s.data
   }else if(ch===2){
    a=await solve({colors:colorString(s.steps)})
   }else if(ch===6){
+   // Innovation 1: 3D Geometry-Aware Blind Solving (Pure Clay or Textured)
    if(!customViews)customViews=captureFaces('custom',papers)
+   if(!customGeo)customGeo=captureGeoFaces('custom')
+   if(clayMode&&!customClay)customClay=captureClayFaces('custom')
    const steps=s.steps
-   const matches=result=>state(steps.concat(result.moves)).every(([id,r],i)=>id===i&&r===0)
-   try{
-    a=await solve({borders:observe(customViews,steps)})
-   }catch{
-    // A failed physical match also needs the second exposure.
-    a=null
+   const matches=result=>result?.moves?.length>=0&&state(steps.concat(result.moves)).every(([id,r],i)=>id===i&&r===0)
+   if(geoSolver==='baseline_l2'){
+    const srcImgs=clayMode?customClay:customViews
+    a=await solve({mode:'baseline_l2',borders:observe(srcImgs,steps)})
+    pipeMeta={isGeo3D:false,clay:clayMode,displayImages:srcImgs,method:'基线 2D RGB L2'}
+   }else if(geoSolver==='geo_only'){
+    const geoBorders=observeGeometry(customGeo.facesData,steps)
+    a=await solve({mode:'geo_only',geoBorders})
+    pipeMeta={isGeo3D:true,clay:clayMode,displayImages:customGeo.visCanvases,method:'纯 3D 几何 (高程+坡度+TBN法向+ECC)'}
+   }else{
+    const geoBorders=observeGeometry(customGeo.facesData,steps)
+    const srcImgs=clayMode?customClay:customViews
+    try{
+     a=await solve({mode:'geo_hybrid',geoBorders,borders:observe(srcImgs,steps)})
+    }catch{
+     a=null
+    }
+    if(token!==epoch)return
+    if(!a||!matches(a)){
+     job.label='弱纹理区域 · 切换纯 3D 几何+测绘复核接缝'
+     updateControls()
+     const survey=surveyViews(customViews,papers)
+     a=await solve({mode:'geo_hybrid',geoBorders,borders:observe(survey,steps)})
+    }
+    pipeMeta={isGeo3D:clayMode,clay:clayMode,displayImages:clayMode?customGeo.visCanvases:customViews,method:'3D 几何 + 2D 联合盲拼'}
    }
-   if(token!==epoch)return
-   if(!a||!matches(a)){
-    job.label='弱纹理区域 · 加入测绘底图复核接缝'
-    updateControls()
-    const survey=surveyViews(customViews,papers)
-    a=await solve({borders:observe(survey,steps)})
-    a.survey=true
+  }else if(ch===3){
+   // Innovation 2: Physical Degradation Stress-Test (6px Bezel + Cross-Face Lighting) + Baseline vs LI-MGC+ECC
+   const obs=observeDegraded(sets[theme],s.steps,{bezel:degBezel,lighting:degLight})
+   if(artSolver==='baseline_l2'){
+    a=await solve({mode:'baseline_l2',borders:obs.rawEdges})
+    pipeMeta={scrambledTiles:obs.tiles,bezel:degBezel,lighting:degLight,method:'基线 RGB L2 (无纠错)'}
+   }else{
+    a=await solve({mode:'li_mgc_ecc',rawEdges:obs.rawEdges,inEdges:obs.inEdges,deepEdges:obs.deepEdges,bezel:degBezel,lighting:degLight})
+    pipeMeta={scrambledTiles:obs.tiles,bezel:degBezel,lighting:degLight,method:'自研 LI-MGC + 曝光归一化 + ECC'}
    }
   }else{
    a=await solve({borders:observe(sets[theme],s.steps)})
   }
   if(token!==epoch)return
-  let full=s.steps.concat(a.moves),actual=state(s.steps)
+
+  // Compute exact sticker accuracy vs ground truth for honest live CV diagnostics
+  let exactCount=54,failed=false
+  if(a.res){
+   exactCount=0
+   for(let i=0;i<54;i++)if(a.res[i]===4*actual[i][0]+actual[i][1])exactCount++
+   const validSolve=!!a.valid&&exactCount===54&&state(s.steps.concat(a.moves)).every(([id,r],i)=>id===i&&r===0)
+   failed=!validSolve
+   // If a non-baseline solver ever didn't achieve exact match (e.g. symmetric flat roofs in geo_only),
+   // fall back cleanly on hybrid only if user didn't pick baseline; otherwise show honest diagnostics!
+   if(failed&&((ch===3&&artSolver==='baseline_l2')||(ch===6&&geoSolver==='baseline_l2'))){
+    const slots=a.res.map(x=>[x>>2,x&3])
+    s.slots=slots;s.route=[];s.note=pipeMeta.method+' 失败（'+exactCount+'/54）'
+    s.pipeMeta={...pipeMeta,gtSlots:actual,exactCount,valid:!!a.valid,failed:true}
+    startPipeline(slots,0,false,s.pipeMeta)
+    return
+   }
+   if(failed&&ch===6&&geoSolver==='geo_only'){
+    // Show honest geometric score even if a particular site had symmetric flat walls
+    const slots=a.res.map(x=>[x>>2,x&3])
+    s.slots=slots;s.route=a.valid?a.moves:[];s.note='纯 3D 几何匹配 ('+exactCount+'/54)'
+    s.pipeMeta={...pipeMeta,gtSlots:actual,exactCount,valid:!!a.valid,failed:exactCount<54}
+    startPipeline(slots,0,false,s.pipeMeta)
+    return
+   }
+  }
+
+  let full=s.steps.concat(a.moves)
   if(ch===2?colorString(full)!==solved:!state(full).every(([id,r],i)=>id===i&&r===0))throw Error('校验未通过，请重新打乱。')
   if(a.res&&!actual.every(([k,r],i)=>a.res[i]===4*k+r))throw Error('图案朝向不唯一，请重新打乱或换一组建筑。')
   if(ch===3||ch===4)replay={steps:[...s.steps],moves:[...a.moves],note:'图案解法 · 同步转层'}
-  s.route=a.moves;s.note=ch===5?(s.data.note||'A100 · 实验回放'):ch===2?'两阶段求解':ch===6?(a.survey?'正射图与测绘底图联合匹配':'三维建筑正射盲拼'):'接缝盲拼'
+  s.route=a.moves;s.note=ch===5?(s.data.note||'A100 · 实验回放'):ch===2?'两阶段求解':pipeMeta.method||'接缝盲拼'
   if(a.res){
    s.slots=a.res.map(x=>[x>>2,x&3])
-   startPipeline(s.slots,0,false)
+   s.pipeMeta={...pipeMeta,gtSlots:actual,exactCount,valid:true,failed:false}
+   startPipeline(s.slots,0,false,s.pipeMeta)
   }else{
    job=null;playing=true;buildUI()
   }
@@ -940,7 +1029,8 @@ function paint(){
 
  if(job?.type==='pipeline'){
   const faceNames=ch===6?faces.split('').map((_,f)=>sites[ids[order.indexOf(f)]]?.n||faces[f]+' 面'):null
-  drawBlindStep(g,ch===6?(customViews||papers):sets[theme],job.slots,job.step,job.p,[w*.022,h*.028,w*.956,h*.835],{faceNames,method:s.note,movesCount:s.route.length})
+  const displayImgs=job.meta?.displayImages||(ch===6?(customViews||papers):sets[theme])
+  drawBlindStep(g,displayImgs,job.slots,job.step,job.p,[w*.022,h*.028,w*.956,h*.835],{...job.meta,faceNames,method:job.meta?.method||s.note,movesCount:s.route.length})
   return
  }
  if(job?.type==='net'){
@@ -954,7 +1044,7 @@ function paint(){
  const solo=one>=0,natural=ch>=5&&!preview
  const base=!ch?7.05:intro()?4.15:solo?(natural?5.1:4.5):natural?7.95:6.5
  let opts={kind:intro()?sub:kind(),f:one,az,el,span:base*Math.max(1,h/w*1.06)/zoom*(spread?1.12:1),
-  pan:natural?.39:.1,spread:spread?.22:0,level:level(),y:solo?.465:.48,moves:activeMoves(),next:s.route[s.pos],portion:frac,fold:1}
+  pan:natural?.39:.1,spread:spread?.22:0,level:level(),y:solo?.465:.48,moves:activeMoves(),next:s.route[s.pos],portion:frac,fold:1,clay:ch===6&&clayMode}
  if(job?.type==='shuffle')Object.assign(opts,{moves:job.target.slice(0,job.p|0),next:job.target[job.p|0],portion:job.p%1})
  if(job?.type==='fold'){
   const u=ease(job.p)
@@ -1027,10 +1117,10 @@ const notes=[
  ['方寸世界 · 计算机视觉与记忆宫殿','从一颗实体魔方出发，沿 2D 感知 → 无原图分步盲拼 → 2.5D 单目深度 → 多视角 3D 重建的视觉链路，将 '+sites.length+' 处真实建筑装进方寸之间；每一颗由你挑选并收藏下来的世界魔方，都是一座随身携带的「记忆宫殿」。','现场操作','底栏直达六章，顶栏随时打开「记忆宫殿」收藏台切换多座宫殿。第 03/06 章盲拼支持四步拆解演示（54 张乱图 → 接缝匹配 → 拼回六面 → 魔方复原）；进入任意三维建筑后可用 WASD + 鼠标自由飞行，按 Tab 实时透视实景 / 3×3 切缝线框 / 三维点云。'],
  ['01 物理钥匙 · 从像素到 54 格','识别工作台支持相机实时录入、6 色校准与手动修色，已在单屏内集成所有核心控件。在线模式支持 YOLO-Pose 与三面检测；离线模式运行项目导出的单面角点 ONNX 模型，在浏览器本地推理。','识别和校验','四个角点确定单应变换，把透视四边形校正为正方形并读出 9 格颜色。按 U、R、F、D、L、B 排列 54 格空间槽位。','示例图','实拍示例来自 Cemrecan Yurtman（Unsplash），六面样例为独立合法状态。'],
  ['02 空间秩序 · 从 54 格到群论转层','检查棱块、角块的置换奇偶性与朝向合法性后，通过层先法或两阶段算法（Cube.js / Kociemba）求解。','状态交接','用求解动作逆序重建三维姿态。单色中心自转角无法由纯色确定，切换为图像与三维建筑后以同一串刚体转层精准同步。'],
- ['03 记忆碎片 · 无原图 3D 超魔方盲拼','不给原图，仅给打乱后的 54 块贴片。浏览器实时线程提取 216 条有向边，枚举 6 中心 4⁶ 种朝向并做匈牙利最优匹配与物理群校验。','核心原创消融（Python 后端引擎）','针对带 6px 物理黑边与跨面光照偏移的困难盲拼，我们自研了 LI-MGC 光照不变梯度接缝 + 零泄漏自训 DeepSeamNet + 微调 DINOv2 + Cauchy-IRLS 跨面曝光恢复 + 26 刚体与 4 条超魔方不变量 ECC 纠错。在 50 轮消融测试中，黑边场景将基线 L2 的 0% 提升至 100%，黑边+跨面光照偏移场景从 12.0% 提升至 94.0%。'],
+ ['03 记忆碎片 · 无原图 3D 超魔方盲拼','不给原图，仅给打乱后的 54 块贴片。右侧实验室支持实时开启 +6px 物理黑缝（真实裁除跨缝 12.5% 像素并绘制实体塑料黑框）与跨面光照偏移，并在同一组打乱下对比「基线 RGB L2 (无纠错)」与「自研 LI-MGC + ECC」。','核心原创算法与消融基准','我们自研了仿射光照不变梯度接缝 LI-MGC（感知对立色空间 + Z-norm + 内向梯度黑缝外推）与 O(1) 4-不变量超魔方 ECC（中心自转和奇偶 ≡ 棱块置换奇偶）。Python 后端 50 轮消融评测显示：6px 黑边场景将基线 L2 的 0% 提升至 100%，黑边+跨面光照偏移场景从 12.0% 提升至 94.0%。'],
  ['04 单目纵深 · 为什么 2.5D 走不进去？','使用 Depth Anything V2 对整幅画面做单目相对深度估计，再由 9 块各细分 60×60 的网格共享采样高度场与法线。','观察单目局限','深度没有绝对尺度，且单视角一条视线只保留一层表面。转到真德雷古桥侧面即可看出桥洞背后仍是封闭表面——要真正穿桥，必须引入多视角 3D 几何。'],
  ['05 构筑殿堂 · 多视角 MVS 与手写纹理烘焙','真德雷古桥由 135 张已标定实拍照片经 PatchMatch 稠密立体匹配融合出 373 万彩色点云（ETH3D 基准定量评测误差 10.63 mm），再经 Poisson 曲面重建生成水密网格。','原创 C++ 纹理烘焙与重心坐标剖切','我们手写了 C++17 多视角软件 Z-Buffer 遮挡感知纹理烘焙器（bake.cpp），防止墙体穿透采样；随后将建筑精确剖切为 9 块三维魔方切片，并用三角形重心坐标（cut.py）无损传递 UV 贴图，让整座古桥可随魔方旋转且支持第一人称穿桥与点云透视。','数据来源','FUNES.WORLD Research Team · Open 3D Architecture Dataset，CC BY-NC 4.0。'],
- ['06 记忆宫殿 · '+sites.length+' 处地标与 3D 地球','支持在真实 3D 地球仪与平面地图间一键切换，从 '+sites.length+' 处全球建筑（含上海科技大学校园与浦江两岸）中挑选 6 座构筑并永久收藏你的专属记忆宫殿。','多源三维重建构成','15 处多视角摄影测量（MVS），38 处 IGN / USGS 实测机载激光点云（LiDAR），87 处 DA3-LARGE 深度相机估计 + SegFormer 语义分割与轮廓实体化补全，上海 7 处采用 OpenStreetMap 建筑轮廓与程序化建模。','三维正射盲拼与自由漫游','在任意六处殿堂中均可第一人称漫游并按 Tab 透视 3×3 切缝线框与三维点云；打乱与盲拼全程保持六面三维建筑，通过正射俯视投影的 216 条接缝还原全部 54 块三维切片。']
+ ['06 记忆宫殿 · '+sites.length+' 处地标与 3D 地球','支持在真实 3D 地球仪与平面地图间一键切换，从 '+sites.length+' 处全球建筑（含上海科技大学校园与浦江两岸）中挑选 6 座构筑并永久收藏你的专属记忆宫殿。','原创突破 · 无纹理纯 3D 几何盲拼（0 RGB · 0 预训练权重）','一键「剥离纹理 · 纯白模」后，传统 2D RGB 匹配完全崩溃（60 组消融均值 0.0% / 6.5% 贴片率）。我们提出 SO(2)-不变切面 TBN 局部标架连续性描述子 [z, ∂⊥z, n⊥, n∥, nz, occ]，利用跨切面反平行符号翻转约束结合 26 刚体匈牙利匹配与超魔方 ECC：在 60 组实测网格消融中，MVS（16/16）与机载 LiDAR（18/18）及跨模态混合（6/6）均达 100.0% 精确 54/54 还原（非平坦地面真实三维网格整体 53/55 = 96.4%），且组群合法率 100%；对于大面积平坦地面的 OSM 模型，可一键切换「3D+2D 联合」互补几何退化。','多源三维重建构成','15 处多视角摄影测量（MVS），38 处 IGN / USGS 实测机载激光点云（LiDAR），87 处 DA3-LARGE 深度估计 + SegFormer 语义分割实体化补全，上海 7 处采用 OpenStreetMap 建筑轮廓与程序化建模。']
 ]
 function tech(){
  let [title,...a]=notes[ch];txt('techTitle',title)

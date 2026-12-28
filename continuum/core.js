@@ -91,6 +91,19 @@ const cutGrid=(()=>{
  return new T.LineSegments(g,new T.LineBasicMaterial({color:0xffcf52,transparent:true,opacity:.62}))
 })()
 const ortho=new T.OrthographicCamera(-1.5,1.5,1.5,-1.5,-10,20)
+const clayMat=new T.MeshStandardMaterial({color:0xe5e0d6,roughness:.85,metalness:.03})
+const flatClayMat=new T.MeshBasicMaterial({color:0xe2ded4})
+const heightMat=new T.ShaderMaterial({
+ vertexShader:`varying float vZ;void main(){vec4 wp=modelMatrix*vec4(position,1.0);vZ=wp.z;gl_Position=projectionMatrix*viewMatrix*wp;}`,
+ fragmentShader:`varying float vZ;void main(){
+  float h=clamp((vZ+0.08)/1.85,0.0,1.0);
+  gl_FragColor=vec4(h,h,1.0,1.0);
+ }`
+})
+const normalMat=new T.ShaderMaterial({
+ vertexShader:`varying vec3 vN;void main(){vN=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+ fragmentShader:`varying vec3 vN;void main(){vec3 n=normalize(vN);gl_FragColor=vec4(n*0.5+0.5,1.0);}`
+})
 scene.add(root,solo,bridge,key,fill,sky,haze,xrayGroup)
 // Short bevels on a matte plastic shell keep the individual cubies readable in side light.
 function bevel(){
@@ -253,7 +266,7 @@ function getSiteCloud(siteId,tileGroups){
  if(siteId!=null)cloudCache.set(siteId,pts)
  return pts
 }
-let wireActive=false
+let wireActive=false,clayActive=false
 function setSoloWireframe(on){
  if(wireActive===on)return
  solo.traverse(m=>{if(m.isMesh&&m.material){
@@ -262,9 +275,26 @@ function setSoloWireframe(on){
  }})
  wireActive=on
 }
+function setClay(on){
+ if(clayActive===on)return
+ for(const {node} of tiles){
+  node.traverse(m=>{
+   if(!m.isMesh)return
+   if(on){
+    if(!m.userData._origMat)m.userData._origMat=m.material
+    m.material=clayMat
+   }else if(m.userData._origMat){
+    m.material=m.userData._origMat
+    delete m.userData._origMat
+   }
+  })
+ }
+ clayActive=on
+}
 function sync(kind,f,level,spread,moves,next,portion,fold=1){
  if(kind!==lastKind){
   setSoloWireframe(false)
+  setClay(false)
   for(let t of tiles)t.node.clear()
   for(let t of tiles)t.node.add(graph.get(kind)[t.f][t.i])
   lastKind=kind
@@ -349,6 +379,107 @@ export function captureFaces(kind='custom',bgImgs=null){
  if(prevW>1&&prevH>1)resize(prevW,prevH)
  return out
 }
+export function captureClayFaces(kind='custom'){
+ const prevW=surfaceCanvas.width,prevH=surfaceCanvas.height,size=384
+ resize(size,size)
+ setSoloWireframe(false);setClay(false)
+ bridge.visible=false;haze.visible=false;xrayGroup.visible=false;root.visible=false;solo.visible=true
+ ortho.position.set(0,0,12);ortho.up.set(0,1,0);ortho.lookAt(0,0,0);ortho.updateProjectionMatrix()
+ const prevOverride=scene.overrideMaterial
+ scene.overrideMaterial=flatClayMat
+ const out=[]
+ for(let f=0;f<6;f++){
+  sync(kind,f,1,0,[],'',0,1)
+  renderer.render(scene,ortho)
+  const c=document.createElement('canvas');c.width=c.height=size
+  const g=c.getContext('2d')
+  g.fillStyle='#e2ded4';g.fillRect(0,0,size,size)
+  g.drawImage(surfaceCanvas,0,0)
+  out.push(c)
+ }
+ scene.overrideMaterial=prevOverride
+ if(prevW>1&&prevH>1)resize(prevW,prevH)
+ return out
+}
+// Scientific elevation colormap (deep indigo -> teal -> emerald -> amber -> ivory peak)
+function elevColor(h){
+ const stops=[[0,18,32,58],[.22,26,96,126],[.45,56,162,138],[.72,226,184,84],[1,252,244,218]]
+ for(let i=1;i<stops.length;i++){
+  if(h<=stops[i][0]){
+   const a=stops[i-1],b=stops[i],t=(h-a[0])/(b[0]-a[0])
+   return [a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t,a[3]+(b[3]-a[3])*t]
+  }
+ }
+ return [252,244,218]
+}
+// Capture GPU-exact 3D Elevation (16-bit z) + World Normal (nx,ny,nz) + visual topographic map for all 6 faces
+export function captureGeoFaces(kind='custom'){
+ const prevW=surfaceCanvas.width,prevH=surfaceCanvas.height,size=384
+ resize(size,size)
+ setSoloWireframe(false);setClay(false)
+ bridge.visible=false;haze.visible=false;xrayGroup.visible=false;root.visible=false;solo.visible=true
+ ortho.position.set(0,0,12);ortho.up.set(0,1,0);ortho.lookAt(0,0,0);ortho.updateProjectionMatrix()
+ const tmpC=document.createElement('canvas');tmpC.width=tmpC.height=size
+ const tmpG=tmpC.getContext('2d',{willReadFrequently:true})
+ const facesData=[],visCanvases=[]
+ const prevOverride=scene.overrideMaterial
+ for(let f=0;f<6;f++){
+  sync(kind,f,1,0,[],'',0,1)
+  // Pass 1: 16-bit Elevation + Occupancy
+  scene.overrideMaterial=heightMat
+  renderer.render(scene,ortho)
+  tmpG.clearRect(0,0,size,size);tmpG.drawImage(surfaceCanvas,0,0)
+  const hRaw=tmpG.getImageData(0,0,size,size).data
+  // Pass 2: World Surface Normals (nx, ny, nz)
+  scene.overrideMaterial=normalMat
+  renderer.render(scene,ortho)
+  tmpG.clearRect(0,0,size,size);tmpG.drawImage(surfaceCanvas,0,0)
+  const nRaw=tmpG.getImageData(0,0,size,size).data
+
+  const N=size*size
+  const height=new Float32Array(N)
+  const occ=new Uint8Array(N)
+  const nx=new Float32Array(N),ny=new Float32Array(N),nz=new Float32Array(N)
+  let hMin=1,hMax=0
+  for(let i=0;i<N;i++){
+   const k=i*4
+   if(hRaw[k+3]>128&&hRaw[k+2]>128){
+    const z=hRaw[k]/255
+    height[i]=z;occ[i]=1
+    if(z<hMin)hMin=z;if(z>hMax)hMax=z
+    nx[i]=nRaw[k]/127.5-1;ny[i]=nRaw[k+1]/127.5-1;nz[i]=nRaw[k+2]/127.5-1
+   }else{
+    height[i]=0;occ[i]=0;nx[i]=0;ny[i]=0;nz[i]=1
+   }
+  }
+  facesData.push({size,height,occ,nx,ny,nz})
+
+  // Pass 3: Synthesize crisp Hillshaded Topographic Elevation Map for 4-step visual display
+  const visC=document.createElement('canvas');visC.width=visC.height=size
+  const vg=visC.getContext('2d'),vImg=vg.createImageData(size,size)
+  const span=Math.max(0.02,hMax-hMin)
+  for(let i=0;i<N;i++){
+   const k=i*4
+   if(!occ[i]){
+    vImg.data[k]=14;vImg.data[k+1]=26;vImg.data[k+2]=42;vImg.data[k+3]=255
+    continue
+   }
+   const normH=clamp((height[i]-hMin)/span)
+   const [r,g2,b]=elevColor(normH)
+   // Directional hillshade from true 3D surface normals
+   const shade=clamp(0.46+0.54*(nx[i]*(-0.45)+ny[i]*(-0.45)+nz[i]*0.77))
+   vImg.data[k]=Math.min(255,r*shade+12)
+   vImg.data[k+1]=Math.min(255,g2*shade+12)
+   vImg.data[k+2]=Math.min(255,b*shade+14)
+   vImg.data[k+3]=255
+  }
+  vg.putImageData(vImg,0,0)
+  visCanvases.push(visC)
+ }
+ scene.overrideMaterial=prevOverride
+ if(prevW>1&&prevH>1)resize(prevW,prevH)
+ return {facesData,visCanvases}
+}
 export function renderThumb(kind='custom',size=220){
  const prevW=surfaceCanvas.width,prevH=surfaceCanvas.height
  resize(size,size)
@@ -359,7 +490,7 @@ export function renderThumb(kind='custom',size=220){
 }
 export function resize(w,h){if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false)}
 export const surfaceCanvas=renderer.domElement
-export function render({kind='real',f=-1,az=.66,el=.48,level=1,span=7.35,x=.5,y=.5,pan=.53,spread=0,moves=[],next='',portion=0,turn,focus,points=1,eye,look,fov=31,sun=0,fold=1,xray=0,siteId=null}={}){
+export function render({kind='real',f=-1,az=.66,el=.48,level=1,span=7.35,x=.5,y=.5,pan=.53,spread=0,moves=[],next='',portion=0,turn,focus,points=1,eye,look,fov=31,sun=0,fold=1,xray=0,siteId=null,clay=false}={}){
  const w=surfaceCanvas.width,h=surfaceCanvas.height
  const isCloudXray=f>=0&&xray===2&&!['arch','cloud'].includes(kind)
  const useCendereCloud=isCloudXray&&siteId===2
@@ -370,6 +501,7 @@ export function render({kind='real',f=-1,az=.66,el=.48,level=1,span=7.35,x=.5,y=
  xrayGroup.visible=false
  xrayGroup.clear()
  if(solo.visible||root.visible||isCloudXray)sync(kind,f,level,xray===1&&f>=0?Math.max(spread,.1):spread,moves,next,portion,fold)
+ setClay(clay&&!isCloudXray&&['custom','real'].includes(kind))
  if(solo.visible&&xray===1){
   setSoloWireframe(true)
   xrayGroup.add(cutGrid);xrayGroup.visible=true
@@ -406,7 +538,7 @@ export function palette(colors){
 }
 
 export function exportCube(kind,level){
- setSoloWireframe(false)
+ setSoloWireframe(false);setClay(false)
  sync(kind,-1,level,0,[],'',0,1)
  root.quaternion.identity();root.visible=true
  for(let {cubie,p} of cubies)cubie.name='Cubie_'+p.toArray().join('_')

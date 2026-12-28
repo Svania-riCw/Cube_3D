@@ -226,3 +226,10 @@ h1,.home h1{font-weight:400;font-size:clamp(36px,3.35vw,68px);line-height:1.2;le
 .cvBtns{display:flex;align-items:center;gap:7px;margin-left:auto}
 .cvBtns button{padding:6px 13px;font-size:13px}
 @media(max-width:800px){#cvStepBar{padding:6px 8px;gap:6px}.cvPills button,.cvBtns button{padding:4px 7px;font-size:11px}}
+
+/* === Innovation 1 & 2 Compact CV Lab Control Strip === */
+.cvLab{display:flex;flex-direction:column;gap:6px;padding:8px 10px;background:#f7e2ad;border:2px solid #8c5222}
+.cvLabRow{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.cvLabRow small{font:12px Pixel;color:#6c3712;margin-right:2px}
+.cvLabRow button{padding:4px 8px!important;font-size:12px!important}
+.cvLabRow button.danger.sel{background:#d9483b!important;color:#fff6e6!important;border-color:#5a1610!important;box-shadow:inset 0 2px #ff8578,inset 0 -3px #942319!important}
