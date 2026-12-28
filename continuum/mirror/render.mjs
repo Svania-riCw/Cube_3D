@@ -1,8 +1,9 @@
 import {chromium} from 'playwright'
 import {resolve} from 'node:path'
-import {mkdirSync,writeFileSync,existsSync,renameSync} from 'node:fs'
+import {mkdirSync,writeFileSync,statSync,renameSync} from 'node:fs'
 const {W=1920,RANK=0,JOBS=1,TIMES='',START=0,END=90,MIRROR_WORK='/tmp/cubepass/worlds'}=process.env
 const out=MIRROR_WORK+(TIMES?'/proof':'/frames')
+const built=statSync(MIRROR_WORK+'/film.html').mtimeMs
 mkdirSync(out,{recursive:true})
 const browser=await chromium.launch({executablePath:process.env.CUBE_CHROME||resolve('.cube-local/browser/chromium'),args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-accelerated-2d-canvas','--disable-dev-shm-usage','--ignore-gpu-blocklist','--no-sandbox','--no-zygote']})
 try{
@@ -14,7 +15,8 @@ try{
  const jobs=TIMES?TIMES.split(',').map(Number):Array.from({length:(END-START)*24},(_,i)=>+START+i/24)
  for(let i=+RANK;i<jobs.length;i+=+JOBS){
   let t=jobs[i],name=out+'/'+(TIMES?t:('0000'+Math.round(t*24)).slice(-4))+'.jpg'
-  if(!TIMES&&existsSync(name))continue
+  // Only resume a partial render of the current film build.
+  if(!TIMES&&statSync(name,{throwIfNoEntry:false})?.mtimeMs>=built)continue
   const data=Buffer.from(await p.evaluate(t=>window.expose(t),t),'base64')
   if(data.length<1500)throw Error('Blank '+t)
   writeFileSync(name+'.part',data);renameSync(name+'.part',name)

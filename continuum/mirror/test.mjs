@@ -16,24 +16,27 @@ try{
  if(process.env.PREVIEW&&!process.env.CUBE_URL){
   await p.route('http://cube.local/cube',r=>r.fulfill({path:resolve('demo/CUBE_Live.html'),contentType:'text/html; charset=utf-8'}))
   for(const format of ['mp4','webm']){
-   await p.route('http://cube.local/cube/CUBE.'+format,r=>r.fulfill({path:resolve('demo/CUBE.'+format),contentType:'video/'+format}))
+   await p.route('http://cube.local/cube/CUBE.'+format+'*',r=>r.fulfill({path:resolve('demo/CUBE.'+format),contentType:'video/'+format}))
   }
   await p.route('http://cube.local/cube/3d/*',r=>r.fulfill({path:resolve('demo/CUBE_3D/'+r.request().url().split('/').at(-1))}))
  }
  await p.goto(process.env.PREVIEW&&!process.env.CUBE_URL?'http://cube.local/cube':process.env.CUBE_URL||pathToFileURL(resolve('demo/CUBE.html')).href)
  await p.waitForSelector('#enter');await p.evaluate(()=>document.fonts.ready)
  await capture('studio')
- await p.click('#filmBtn')
+ await p.click('#work button:has-text("观看短片")')
  await p.waitForFunction(()=>document.getElementById('movie').currentTime>0)
  const duration=await p.evaluate(()=>document.getElementById('movie').duration)
  console.log('duration',duration)
- if(!process.env.PREVIEW){
-  assert(Math.abs(duration-90)<.1)
-  await js('#pauseFilm')
-  await p.evaluate(()=>document.getElementById('movie').currentTime=61.5)
+ assert(Math.abs(duration-90)<.1)
+ await js('#pauseFilm')
+ for(const [time,name] of [[1.6,'opening'],[61.5,'playback'],[85.8,'collection']]){
+  await p.evaluate(t=>document.getElementById('movie').currentTime=t,time)
   await p.waitForFunction(()=>!document.getElementById('movie').seeking)
-  await capture('playback')
+  await capture(name)
  }
+ await js('#exitFilm')
+ await p.click('#filmBtn')
+ await p.waitForFunction(()=>{const v=document.getElementById('movie');return !v.paused&&v.currentTime>0&&v.currentTime<6})
  await js('#exitFilm')
  await js('#campusHome')
  await p.waitForSelector('#campusTour')

@@ -13,9 +13,10 @@ node continuum/validate.mjs
 
 `embed.mjs` 从原 web/index.html 和 web/app.js 编译同源识别工作台，追加 scanner.js 适配器。修改原网页后需重新构建。四套高度图已缓存，重新生成需要已有的深度模型及其环境，运行 `python continuum/prepare.py`。
 
-短片渲染与打包使用项目已有音轨和本地许可文件。高清帧缓存在 /tmp/cubepass/worlds/frames，变更镜头后为以下命令统一设置新的 MIRROR_WORK 目录。发布在线版需要将 CUBE.mp4、CUBE.webm 与 CUBE_Live.html 放在 demo 下。
+短片渲染与打包使用项目已有音轨和本地许可文件。高清帧缓存在 $MIRROR_WORK/frames。中断后可以在同一个目录继续运行 film.sh，重新构建 film.html 会让旧帧失效。发布在线版需要将 CUBE.mp4、CUBE.webm 与 CUBE_Live.html 放在 demo 下。更新视频后重新构建在线和离线两版网页，打包脚本会核对在线视频版本与离线页内嵌的 WebM。
 
 ```bash
+export MIRROR_WORK="$(mktemp -d /tmp/cube-film.XXXXXXXX)"
 node continuum/build.mjs film
 bash continuum/film.sh
 bash continuum/encode.sh

@@ -1,7 +1,8 @@
 import {gzipSync} from 'node:zlib'
 import {scannerPage} from './embed.mjs'
 import {build} from 'esbuild'
-import {readFileSync as read,writeFileSync as write} from 'node:fs'
+import {existsSync,readFileSync as read,writeFileSync as write,renameSync} from 'node:fs'
+import {createHash} from 'node:crypto'
 import {resolve,dirname} from 'node:path'
 import {fileURLToPath} from 'node:url'
 if(process.argv.includes('film')){
@@ -35,6 +36,13 @@ for(let [id,f] of Object.entries({arch:'journey/data/bridge.bin',cloud:'heritage
 }
 if(!service)asset('filmData','demo/CUBE.webm')
 let page=read('continuum/index.html','utf8')
+if(service){
+ const version=createHash('sha256')
+ for(const file of ['demo/CUBE.mp4','demo/CUBE.webm'])if(existsSync(file))version.update(read(file))
+ page=page.replace('<video id="movie"', '<video id="movie" data-version="'+version.digest('hex').slice(0,16)+'"')
+}
 page=page.replace('</style>',()=>read('web/themes/pixel.css','utf8')+'\n@font-face{font-family:Pixel;src:url(data:font/woff2;base64,'+read('continuum/fonts/fusion-pixel-12px-proportional-zh_hans.otf.woff2').toString('base64')+')}\n'+read('continuum/pixel.css','utf8')+'</style>')
 const js=await pack('app')
-write(service?'demo/CUBE_Live.html':'demo/CUBE.html',page.replace('<!--BODY-->',()=>scripts+'<script type="module">'+js+'</script>')+'<!--'+['demo/THIRD_PARTY.txt','journey/CUBEJS_LICENSE.txt','journey/ORT_LICENSE.txt'].map(x=>read(x,'utf8')).join('\n')+'-->')
+const target=service?'demo/CUBE_Live.html':'demo/CUBE.html'
+write(target+'.part',page.replace('<!--BODY-->',()=>scripts+'<script type="module">'+js+'</script>')+'<!--'+['demo/THIRD_PARTY.txt','journey/CUBEJS_LICENSE.txt','journey/ORT_LICENSE.txt'].map(x=>read(x,'utf8')).join('\n')+'-->')
+renameSync(target+'.part',target)

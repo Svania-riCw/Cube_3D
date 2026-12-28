@@ -4,7 +4,7 @@
 
 运行 `python run_web.py --cube` 或 `./run_cube.sh`，在 [六章交互展](http://127.0.0.1:8765/cube) 中从原识别工作台进入颜色复原、图案盲拼、浮雕、建筑重建和世界地图。直接运行 `python run_web.py` 仍进入原版。
 
-[离线网页](demo/CUBE.html) · [原图鉴 100 处](demo/CUBE_100.jpg) · [完整 140 处](demo/CUBE_140.jpg) · [重建方法清单](demo/CUBE_Atlas.csv) · [世界地图](demo/CUBE_Map.jpg) · [90 秒短片](demo/CUBE.mp4) · [演示说明](demo/CUBE.md) · [完整压缩包](demo/CUBE.zip)
+[离线网页](demo/CUBE.html) · [原图鉴 100 处](demo/CUBE_100.jpg) · [前 140 处](demo/CUBE_140.jpg) · [重建方法清单](demo/CUBE_Atlas.csv) · [世界地图](demo/CUBE_Map.jpg) · [90 秒短片 · 从上海科技大学出发](demo/CUBE.mp4) · [演示说明](demo/CUBE.md) · [完整压缩包](demo/CUBE.zip)
 
 ## 山海六景 · 浮雕魔方
 

@@ -1,8 +1,20 @@
 """Create a standalone player and a runnable companion scanner in a single archive."""
 from zipfile import ZipFile, ZIP_DEFLATED, ZIP_STORED
 from pathlib import Path
-import json
+import base64, hashlib, json, mmap
 demo=Path('demo')
+version=hashlib.sha256()
+for filename in ['CUBE.mp4','CUBE.webm']:
+ version.update((demo/filename).read_bytes())
+with (demo/'CUBE_Live.html').open('rb') as f, mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as live:
+ assert live.find(f'data-version="{version.hexdigest()[:16]}"'.encode())>=0,'Rebuild with node continuum/build.mjs service'
+with (demo/'CUBE.html').open('rb') as f, mmap.mmap(f.fileno(),0,access=mmap.ACCESS_READ) as offline:
+ marker=b'id="filmData">'
+ pos=offline.find(marker)
+ embedded=base64.b64encode((demo/'CUBE.webm').read_bytes())+b'</script>'
+ start=pos+len(marker)
+ assert pos>=0 and offline[start:start+len(embedded)]==embedded,'Rebuild with node continuum/build.mjs'
+ del embedded
 places=json.loads(Path('continuum/atlas/catalog.json').read_text())
 verified=json.loads(Path('continuum/atlas/validation.json').read_text())
 assert len(places)==len(verified)
@@ -50,7 +62,10 @@ with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=2) as z:
 ''')
 with ZipFile(target) as z:
  assert z.testzip() is None
- assert len([n for n in z.namelist() if n.endswith('.glb')])==142
+ expected={'CUBE/'+model['path'] for model in verified.values()}|{'CUBE/demo/CUBE.glb','CUBE/demo/CUBE_Original.glb'}
+ assert {n for n in z.namelist() if n.endswith('.glb')}==expected
+ for name in ['CUBE.mp4','CUBE.webm','CUBE.html','CUBE_Live.html']:
+  assert z.getinfo('CUBE/demo/'+name).file_size==(demo/name).stat().st_size,name
  target.replace(demo/'CUBE.zip')
  target=demo/'CUBE.zip'
  print('Archive verified:',len(z.namelist()),target.stat().st_size)

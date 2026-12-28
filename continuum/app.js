@@ -1005,7 +1005,7 @@ function openFilm(){
   if($('filmData'))film.src=blob(bytes('filmData'),'video/webm')
   else for(const ext of ['mp4','webm']){
    const source=document.createElement('source')
-   source.src='/cube/CUBE.'+ext
+   source.src='/cube/CUBE.'+ext+(film.dataset.version?'?v='+film.dataset.version:'')
    source.type=ext==='mp4'?'video/mp4; codecs="avc1.640028, mp4a.40.2"':'video/webm; codecs="vp9, opus"'
    film.append(source)
   }

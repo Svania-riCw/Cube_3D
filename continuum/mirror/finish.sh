@@ -9,11 +9,18 @@ if [[ "${1:-}" == sound ]];then
  "$ff" -nostdin -hide_banner -i "$work/audio.wav" -af volumedetect -f null - 2>&1|tail -8
  exit
 fi
-for i in {0..2159};do test -s "$work/frames/$(printf '%04d' "$i").jpg" || { echo missing "$i";exit 1;};done
-"$ff" -hide_banner -v error -stats -nostdin -y -threads 3 -framerate 24 -i "$work/frames/%04d.jpg" -i "$work/audio.wav" -vf 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p' -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libx264 -threads 6 -crf 18 -preset fast -c:a aac -b:a 224k -movflags +faststart -metadata title='方寸世界 · Worlds Within' "$work/CUBE.mp4"
-"$ff" -v error -xerror -threads 3 -i "$work/CUBE.mp4" -f null -
-cp "$work/CUBE.mp4" demo/CUBE.next.mp4 && mv demo/CUBE.next.mp4 demo/CUBE.mp4
-cp "$work/frames/2112.jpg" demo/CUBE.next.jpg && mv demo/CUBE.next.jpg demo/CUBE.jpg
-"$ff" -loglevel error -stats -nostdin -y -threads 3 -i demo/CUBE.mp4 -vf 'scale=1280:720:flags=lanczos' -c:v libvpx-vp9 -row-mt 1 -threads 6 -tile-columns 2 -speed 4 -crf 29 -b:v 0 -c:a libopus -b:a 128k "$work/CUBE.webm"
-"$ff" -v error -xerror -threads 3 -i "$work/CUBE.webm" -f null -
-cp "$work/CUBE.webm" demo/CUBE.next.webm && mv demo/CUBE.next.webm demo/CUBE.webm
+for i in {0..2159};do
+ printf -v frame '%04d' "$i"
+ test -s "$work/frames/$frame.jpg" || { echo missing "$i";exit 1; }
+done
+# Encode both releases directly from the same frames and original mix.
+"$ff" -hide_banner -v error -stats -nostdin -y -threads 3 -framerate 24 -i "$work/frames/%04d.jpg" -i "$work/audio.wav" \
+ -filter_complex_threads 4 -filter_complex '[0:v]split=2[full][small];[full]scale=out_color_matrix=bt709:out_range=tv,format=yuv420p[hd];[small]scale=1280:720:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p[web]' \
+ -map '[hd]' -map 1:a -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libx264 -threads 6 -crf 18 -preset fast -c:a aac -b:a 224k -movflags +faststart -metadata title='方寸世界 · Worlds Within' "$work/CUBE.mp4" \
+ -map '[web]' -map 1:a -colorspace bt709 -color_trc bt709 -color_primaries bt709 -c:v libvpx-vp9 -row-mt 1 -threads 6 -tile-columns 2 -speed 4 -crf 29 -b:v 0 -c:a libopus -b:a 128k "$work/CUBE.webm"
+for ext in mp4 webm;do
+ "$ff" -v error -xerror -threads 3 -i "$work/CUBE.$ext" -f null -
+ cp "$work/CUBE.$ext" "demo/CUBE.next.$ext"
+done
+cp "$work/frames/2112.jpg" demo/CUBE.next.jpg
+for ext in mp4 webm jpg;do mv "demo/CUBE.next.$ext" "demo/CUBE.$ext";done

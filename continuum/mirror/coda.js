@@ -1,6 +1,6 @@
-import {ensureSites,setJourney,captureFaces,renderThumb,pi,clamp} from '../core.js'
+import {ensureSites,setJourney,captureFaces,renderThumb,pi,clamp,vec} from '../core.js'
 import {city,reflect} from './world.js'
-import {PRESET_CUBES} from '../vault.js'
+import {PRESET_CUBES,SHANGHAI} from '../vault.js'
 import {net,state} from '../sequence.js'
 import land from '../../postmark/land.json'
 import sites from '../atlas/catalog.json'
@@ -8,13 +8,18 @@ import trial from '../../journey/cv/trial.json'
 
 export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha,aperture,dust,sky,ivory,gold,sea,night,mono,meadow}){
  const nyc=PRESET_CUBES.find(c=>c.id==='nyc-mirror').ids
- const trio=['paris-lidar','silk-road','nyc-mirror'].map(id=>PRESET_CUBES.find(c=>c.id===id))
+ const trio=['silk-road','shanghai','nyc-mirror'].map(id=>PRESET_CUBES.find(c=>c.id===id))
  const thumbs=[]
  for(const c of trio){
   await ensureSites(c.ids)
   setJourney(c.ids)
   thumbs.push(renderThumb('custom',540))
  }
+ const campus=sites.find(s=>s.model==='ShanghaiTech')
+ await ensureSites([campus.id])
+ const [pearl,,jinmao,financial,art,bund]=SHANGHAI.ids
+ const opening=[bund,pearl,art,jinmao,financial,campus.id]
+ let active=nyc
  const plates=captureFaces('custom',setJourney(nyc))
  const street=city(nyc,true)
  const scramble=trial.scramble,slots=state(scramble)
@@ -22,8 +27,28 @@ export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha
   const n=list.length*clamp(u),i=Math.floor(n)
   return {moves:initial.concat(list.slice(0,i)),next:list[i],portion:n-i}
  }
+ function home(t){
+  const glide=ramp(t,-.8,3.8),pull=ramp(t,2.9,5.88)
+  meadow(t)
+  const focus=vec(.48*(1-glide),1.53*(1-pull),.47*(1-glide))
+  stage({kind:'custom',span:.73+1.79*glide+5.5*pull,focus,
+   az:-.48+.54*glide+.61*pull,el:.29+.74*glide-.55*pull,
+   y:.49-.014*pull})
+  alpha(1-ramp(t,3.15,3.95),()=>{
+   grad(0,320,'#09212efc','#12313900')
+   g.shadowColor='#0c2638';g.shadowBlur=9
+   text('上海科技大学',82,110,61,'#fff4cf',400,'Pixel','left')
+   text('SHANGHAITECH   /   张江校区',85,164,26,ivory,600,mono,'left')
+  })
+  alpha(ramp(t,3.42,4.15),()=>caption('把上海，折进掌心。'))
+  g.save()
+  g.shadowColor='#08251a';g.shadowBlur=6
+  rect(1286,1007,634,55,'#0c2638b8')
+  text('地图建模   ·   © OpenStreetMap contributors',1848,1040,21,ivory,500,mono,'right')
+  g.restore()
+ }
  function tunnel(t){
-  const first=t<6,u=first?t/6:(t-59)/6
+  const u=(t-59)/6
   const light=g.createRadialGradient(960,540,0,960,540,1080)
   for(const [v,c] of [[0,'#fffde6'],[.11,'#ffda97'],[.29,'#5a8697'],[1,'#061625']])light.addColorStop(v,c)
   g.fillStyle=light;g.fillRect(0,0,1920,1080)
@@ -32,17 +57,8 @@ export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha
   const glow=g.createRadialGradient(960,540,0,960,540,1050)
   for(const [v,c] of [[0,'#fffce7'],[.1,'#ffdf9770'],[.42,'#32658014'],[1,'#041023cc']])glow.addColorStop(v,c)
   g.fillStyle=glow;g.fillRect(0,0,1920,1080);dust(t)
-  if(first){
-   const q=ramp(t,2.55,5.5)
-   alpha(q,()=>{
-    rect(0,0,1920,1080,'#031728bc')
-    stage({kind:'custom',span:2.3+6.9*q,az:.24+.49*q,el:.37,spread:.36*(1-q)})
-   })
-   caption('如果魔方的每一面，都能走进去呢？')
-  }else{
-   alpha(1-ramp(u,0,.17),()=>rect(0,0,1920,1080,'#fff2d5'))
-   tag(6,'纽约','MIRROR DIMENSION')
-  }
+  alpha(1-ramp(u,0,.17),()=>rect(0,0,1920,1080,'#fff2d5'))
+  tag(6,'纽约','MIRROR DIMENSION')
  }
  function atlas(t){
   const u=ramp(t,84,86.9)
@@ -62,15 +78,18 @@ export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha
   g.restore()
   thumbs.forEach((im,i)=>{
    const v=ramp(t,84+i*.24,84.85+i*.24)
-   const size=(i===1?720:574)*v
-   const x=960+(i-1)*542
+   const size=(i===1?618:540)*v
+   const x=960+(i-1)*605
    g.drawImage(im,x-size/2,495-size/2,size,size)
    alpha(v,()=>text(trio[i].name,x,821,36,ivory,400,'Pixel'))
   })
-  caption('从世界地图，挑选你的六面。')
+  caption('147 处地标，选出你的六面。')
  }
  return t=>{
   g.drawImage(sky,0,0)
+  const selected=t<6?opening:nyc
+  if(active!==selected){setJourney(selected);active=selected}
+  if(t<6){home(t);return}
   if(t<65){tunnel(t);return}
   dust(t)
   if(t<75){
@@ -99,7 +118,7 @@ export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha
    rect(190,566,664,61,'#502e14')
    text('C U B E    /    WORLDS WITHIN',522,608,32,ivory,600,mono)
    rect(0,1015,1920,65,'#112136e6')
-   text('FUNES.WORLD  ·  CC BY-NC 4.0     /     IGN     /     USGS     /     Natural Earth     /     C. Yurtman     /     Art Institute of Chicago',960,1056,24,ivory,500)
+   text('FUNES.WORLD  ·  CC BY-NC 4.0     /     IGN     /     USGS     /     Natural Earth     /     © OpenStreetMap contributors     /     C. Yurtman     /     Art Institute of Chicago',960,1056,21,ivory,500)
   }
  }
 }
