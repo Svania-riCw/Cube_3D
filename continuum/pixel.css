@@ -111,3 +111,68 @@ h1,.home h1{font-weight:400;font-size:clamp(36px,3.35vw,68px);line-height:1.2;le
 #map #library .list-text b{line-height:1.25}
 @media(min-width:801px) and (max-height:740px){#side{gap:5px}#mCube{height:13vh}#map .mapHead button{padding:5px 8px}#map #legend{font-size:11px}}
 @media(max-width:800px){#map .mapHead .row{gap:4px}#map .mapHead button{padding:5px 6px;font-size:12px}}
+
+/* === Free-Roam 3D Explorer, Mirror Dimension Fold & Multi-Cube Vault === */
+#studio.roaming{grid-template-columns:1fr;padding:8px 2vw 10px}
+#studio.roaming #copy{display:none}
+#studio.roaming #stage{margin:0;height:100%;border:4px solid var(--ink);box-shadow:inset 0 0 0 3px #bc7037,5px 6px #48220f66;overflow:hidden}
+#studio.roaming .toolbox,#studio.roaming #faces,#studio.roaming #stageHint,#studio.roaming #shade,#studio.roaming #vaultStrip{display:none!important}
+#roamHud{position:absolute;inset:0;z-index:8;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:14px 16px}
+.roamTop{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.roamInfo{display:flex;flex-direction:column;gap:8px;pointer-events:auto;max-width:min(620px,62%)}
+.roamBadge{background:#2d190ce0;color:#fff4d2;border:2px solid #f5bf6a;padding:8px 13px;display:flex;flex-wrap:wrap;align-items:baseline;gap:10px;box-shadow:3px 4px #180c0577}
+.roamBadge b{font:19px Pixel;color:#ffdc54;letter-spacing:.04em}
+.roamBadge span{font-size:13px;color:#ebd8b2}
+#roamWorlds{display:flex;flex-wrap:wrap;gap:5px}
+#roamWorlds button{padding:4px 9px;font-size:13px;background:#3a2110dd;color:#ffefc9;border:2px solid #d4984f;box-shadow:none}
+#roamWorlds button:hover{background:#5a3319;color:#fff}
+#roamWorlds button.sel{background:#ffcf42;color:#4a250e;border-color:#4a250e}
+.roamActions{display:flex;gap:7px;flex-wrap:wrap;pointer-events:auto}
+.roamActions button{padding:7px 12px;font-size:14px}
+.roamKeys{align-self:center;background:#241309d4;color:#ffefc9;border:2px solid #c48b53;padding:6px 14px;font:13px Pixel;letter-spacing:.03em;text-align:center;box-shadow:2px 3px #12080466}
+
+/* Vault quick-switcher bar on top of Chapter 06 stage */
+#vaultStrip{position:absolute;top:4px;left:0;right:0;z-index:5;display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:0 42px;pointer-events:auto}
+#vaultStrip button{padding:5px 10px;font-size:13px;background:#fff1c9ee;color:var(--ink)}
+#vaultStrip button.sel{background:#ffcf42;color:#4a250e}
+
+/* Map save row */
+.saveRow{display:flex;gap:6px;align-items:stretch}
+#cubeName{flex:1;min-width:0;border:2px solid #9e612c;border-radius:0;padding:6px 8px;background:#fff8de;color:var(--ink);font-size:13px}
+.saveRow #send{flex-shrink:0;padding:6px 12px}
+
+/* Vault count badge in header */
+#vaultCount{display:inline-block;margin-left:2px;padding:0 5px;background:#7d3f16;color:#fff2cd;font:12px Pixel}
+#vaultCount:empty{display:none}
+
+/* Multi-Cube Vault Modal */
+#vaultModal{position:fixed;inset:0;z-index:46;background:#1a0e079c;display:grid;place-items:center;padding:20px}
+#vaultPanel{width:min(1080px,96vw);max-height:88dvh;display:flex;flex-direction:column;gap:14px;padding:22px 24px;background:#fff1c9;border:4px solid var(--ink);box-shadow:inset 0 0 0 3px #bc7037,inset 0 0 0 6px #f5bf6a,8px 10px #2b130788;overflow:hidden}
+.vaultHead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;border-bottom:2px dashed #c48b53;padding-bottom:12px}
+.vaultHead h2{font:30px/1.2 Pixel;color:#68300f;text-shadow:2px 2px #e7ae61;margin:4px 0}
+.vaultHead .small{font:13px Pixel;color:#8a491c;letter-spacing:1px}
+#vaultGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(285px,1fr));gap:14px;overflow-y:auto;padding:4px 2px 8px;scrollbar-width:thin}
+.vCard{display:flex;flex-direction:column;gap:9px;padding:12px;background:#fff8df;border:3px solid var(--ink);box-shadow:inset 0 0 0 2px #e5b869,3px 4px #48220f44;position:relative}
+.vCard.active{background:#ffefc0;border-color:#8c410e;box-shadow:inset 0 0 0 3px #ffcf42,4px 5px #48220f66}
+.vPreview{position:relative;height:132px;background:radial-gradient(ellipse at 50% 45%,#305966,#142e38);border:2px solid var(--ink);overflow:hidden;display:grid;place-items:center}
+.vPreview .mosaic{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(2,1fr);width:100%;height:100%;gap:2px;background:#4a250e}
+.vPreview .mosaic img{width:100%;height:100%;object-fit:cover;display:block}
+.vPreview img.cubeShot{width:100%;height:100%;object-fit:contain;display:block}
+.vTag{position:absolute;top:6px;left:6px;background:#2a150ad9;color:#ffdc54;border:1px solid #f5bf6a;padding:2px 7px;font:11px Pixel}
+.vDel{position:absolute;top:6px;right:6px;padding:2px 7px!important;font-size:12px!important;background:#7d2a16!important;color:#fff2cd!important;border-color:#4a1509!important;box-shadow:none!important}
+.vCard h3{font:19px/1.25 Pixel;color:#5a280d;margin:0}
+.vCard p{font-size:13px;color:#6e401b;line-height:1.45;margin:0;min-height:36px}
+.vActions{display:flex;gap:7px;margin-top:auto}
+.vActions button{flex:1;padding:7px 8px;font-size:13px}
+.vCard.addCard{justify-content:center;align-items:center;text-align:center;border-style:dashed;background:#fff4d2;cursor:pointer;min-height:245px}
+.vCard.addCard:hover{background:#ffe9ae}
+.vCard.addCard b{font:22px Pixel;color:#7d3f16}
+.vCard.addCard span{font-size:13px;color:#7a4a24;max-width:210px}
+@media(max-width:800px){
+ #studio.roaming #stage{height:clamp(380px,64dvh,620px)}
+ .roamKeys{font-size:11px;padding:4px 8px}
+ .roamBadge b{font-size:15px}
+ #vaultStrip{padding:0 8px}
+ #vaultPanel{padding:14px}
+ #vaultGrid{grid-template-columns:1fr}
+}

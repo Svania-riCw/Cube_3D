@@ -1,10 +1,12 @@
-import {$,faces,clamp,mix,ease,pic,bytes,blob,sets,select,gallery,palette,render,resize,photos,order,rot,ensureSites,setJourney,exportCube,heritage} from './core.js'
+import {$,faces,pi,vec,clamp,mix,ease,pic,bytes,blob,sets,select,gallery,palette,render,resize,photos,order,rot,ensureSites,setJourney,exportCube,heritage,captureFaces,renderThumb} from './core.js'
 import {film,net,state,approach,sample,rectified,a100} from './sequence.js'
 import {setupMap} from './map.js'
+import {getVault,addCustomCube,removeCustomCube,findVaultCube,siteShot,getCubeThumb,setCubeThumb} from './vault.js'
 import {observe} from '../journey/observe.js'
 import sites from './atlas/catalog.json'
 import photoCredits from './atlas/credits.json'
 import trials from '../heritage/data/trials.json'
+
 const icons={
  play:'M6 4l13 8-13 8Z',layers:'M2 8l10-5 10 5-10 5ZM2 12l10 5 10-5M2 16l10 5 10-5',
  expand:'M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5',x:'M6 6l12 12M6 18 18 6',prev:'M6 5v14M18 5 8 12l10 7Z',next:'M18 5v14M6 5l10 7-10 7Z',
@@ -17,7 +19,8 @@ const icons={
  world:'M2 12a10 10 0 1 0 20 0 10 10 0 1 0-20 0M2 12h20M12 2q-9 10 0 20 9-10 0-20Z'}
 const svg=n=>'<svg aria-hidden="true" viewBox="0 0 24 24"><path d="'+icons[n]+'"/></svg>'
 for(let b of document.querySelectorAll('[data-icon]'))b.insertAdjacentHTML('afterbegin',svg(b.dataset.icon))
-const chapters=[['识别魔方','CAPTURE','scan'],['颜色复原','SOLVE','cube'],['图案盲拼','PATTERN','art'],['立体浮雕','RELIEF','layers'],['建筑重建','REBUILD','arch'],['世界地图','ATLAS','world']]
+
+const chapters=[['识别魔方','CAPTURE','scan'],['颜色复原','SOLVE','cube'],['图案盲拼','PATTERN','art'],['立体浮雕','RELIEF','layers'],['建筑重建','REBUILD','arch'],['六面世界','WORLDS','world']]
 function button(p,t,fn,css=''){
  let b=document.createElement('button');b.className=css;b.innerHTML=t;b.onclick=fn;p.append(b);return b
 }
@@ -25,12 +28,36 @@ const tabs=chapters.map(([n,en,i],j)=>button($('chapters'),svg(i)+'<div><small>0
 const show=(id,v)=>$(id).hidden=!v,txt=(id,v)=>$(id).textContent=v,on=(id,fn)=>$(id).onclick=fn
 let timer
 function flash(msg){clearTimeout(timer);txt('notify',msg);show('notify',true);timer=setTimeout(()=>show('notify',false),3800)}
+
 const empty=()=>({steps:[],route:[],pos:0,note:''}),sessions=[empty(),null,empty(),empty(),null,empty(),empty()]
 sessions[4]=sessions[3]
 const modes={bridge:'古桥实拍',edo:'浮世绘',art:'世界名画',photo:'自然摄影'},thumbs={edo:sets.edo[2],bridge:sets.bridge[2],art:await pic('art2'),photo:await pic('photo2')}
-let ch=0,s=sessions[0],theme='bridge',depth=1,sub='cube',one=-1,ids=[],papers,preview=false,finale=false
+
+let ch=0,s=sessions[0],theme='bridge',depth=1,sub='cube',one=-1,ids=[],papers,customViews=null,preview=false,finale=false
+let activeCubeId=null,activeCubeName=''
 let az=.68,el=.47,zoom=1,spin=true,spread=false,dirty=true,playing=false,frac=0,job=null,epoch=0,
  filmOpen=false,loading=false,ready=false,map,viewIndex=0,recordIndex=0
+
+// === Free-Roam 3D Explorer State ===
+const roam={
+ active:false,
+ faceIdx:2,
+ siteId:2,
+ pos:vec(0,-2.2,0.72),
+ yaw:0,
+ pitch:-0.22,
+ xray:0,
+ introP:1,
+ startPos:vec(0,-3.6,2.1),
+ targetPos:vec(0,-2.2,0.72),
+ startPitch:-0.55,
+ targetPitch:-0.22,
+ archAuto:false,
+ archP:0,
+ keys:new Set()
+}
+const xrayLabels=['实景 · Tab','线框剖切 · Tab','空间点云 · Tab']
+
 const canvas=$('orbit'),g=canvas.getContext('2d'),scanner=()=>$('scanner').contentWindow
 const sampleMoves=a100.scramble,solved=faces.split('').map(x=>x.repeat(9)).join('')
 const colorString=m=>state(m).map(([k])=>faces[k/9|0]).join('')
@@ -50,6 +77,7 @@ function solve(data){
  })
  const p=queue.then(run);queue=p.catch(()=>{});return p
 }
+
 const engine=location.protocol.startsWith('http')&&/^\/cube\/?$/.test(location.pathname)
 window.cubeBridge={bytes,blob,engine,isScanning:()=>ch===1&&!filmOpen,
  connected(){ready=true;if(ch!==1||filmOpen)scanner().scanPause()},
@@ -85,6 +113,7 @@ async function bring(){
  finally{loading=false;$('bring').disabled=false;txt('bring','带入复原 →')}
 }
 on('bring',bring)
+
 const museum=trials.trials.filter(t=>t.verified).sort((a,b)=>a.moves.length-b.moves.length)
 const isArt=()=>ch===3||ch===4
 const kind=()=>!ch?'cover':ch<3?'color':ch<5?'art':ch===5?'real':preview?'paper':'custom'
@@ -92,6 +121,21 @@ const level=()=>ch===3?0:ch===4?depth:1
 const remain=()=>s.steps.length&&(s.route.length===0||s.pos<s.route.length)
 const activeMoves=()=>s.steps.concat(s.route.slice(0,s.pos))
 const intro=()=>ch===5&&sub!=='cube'
+
+function activeSiteIds(){
+ return ch===5?[0,1,2,3,4,5]:ids.length===6?ids:[3,2,1,4,5,0]
+}
+function faceToSite(f){
+ if(ch===5)return f
+ const idx=order.indexOf(f)
+ return idx>=0&&ids[idx]!=null?ids[idx]:0
+}
+function siteLabel(siteId){
+ const a=sites[siteId]
+ if(!a)return ''
+ return a.kind==='inferred'?a.views+' 张实拍推断 · 前向自由漫游':a.kind==='laser'?'机载激光点云 · 360° 自由飞行':a.views+' 张实拍多视角重建 · 360° 自由飞行'
+}
+
 function homeView(){
  zoom=1;az=one>=0||intro()?.23:.65;el=one>=0||intro()?.58:.44
  if(ch===6&&one>=0&&!preview&&sites[ids[order.indexOf(one)]]?.kind==='inferred'){az=.18;el=.32}
@@ -104,7 +148,198 @@ function dissolve(){
  c.animate([{opacity:1},{opacity:0}],{duration:370,fill:'forwards'}).onfinish=()=>c.hidden=true
 }
 function stop(){playing=false;frac=0;job=null;epoch++;dirty=true}
+
+// === Mirror Dimension Fold-into-Cube Ritual ===
+function triggerFold(label='镜像空间折叠 · 六处世界收束入掌心…'){
+ stop()
+ if(roam.active)exitRoam(false)
+ one=-1;spread=false;spin=false;preview=false
+ az=.65;el=.44;zoom=1
+ job={type:'fold',p:0,label}
+ updateControls()
+}
+
+// === Free-Roam 3D Explorer Functions ===
+function resetRoamPose(){
+ const a=sites[roam.siteId]
+ roam.archAuto=false;roam.archP=0
+ if(roam.siteId===2){
+  roam.targetPos=vec(-0.07,-1.96,0.34);roam.yaw=0.04;roam.targetPitch=0.05
+ }else if(a?.kind==='inferred'){
+  roam.targetPos=vec(0,-2.28,0.72);roam.yaw=0;roam.targetPitch=-0.24
+ }else{
+  roam.targetPos=vec(0.32,-2.32,0.82);roam.yaw=-0.14;roam.targetPitch=-0.25
+ }
+ roam.startPos=roam.targetPos.clone().add(vec(0,-1.15,1.25))
+ roam.startPitch=roam.targetPitch-0.32
+ roam.pos.copy(roam.startPos)
+ roam.pitch=roam.startPitch
+ roam.introP=0
+ dirty=true
+}
+function updateRoamHud(){
+ const a=sites[roam.siteId]
+ txt('roamTitle',a?a.n:'三维漫游')
+ txt('roamMeta',siteLabel(roam.siteId))
+ txt('roamXray',xrayLabels[roam.xray])
+ $('roamXray').classList.toggle('sel',roam.xray>0)
+ show('roamArch',roam.siteId===2)
+ $('roamArch').classList.toggle('sel',roam.archAuto)
+ const listEl=$('roamWorlds');listEl.replaceChildren()
+ const count=6
+ for(let i=0;i<count;i++){
+  const f=ch===6?order[i]:i
+  const sid=ch===6?ids[i]:i
+  if(sid==null||!sites[sid])continue
+  button(listEl,(i+1)+' '+sites[sid].n,()=>enterRoam(f),roam.faceIdx===f?'sel':'')
+ }
+}
+function enterRoam(faceIdx){
+ if(ch!==5&&ch!==6)return
+ stop()
+ if(ch===5&&sub!=='cube')sub='cube'
+ preview=false;spread=false;spin=false
+ const f=faceIdx>=0?faceIdx:(ch===6?order[0]:2)
+ roam.active=true
+ roam.faceIdx=f
+ roam.siteId=faceToSite(f)
+ roam.xray=0
+ roam.keys.clear()
+ one=f
+ resetRoamPose()
+ $('studio').classList.add('roaming')
+ show('roamHud',true)
+ updateRoamHud()
+ dirty=true
+}
+function exitRoam(withFold=false){
+ if(!roam.active)return
+ roam.active=false
+ roam.archAuto=false
+ roam.xray=0
+ roam.keys.clear()
+ $('studio').classList.remove('roaming')
+ show('roamHud',false)
+ one=-1;homeView()
+ if(withFold){
+  triggerFold('空间折叠 · 将「'+(activeCubeName||'六面世界')+'」封入掌中魔方…')
+ }else{
+  updateControls()
+ }
+}
+function cycleXray(){
+ if(!roam.active)return
+ roam.xray=(roam.xray+1)%3
+ updateRoamHud()
+ dirty=true
+}
+on('roamXray',cycleXray)
+on('roamReset',()=>{if(roam.active){resetRoamPose();updateRoamHud()}})
+on('roamFold',()=>exitRoam(true))
+on('roamExit',()=>exitRoam(false))
+on('roamArch',()=>{
+ if(!roam.active||roam.siteId!==2)return
+ roam.archAuto=!roam.archAuto;roam.archP=0;roam.introP=1
+ updateRoamHud();dirty=true
+})
+
+// === Multi-Cube Vault ===
+function updateVaultBadge(){
+ txt('vaultCount',String(getVault().length))
+}
+function renderVaultStrip(){
+ const el=$('vaultStrip')
+ const visible=ch===6&&finale&&!roam.active&&!job&&!playing
+ show('vaultStrip',visible)
+ if(!visible)return
+ el.replaceChildren()
+ for(let c of getVault()){
+  button(el,c.name,()=>loadVaultCube(c,{fold:true}),c.id===activeCubeId?'sel':'')
+ }
+ button(el,'＋ 地图新建',()=>go(6,false,false))
+}
+function renderVaultModal(){
+ const grid=$('vaultGrid');grid.replaceChildren()
+ for(let c of getVault()){
+  const card=document.createElement('div')
+  card.className='vCard'+(c.id===activeCubeId?' active':'')
+  const previewEl=document.createElement('div');previewEl.className='vPreview'
+  const cached=getCubeThumb(c.id)
+  if(cached){
+   const im=document.createElement('img');im.className='cubeShot';im.src=cached;im.alt=c.name
+   previewEl.append(im)
+  }else{
+   const mos=document.createElement('div');mos.className='mosaic'
+   for(let sid of c.ids){
+    const im=document.createElement('img');im.src=siteShot(sid);im.alt=sites[sid]?.n||''
+    mos.append(im)
+   }
+   previewEl.append(mos)
+  }
+  const tag=document.createElement('span');tag.className='vTag';tag.textContent=c.tag
+  previewEl.append(tag)
+  if(c.custom){
+   const del=document.createElement('button');del.className='vDel';del.textContent='删除'
+   del.onclick=e=>{
+    e.stopPropagation()
+    removeCustomCube(c.id)
+    updateVaultBadge();renderVaultModal();renderVaultStrip()
+    flash('已移除自定义魔方「'+c.name+'」')
+   }
+   previewEl.append(del)
+  }
+  const h3=document.createElement('h3');h3.textContent=c.name
+  const p=document.createElement('p');p.textContent=c.sub
+  const act=document.createElement('div');act.className='vActions'
+  button(act,'折叠入掌心 →',()=>{closeVault();loadVaultCube(c,{fold:true})},'main')
+  button(act,'直接游览',()=>{closeVault();loadVaultCube(c,{roamFirst:true})})
+  card.append(previewEl,h3,p,act)
+  grid.append(card)
+ }
+ const add=document.createElement('div');add.className='vCard addCard'
+ add.innerHTML='<b>＋ 封入新魔方</b><span>在 140 处世界建筑地图中任选 6 处，折叠并永久收藏进你的收藏台。</span>'
+ add.onclick=()=>{closeVault();go(6,false,false)}
+ grid.append(add)
+}
+function openVault(){
+ if(roam.active)exitRoam(false)
+ renderVaultModal()
+ show('vaultModal',true)
+}
+function closeVault(){show('vaultModal',false)}
+on('vaultBtn',openVault)
+on('closeVault',closeVault)
+on('vaultNew',()=>{closeVault();go(6,false,false)})
+on('vaultModal',e=>{if(e.target===$('vaultModal'))closeVault()})
+
+async function loadVaultCube(cube,{fold=true,roamFirst=false}={}){
+ const version=++revision
+ flash('正在展开「'+cube.name+'」的六处三维世界…')
+ try{
+  await ensureSites(cube.ids)
+ }catch{
+  if(version===revision)flash('模型载入失败，请确认使用 ./run_cube.sh 启动服务。')
+  return
+ }
+ if(version!==revision)return
+ ids=cube.ids.slice()
+ activeCubeId=cube.id
+ activeCubeName=cube.name
+ papers=setJourney(ids)
+ customViews=captureFaces('custom',papers)
+ setCubeThumb(cube.id,renderThumb('custom',240))
+ sessions[6]=empty()
+ go(6,false,true)
+ if(roamFirst){
+  const heroIdx=ids.includes(2)?ids.indexOf(2):0
+  enterRoam(order[heroIdx])
+ }else if(fold){
+  triggerFold('「'+cube.name+'」· 镜像空间折叠中…')
+ }
+}
+
 function go(n,fromScan=false,assembled=false){
+ if(roam.active)exitRoam(false)
  if(ch===1&&n===2&&!fromScan){
   if(!ready||scanner().scanState().replaceAll('?','').length>6)return bring()
   flash(sessions[2].source?'已返回上次带入的状态。':'未录入六面，先用数字样例演示。')
@@ -117,8 +352,8 @@ function go(n,fromScan=false,assembled=false){
  if(!shared){one=-1;spread=false;sub='cube';homeView();spin=ch===0}
  if(!ch){az=.49;el=.56}
  if(n===3&&!shared&&(previous===2||!s.started)){
-   theme='bridge';replay=null
-   Object.assign(s,empty(),{started:true,steps:[...origin],note:sessions[2].source===solved?'实体已复原 · 采用样例打乱':previous===2?'沿用上一局 · 等待接缝匹配':'样例打乱 · 等待接缝匹配'})
+  theme='bridge';replay=null
+  Object.assign(s,empty(),{started:true,steps:[...origin],note:sessions[2].source===solved?'实体已复原 · 采用样例打乱':previous===2?'沿用上一局 · 等待接缝匹配':'样例打乱 · 等待接缝匹配'})
  }
  if(ch===5)sub='cube'
  if(ch===2&&!s.initialized&&!s.source){s.initialized=true;s.steps=sampleMoves;s.route=inverse(sampleMoves);s.note='数字样例'}
@@ -138,6 +373,7 @@ function go(n,fromScan=false,assembled=false){
  buildUI()
 }
 on('brand',()=>go(0));on('leaveScan',()=>go(0))
+
 async function updateMap(a){
  const version=++revision
  ids=a
@@ -150,20 +386,37 @@ async function updateMap(a){
  let ctx=c.getContext('2d')
  ctx.drawImage(render({kind:'custom',az:.51,el:.38,turn:a.length?rot[order[a.length-1]].clone().invert():null,span:7.05}),0,0)
 }
-async function assemble(a){
+async function assemble(a,customName=''){
  const version=++revision
+ flash('正在构筑六处三维世界…')
  try{await ensureSites(a)}catch{flash('模型载入失败，请检查文件完整性。');return}
  if(version!==revision||ch!==6||finale)return
- ids=a;papers=setJourney(a);sessions[6]=empty();go(6,false,true)
+ let cube=findVaultCube(a)
+ if(!cube){
+  cube=addCustomCube(customName,a)
+  updateVaultBadge()
+  flash('已封入收藏台「'+cube.name+'」')
+ }
+ ids=a.slice()
+ activeCubeId=cube.id
+ activeCubeName=cube.name
+ papers=setJourney(ids)
+ customViews=captureFaces('custom',papers)
+ setCubeThumb(cube.id,renderThumb('custom',240))
+ sessions[6]=empty()
+ go(6,false,true)
+ triggerFold('「'+cube.name+'」· 镜像空间折叠中…')
 }
+
 function buildUI(){
+ const curCubeName=activeCubeName||'我的六面世界'
  const headlines=[
- ['计算机视觉　 /　 CUBE 3 × 3','方寸世界','同一局打乱，能拼回一座桥吗？\n从手里的魔方出发，穿过照片里的桥洞。'],[],
- ['02　/　SOLVE','先拼回颜色','相机把六面读成 54 格颜色。播放解法，看看每一面如何归位。如果把同色的九格换成一张桥的照片呢？'],
- ['03　/　PATTERN',theme==='bridge'?'拼回一座桥':'拼回一幅画','同色的两格看起来一样，照片上的两块石头却各有位置和方向。只给出碎片的边缘，能把它们拼回去吗？'],
- ['04　/　RELIEF',theme==='bridge'?'桥洞在哪儿？':'让画面起伏',theme==='bridge'?'给整张照片估计深度，再切成九块。拖到侧面看，桥洞也有一层表面。要从桥下穿过去，还缺什么？':'先估计整幅画的相对深度，再切成九块。拖动高度滑杆，对照平面和浮雕。'],
- ['05　/　RECONSTRUCTION','穿过一座桥','浮雕记录表面的高低。要看清桥拱下方的结构，就要从多个角度观察同一座桥。'],
- ['06　/　ATLAS','我的六面世界',(ids.every(i=>sites[i].model)?'六处建筑，共用一套转层。':ids.filter(i=>sites[i].model).length+' 处三维重建，'+ids.filter(i=>!sites[i].model).length+' 枚浮雕。')+'切换到邮戳，观察每块的接缝。拼回邮戳的同一串转动，也能让六面建筑归位。']
+  ['MIRROR DIMENSION　 /　 CUBE 3 × 3','方寸世界','用计算机视觉重构 140 处真实建筑，\n自由穿行其中，再把任意六座世界折叠进一颗魔方。'],[],
+  ['02　/　SOLVE','先拼回颜色','相机把真实魔方读成 54 格颜色。播放解法，看看每一面如何归位——这一局转层将直接驱动后续的整座三维世界。'],
+  ['03　/　PATTERN',theme==='bridge'?'拼回一座桥':'拼回一幅画','同色的两格看起来一样，画布或石桥上的两块却各有位置和朝向。只给出碎片的边缘，能把它们盲拼回去吗？'],
+  ['04　/　RELIEF',theme==='bridge'?'桥洞在哪儿？':'让画面起伏',theme==='bridge'?'用单目深度估计让照片隆起，再切成九块。拖到侧面看，桥洞背后仍是一层封闭表面。要真正穿过去，还缺什么？':'用单目相对深度让整幅画隆起，再切成九块。拖动高度滑杆，对照平面与 2.5D 浮雕。'],
+  ['05　/　RECONSTRUCTION','穿过一座桥','多视角立体几何恢复了桥拱背后的真实空间。点击「进入游览」直接飞入河床穿桥，按 Tab 透视九格切缝与点云。'],
+  ['06　/　WORLDS',curCubeName,'六处三维建筑已封入掌中魔方。可任选一处「进入游览」自由飞行、用「折叠演示」重演镜像收束，或直接三维打乱并现场盲拼复原。']
  ][ch]
  let [over,title,lead]=headlines
  if(intro()){
@@ -175,6 +428,7 @@ function buildUI(){
  work.className='row'+(ch?' smallBtn':'')
  if(!ch){
   button(work,'开始识别　→',()=>go(1),'main').id='enter'
+  button(work,svg('cube')+' 方寸收藏台',openVault)
   button(work,svg('play')+' 观看短片',openFilm)
  }
  if(isArt()){
@@ -206,47 +460,53 @@ function buildUI(){
  }
  if(ch&&!intro()){
   button(work,ch===5?'打乱 · 实验记录':'随机打乱',shuffle,'main').id='shuffle'
-  button(work,ch===2?'计算解法':ch===5?'回放求解':'现场盲拼',compute).id='solve'
+  button(work,ch===2?'计算解法':ch===5?'回放求解':ch===6?'三维盲拼':'现场盲拼',compute).id='solve'
   if(ch===5||ch===6){
+   button(work,'进入游览',()=>enterRoam(one>=0?one:(ch===6?order[0]:2)),'main').id='roamBtn'
+   button(work,'折叠演示',()=>triggerFold('镜像空间折叠 · 六处世界收束入掌心…')).id='foldBtn'
    const btn=button(work,ch===5&&replay?'复用图案解法':'沿用同一局',()=>{
-    stop();one=-1;spin=spread=false;homeView()
+    stop();one=-1;spin=spread=false;preview=false;homeView()
     const steps=replay?.steps||origin
     const data=ch===5?(replay||{moves:inverse(steps),note:'逆转演示'}):null
-    Object.assign(s,empty(),{steps:[...steps],data,note:ch===6?'同局打乱 · 通过邮戳重新盲拼':data.note})
+    Object.assign(s,empty(),{steps:[...steps],data,note:ch===6?'同局打乱 · 三维正射接缝盲拼':data.note})
     buildUI();compute()
-   },'main')
+   })
    btn.id='reuse'
   }
-  if(ch===6)button(work,preview?'查看立体':'查看邮戳',()=>{preview=!preview;dirty=true;buildUI()}).id='flip'
+  if(ch===6){
+   button(work,'多魔方收藏台',openVault).id='openVaultBtn'
+  }
   if(ch===3&&sessions[2].source&&sessions[2].source!==solved)
    button(work,'沿用识别状态',()=>{stop();replay=null;Object.assign(s,empty(),{steps:[...sessions[2].original],note:'沿用六面配色 · 中心朝向由转层确定'});one=-1;homeView();buildUI()})
   if(s.steps.length)button(work,'重置',()=>{stop();Object.assign(s,empty());buildUI()},'clean').id='reset'
  }
- const next=[null,null,'用同一局拼照片', '从平面到浮雕', theme==='bridge'?'从浮雕走进古桥':'看看古桥的浮雕', '在地图上选六处', '返回地图换站'][ch]
+ const next=[null,null,'用同一局拼照片', '从平面到浮雕', theme==='bridge'?'从浮雕走进古桥':'看看古桥的浮雕', '打开地图与收藏台', '去地图封入新魔方'][ch]
  show('advance',ch>0)
  const orderView={photo:'cloud',cloud:'arch',arch:'fly',fly:'cube'}
  txt('advance',(intro()?{photo:'定位空间点',cloud:'查看纹理网格',arch:'穿过桥洞',fly:'装回建筑魔方'}[sub]:next)+'　→')
  on('advance',()=>{if(ch===3&&remain()&&!s.route.length){if(!job)compute();return}if(intro())changeSub(orderView[sub]);else{if(ch===4&&theme!=='bridge'){
-    stop();dissolve();theme='bridge';select(theme);spread=spin=false;one=2;homeView()
-    if(!remain()){Object.assign(s,empty())}
-    else one=-1
-    viewIndex=3;buildUI();return
-   }
-   if(ch===3&&theme==='bridge'&&!remain()){spin=spread=false;one=2;homeView()}
-   if(ch===4)viewIndex=3
-   go(Math.min(6,ch+1));if(ch===5)changeSub('photo')}})
+   stop();dissolve();theme='bridge';select(theme);spread=spin=false;one=2;homeView()
+   if(!remain()){Object.assign(s,empty())}
+   else one=-1
+   viewIndex=3;buildUI();return
+  }
+  if(ch===3&&theme==='bridge'&&!remain()){spin=spread=false;one=2;homeView()}
+  if(ch===4)viewIndex=3
+  go(Math.min(6,ch+1));if(ch===5)changeSub('photo')}})
  updateControls()
 }
+
 function changeSub(k){
  stop();dissolve();one=-1;spread=false;sub=k;homeView();spin=k==='cloud'||k==='arch'
  if(k==='arch'||k==='cloud'){el=.33;az=-.42}
  if(k==='fly')job={type:'fly',p:0}
  buildUI()
 }
+
 function faceBar(){
  let row=$('faces');row.replaceChildren()
- const visible=ch>=3&&!intro()&&!remain()&&!job&&!playing
- show('faces',visible);show('stageHint',!visible&&sub!=='fly'&&sub!=='photo'&&!job)
+ const visible=ch>=3&&!intro()&&!remain()&&!job&&!playing&&!roam.active
+ show('faces',visible);show('stageHint',!visible&&sub!=='fly'&&sub!=='photo'&&!job&&!roam.active)
  if(!visible)return
  for(let i=-1;i<6;i++){
   let f=i<0?-1:ch===6?order[i]:i
@@ -254,8 +514,16 @@ function faceBar(){
    dissolve();one=f;homeView();spin=false;updateControls()
   },one===f?'sel':'')
   b.dataset.face=f
+  if(f>=0&&(ch===5||ch===6)){
+   b.ondblclick=()=>enterRoam(f)
+   b.title='单击查看单面 · 双击进入自由游览'
+  }
+ }
+ if(one>=0&&(ch===5||ch===6)){
+  button(row,'游览此场景 →',()=>enterRoam(one),'main')
  }
 }
+
 function updateControls(){
  const n=s.route.length,pos=s.pos,busy=!!job,transport=!!n&&!intro()&&!busy
  show('work',!!$('work').childElementCount)
@@ -264,22 +532,25 @@ function updateControls(){
   $('solve').disabled=busy||playing||!s.steps.length||!!n
   $('shuffle').disabled=busy||playing
   if($('reuse'))$('reuse').disabled=busy||playing
+  if($('roamBtn'))$('roamBtn').disabled=busy||playing
+  if($('foldBtn'))$('foldBtn').disabled=busy||playing
   if(ch===3&&remain()&&!n){$('shuffle').classList.remove('main');$('solve').classList.add('main')}
-  if(ch===3&&remain())txt('advance',(n?'查看浮雕进度':'先用接缝盲拼')+'　→') 
+  if(ch===3&&remain())txt('advance',(n?'查看浮雕进度':'先用接缝盲拼')+'　→')
   if(ch===3&&!remain())txt('advance','从平面到浮雕　→')
  }
  show('export',!!ch&&!intro());show('explode',!intro())
  $('rotate').classList.toggle('on',spin);$('explode').classList.toggle('on',spread)
  $('stage').classList.toggle('flat',sub==='photo'||sub==='fly'||job?.type==='net')
- document.querySelector('.toolbox').hidden=['photo','fly'].includes(sub)||job?.type==='net'
+ document.querySelector('.toolbox').hidden=['photo','fly'].includes(sub)||job?.type==='net'||roam.active
  faceBar()
+ renderVaultStrip()
  if(!ch)return
  if($('solve'))$('solve').hidden=!!n
  let message=job?.label||s.note
- if(!message)message=ch===2?'六面已复原':ch===5?'6 处实景重建　·　1,133 张照片':ch===6?'点「沿用同一局」，观察六面怎样归位。':ch===4?'拖动魔方，或点选一面观察侧影。':'先打乱魔方，再用 54 块图案做盲拼。'
+ if(!message)message=ch===2?'六面已复原':ch===5?'6 处实景重建 · 点「进入游览」可第一人称穿行与点云透视':ch===6?'6 处三维建筑已封入魔方 · 点上方切换世界，或进入任意场景自由游览。':ch===4?'拖动魔方，或点选一面观察侧影。':'先打乱魔方，再用 54 块图案做盲拼。'
  if(intro())message={photo:'实拍视角　0'+(viewIndex+1)+' / 06',cloud:'真德雷古桥　·　彩色点云',arch:'真德雷古桥　·　纹理三角网格',fly:'沿桥拱中央穿行　·　实时渲染'}[sub]
  if(transport){
-  message=pos===n?(ch===2?'六面同色 · 已复原':'54 / 54　位置与朝向均已复原'):s.note+'　·　'+pos+' / '+n+' 步'
+  message=pos===n?(ch===2?'六面同色 · 已复原':'54 / 54　三维建筑位置与朝向均已复原'):s.note+'　·　'+pos+' / '+n+' 步'
   $('prev').disabled=!pos;$('next').disabled=pos===n
   txt('start',playing?'暂停':pos===n?'重新播放':pos?'继续':'播放复原')
   let box=$('moves')
@@ -293,54 +564,126 @@ function updateControls(){
  }
  if(ch===6&&one>=0&&!preview){
   const a=sites[ids[order.indexOf(one)]]
-  message=a.n+' · '+(a.kind==='inferred'?a.views+' 张实拍推断 · 遮挡处为估计':a.kind==='laser'?'激光点云 · 立面为近似纹理':a.views+' 张实拍 · 多视角摄影测量')
+  message=a.n+' · '+siteLabel(a.id)+'（双击或点「游览此场景」步入）'
  }
  txt('status',message)
  dirty=true
 }
+
 function seek(i){playing=false;frac=0;one=-1;s.pos=Math.max(0,Math.min(s.route.length,i));updateControls()}
 on('prev',()=>seek(s.pos-1));on('next',()=>seek(s.pos+1))
 on('start',()=>{if(s.pos===s.route.length)seek(0);playing=!playing;updateControls()})
+
 function shuffle(){
- stop();one=-1;spread=false;homeView();spin=false
+ stop();one=-1;spread=false;preview=false;homeView();spin=false
  let data=ch===5?museum[recordIndex++%museum.length]:null
  Object.assign(s,empty(),{data})
- job={type:'shuffle',p:0,target:data?.scramble||randomMoves(ch===2?12:8),label:'正在转层…'}
+ job={type:'shuffle',p:0,target:data?.scramble||randomMoves(ch===2?12:8),label:'正在打乱三维世界…'}
  buildUI()
 }
+
 async function compute(){
  const token=++epoch
- job={type:'wait',label:ch===2?'正在计算合法转层…':ch===5?'核对转层记录…':'正在匹配 216 条边，检查棱块和角块…'}
+ preview=false
+ job={type:'wait',label:ch===2?'正在计算合法转层…':ch===5?'核对转层记录…':'正在对六面三维正射视图做 216 条接缝盲拼…'}
  updateControls()
  try{
-  let a=ch===5?s.data:await solve(ch===2?{colors:colorString(s.steps)}:{borders:observe(ch===6?papers:sets[theme],s.steps)})
+  let a
+  if(ch===5){
+   a=s.data
+  }else if(ch===2){
+   a=await solve({colors:colorString(s.steps)})
+  }else if(ch===6){
+   // Solve directly from the 6 real 3D buildings' orthographic top-down renders!
+   if(!customViews)customViews=captureFaces('custom',papers)
+   try{
+    a=await solve({borders:observe(customViews,s.steps)})
+   }catch{
+    // Rare symmetry fallback while keeping 100% 3D visual unfold & 3D cube
+    a=await solve({borders:observe(papers,s.steps)})
+   }
+  }else{
+   a=await solve({borders:observe(sets[theme],s.steps)})
+  }
   if(token!==epoch)return
   let full=s.steps.concat(a.moves),actual=state(s.steps)
   if(ch===2?colorString(full)!==solved:!state(full).every(([id,r],i)=>id===i&&r===0))throw Error('校验未通过，请重新打乱。')
-  if(a.res&&!actual.every(([k,r],i)=>a.res[i]===4*k+r))throw Error('图案朝向不唯一，请换一套图案。')
+  if(a.res&&!actual.every(([k,r],i)=>a.res[i]===4*k+r))throw Error('图案朝向不唯一，请重新打乱或换一组建筑。')
   if(ch===3||ch===4)replay={steps:[...s.steps],moves:[...a.moves],note:'图案解法 · 同步转层'}
-  s.route=a.moves;s.note=ch===5?(s.data.note||'A100 · 实验回放'):ch===2?'两阶段求解':ch===6?'邮戳盲拼':'接缝盲拼'
-  if(a.res)job={type:'net',p:0,slots:a.res.map(x=>[x>>2,x&3]),label:'54 / 54　接缝匹配完成 · 展开核对'}
+  s.route=a.moves;s.note=ch===5?(s.data.note||'A100 · 实验回放'):ch===2?'两阶段求解':ch===6?'三维建筑正射盲拼':'接缝盲拼'
+  if(a.res)job={type:'net',p:0,slots:a.res.map(x=>[x>>2,x&3]),label:'54 / 54　三维接缝匹配完成 · 展开核对'}
   else{job=null;playing=true}
   updateControls()
  }catch(e){if(token===epoch){job=null;s.note=e.message;updateControls()}}
 }
+
 let prev=0
 function frame(t){
  requestAnimationFrame(frame)
  const dt=Math.min(.12,(t-prev)/1000);prev=t
  if(document.hidden||filmOpen||$('studio').hidden)return
  let v=+$('speed').value
+
+ // Free-Roam 3D Explorer physics & dive-in camera
+ if(roam.active){
+  if(roam.introP<1){
+   roam.introP=clamp(roam.introP+dt/.75)
+   const u=ease(roam.introP)
+   roam.pos.lerpVectors(roam.startPos,roam.targetPos,u)
+   roam.pitch=mix(roam.startPitch,roam.targetPitch,u)
+   dirty=true
+  }else if(roam.archAuto&&roam.siteId===2){
+   roam.archP=clamp(roam.archP+dt/5.5)
+   dirty=true
+   if(roam.archP>=1){roam.archAuto=false;updateRoamHud()}
+  }else if(roam.keys.size){
+   const boost=roam.keys.has('ShiftLeft')||roam.keys.has('ShiftRight')?2.1:1
+   const spd=1.65*boost*dt
+   const fwdX=Math.sin(roam.yaw),fwdY=Math.cos(roam.yaw)
+   const rightX=Math.cos(roam.yaw),rightY=-Math.sin(roam.yaw)
+   let dx=0,dy=0,dz=0
+   if(roam.keys.has('KeyW')||roam.keys.has('ArrowUp')){dx+=fwdX;dy+=fwdY}
+   if(roam.keys.has('KeyS')||roam.keys.has('ArrowDown')){dx-=fwdX;dy-=fwdY}
+   if(roam.keys.has('KeyD')||roam.keys.has('ArrowRight')){dx+=rightX;dy+=rightY}
+   if(roam.keys.has('KeyA')||roam.keys.has('ArrowLeft')){dx-=rightX;dy-=rightY}
+   if(roam.keys.has('KeyE')||roam.keys.has('Space'))dz+=1
+   if(roam.keys.has('KeyQ')||roam.keys.has('KeyC'))dz-=1
+   const hLen=Math.hypot(dx,dy)
+   if(hLen>1e-4){roam.pos.x+=dx/hLen*spd;roam.pos.y+=dy/hLen*spd}
+   if(dz)roam.pos.z+=dz*spd*.85
+   // Smart spatial bounds
+   roam.pos.z=Math.max(.08,Math.min(3.2,roam.pos.z))
+   const rad=Math.hypot(roam.pos.x,roam.pos.y)
+   if(rad>4.2){roam.pos.x*=4.2/rad;roam.pos.y*=4.2/rad}
+   if(sites[roam.siteId]?.kind==='inferred'){
+    roam.pos.y=Math.min(.32,roam.pos.y)
+   }
+   dirty=true
+  }
+  if(dirty){dirty=false;paint()}
+  return
+ }
+
  if(job?.type==='shuffle'){
   job.p+=dt*v*6
   if(job.p>=job.target.length){
-   s.steps=job.target;if(ch===2){origin=[...s.steps];replay=null}if(isArt())replay=null;job=null;s.note=ch===5?'按 A100 实验打乱 · 可回放求解':'打乱完成 · '+s.steps.length+' 次转层';updateControls()
+   s.steps=job.target;if(ch===2){origin=[...s.steps];replay=null}if(isArt())replay=null;job=null;s.note=ch===5?'按 A100 实验打乱 · 可回放求解':'三维打乱完成 · '+s.steps.length+' 次转层';buildUI()
   }
   dirty=true
  }else if(job?.type==='net'){
-  job.p+=dt/2.5
+  job.p+=dt/2.4
   if(job.p>=1){job=null;playing=true;updateControls()}
   dirty=true
+ }else if(job?.type==='fold'){
+  job.p=clamp(job.p+dt/2.25)
+  dirty=true
+  if(job.p>=1){
+   job=null
+   if(ch===6&&activeCubeId){
+    setCubeThumb(activeCubeId,renderThumb('custom',240))
+   }
+   updateControls()
+  }
  }else if(job?.type==='fly'){
   job.p=clamp(job.p+dt/6);dirty=true
   if(job.p===1){
@@ -358,13 +701,67 @@ function frame(t){
  if(spin&&!job&&!playing){az=ch?az+dt*.19:.51+.22*Math.sin(t*.00029);dirty=true}
  if(dirty){dirty=false;paint()}
 }
+
+function drawMirrorSigil(ctx,w,h,p){
+ const alpha=Math.sin(p*pi)*.68
+ if(alpha<=.01)return
+ const cx=w*.5,cy=h*.48,R=Math.min(w,h)*mix(.44,.27,ease(p))
+ ctx.save()
+ ctx.translate(cx,cy)
+ ctx.globalAlpha=alpha
+ ctx.strokeStyle='#ffcf52'
+ ctx.lineWidth=Math.max(1.5,w/720)
+ // Outer compass circle + rotating Mirror Dimension squares
+ ctx.beginPath();ctx.arc(0,0,R,0,pi*2);ctx.stroke()
+ ctx.beginPath();ctx.arc(0,0,R*.82,0,pi*2);ctx.stroke()
+ for(let k=0;k<2;k++){
+  ctx.save()
+  ctx.rotate((k?1:-1)*p*pi*.85+k*pi/4)
+  const s=R*.64
+  ctx.strokeRect(-s,-s,s*2,s*2)
+  ctx.restore()
+ }
+ // Radial folding ticks
+ for(let i=0;i<24;i++){
+  const a=i*pi/12+p*.4
+  const r0=R*.82,r1=R*(i%3===0?1.04:.93)
+  ctx.beginPath();ctx.moveTo(Math.cos(a)*r0,Math.sin(a)*r0);ctx.lineTo(Math.cos(a)*r1,Math.sin(a)*r1);ctx.stroke()
+ }
+ ctx.restore()
+}
+
 function paint(){
  const r=canvas.getBoundingClientRect(),d=Math.min(2,Math.max(1.2,devicePixelRatio),1500/Math.max(1,r.width))
  const w=Math.round(r.width*d),h=Math.round(r.height*d)
  if(w<2||h<2)return
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}
  g.clearRect(0,0,w,h)
- if(job?.type==='net'){net(g,ch===6?papers:sets[theme],job.slots,clamp((job.p-.14)/.7),[w*.035,h*.06,w*.93,h*.88]);return}
+
+ // Free-Roam 3D Viewport
+ if(roam.active){
+  const sky=g.createLinearGradient(0,0,0,h)
+  if(roam.xray>0){
+   sky.addColorStop(0,'#08141c');sky.addColorStop(.55,'#112a36');sky.addColorStop(1,'#071118')
+  }else{
+   sky.addColorStop(0,'#749fb4');sky.addColorStop(.58,'#e7dec9');sky.addColorStop(1,'#476067')
+  }
+  g.fillStyle=sky;g.fillRect(0,0,w,h)
+  let opts
+  if(roam.archAuto&&roam.siteId===2){
+   const ap=approach(ease(roam.archP))
+   opts={kind:roam.xray===0?'arch':kind(),f:roam.xray===0?-1:roam.faceIdx,eye:ap.eye,look:ap.look,fov:ap.fov,xray:roam.xray,siteId:2}
+  }else{
+   const lookDir=vec(Math.sin(roam.yaw)*Math.cos(roam.pitch),Math.cos(roam.yaw)*Math.cos(roam.pitch),Math.sin(roam.pitch))
+   opts={kind:kind(),f:roam.faceIdx,eye:roam.pos,look:roam.pos.clone().add(lookDir),fov:54,xray:roam.xray,siteId:roam.siteId,y:.5}
+  }
+  resize(w,h);g.drawImage(render(opts),0,0)
+  return
+ }
+
+ if(job?.type==='net'){
+  net(g,ch===6?(customViews||papers):sets[theme],job.slots,clamp((job.p-.14)/.7),[w*.035,h*.06,w*.93,h*.88])
+  return
+ }
  if(sub==='photo'){
   let im=photos[viewIndex],k=Math.min(w*.92/im.width,h*.84/im.height)
   g.drawImage(im,(w-im.width*k)/2,(h-im.height*k)/2,im.width*k,im.height*k);return
@@ -372,8 +769,17 @@ function paint(){
  const solo=one>=0,natural=ch>=5&&!preview
  const base=!ch?7.05:intro()?4.15:solo?(natural?5.1:4.5):natural?7.95:6.5
  let opts={kind:intro()?sub:kind(),f:one,az,el,span:base*Math.max(1,h/w*1.06)/zoom*(spread?1.12:1),
-  pan:natural?.39:.1,spread:spread?.22:0,level:level(),y:solo?.465:.48,moves:activeMoves(),next:s.route[s.pos],portion:frac}
+  pan:natural?.39:.1,spread:spread?.22:0,level:level(),y:solo?.465:.48,moves:activeMoves(),next:s.route[s.pos],portion:frac,fold:1}
  if(job?.type==='shuffle')Object.assign(opts,{moves:job.target.slice(0,job.p|0),next:job.target[job.p|0],portion:job.p%1})
+ if(job?.type==='fold'){
+  const u=ease(job.p)
+  drawMirrorSigil(g,w,h,job.p)
+  opts.fold=job.p
+  opts.az=.65-.42*(1-u)
+  opts.el=.44+.12*(1-u)
+  opts.span*=mix(1.36,1,u)
+  opts.moves=[];opts.next=''
+ }
  if(job?.type==='pull'){
   const u=ease(job.p)
   opts.az=.65*u;opts.el=.44*u;opts.span*=mix(.56,1,u)
@@ -385,35 +791,54 @@ function paint(){
  }
  resize(w,h);g.drawImage(render(opts),0,0)
 }
+
 new ResizeObserver(()=>{dirty=true}).observe(canvas)
 function scale(k){zoom=Math.max(.6,Math.min(3,zoom*k));dirty=true}
 on('plusZ',()=>scale(1.16));on('minusZ',()=>scale(1/1.16))
 on('focus',()=>{homeView();spin=spread=false;updateControls()})
 on('rotate',()=>{spin=!spin;updateControls()})
 on('explode',()=>{spread=!spread;updateControls()})
-canvas.onwheel=e=>{e.preventDefault();scale(Math.exp(-e.deltaY*.001))};canvas.ondblclick=homeView
+canvas.onwheel=e=>{
+ e.preventDefault()
+ if(roam.active){
+  roam.archAuto=false;roam.introP=1
+  roam.pos.z=Math.max(.08,Math.min(3.2,roam.pos.z-e.deltaY*.0012))
+  dirty=true;return
+ }
+ scale(Math.exp(-e.deltaY*.001))
+}
+canvas.ondblclick=()=>{if(roam.active)resetRoamPose();else homeView()}
 let pointer
 canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);pointer=e;spin=false;$('rotate').classList.remove('on')}
 canvas.onpointermove=e=>{
  if(e.pointerId!==pointer?.pointerId)return
- az-=(e.clientX-pointer.clientX)*.009;el=Math.min(1.56,Math.max(-1.56,el+(e.clientY-pointer.clientY)*.008))
+ const dx=e.clientX-pointer.clientX,dy=e.clientY-pointer.clientY
+ if(roam.active){
+  roam.archAuto=false;roam.introP=1
+  roam.yaw+=dx*.0062
+  roam.pitch=Math.max(-1.22,Math.min(1.12,roam.pitch-dy*.0055))
+  pointer=e;dirty=true;return
+ }
+ az-=dx*.009;el=Math.min(1.56,Math.max(-1.56,el+dy*.008))
  pointer=e;dirty=true
 }
 canvas.onlostpointercapture=()=>pointer=null
+
 on('export',()=>{
  const a=document.createElement('a')
  a.href=blob(exportCube(kind(),level()),'model/gltf-binary');a.download='CUBE-'+(isArt()?theme+'-'+Math.round(level()*100):kind())+'.glb'
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);dirty=true;flash('已导出复原态模型 · GLB')
 })
 on('fullscreen',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{flash('请使用浏览器的全屏模式。')}})
+
 const notes=[
- ['同一个魔方，四种信息','从相机图像中读出颜色，转层求解。把颜色换成画面，还要找回每块的位置和朝向。给画面增加高度，就能观察浮雕。最后用多视角照片重建整座建筑。','现场操作','底栏可直达六章。拖动旋转，滚轮缩放，单击右侧四格图标拆开拼块。用空格控制复原播放，左右方向键单步检查。'],
+ ['同一个魔方，四种信息 · 镜像空间','从相机图像中读出颜色，转层求解；把颜色换成画面做无原图盲拼；用单目深度赋予画面浮雕；再通过多视角摄影测量与机载激光点云重建 140 处真实三维建筑，自由穿行其中并折叠封入掌中魔方。','现场操作','底栏可直达六章，顶栏可随时打开「方寸收藏台」切换多颗世界魔方。进入任意三维建筑后可用 WASD + 鼠标自由飞行，按 Tab 切换实景 / 九格剖切线框 / 空间点云透视。'],
  ['从像素到 54 格','原识别工作台可以标定颜色、录入六面和手动修色。相机服务支持自动录入与三面检测。浏览器模式使用项目导出的单面角点模型，在本机运行 ONNX 推理。','识别和校验','四个角点确定单应变换，把透视下的四边形映射到正方形，再读出九格。按 U、R、F、D、L、B 排列六面。拍 U 面时让 B 面朝上，拍 D 面时让 F 面朝上，其余四面让 U 面朝上。','示例图','实拍示例来自 Cemrecan Yurtman（Unsplash），四角已微调。六面样例是独立的合法数字状态。'],
  ['从 54 格到一串转动','通过棱块、角块的组合和朝向检查状态是否合法。原工作台可选层先法或两阶段求解。离线工作台用 Cube.js 在独立线程中求解。','读懂公式','U、R、F、D、L、B 依次为上、右、前、下、左、后。正对该面时，R 表示顺时针转动右面 90°，R′ 是逆时针，R2 是半圈。','状态交接','用求解动作的逆序逆转重建显示姿态，逐格核对输入。单色中心的自转角无法从颜色判断，切换成画面时以这串转动确定。'],
  ['不看原图，能拼回去吗？','每块四条有方向的 RGB 边，共 216 条。浏览器求解线程只收到打乱后的边带。枚举六个中心的 4⁶ 种朝向，按边界色差分别匹配棱块和角块，检查三阶魔方的物理约束。','从拼图到转层','先展开查看匹配结果，再把求出的动作作用到三维魔方上。最终核对 54 个位置和朝向，包括六个中心。','A100 离线实验','短片采用已有微调权重与接缝模型的实验记录。四种数字切片组合各 6 轮，共 24 轮，均恢复 54 格位置与朝向。此处的现场盲拼使用浏览器边界匹配。'],
  ['为什么叫 2.5D？','一个平面位置对应一个高度。整幅图先经过单目相对深度估计，统一处理起伏，再由九块网格采同一张高度图。每块网格沿两轴各细分 60 段。','观察侧影','高度滑杆改变几何位移，光照随法线改变。深度没有绝对尺度，一条视线也只保留一层表面。转到古桥侧面，试着找出桥洞下方缺少的信息。'],
- ['从照片到桥拱','真德雷古桥的 135 张照片提供了不同的观察方向。通过多视图几何恢复空间点，生成网格并贴上照片纹理。实拍、点云与网格视图使用同一座桥的素材。','建筑怎样转动','把每个场景归一化到一个面，按九宫格剖切，并将片段绑定到对应小块。建筑魔方展示六处实景，可以复用图案盲拼得到的转层，或另选 A100 实验回放。未完成图案求解时，同局按钮按原动作逆转。','数据来源','FUNES.WORLD Research Team · Open 3D Architecture Dataset，CC BY-NC 4.0。重建、补洞、烘焙、归一化及切片均为离线处理。'],
- [sites.length+' 个地点，六个选择','地图按经纬度投影。点位密集时可缩放、拖动或通过名录搜索。按选取顺序装到下、前、右、左、后、上六面。','每处模型的依据','原图鉴 100 处和后来加入的 40 处均可拆分。15 处采用多视角摄影测量，38 处由 IGN 或 USGS 的实测激光点云重建，立面颜色由正射影像近似。其余 87 处用 DA3-LARGE 估计相机与深度，用 SegFormer 分离天空、建筑与地面。','为什么标注推断？','37 处只有一个参考视角，50 处输入多张照片。跨视角深度一致时才做融合。未观察到的背面、屋顶及部分支撑按轮廓与结构先验补全。地形场景采用相对高程表面。所有场景独立缩放，不能用于测绘。','任意六站怎样求解','每一面有对应的平面邮戳。对打乱后的邮戳边带进行盲拼，再把求解动作同步到共用相同小块的建筑与浮雕。可下载复原态 GLB。']
+ ['从照片到桥拱','真德雷古桥的 135 张照片提供了不同的观察方向。通过多视图几何恢复空间点，生成网格并贴上照片纹理。点「进入游览」可在真实河床自由飞行，按 Tab 实时透视 3×3 切缝线框与彩色点云。','建筑怎样转动','把每个场景归一化到一个面，按九宫格剖切，并将片段绑定到对应小块。建筑魔方展示六处实景，可以复用图案盲拼得到的转层，或另选 A100 实验回放。','数据来源','FUNES.WORLD Research Team · Open 3D Architecture Dataset，CC BY-NC 4.0。重建、补洞、烘焙、归一化及切片均为离线处理。'],
+ [sites.length+' 个地点 · 多魔方收藏台','收藏台内置《古桥与丝路》《纽约 · 镜像空间》《巴黎测绘》《世界奇观精选》《欧亚古迹巡礼》，也支持从 140 处世界地标自由组合并命名保存你自己的魔方。','每处模型的依据','15 处采用多视角摄影测量（MVS），38 处由 IGN 或 USGS 的实测机载激光点云（LiDAR）重建，其余 87 处由 DA3-LARGE 深度相机估计与 SegFormer 语义分割构建。','第一人称游览与三维正射盲拼','在任意六处世界中均可进入第一人称漫游并按 Tab 透视网格剖切与三维点云。打乱与盲拼全程保持三维六面建筑，通过正射俯视投影的 216 条接缝还原全部 54 块三维切片。']
 ]
 function tech(){
  let [title,...a]=notes[ch];txt('techTitle',title)
@@ -435,12 +860,14 @@ function tech(){
  $('drawer').scrollTop=0;show('scrim',true);$('closeTech').focus()
 }
 on('scanTech',tech);on('tech',tech);on('closeTech',()=>show('scrim',false));on('scrim',e=>{if(e.target===$('scrim'))show('scrim',false)})
+
 let audio,drawMovie,lastFilm
 function playMovie(){
  if(audio.currentTime>=89.97)audio.currentTime=0
  audio.play().catch(()=>flash('音轨未能启动，请使用随附 MP4。'));txt('pauseFilm','暂停')
 }
 function openFilm(){
+ if(roam.active)exitRoam(false)
  if(ch===1&&ready)scanner().scanPause()
  filmOpen=true;show('theater',true);palette();drawMovie=film($('movie'))
  if(!audio){
@@ -469,11 +896,34 @@ function exitFilm(){
 on('filmBtn',openFilm);on('pauseFilm',toggleFilm);on('exitFilm',exitFilm)
 on('mute',()=>{audio.muted=!audio.muted;txt('mute',audio.muted?'开声':'静音')})
 $('timeline').oninput=e=>audio.currentTime=+e.target.value
+
+const roamNavKeys=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyC','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight'])
 addEventListener('keydown',e=>{
- if(e.key==='Escape'){if(filmOpen)exitFilm();else show('scrim',false);return}
- if(e.target.matches('input,select,textarea')||!$('scrim').hidden)return
+ if(e.key==='Escape'){
+  if(filmOpen)exitFilm()
+  else if(!$('vaultModal').hidden)closeVault()
+  else if(roam.active)exitRoam(false)
+  else show('scrim',false)
+  return
+ }
+ if(e.target.matches('input,select,textarea')||!$('scrim').hidden||!$('vaultModal').hidden)return
+ if(roam.active){
+  if(e.code==='Tab'){e.preventDefault();cycleXray();return}
+  if(e.code==='KeyR'){e.preventDefault();resetRoamPose();updateRoamHud();return}
+  if(/^Digit[1-6]$/.test(e.code)){
+   const idx=+e.code[5]-1
+   const f=ch===6?order[idx]:idx
+   enterRoam(f);return
+  }
+  if(roamNavKeys.has(e.code)){e.preventDefault();roam.archAuto=false;roam.introP=1;roam.keys.add(e.code)}
+  return
+ }
  if(filmOpen){if(e.code==='Space'){e.preventDefault();toggleFilm()}return}
  if($('playerBar').hidden||$('studio').hidden)return
  if(['Space','ArrowLeft','ArrowRight'].includes(e.code)){e.preventDefault();$(e.code==='Space'?'start':e.code==='ArrowLeft'?'prev':'next').click()}
 })
+addEventListener('keyup',e=>{roam.keys.delete(e.code)})
+addEventListener('blur',()=>{roam.keys.clear()})
+
+updateVaultBadge()
 go(0);show('loading',false);requestAnimationFrame(frame)

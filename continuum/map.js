@@ -150,13 +150,13 @@ function update(){
  }
  list();draw();refresh(ids.slice())
 }
-$('clear').onclick=()=>{ids=[];filter('all');update()}
-
- $('classic').onclick=()=>{ids=[7,21,95,14,81,13];filter('real');update()}
- $('tour').onclick=()=>{ids=['liberty','Cendere','Gyeongju','Xidashen','Haines','notredame'].map(m=>sites.find(a=>a.model===m).id);filter('all');update()}
- $('example').onclick=()=>{ids=preset.slice();filter('all');update()}
- $('send').onclick=()=>{if(ids.length===6)done(ids.slice())}
+$('clear').onclick=()=>{ids=[];if($('cubeName'))$('cubeName').value='';filter('all');update()}
+ $('nycPreset').onclick=()=>{ids=[136,135,77,139,137,138];if($('cubeName'))$('cubeName').value='纽约 · 镜像空间';filter('all');update()}
+ $('parisPreset').onclick=()=>{ids=[109,116,110,114,119,112];if($('cubeName'))$('cubeName').value='巴黎测绘';filter('all');update()}
+ $('classic').onclick=()=>{ids=[7,21,95,14,81,13];if($('cubeName'))$('cubeName').value='世界奇观精选';filter('real');update()}
+ $('example').onclick=()=>{ids=preset.slice();if($('cubeName'))$('cubeName').value='古桥与丝路';filter('all');update()}
+ $('send').onclick=()=>{if(ids.length===6)done(ids.slice(),$('cubeName')?.value.trim()||'')}
  new ResizeObserver(resize).observe(canvas)
  list();resize()
- return {open(){resize();update()},get:()=>ids.slice()}
+ return {open(){resize();update()},get:()=>ids.slice(),set(a,name=''){ids=a.slice(0,6);if($('cubeName'))$('cubeName').value=name;update()}}
 }
