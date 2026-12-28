@@ -209,6 +209,8 @@ function updateRoamHud(){
  const a=sites[roam.siteId]
  txt('roamTitle',a?a.n:'三维漫游')
  txt('roamMeta',siteLabel(roam.siteId))
+ txt('roamClay',clayMode?'纯白模 · M':'白模 · M')
+ $('roamClay').classList.toggle('sel',clayMode)
  txt('roamXray',a?.kind==='designed'&&!roam.xray?'模型 · Tab':xrayLabels[roam.xray])
  $('roamXray').classList.toggle('sel',roam.xray>0)
  show('roamArch',roam.siteId===2)
@@ -274,7 +276,7 @@ function exitRoam(withFold=false){
  if(withFold){
   triggerFold('空间折叠 · 将「'+(activeCubeName||'六面世界')+'」封入掌中魔方…')
  }else{
-  updateControls()
+  buildUI()
  }
 }
 function interruptFlight(){
@@ -283,12 +285,19 @@ function interruptFlight(){
  roam.archAuto=false
  roam.introP=1
 }
+function toggleRoamClay(){
+ if(!roam.active)return
+ clayMode=!clayMode
+ updateRoamHud()
+ dirty=true
+}
 function cycleXray(){
  if(!roam.active)return
  roam.xray=(roam.xray+1)%3
  updateRoamHud()
  dirty=true
 }
+on('roamClay',toggleRoamClay)
 on('roamXray',cycleXray)
 on('roamReset',()=>{if(roam.active){resetRoamPose();updateRoamHud()}})
 on('roamFold',()=>exitRoam(true))
@@ -1069,10 +1078,10 @@ function paint(){
   let opts
   if(roam.archAuto&&roam.siteId===2){
    const ap=approach(ease(roam.archP))
-   opts={kind:roam.xray===0?'arch':kind(),f:roam.xray===0?-1:roam.faceIdx,eye:ap.eye,look:ap.look,fov:ap.fov,xray:roam.xray,siteId:2,clay:ch===6&&clayMode}
+   opts={kind:roam.xray===0?'arch':kind(),f:roam.xray===0?-1:roam.faceIdx,eye:ap.eye,look:ap.look,fov:ap.fov,xray:roam.xray,siteId:2,clay:clayMode}
   }else{
    const lookDir=vec(Math.sin(roam.yaw)*Math.cos(roam.pitch),Math.cos(roam.yaw)*Math.cos(roam.pitch),Math.sin(roam.pitch))
-   opts={kind:kind(),f:roam.faceIdx,eye:roam.pos,look:roam.pos.clone().add(lookDir),fov:54,xray:roam.xray,siteId:roam.siteId,y:.5,clay:ch===6&&clayMode}
+   opts={kind:kind(),f:roam.faceIdx,eye:roam.pos,look:roam.pos.clone().add(lookDir),fov:54,xray:roam.xray,siteId:roam.siteId,y:.5,clay:clayMode}
   }
   resize(w,h);g.drawImage(render(opts),0,0)
   return
@@ -1256,6 +1265,7 @@ addEventListener('keydown',e=>{
  if(e.target.matches('input,select,textarea')||!$('scrim').hidden||!$('vaultModal').hidden)return
  if(roam.active){
   if(e.code==='Tab'){e.preventDefault();cycleXray();return}
+  if(e.code==='KeyM'){e.preventDefault();toggleRoamClay();return}
   if(e.code==='KeyR'){e.preventDefault();resetRoamPose();updateRoamHud();return}
   if(/^Digit[1-6]$/.test(e.code)){
    const idx=+e.code[5]-1

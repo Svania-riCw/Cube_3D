@@ -277,18 +277,18 @@ function setSoloWireframe(on){
 }
 function setClay(on){
  if(clayActive===on)return
- for(const {node} of tiles){
-  node.traverse(m=>{
-   if(!m.isMesh)return
-   if(on){
-    if(!m.userData._origMat)m.userData._origMat=m.material
-    m.material=clayMat
-   }else if(m.userData._origMat){
-    m.material=m.userData._origMat
-    delete m.userData._origMat
-   }
-  })
+ const apply=m=>{
+  if(!m.isMesh)return
+  if(on){
+   if(!m.userData._origMat)m.userData._origMat=m.material
+   m.material=clayMat
+  }else if(m.userData._origMat){
+   m.material=m.userData._origMat
+   delete m.userData._origMat
+  }
  }
+ for(const {node} of tiles)node.traverse(apply)
+ apply(bridge)
  clayActive=on
 }
 function sync(kind,f,level,spread,moves,next,portion,fold=1){
@@ -491,7 +491,7 @@ export function render({kind='real',f=-1,az=.66,el=.48,level=1,span=7.35,x=.5,y=
  xrayGroup.visible=false
  xrayGroup.clear()
  if(solo.visible||root.visible||isCloudXray)sync(kind,f,level,xray===1&&f>=0?Math.max(spread,.1):spread,moves,next,portion,fold)
- setClay(clay&&!isCloudXray&&['custom','real'].includes(kind))
+ setClay(clay&&!isCloudXray&&['custom','real','arch'].includes(kind))
  if(solo.visible&&xray===1){
   setSoloWireframe(true)
   xrayGroup.add(cutGrid);xrayGroup.visible=true
