@@ -1,0 +1,16 @@
+{
+  "model": "SWFC",
+  "source": "Map data © OpenStreetMap contributors, ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "bbox": [
+    121.49,
+    31.229,
+    121.508,
+    31.247
+  ],
+  "extent_m": 625,
+  "center": [
+    31.236577,
+    121.503041
+  ],
+  "geometry": "OpenStreetMap footprints with estimated heights, facades, vegetation and procedural landmarks"
+}

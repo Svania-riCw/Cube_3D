@@ -1,0 +1,16 @@
+{
+  "model": "ShanghaiTower",
+  "source": "Map data © OpenStreetMap contributors, ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "bbox": [
+    121.49,
+    31.229,
+    121.508,
+    31.247
+  ],
+  "extent_m": 780,
+  "center": [
+    31.235619,
+    121.501267
+  ],
+  "geometry": "OpenStreetMap footprints with estimated heights, facades, vegetation and procedural landmarks"
+}

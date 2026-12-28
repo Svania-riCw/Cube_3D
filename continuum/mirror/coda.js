@@ -1,1 +1,105 @@
-export async function coda(){return ()=>{}}
+import {ensureSites,setJourney,captureFaces,renderThumb,pi,clamp} from '../core.js'
+import {city,reflect} from './world.js'
+import {PRESET_CUBES} from '../vault.js'
+import {net,state} from '../sequence.js'
+import land from '../../postmark/land.json'
+import sites from '../atlas/catalog.json'
+import trial from '../../journey/cv/trial.json'
+
+export async function coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha,aperture,dust,sky,ivory,gold,sea,night,mono,meadow}){
+ const nyc=PRESET_CUBES.find(c=>c.id==='nyc-mirror').ids
+ const trio=['paris-lidar','silk-road','nyc-mirror'].map(id=>PRESET_CUBES.find(c=>c.id===id))
+ const thumbs=[]
+ for(const c of trio){
+  await ensureSites(c.ids)
+  setJourney(c.ids)
+  thumbs.push(renderThumb('custom',540))
+ }
+ const plates=captureFaces('custom',setJourney(nyc))
+ const street=city(nyc,true)
+ const scramble=trial.scramble,slots=state(scramble)
+ function rotation(list,u,initial=[]){
+  const n=list.length*clamp(u),i=Math.floor(n)
+  return {moves:initial.concat(list.slice(0,i)),next:list[i],portion:n-i}
+ }
+ function tunnel(t){
+  const first=t<6,u=first?t/6:(t-59)/6
+  const light=g.createRadialGradient(960,540,0,960,540,1080)
+  for(const [v,c] of [[0,'#fffde6'],[.11,'#ffda97'],[.29,'#5a8697'],[1,'#061625']])light.addColorStop(v,c)
+  g.fillStyle=light;g.fillRect(0,0,1920,1080)
+  const bend=ramp(u,.08,.85)
+  reflect(g,street.draw(1920*S,1080*S,1+10*u,.13+u*.41+bend*1.24,.18+.82*bend,3.85-.79*bend,71-14*u),1920,1080)
+  const glow=g.createRadialGradient(960,540,0,960,540,1050)
+  for(const [v,c] of [[0,'#fffce7'],[.1,'#ffdf9770'],[.42,'#32658014'],[1,'#041023cc']])glow.addColorStop(v,c)
+  g.fillStyle=glow;g.fillRect(0,0,1920,1080);dust(t)
+  if(first){
+   const q=ramp(t,2.55,5.5)
+   alpha(q,()=>{
+    rect(0,0,1920,1080,'#031728bc')
+    stage({kind:'custom',span:2.3+6.9*q,az:.24+.49*q,el:.37,spread:.36*(1-q)})
+   })
+   caption('如果魔方的每一面，都能走进去呢？')
+  }else{
+   alpha(1-ramp(u,0,.17),()=>rect(0,0,1920,1080,'#fff2d5'))
+   tag(6,'纽约','MIRROR DIMENSION')
+  }
+ }
+ function atlas(t){
+  const u=ramp(t,84,86.9)
+  g.save();g.translate(960,499);g.scale(.84+.18*u,.84+.18*u)
+  const project=(lon,lat)=>[4.85*lon*Math.cos(lat*pi/340)**.72,-4.4*(lat-10)]
+  g.fillStyle='#386271';g.beginPath()
+  for(const ring of land){
+   ring.forEach(([x,y],i)=>i?g.lineTo(...project(x,y)):g.moveTo(...project(x,y)))
+   g.closePath()
+  }
+  g.fill()
+  for(const site of sites){
+   const [x,y]=project(site.lon,site.lat)
+   const r=3+6*Math.exp(-Math.abs(x+850-u*1700)/70)
+   rect(x-r,y-r,r*2,r*2,gold)
+  }
+  g.restore()
+  thumbs.forEach((im,i)=>{
+   const v=ramp(t,84+i*.24,84.85+i*.24)
+   const size=(i===1?720:574)*v
+   const x=960+(i-1)*542
+   g.drawImage(im,x-size/2,495-size/2,size,size)
+   alpha(v,()=>text(trio[i].name,x,821,36,ivory,400,'Pixel'))
+  })
+  caption('从世界地图，挑选你的六面。')
+ }
+ return t=>{
+  g.drawImage(sky,0,0)
+  if(t<65){tunnel(t);return}
+  dust(t)
+  if(t<75){
+   const u=ramp(t,65,72),v=ramp(t,72,75)
+   aperture(t,478-76*u)
+   stage({kind:'custom',az:-.67+1.33*u+.22*v,el:.32+.22*Math.sin(u*pi)+.13*u,fold:u,
+    span:16-7.3*u+.5*v,spread:.08*Math.sin(v*pi),...rotation(scramble,(t-72)/2.94)})
+   tag(6,t<72?'六面折叠':'空间打乱','NEW YORK  /  LiDAR')
+   alpha(1-ramp(t,70.8,71.9),()=>caption('六处地标，折进掌心。'))
+   alpha(Math.exp(-Math.abs(t-71.1)*6)*.35,()=>rect(0,0,1920,1080,'#fff4c2'))
+  }else if(t<78){
+   net(g,plates,slots,ramp(t,75.35,77.6),[265,104,1390,771])
+   caption('从正射切片的边缘，找回位置和朝向。')
+  }else if(t<84){
+   const u=ramp(t,78,84)
+   stage({kind:'custom',...rotation(trial.li_mgc.moves,(t-78)/5.25,scramble),az:.88-.62*u,el:.45+.22*u,span:9.2-.36*u})
+   tag(6,'三维复原','54 TILES')
+  }else if(t<86.9)atlas(t)
+  else{
+   const u=ramp(t,86.9,89.8)
+   meadow(t)
+   stage({kind:'custom',x:.72,y:.465,az:.26+.48*u,el:.52,span:9.55})
+   g.save();g.shadowColor='#532709';g.shadowOffsetY=9;g.shadowOffsetX=5
+   text('方寸世界',524,513,183,'#fff0b9',400,'Pixel')
+   g.restore()
+   rect(190,566,664,61,'#502e14')
+   text('C U B E    /    WORLDS WITHIN',522,608,32,ivory,600,mono)
+   rect(0,1015,1920,65,'#112136e6')
+   text('FUNES.WORLD  ·  CC BY-NC 4.0     /     IGN     /     USGS     /     Natural Earth     /     C. Yurtman     /     Art Institute of Chicago',960,1056,24,ivory,500)
+  }
+ }
+}

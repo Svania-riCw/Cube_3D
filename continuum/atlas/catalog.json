@@ -2389,5 +2389,89 @@
   "lat": 40.67119,
   "lon": -73.96364,
   "points": 232119
+ },
+ {
+  "id": 140,
+  "n": "东方明珠",
+  "en": "Oriental Pearl Tower",
+  "c": "中国·上海",
+  "lat": 31.241938,
+  "lon": 121.495167,
+  "model": "Pearl",
+  "kind": "designed",
+  "shot": "Pearl",
+  "url": "https://www.openstreetmap.org/#map=17/31.241938/121.495167"
+ },
+ {
+  "id": 141,
+  "n": "上海中心大厦",
+  "en": "Shanghai Tower",
+  "c": "中国·上海",
+  "lat": 31.235619,
+  "lon": 121.501267,
+  "model": "ShanghaiTower",
+  "kind": "designed",
+  "shot": "ShanghaiTower",
+  "url": "https://www.openstreetmap.org/#map=17/31.235619/121.501267"
+ },
+ {
+  "id": 142,
+  "n": "金茂大厦",
+  "en": "Jin Mao Tower",
+  "c": "中国·上海",
+  "lat": 31.23725,
+  "lon": 121.50142,
+  "model": "Jinmao",
+  "kind": "designed",
+  "shot": "Jinmao",
+  "url": "https://www.openstreetmap.org/#map=17/31.23725/121.50142"
+ },
+ {
+  "id": 143,
+  "n": "上海环球金融中心",
+  "en": "Shanghai World Financial Center",
+  "c": "中国·上海",
+  "lat": 31.236577,
+  "lon": 121.503041,
+  "model": "SWFC",
+  "kind": "designed",
+  "shot": "SWFC",
+  "url": "https://www.openstreetmap.org/#map=17/31.236577/121.503041"
+ },
+ {
+  "id": 144,
+  "n": "中华艺术宫",
+  "en": "China Art Museum",
+  "c": "中国·上海",
+  "lat": 31.186484,
+  "lon": 121.489926,
+  "model": "ChinaArt",
+  "kind": "designed",
+  "shot": "ChinaArt",
+  "url": "https://www.openstreetmap.org/#map=17/31.186484/121.489926"
+ },
+ {
+  "id": 145,
+  "n": "外滩万国建筑群",
+  "en": "The Bund",
+  "c": "中国·上海",
+  "lat": 31.2385,
+  "lon": 121.48588,
+  "model": "Waitan",
+  "kind": "designed",
+  "shot": "Waitan",
+  "url": "https://www.openstreetmap.org/#map=17/31.2385/121.48588"
+ },
+ {
+  "id": 146,
+  "n": "上海科技大学",
+  "en": "ShanghaiTech University",
+  "c": "中国·上海",
+  "lat": 31.17928,
+  "lon": 121.59029,
+  "model": "ShanghaiTech",
+  "kind": "designed",
+  "shot": "ShanghaiTech",
+  "url": "https://www.openstreetmap.org/#map=17/31.17928/121.59029"
  }
 ]

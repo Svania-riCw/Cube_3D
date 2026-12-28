@@ -129,9 +129,68 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             pass
 
+    def _cube_film(self, path):
+        name = os.path.basename(path)
+        filename = os.path.join(os.path.dirname(WEB_DIR), 'demo', name)
+        if not os.path.isfile(filename):
+            self.send_error(HTTPStatus.NOT_FOUND)
+            return
+        with open(filename, 'rb') as film:
+            size = os.fstat(film.fileno()).st_size
+            start, end = 0, size - 1
+            requested = self.headers.get('Range', '')
+            partial = requested.startswith('bytes=') and ',' not in requested
+            if partial:
+                try:
+                    first, last = requested[6:].split('-')
+                    if first:
+                        start = int(first)
+                        if last:
+                            end = min(end, int(last))
+                    else:
+                        start = max(0, size - int(last))
+                    if not 0 <= start <= end:
+                        raise ValueError
+                except ValueError:
+                    self.send_response(HTTPStatus.REQUESTED_RANGE_NOT_SATISFIABLE)
+                    self.send_header('Content-Range', f'bytes */{size}')
+                    self.send_header('Content-Length', '0')
+                    self.end_headers()
+                    return
+            self.send_response(HTTPStatus.PARTIAL_CONTENT if partial else HTTPStatus.OK)
+            self.send_header('Content-Type', 'video/' + name.split('.')[-1])
+            self.send_header('Accept-Ranges', 'bytes')
+            if partial:
+                self.send_header('Content-Range', f'bytes {start}-{end}/{size}')
+            remaining = end - start + 1
+            self.send_header('Content-Length', str(remaining))
+            self.send_header('Cache-Control', 'no-cache')
+            self.end_headers()
+            if self.command == 'HEAD':
+                return
+            film.seek(start)
+            try:
+                while remaining:
+                    data = film.read(min(remaining, 256 * 1024))
+                    if not data:
+                        break
+                    self.wfile.write(data)
+                    remaining -= len(data)
+            except (BrokenPipeError, ConnectionResetError):
+                pass
+
+    def do_HEAD(self):
+        path = urlparse(self.path).path
+        if path in ('/cube/CUBE.mp4', '/cube/CUBE.webm'):
+            return self._cube_film(path)
+        return super().do_HEAD()
+
     def do_GET(self):
         parsed = urlparse(self.path)
         path = parsed.path
+
+        if path in ('/cube/CUBE.mp4', '/cube/CUBE.webm'):
+            return self._cube_film(path)
 
         if path.startswith('/cube/3d/'):
             # Only serve the bundled site meshes. Model identifiers are alphanumeric.

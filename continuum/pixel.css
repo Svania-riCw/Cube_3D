@@ -176,3 +176,29 @@ h1,.home h1{font-weight:400;font-size:clamp(36px,3.35vw,68px);line-height:1.2;le
  #vaultPanel{padding:14px}
  #vaultGrid{grid-template-columns:1fr}
 }
+
+#mirrorRoom{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;overflow:hidden;background:#102537}
+#cityView{width:100%;height:100%;touch-action:none;cursor:grab}
+#cityView:active{cursor:grabbing}
+.cityTitle,.cityBar{position:absolute;left:50%;transform:translateX(-50%);background:#142331e6;color:#ffe7ac;border:2px solid #ebb96c;box-shadow:4px 5px #0005;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;width:max-content;max-width:94%;padding:10px 16px}
+.cityTitle{top:4%;pointer-events:none;text-align:center}
+.cityTitle b{font-size:22px}.cityTitle span{font-size:14px}
+.cityBar{bottom:5%}.cityBar input{vertical-align:middle;accent-color:#ffd075}
+.vPreview{height:164px;background:radial-gradient(ellipse at 50% 42%,#486a6c,#112536)}
+.vPreview canvas{width:100%;height:100%;min-height:0;object-fit:contain;transition:transform .24s ease}
+.vPreview:hover canvas{transform:translateY(-4px) scale(1.05)}
+#campusHome{color:#28593b}
+#player{bottom:max(8px,1.4dvh)}
+#player.fade:not(:hover){opacity:0}
+#player:focus-visible,#player:has(:focus-visible){opacity:1}
+#movie{display:block;object-fit:contain;background:#05121d}
+@media(max-width:800px){
+ .cityTitle span{font-size:12px}
+ .cityBar{gap:6px;padding:8px;font-size:13px}
+ .cityBar button{font-size:13px;padding:5px 8px}
+ #vaultPanel{max-height:96dvh}
+ .vaultHead{gap:5px}.vaultHead h2{font-size:23px}
+ .vaultHead .footnote,.vaultHead .small{display:none}
+ .vaultHead .row{gap:6px}.vaultHead button{font-size:13px;padding:6px}
+}
+@media(prefers-reduced-motion:reduce){.vPreview:hover canvas{transform:none}}

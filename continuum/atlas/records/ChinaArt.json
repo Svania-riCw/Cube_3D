@@ -1,0 +1,16 @@
+{
+  "model": "ChinaArt",
+  "source": "Map data © OpenStreetMap contributors, ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "bbox": [
+    121.486,
+    31.179,
+    121.5,
+    31.192
+  ],
+  "extent_m": 350,
+  "center": [
+    31.186484,
+    121.489926
+  ],
+  "geometry": "OpenStreetMap footprints with estimated heights, facades, vegetation and procedural landmarks"
+}

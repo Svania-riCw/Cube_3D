@@ -139,3 +139,10 @@
 138,扩展,古根海姆博物馆,美国·纽约,40.78302,-73.95894,激光点云,,,43190,9,CUBE_3D/guggenheim.glb,https://en.wikipedia.org/wiki/Solomon_R._Guggenheim_Museum
 139,扩展,大都会艺术博物馆,美国·纽约,40.77949,-73.96323,激光点云,,,73440,9,CUBE_3D/metropol.glb,https://en.wikipedia.org/wiki/Metropolitan_Museum_of_Art
 140,扩展,布鲁克林博物馆,美国·纽约,40.67119,-73.96364,激光点云,,,48600,9,CUBE_3D/brooklyn.glb,https://en.wikipedia.org/wiki/Brooklyn_Museum
+141,上海,东方明珠,中国·上海,31.241938,121.495167,OpenStreetMap 轮廓与程序化建模,,,19974,9,CUBE_3D/Pearl.glb,https://www.openstreetmap.org/#map=17/31.241938/121.495167
+142,上海,上海中心大厦,中国·上海,31.235619,121.501267,OpenStreetMap 轮廓与程序化建模,,,39210,9,CUBE_3D/ShanghaiTower.glb,https://www.openstreetmap.org/#map=17/31.235619/121.501267
+143,上海,金茂大厦,中国·上海,31.23725,121.50142,OpenStreetMap 轮廓与程序化建模,,,11212,9,CUBE_3D/Jinmao.glb,https://www.openstreetmap.org/#map=17/31.23725/121.50142
+144,上海,上海环球金融中心,中国·上海,31.236577,121.503041,OpenStreetMap 轮廓与程序化建模,,,13740,9,CUBE_3D/SWFC.glb,https://www.openstreetmap.org/#map=17/31.236577/121.503041
+145,上海,中华艺术宫,中国·上海,31.186484,121.489926,OpenStreetMap 轮廓与程序化建模,,,8367,9,CUBE_3D/ChinaArt.glb,https://www.openstreetmap.org/#map=17/31.186484/121.489926
+146,上海,外滩万国建筑群,中国·上海,31.2385,121.48588,OpenStreetMap 轮廓与程序化建模,,,8299,9,CUBE_3D/Waitan.glb,https://www.openstreetmap.org/#map=17/31.2385/121.48588
+147,上海,上海科技大学,中国·上海,31.17928,121.59029,OpenStreetMap 轮廓与程序化建模,,,67046,9,CUBE_3D/ShanghaiTech.glb,https://www.openstreetmap.org/#map=17/31.17928/121.59029

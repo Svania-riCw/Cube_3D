@@ -1,0 +1,16 @@
+{
+  "model": "ShanghaiTech",
+  "source": "Map data © OpenStreetMap contributors, ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "bbox": [
+    121.581,
+    31.169,
+    121.603,
+    31.188
+  ],
+  "extent_m": 1180,
+  "center": [
+    31.17928,
+    121.59029
+  ],
+  "geometry": "OpenStreetMap footprints with estimated heights, facades, vegetation and procedural landmarks"
+}

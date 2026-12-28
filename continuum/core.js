@@ -123,14 +123,14 @@ export const shots=[0,1,3,2,4,5].map(i=>{
  const v=photos[i],h=v.height;c.getContext('2d').drawImage(v,(v.width-h)/2,0,h,h,0,0,1152,1152);return c
 })
 export const sets={bridge:shots}
-export async function gallery(name){
+export async function gallery(name,segments=60){
  if(!sets[name])sets[name]=await Promise.all(list(6,i=>pic(name+i)))
  if(!galleries.has(name)){
  const data=await Promise.all(sets[name].map(async (im,i)=>{
   const img=texture(im),url=blob(bytes('h'+name+i),'image/png'),surface=await loadSurface(url,img)
   URL.revokeObjectURL(url);surface.bump.dispose()
   let mat=new T.MeshStandardMaterial({map:img,vertexColors:true,roughness:.82})
-  return list(9,j=>mesh(sculptTile(Math.floor(j/3),j%3,surface,60),mat))
+  return list(9,j=>mesh(sculptTile(Math.floor(j/3),j%3,surface,segments),mat))
  }))
  galleries.set(name,data)
  }
@@ -155,7 +155,8 @@ export function scanColors(colors){
  graph.get('scan').flat().forEach((o,i)=>o.material.color.set(colors[i]??0x304650))
 }
 let disposed=[],lastLevel=-1,lastKind=''
-await activate('edo')
+await gallery('edo',$('studio')?60:12)
+select('edo')
 const cache=new Map()
 export async function ensureSites(ids){
  const real=graph.get('real')
@@ -282,8 +283,10 @@ function sync(kind,f,level,spread,moves,next,portion,fold=1){
   }else if(folding){
    if(node.parent!==root)root.add(node)
    const u=ease(clamp((fold-(id*.042+(i%9)*.014))/.64))
-   const dist=(1-u)*3.55,split=(1-u)*.42
-   const twist=(1-u)*(id%2?.82:-.82)
+   const lift=Math.sin(pi*u)
+   const dist=(1-u)*3.55+lift*(i===4?0:.48)
+   const split=.32*(1-u)+lift*.42
+   const twist=(id%2?1:-1)*(.32*(1-u)+.9*lift)
    const c=Math.cos(twist),s=Math.sin(twist)
    const lx=x*(1+split),ly=y*(1+split)
    const rx=lx*c-ly*s,ry=lx*s+ly*c
@@ -291,6 +294,7 @@ function sync(kind,f,level,spread,moves,next,portion,fold=1){
    node.position.set(rx,ry,1.496+dist).applyQuaternion(rot[id])
    const qSpin=Q().setFromAxisAngle(axes[2],twist)
    node.quaternion.copy(rot[id]).multiply(qSpin)
+   node.rotateX(y*lift*.24);node.rotateY(-x*lift*.24)
    node.scale.set(sc,sc,sc*zScale)
   }else{
    if(node.parent!==parent)parent.add(node)
@@ -408,4 +412,37 @@ export function exportCube(kind,level){
  for(let {cubie,p} of cubies)cubie.name='Cubie_'+p.toArray().join('_')
  for(let {node,f,i} of tiles){node.visible=true;node.name=faces[f]+'-'+(i+1)}
  return glb(root,'World in a Cube')
+}
+
+export function copySite(id){
+ const building=group()
+ graph.get('real')[id].forEach((piece,i)=>{
+  const part=piece.clone()
+  part.position.set(i%3-1,1-Math.floor(i/3),0)
+  building.add(part)
+ })
+ return building
+}
+
+export function renderScene(world,view,w,h){
+ resize(w,h)
+ renderer.render(world,view)
+ return surfaceCanvas
+}
+
+// Evaluate a second exposure when a roof or water surface hides the base map.
+// A low-pass image suppresses aliased roof pixels on either side of a cut.
+export function surveyViews(views,plates){
+ return views.map((image,f)=>{
+  const survey=document.createElement('canvas')
+  const size=survey.width=survey.height=image.width
+  const ctx=survey.getContext('2d')
+  ctx.drawImage(image,0,0)
+  ctx.filter='blur(2.5px)'
+  ctx.drawImage(image,0,0)
+  ctx.filter='none'
+  ctx.globalAlpha=.32
+  ctx.drawImage(plates[f],0,0,size,size)
+  return survey
+ })
 }

@@ -25,6 +25,6 @@ for(const a of places){
  out[a.model]={name:a.n,path,errors:issues.numErrors,warnings:issues.numWarnings,triangles:info.totalTriangleCount,blocks:sums}
  assert.equal(issues.numErrors+issues.numWarnings,0,a.n)
 }
-assert.equal(Object.keys(out).length,140)
+assert.equal(Object.keys(out).length,places.length)
 writeFileSync('continuum/atlas/validation.json',JSON.stringify(out,null,1))
 console.log(places.length,'photos,',Object.keys(out).length,'scenes,',Object.values(out).reduce((x,a)=>x+a.triangles,0),'triangles')

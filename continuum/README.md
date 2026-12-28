@@ -13,12 +13,22 @@ node continuum/validate.mjs
 
 `embed.mjs` 从原 web/index.html 和 web/app.js 编译同源识别工作台，追加 scanner.js 适配器。修改原网页后需重新构建。四套高度图已缓存，重新生成需要已有的深度模型及其环境，运行 `python continuum/prepare.py`。
 
-短片渲染与打包使用项目已有音轨和本地许可文件。渲染文件缓存在 /tmp/cubepass/frames，变更镜头后用新的 OUT 目录。
+短片渲染与打包使用项目已有音轨和本地许可文件。高清帧缓存在 /tmp/cubepass/worlds/frames，变更镜头后为以下命令统一设置新的 MIRROR_WORK 目录。发布在线版需要将 CUBE.mp4、CUBE.webm 与 CUBE_Live.html 放在 demo 下。
 
 ```bash
-mkdir -p /tmp/cubepass
 node continuum/build.mjs film
 bash continuum/film.sh
 bash continuum/encode.sh
+node continuum/build.mjs service
+node continuum/build.mjs
 python continuum/package.py
+```
+
+上海场景使用 [OpenStreetMap](https://www.openstreetmap.org/copyright) 的建筑轮廓与道路。按 `continuum/atlas/shanghai.py` 中的 BOUNDS 从 OSM Map API 下载四份 XML，命名为 `st-campus.osm`、`st-pudong.osm`、`st-palace.osm`、`st-bund.osm`。安装 numpy、Pillow、shapely 和 mapbox-earcut 后，从仓库根目录生成七个场景、图鉴预览并验证切片。
+
+```bash
+python continuum/atlas/shanghai.py /tmp
+node continuum/build.mjs film
+node continuum/atlas/shots.mjs
+node continuum/survey/check.mjs
 ```

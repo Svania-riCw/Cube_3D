@@ -1,4 +1,4 @@
-import {render,resize,vec,ease,pi,mix,clamp,sets,select,photos} from '../core.js'
+import {bytes,pic,gallery,render,resize,ease,pi,mix,clamp,sets,select,photos} from '../core.js'
 import {sample,rectified,net,state,approach} from '../sequence.js'
 import pose from '../../journey/cv/pose.json'
 import trial from '../../journey/cv/trial.json'
@@ -7,28 +7,44 @@ const c=document.getElementById('movie'),S=innerWidth/1920
 c.width=innerWidth;c.height=innerHeight
 const g=c.getContext('2d',{alpha:false,willReadFrequently:true})
 const W=1920,H=1080,ivory='#fff6df',gold='#ffd295',sea='#87eced',night='#041121'
-const serif='"Noto Serif CJK SC",serif',sans='"Noto Sans CJK SC",sans-serif',mono='monospace'
+document.fonts.add(await new FontFace('Pixel',bytes('pixel')).load())
+const [clouds,woods]=await Promise.all(['clouds','woods'].map(k=>pic(k,'image/svg+xml')))
+await gallery('art',12)
+function meadow(t){
+ grad(0,H,'#478af6','#c4edff')
+ g.imageSmoothingEnabled=false
+ for(let x=-t*18%1440;x<W;x+=1440)g.drawImage(clouds,x,10,1440,465)
+ g.drawImage(woods,0,H-454,W,454)
+ g.imageSmoothingEnabled=true
+}
+const sans='"Noto Sans CJK SC",sans-serif',mono='monospace'
 const ramp=(t,a,b)=>ease((t-a)/(b-a))
 const lerp=(t,a,b,x,y)=>mix(x,y,ramp(t,a,b))
 const rect=(x,y,w,h,col)=>{g.fillStyle=col;g.fillRect(x,y,w,h)}
 function alpha(a,f){if(a<=0)return;g.save();g.globalAlpha*=clamp(a);f();g.restore()}
 function line(pts,col,w=2){g.beginPath();for(let [x,y] of pts)g.lineTo(x,y);g.strokeStyle=col;g.lineWidth=w;g.stroke()}
-function text(str,x,y,size,color=ivory,weight=600,font=serif,align='center'){
+function text(str,x,y,size,color=ivory,weight=600,font=sans,align='center'){
  g.font=weight+' '+size+'px '+font;g.fillStyle=color;g.textAlign=align;g.fillText(str,x,y)
 }
 function grad(y,h,a,b){let z=g.createLinearGradient(0,y,0,y+h);z.addColorStop(0,a);z.addColorStop(1,b);rect(0,y,W,h,z)}
-function caption(s,tech='',a=1){
- alpha(a,()=>{
-  grad(762,280,'#02090f00','#010611f5')
-  g.shadowColor='#000';g.shadowBlur=10
-  text(s,960,929,46,ivory,600,serif)
-  if(tech)text(tech,960,984,25,gold,500,sans)
- })
+function caption(s){
+ g.save()
+  grad(805,275,'#04121a00','#04121ae0')
+  g.shadowColor='#031124';g.shadowBlur=9
+  text(s,960,970,47,ivory,600,sans)
+ g.restore()
 }
 function tag(k,title,en){
- grad(44,174,'#000d1ca6','#01061100')
- rect(88,100,43,3,gold);text('0'+k+'    /    '+en,151,110,24,gold,500,mono,'left')
- text(title,85,176,47,ivory,700,serif,'left')
+ g.save()
+ g.font='32px Pixel'
+ const width=g.measureText(title).width+56
+ rect(76,73,width,60,'#41240e')
+ rect(80,77,width-8,52,'#ffe8ac')
+ rect(85,82,6,42,'#d48130')
+ text(title,102,114,32,'#512d14',400,'Pixel','left')
+ g.shadowColor='#03132a';g.shadowBlur=8
+ text(en,81,165,21,ivory,600,mono,'left')
+ g.restore()
 }
 function stage(opts,x=0,y=0,w=W,h=H){
  resize(Math.round(w*S),Math.round(h*S));g.drawImage(render(opts),x,y,w,h)
@@ -75,14 +91,6 @@ function route(u){
  let p=clamp(u)*moves.length,k=Math.floor(p)
  return {moves:pre.concat(moves.slice(0,k)),next:moves[k],portion:p-k}
 }
-function readout(u){
- let k=Math.min(moves.length,clamp(u)*moves.length|0)
- moves.forEach((m,i)=>{
-  let x=960+(i-4.5)*78
-  if(i===k)rect(x-32,784,64,52,'#ffcb83')
-  text(m,x,822,33,i===k?night:i<k?sea:ivory,500,mono)
- })
-}
 function capture(t){
  let u=ramp(t,6,7.62),v=ramp(t,8.5,10.4),a=ramp(t,10.3,12.2),x=505-229*v,y=108,d=836
  let srcX=381+49*u,srcY=563+18*u,l=897-62*u
@@ -110,75 +118,93 @@ function capture(t){
   text('0'+Math.round(9*a)+'   /   09',x+l/2,834,27,sea,500,mono)
  })
  tag(1,'读出一面','CAPTURE')
- caption('在这只魔方上，先找到四个角。','实拍单面示例    /    角点检测与微调   ·   透视校正   ·   九格采色')
+ caption('四个角，定出九格颜色。')
 }
 function main(t){
  g.drawImage(sky,0,0)
  dust(t)
  if(t<13){capture(t);return}
- if(t<21){
-  let u=clamp((t-13.55)/6.65)
-  aperture(t,385,960,468)
-  stage({kind:'color',...route(u),az:.28+.44*ease(u),el:.4+.16*Math.sin(pi*u),y:.44,span:8.05,spread:.18*(1-ramp(t,13,14.3))})
-  tag(2,'记住这十步','SOLVE');readout(u)
-  caption('用一局数字样例，记下复原的每一步。','六面共 54 格    /    后面的照片和建筑，沿用这组转动')
+ if(t<20){
+  const u=clamp((t-13.4)/6)
+  aperture(t,396)
+  stage({kind:'color',...route(u),az:-.38+1.05*u,el:.57-.22*u,span:7.5-1.6*u,y:.47,spread:.28*(1-ramp(t,13,14.5))})
+  tag(2,'转层复原','SOLVE')
+  caption('六面，五十四格。')
  }else if(t<26){
-  let u=ramp(t,21,26),v=ramp(t,21,22.6)
-  aperture(t,400)
-  const opts={az:.72*(1-u),el:.40*(1-u),span:8.05-3.33*u,y:.44+.023*u}
-  if(v<1)stage({...opts,kind:'color'})
-  alpha(v,()=>stage({...opts,kind:'art',level:0}))
-  tag(3,'颜色变成影像','CORRESPONDENCE')
-  caption('同色的九格看起来一样。换成一座桥呢？','把同一座桥的六张照片，贴到魔方的六面')
+  const u=ramp(t,20,26)
+  const opts={kind:'art',level:0,span:5.9-1.49*u,az:.67*(1-u),el:.35*(1-u),y:.47}
+  const galleryNames=['edo','art','bridge']
+  if(t<21)stage({...opts,kind:'color'})
+  galleryNames.forEach((name,j)=>{
+   const start=20+j*2
+   if(t<start||t>=start+3)return
+   select(name)
+   g.save()
+   g.beginPath();g.rect(0,0,W*ramp(t,start,start+1),H);g.clip()
+   stage(opts);g.restore()
+  })
+  tag(3,'图案魔方','GALLERY')
+  caption('换上一幅画，每一格都有了方向。')
  }else if(t<32){
-  let u=ramp(t,26.75,31.06)
-  net(g,sets.bridge,slots,u,[332,116,1256,740])
-  tag(3,'拼回石拱','MATCHING')
-  caption('沿着断开的石缝，找回每块的位置和朝向。','LI-MGC 接缝匹配   ·   魔方约束    /    '+(u===1?'54 格位置与朝向全部吻合':'图块匹配过程示意'))
- }else if(t<39){
-  let u=ramp(t,32,38.9),z=ramp(t,32.52,36.32)
-  aperture(t,403)
-  stage({kind:'art',f:2,az:.05+.58*u,el:1.51-1.18*u,pan:.09,level:z*1.25,span:3.94-.3*u,spread:.13*Math.sin(pi*u),sun:5*u,y:.45})
-  tag(4,'给照片加上深度','2.5D  /  RELIEF')
-  caption(t<35.5?'先让整张照片起伏，再沿九格切开。':'从侧面看，桥洞也被一层表面封住了。','单目相对深度    /    每个像素只记录一个深度值')
- }else if(t<44){
-  let u=ramp(t,39,44)
-  for(let i=0;i<6;i++){
-   let a=ramp(t,39+i*.115,40.06+i*.115),x=960+(i%3-1)*516,y=532+((i/3|0)-.5)*344
-   g.save();g.translate(x,y);g.scale(a,1);g.rotate((1-a)*(i%2===0?1:-1)*.16)
-   g.beginPath();g.rect(-251,-165,502,330);g.clip()
-   let w=510+40*u
-   g.drawImage(photos[i],-w/2,-w*.375,w,w*.75)
-   grad(94,80,'#07112200','#071122dd')
-   text('0'+(i+1),-225,142,24,ivory,500,mono,'left');g.restore()
-  }
-  tag(5,'再换一个视角','MULTI-VIEW')
-  caption('想从桥下走过去，就得看见石拱的内侧。','土耳其   ·   真德雷古桥    /    135 张标定照片中的 6 张')
- }else if(t<51){
-  let u=ramp(t,44,51),q=ramp(t,47.35,48.7)
-  let opts={az:-.87+1.03*u,el:.49-.34*u,pan:.26,span:3.22-.36*u,y:.46}
-  if(q<1)stage({...opts,kind:'cloud',points:.07+.93*ramp(t,44,47.1)})
-  alpha(q,()=>stage({...opts,kind:'arch'}))
-  tag(5,q<.5?'由点成形':'合上桥拱','RECONSTRUCTION')
-  caption(q<.5?'把多个视角看见的空间点合在一起。':'这一次，桥拱下方有了真正的空隙。',q<.5?'多视图立体匹配    /    融合点云  3,737,275 点   ·   画面为降采样显示':'Poisson 曲面重建    /    实拍纹理投影')
+  const u=ramp(t,26.9,31.2)
+  net(g,sets.bridge,slots,u,[276,100,1368,788])
+  tag(3,'盲拼','54 TILES')
+  caption('沿着断开的石缝，拼回这座桥。')
+ }else if(t<40){
+  select('bridge')
+  const u=ramp(t,32,39.9),z=ramp(t,33,37.8)
+  const opts={kind:'art',f:2,az:.05+.58*u,el:1.56-1.24*u,pan:.09,level:z*1.45,span:3.56-.72*u,spread:.16*Math.sin(pi*u),sun:5*u,y:.45}
+  stage(opts)
+  const q=ramp(t,32.1,34.8),x=960+(q-.5)*940
+  alpha(Math.sin(pi*q),()=>{
+   g.save();g.beginPath();g.rect(x-225,0,225,H);g.clip()
+   g.drawImage(depth,490,16,940,940);g.restore()
+   line([[x,32],[x,924]],gold,4)
+  })
+  tag(4,'单目深度','RELIEF')
+  caption(t<36?'从一张照片，读出远近。':'可我们能穿过桥洞吗？')
+ }else if(t<45){
+  const q=ramp(t,40,45)
+  photos.forEach((im,i)=>{
+   const a=ramp(t,40+i*.12,40.84+i*.12)
+   const x=960+(i%3-1)*(538+90*q),y=506+((i/3|0)-.5)*(366+64*q)
+   g.save();g.translate(x,y);g.scale(a*(1+.18*q),a*(1+.18*q))
+   g.rotate((1-a)*(i-2)*.12)
+   g.drawImage(im,0,im.height*.06,im.width,im.height*.88,-262,-175,524,350);g.restore()
+  })
+  tag(5,'多视角','135 VIEWS')
+  caption('一百三十五个视角，绕到石拱背后。')
+ }else if(t<53){
+  const u=ramp(t,45,53)
+  const opts={az:-.96+1.06*u,el:.54-.39*u,pan:.29,span:3.19-1.25*u,y:.48}
+  const layers=[{kind:'cloud',points:.02+.98*ramp(t,45,48)},{kind:'real',f:2,xray:1},{kind:'arch'}]
+  layers.forEach((layer,i)=>{
+   const start=[45,47.95,49.85][i]
+   if(t<start||t>=[48.95,50.85,53][i])return
+   const x=i?W*ramp(t,start,start+1):W
+   g.save();g.beginPath();g.rect(0,0,x,H);g.clip()
+   stage({...opts,...layer})
+   if(x<W)rect(x-2,0,4,H,gold)
+   g.restore()
+  })
+  tag(5,t<48.45?'融合点云':t<50.35?'网格剖切':'实景纹理',t<48.45?'3,737,275 PTS':t<50.35?'WIREFRAME':'TEXTURE')
  }else{
-  let p=(t-51)/5,u=.42*p+.58*ease(p)
+  let p=(t-53)/6,u=.42*p+.58*ease(p)
   grad(0,H,'#709fb7','#fff1cf');grad(710,370,'#fff1cf00','#466475')
   stage(approach(u))
-  alpha(1-ramp(t,52.9,54),()=>caption('现在，穿过去。'))
-  alpha(ramp(t,54.87,56),()=>rect(0,0,W,H,'#fff2d5'))
+  alpha(1-ramp(t,54.8,56.2),()=>caption('现在，从桥下穿过去。'))
+  alpha(ramp(t,57.85,59),()=>rect(0,0,W,H,'#fff2d5'))
  }
 }
-select('bridge')
-const finale=await coda({g,S,stage,ramp,lerp,text,line,rect,grad,caption,tag,alpha,aperture,dust,sky,sheet,route,readout,ivory,gold,sea,night,serif,sans,mono})
+const depth=await pic('hbridge2','image/png')
+const finale=await coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha,aperture,dust,sky,sheet,ivory,gold,sea,night,mono,meadow})
 function draw(t){
  g.setTransform(S,0,0,S,0,0);g.globalAlpha=1;rect(0,0,W,H,night)
- if(t>=6&&t<56)main(t);else finale(t)
- let cut=Math.min(...[6,13,26,32,39,44,51,66,71,76].map(x=>Math.abs(x-t)))
- if(cut<.18)alpha(.6*(1-ease(cut/.18)),()=>rect(0,0,W,H,night))
- const h=53
- rect(0,0,W,h,'#020509');rect(0,H-h,W,h,'#020509')
- if(t<.55||t>89.12)alpha(1-Math.min(ramp(t,0,.55),1-ramp(t,89.12,90)),()=>rect(0,0,W,H,'#020509'))
+ if(t>=6&&t<59)main(t)
+ else finale(t)
+ const gap=Math.min(...[6,13,26,32,40,45,53,65,75,78,84].map(x=>Math.abs(x-t)))
+ if(gap<.18)alpha(.55*(1-ease(gap/.18)),()=>rect(0,0,W,H,night))
+ if(t<.4||t>89.25)alpha(1-Math.min(ramp(t,0,.4),1-ramp(t,89.25,90)),()=>rect(0,0,W,H,night))
 }
 await document.fonts.ready
 window.expose=t=>{draw(t);return c.toDataURL('image/jpeg',.96).split(',')[1]}

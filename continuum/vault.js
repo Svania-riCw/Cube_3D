@@ -3,6 +3,12 @@ import {bytes,blob} from './core.js'
 
 const STORAGE_KEY='cube_world_vault_v1'
 
+export const SHANGHAI={
+ id:'shanghai',name:'上海 · 浦江两岸',tag:'SHANGHAI · 地图建模',
+ sub:'东方明珠 · 上海中心 · 金茂 · 环球金融中心 · 中华艺术宫 · 外滩',
+ ids:[140,141,142,143,144,145],custom:false
+}
+
 export const PRESET_CUBES=[
  {
   id:'silk-road',
@@ -20,6 +26,7 @@ export const PRESET_CUBES=[
   ids:[136,135,77,139,137,138],
   custom:false
  },
+ SHANGHAI,
  {
   id:'paris-lidar',
   name:'巴黎测绘',
@@ -69,7 +76,7 @@ function readCustom(){
 }
 
 function writeCustom(list){
- try{localStorage.setItem(STORAGE_KEY,JSON.stringify(list))}catch{}
+ localStorage.setItem(STORAGE_KEY,JSON.stringify(list))
 }
 
 export function getVault(){
@@ -103,4 +110,13 @@ export function findVaultCube(ids){
  if(!ids||ids.length!==6)return null
  const key=ids.join(',')
  return getVault().find(c=>c.ids.join(',')===key)||null
+}
+
+export function renameCustomCube(id,name){
+ const list=readCustom()
+ const entry=list.find(c=>c.id===id)
+ if(!entry||!name.trim())return
+ entry.name=name.trim().slice(0,20)
+ writeCustom(list)
+ return entry.name
 }

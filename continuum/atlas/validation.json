@@ -2518,5 +2518,131 @@
    5400,
    5400
   ]
+ },
+ "Pearl": {
+  "name": "东方明珠",
+  "path": "demo/CUBE_3D/Pearl.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 19974,
+  "blocks": [
+   396,
+   1070,
+   1393,
+   1502,
+   9140,
+   1216,
+   1484,
+   1948,
+   1825
+  ]
+ },
+ "ShanghaiTower": {
+  "name": "上海中心大厦",
+  "path": "demo/CUBE_3D/ShanghaiTower.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 39210,
+  "blocks": [
+   1784,
+   1464,
+   2149,
+   2069,
+   23333,
+   1579,
+   2061,
+   2447,
+   2324
+  ]
+ },
+ "Jinmao": {
+  "name": "金茂大厦",
+  "path": "demo/CUBE_3D/Jinmao.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 11212,
+  "blocks": [
+   1488,
+   896,
+   932,
+   1177,
+   2330,
+   1225,
+   1088,
+   1062,
+   1014
+  ]
+ },
+ "SWFC": {
+  "name": "上海环球金融中心",
+  "path": "demo/CUBE_3D/SWFC.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 13740,
+  "blocks": [
+   1138,
+   1135,
+   1153,
+   1272,
+   3054,
+   1291,
+   1587,
+   1473,
+   1637
+  ]
+ },
+ "ChinaArt": {
+  "name": "中华艺术宫",
+  "path": "demo/CUBE_3D/ChinaArt.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 8367,
+  "blocks": [
+   768,
+   1367,
+   917,
+   553,
+   1598,
+   594,
+   450,
+   1629,
+   491
+  ]
+ },
+ "Waitan": {
+  "name": "外滩万国建筑群",
+  "path": "demo/CUBE_3D/Waitan.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 8299,
+  "blocks": [
+   1287,
+   809,
+   51,
+   1339,
+   1188,
+   86,
+   1411,
+   1986,
+   142
+  ]
+ },
+ "ShanghaiTech": {
+  "name": "上海科技大学",
+  "path": "demo/CUBE_3D/ShanghaiTech.glb",
+  "errors": 0,
+  "warnings": 0,
+  "triangles": 67046,
+  "blocks": [
+   6749,
+   7300,
+   5952,
+   6842,
+   9680,
+   10065,
+   8017,
+   6610,
+   5831
+  ]
  }
 }

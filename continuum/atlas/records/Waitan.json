@@ -1,0 +1,16 @@
+{
+  "model": "Waitan",
+  "source": "Map data © OpenStreetMap contributors, ODbL 1.0 · https://www.openstreetmap.org/copyright",
+  "bbox": [
+    121.484,
+    31.232,
+    121.494,
+    31.244
+  ],
+  "extent_m": 625,
+  "center": [
+    31.2385,
+    121.48588
+  ],
+  "geometry": "OpenStreetMap footprints with estimated heights, facades, vegetation and procedural landmarks"
+}

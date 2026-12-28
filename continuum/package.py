@@ -5,7 +5,7 @@ import json
 demo=Path('demo')
 places=json.loads(Path('continuum/atlas/catalog.json').read_text())
 verified=json.loads(Path('continuum/atlas/validation.json').read_text())
-assert len(places)==140 and len(verified)==140
+assert len(places)==len(verified)
 assert set(verified)=={x['model'] for x in places if 'model' in x}
 assert all(x['errors']==x['warnings']==0 and len(x['blocks'])==9 and min(x['blocks'])>0 for x in verified.values())
 audit=json.loads(Path('journey/data/audit.json').read_text())
@@ -15,10 +15,10 @@ with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=2) as z:
  def put(f,inside=None):
   p=Path(f)
   assert p.is_file() and p.stat().st_size>0,p
-  z.write(p,'CUBE/'+(inside or p.as_posix()),compress_type=ZIP_STORED if p.suffix in {'.pt','.mp4','.jpg','.png'} else ZIP_DEFLATED)
+  z.write(p,'CUBE/'+(inside or p.as_posix()),compress_type=ZIP_STORED if p.suffix in {'.pt','.mp4','.webm','.jpg','.png'} else ZIP_DEFLATED)
  for f in ['run_web.py','run_cube.sh','requirements.txt','LICENSE','demo/THIRD_PARTY.txt']:
   put(f)
- for f in ['CUBE.html','CUBE.md','CUBE.jpg','CUBE.mp4','CUBE.glb','CUBE_Studio.jpg','CUBE_Scan.jpg','CUBE_Map.jpg','CUBE_Live.html','CUBE_Original.glb','CUBE_Taj.jpg','CUBE_Atlas.csv','CUBE_World.jpg']:
+ for f in ['CUBE.html','CUBE.md','CUBE.jpg','CUBE.mp4','CUBE.webm','CUBE.glb','CUBE_Studio.jpg','CUBE_ShanghaiTech.jpg','CUBE_Scan.jpg','CUBE_Map.jpg','CUBE_Live.html','CUBE_Original.glb','CUBE_Taj.jpg','CUBE_Atlas.csv','CUBE_World.jpg']:
   put(demo/f)
  for p in sorted(Path('src').glob('*.py')):put(p)
  for p in sorted(Path('src/translations').glob('*.json')):put(p)

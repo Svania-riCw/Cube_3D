@@ -1,3 +1,4 @@
+import {SHANGHAI} from './vault.js'
 import sites from './atlas/catalog.json'
 import land from '../postmark/land.json'
 import {$,blob,bytes,preset,order,faces} from './core.js'
@@ -7,10 +8,10 @@ export function setupMap(refresh,done,flash){
   if(!pics.has(id))pics.set(id,blob(bytes('shot'+id),'image/jpeg'))
   return pics.get(id)
  }
- const type=s=>s.kind==='laser'?'激光点云':s.kind==='mvs'?'摄影测量':s.views>1?'多图推断':'单图推断'
- const colors={mvs:'#e66e2a',laser:'#8f499f',inferred:'#126487'}
+ const type=s=>s.kind==='designed'?'地图建模':s.kind==='laser'?'激光点云':s.kind==='mvs'?'摄影测量':s.views>1?'多图推断':'单图推断'
+ const colors={designed:'#bc3636',mvs:'#e66e2a',laser:'#8f499f',inferred:'#126487'}
  const allowed=s=>(mode!=='real'||s.id<100)&&(mode!=='chosen'||ids.includes(s.id))&&(!$('sourceKind').value||s.kind===$('sourceKind').value)
- $('legend').textContent='◆ 摄影测量 15　■ 激光 38　● 推断 87'
+ $('legend').textContent='◆ 摄影测量 15　■ 激光 38　● 推断 87　■ 地图建模 7'
  let ids=[],mode='all',near=[],hover=-1
 const clamp=(x,l,h)=>Math.max(l,Math.min(x,h))
 const project=(lon,lat)=>[lon*Math.cos(lat*pi/340)**.72,9-lat*1.12]
@@ -151,6 +152,7 @@ function update(){
  list();draw();refresh(ids.slice())
 }
 $('clear').onclick=()=>{ids=[];if($('cubeName'))$('cubeName').value='';filter('all');update()}
+ $('shanghaiPreset').onclick=()=>{ids=SHANGHAI.ids.slice();$('cubeName').value=SHANGHAI.name;filter('all');update()}
  $('nycPreset').onclick=()=>{ids=[136,135,77,139,137,138];if($('cubeName'))$('cubeName').value='纽约 · 镜像空间';filter('all');update()}
  $('parisPreset').onclick=()=>{ids=[109,116,110,114,119,112];if($('cubeName'))$('cubeName').value='巴黎测绘';filter('all');update()}
  $('classic').onclick=()=>{ids=[7,21,95,14,81,13];if($('cubeName'))$('cubeName').value='世界奇观精选';filter('real');update()}
