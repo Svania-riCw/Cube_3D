@@ -1,0 +1,517 @@
+{
+  "runs": [
+    {
+      "memory": {
+        "device": "cuda",
+        "steps": 1800,
+        "batch": 128,
+        "train_roll_rate": 0.02,
+        "params": 85260,
+        "train_states": 18432,
+        "conditions": [
+          "real_1",
+          "real_3",
+          "synthetic_3"
+        ],
+        "before": [
+          {
+            "n": 256,
+            "exact": 87,
+            "wrong": 767,
+            "loss": 0.7009068727493286
+          },
+          {
+            "n": 256,
+            "exact": 115,
+            "wrong": 401,
+            "loss": 0.16933435201644897
+          },
+          {
+            "n": 256,
+            "exact": 111,
+            "wrong": 453,
+            "loss": 0.21662044525146484
+          }
+        ],
+        "selected": {
+          "step": 1500,
+          "metrics": [
+            {
+              "n": 256,
+              "exact": 153,
+              "wrong": 642,
+              "loss": 0.16195352375507355
+            },
+            {
+              "n": 256,
+              "exact": 173,
+              "wrong": 163,
+              "loss": 0.03559870645403862
+            },
+            {
+              "n": 256,
+              "exact": 165,
+              "wrong": 233,
+              "loss": 0.052848681807518005
+            }
+          ]
+        },
+        "gpu": {
+          "host": "sist-a40-04.sist-ai.internal",
+          "card": "3",
+          "step": "17",
+          "pid": 848357,
+          "peak_allocated_mib": 110.5,
+          "peak_reserved_mib": 144.0
+        }
+      },
+      "alignment": {
+        "anchor": 0.025,
+        "steps": 400,
+        "before": {
+          "views": 14,
+          "errors": 6,
+          "nll": 3.240866184234619
+        },
+        "validation_before": {
+          "14": {
+            "written": 54,
+            "matches": 34,
+            "proposed": false,
+            "correct": false
+          }
+        },
+        "supervised": 90,
+        "train_views": 149,
+        "selected_step": 125,
+        "selected": {
+          "views": 14,
+          "errors": 4,
+          "nll": 1.2102973461151123
+        },
+        "validation_after": {
+          "14": {
+            "written": 54,
+            "matches": 44,
+            "proposed": false,
+            "correct": false
+          }
+        },
+        "gpu": {
+          "host": "sist-a40-04.sist-ai.internal",
+          "card": "2",
+          "step": "20",
+          "pid": 856474,
+          "peak_allocated_mib": 24.5,
+          "peak_reserved_mib": 28.0
+        }
+      },
+      "memory_smi_samples": 30,
+      "memory_smi_max_mib": 474
+    },
+    {
+      "memory": {
+        "device": "cuda",
+        "steps": 1800,
+        "batch": 128,
+        "train_roll_rate": 0.1,
+        "params": 85260,
+        "train_states": 18432,
+        "conditions": [
+          "real_1",
+          "real_3",
+          "synthetic_3"
+        ],
+        "before": [
+          {
+            "n": 256,
+            "exact": 87,
+            "wrong": 767,
+            "loss": 0.7009068727493286
+          },
+          {
+            "n": 256,
+            "exact": 115,
+            "wrong": 401,
+            "loss": 0.16933435201644897
+          },
+          {
+            "n": 256,
+            "exact": 111,
+            "wrong": 453,
+            "loss": 0.21662044525146484
+          }
+        ],
+        "selected": {
+          "step": 1700,
+          "metrics": [
+            {
+              "n": 256,
+              "exact": 142,
+              "wrong": 615,
+              "loss": 0.14031441509723663
+            },
+            {
+              "n": 256,
+              "exact": 183,
+              "wrong": 148,
+              "loss": 0.033493176102638245
+            },
+            {
+              "n": 256,
+              "exact": 164,
+              "wrong": 223,
+              "loss": 0.04840622469782829
+            }
+          ]
+        },
+        "gpu": {
+          "host": "sist-a40-02.sist-ai.internal",
+          "card": "3",
+          "step": "13",
+          "pid": 2819727,
+          "peak_allocated_mib": 110.5,
+          "peak_reserved_mib": 144.0
+        }
+      },
+      "alignment": {
+        "anchor": 0.2,
+        "steps": 400,
+        "before": {
+          "views": 14,
+          "errors": 6,
+          "nll": 3.240866184234619
+        },
+        "validation_before": {
+          "14": {
+            "written": 54,
+            "matches": 34,
+            "proposed": false,
+            "correct": false
+          }
+        },
+        "supervised": 90,
+        "train_views": 149,
+        "selected_step": 200,
+        "selected": {
+          "views": 14,
+          "errors": 5,
+          "nll": 0.8974556922912598
+        },
+        "validation_after": {
+          "14": {
+            "written": 54,
+            "matches": 41,
+            "proposed": false,
+            "correct": false
+          }
+        },
+        "gpu": {
+          "host": "sist-a40-02.sist-ai.internal",
+          "card": "3",
+          "step": "15",
+          "pid": 2827237,
+          "peak_allocated_mib": 24.5,
+          "peak_reserved_mib": 28.0
+        }
+      },
+      "memory_smi_samples": 13,
+      "memory_smi_max_mib": 474
+    },
+    {
+      "memory": {
+        "device": "cuda",
+        "steps": 1800,
+        "batch": 128,
+        "train_roll_rate": 0.18,
+        "params": 85260,
+        "train_states": 18432,
+        "conditions": [
+          "real_1",
+          "real_3",
+          "synthetic_3"
+        ],
+        "before": [
+          {
+            "n": 256,
+            "exact": 87,
+            "wrong": 767,
+            "loss": 0.7009068727493286
+          },
+          {
+            "n": 256,
+            "exact": 115,
+            "wrong": 401,
+            "loss": 0.16933435201644897
+          },
+          {
+            "n": 256,
+            "exact": 111,
+            "wrong": 453,
+            "loss": 0.21662044525146484
+          }
+        ],
+        "selected": {
+          "step": 1100,
+          "metrics": [
+            {
+              "n": 256,
+              "exact": 129,
+              "wrong": 611,
+              "loss": 0.1459701657295227
+            },
+            {
+              "n": 256,
+              "exact": 162,
+              "wrong": 190,
+              "loss": 0.03989863768219948
+            },
+            {
+              "n": 256,
+              "exact": 153,
+              "wrong": 248,
+              "loss": 0.05417800322175026
+            }
+          ]
+        },
+        "gpu": {
+          "host": "ai-gpu07.sist-ai.internal",
+          "card": "0",
+          "step": "11",
+          "pid": 1402060,
+          "peak_allocated_mib": 110.5,
+          "peak_reserved_mib": 144.0
+        }
+      },
+      "alignment": {
+        "anchor": 1.0,
+        "steps": 400,
+        "before": {
+          "views": 14,
+          "errors": 6,
+          "nll": 3.240866184234619
+        },
+        "validation_before": {
+          "14": {
+            "written": 54,
+            "matches": 34,
+            "proposed": false,
+            "correct": false
+          }
+        },
+        "supervised": 90,
+        "train_views": 149,
+        "selected_step": 50,
+        "selected": {
+          "views": 14,
+          "errors": 4,
+          "nll": 1.599657654762268
+        },
+        "validation_after": {
+          "14": {
+            "written": 54,
+            "matches": 39,
+            "proposed": false,
+            "correct": false
+          }
+        },
+        "gpu": {
+          "host": "ai-gpu07.sist-ai.internal",
+          "card": "3",
+          "step": "13",
+          "pid": 1407604,
+          "peak_allocated_mib": 24.5,
+          "peak_reserved_mib": 28.0
+        }
+      },
+      "memory_smi_samples": 18,
+      "memory_smi_max_mib": 474
+    }
+  ],
+  "selected_memory": 1,
+  "selected_alignment": 0,
+  "heldout": {
+    "splits": [
+      15,
+      17
+    ],
+    "known_addresses": true,
+    "roll_rate": 0.055,
+    "results": {
+      "original": {
+        "camera_resampled_1": {
+          "n": 256,
+          "exact": 13,
+          "wrong": 1216,
+          "loss": 0.7030739784240723
+        },
+        "camera_resampled_3": {
+          "n": 256,
+          "exact": 31,
+          "wrong": 713,
+          "loss": 0.29442134499549866
+        },
+        "synthetic_3": {
+          "n": 256,
+          "exact": 114,
+          "wrong": 451,
+          "loss": 0.21442291140556335
+        }
+      },
+      "reader_only": {
+        "camera_resampled_1": {
+          "n": 256,
+          "exact": 70,
+          "wrong": 834,
+          "loss": 0.7681098580360413
+        },
+        "camera_resampled_3": {
+          "n": 256,
+          "exact": 84,
+          "wrong": 480,
+          "loss": 0.22126621007919312
+        },
+        "synthetic_3": {
+          "n": 256,
+          "exact": 91,
+          "wrong": 536,
+          "loss": 0.2623668909072876
+        }
+      },
+      "reader_and_memory": {
+        "camera_resampled_1": {
+          "n": 256,
+          "exact": 144,
+          "wrong": 674,
+          "loss": 0.1619091033935547
+        },
+        "camera_resampled_3": {
+          "n": 256,
+          "exact": 158,
+          "wrong": 214,
+          "loss": 0.04576574265956879
+        },
+        "synthetic_3": {
+          "n": 256,
+          "exact": 130,
+          "wrong": 289,
+          "loss": 0.06892197579145432
+        }
+      }
+    }
+  },
+  "normal_heldout": {
+    "splits": [
+      15,
+      17
+    ],
+    "known_addresses": true,
+    "roll_rate": 0.055,
+    "results": {
+      "original": {
+        "camera_resampled_1": {
+          "n": 256,
+          "exact": 13,
+          "wrong": 1216,
+          "loss": 0.7030739784240723
+        },
+        "camera_resampled_3": {
+          "n": 256,
+          "exact": 31,
+          "wrong": 713,
+          "loss": 0.29442134499549866
+        },
+        "synthetic_3": {
+          "n": 256,
+          "exact": 114,
+          "wrong": 451,
+          "loss": 0.21442291140556335
+        }
+      },
+      "reader_only": {
+        "camera_resampled_1": {
+          "n": 256,
+          "exact": 70,
+          "wrong": 834,
+          "loss": 0.7681098580360413
+        },
+        "camera_resampled_3": {
+          "n": 256,
+          "exact": 84,
+          "wrong": 480,
+          "loss": 0.22126621007919312
+        },
+        "synthetic_3": {
+          "n": 256,
+          "exact": 91,
+          "wrong": 536,
+          "loss": 0.2623668909072876
+        }
+      },
+      "reader_and_memory": {
+        "camera_resampled_1": {
+          "n": 256,
+          "exact": 149,
+          "wrong": 680,
+          "loss": 0.1682213395833969
+        },
+        "camera_resampled_3": {
+          "n": 256,
+          "exact": 174,
+          "wrong": 198,
+          "loss": 0.04525740072131157
+        },
+        "synthetic_3": {
+          "n": 256,
+          "exact": 149,
+          "wrong": 268,
+          "loss": 0.06632142513990402
+        }
+      }
+    }
+  },
+  "replay": {
+    "normal": {
+      "15": {
+        "written": 54,
+        "matches": 50,
+        "proposed": false,
+        "correct": false
+      },
+      "17": {
+        "written": 54,
+        "matches": 44,
+        "proposed": false,
+        "correct": false
+      }
+    },
+    "shared": {
+      "15": {
+        "written": 54,
+        "matches": 50,
+        "proposed": false,
+        "correct": false
+      },
+      "17": {
+        "written": 54,
+        "matches": 44,
+        "proposed": false,
+        "correct": false
+      }
+    },
+    "shared_aligned": {
+      "15": {
+        "written": 54,
+        "matches": 51,
+        "proposed": false,
+        "correct": false
+      },
+      "17": {
+        "written": 54,
+        "matches": 40,
+        "proposed": false,
+        "correct": false
+      }
+    }
+  }
+}

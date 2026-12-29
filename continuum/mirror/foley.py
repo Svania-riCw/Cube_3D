@@ -1,4 +1,4 @@
-"""Deterministic stereo Foley for Mirror Fold. The existing score stays a separate input."""
+"""Deterministic stereo Foley for the CV film. The existing score stays a separate input."""
 from pathlib import Path
 import os,wave
 import numpy as np
@@ -33,14 +33,14 @@ def snap(at,pan,level=1):
         snap=(air(t,9100)*.52+air(t,2300)*.46+air(t,416)*.54)
         put(at+dt,snap*np.exp(-t*115)*p*.136*level,pan)
     sweep(at-.07,.265,.067*level,pan)
-# Timing follows the camera cuts, scanner, two rotations and six delayed faces.
-for i,t in enumerate([2.6,5.9,9.7,13,20.5,22.5,24.5,26,30.6,34,39.9,45,48.4,50.3,53,58.9,61.4,64.8,68.5,70.5,75,77.9,84,86.9]):
+# Timing follows the camera cuts, scanner, feature matches and verified move replay.
+for i,t in enumerate([2.6,5.9,9.7,13,20.5,22.5,24.5,26,28.5,30.8,32,36,39.9,45,48.4,50.3,53,58.9,61.4,64,68.5,71.1,74,77.9,83,87]):
     sweep(t,1.65 if t<53 else 2.42,.12 if t<53 else .18,(-1)**i)
-for t in [3.4,13,19.4,31.12,45,50.6,59,65,71.1,75,77.85,83.25,86.9]:
-    impact(t,.19 if t in (59,71.1,83.25) else .105)
-for start,length in [(13.4,6),(72,2.94),(78,5.25)]:
-    for i in range(10):snap(start+(i+1)*length/10,(-1)**i*.5,1.1)
-for start,gap,num in [(7.8,.08,4),(10.7,.16,9),(40.6,.12,6),(69.3,.32,6),(84.45,.24,3)]:
+for t in [3.4,13,19.4,31.12,45,50.6,59,64,68.5,74,77.85,81.9,87]:
+    impact(t,.19 if t in (59,68.5,81.9) else .105)
+for start,length,turns in [(13.4,6,10),(65,3.1,8),(78.07,3.78,8)]:
+    for i in range(turns):snap(start+(i+1)*length/turns,(-1)**i*.5,1.1)
+for start,gap,num in [(7.8,.08,4),(10.7,.16,9),(40.95,.18,11),(69.3,.32,6),(83.45,.15,3)]:
     for j in range(num):snap(start+j*gap,(-.54+1.08*j/num),.62)
 for i in range(190):
     t=time(.048)

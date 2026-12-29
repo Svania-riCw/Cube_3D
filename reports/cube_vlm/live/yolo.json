@@ -1,0 +1,11 @@
+{
+  "images": 400,
+  "positives": 268,
+  "negatives": 132,
+  "true_detections": 266,
+  "false_detections": 0,
+  "mean_px": 7.162995690182625,
+  "all_under_10px": 136,
+  "p50_ms": 20.258454140275717,
+  "p95_ms": 26.164613477885712
+}

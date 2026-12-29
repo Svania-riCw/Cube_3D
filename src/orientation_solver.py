@@ -70,7 +70,7 @@ def _build_state54(faces_dict):
     return ''.join(''.join(faces_dict[f]) for f in FACE_ORDER)
 
 
-def solve_face_orientations(state54):
+def solve_face_orientations(state54, *, include_states=False):
     """
     Given a 54-char URFDLB string where all 6 faces have valid 6x9 colors but
     each face may be rotated by an unknown multiple of 90 degrees, find the
@@ -204,5 +204,6 @@ def solve_face_orientations(state54):
         'rotations': best_rots,
         'changed_faces': changed,
         'num_valid_candidates': len(valid_solutions),
+        **({'states': [entry[1] for entry in valid_solutions]} if include_states else {}),
         'checked_nodes': stats['nodes'],
     }

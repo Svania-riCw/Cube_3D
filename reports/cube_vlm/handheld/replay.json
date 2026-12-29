@@ -1,0 +1,228 @@
+{
+  "visual": {
+    "01-hold": {
+      "old_s": 22.8,
+      "new_s": 22.8,
+      "match": true
+    },
+    "01-spin": {
+      "old_s": 8.6,
+      "new_s": 8.73,
+      "match": true
+    },
+    "02-hold": {
+      "old_s": 15.6,
+      "new_s": 15.6,
+      "match": true
+    },
+    "02-spin": {
+      "old_s": 10.03,
+      "new_s": 10.03,
+      "match": true
+    },
+    "03-hold": {
+      "old_s": 10.7,
+      "new_s": 10.6,
+      "match": true
+    },
+    "03-spin": {
+      "old_s": 9.2,
+      "new_s": 5.6,
+      "match": true
+    },
+    "04-hold": {
+      "old_s": 10.93,
+      "new_s": 10.93,
+      "match": true
+    },
+    "04-spin": {
+      "old_s": 7.2,
+      "new_s": 8.27,
+      "match": true
+    },
+    "05-hold": {
+      "old_s": 13.33,
+      "new_s": 13.5,
+      "match": true
+    },
+    "05-spin": {
+      "old_s": 14.06,
+      "new_s": 14.06,
+      "match": true
+    },
+    "06-hold": {
+      "old_s": 34.74,
+      "new_s": 34.74,
+      "match": true
+    },
+    "06-spin": {
+      "old_s": 53.8,
+      "new_s": 15.94,
+      "match": true
+    },
+    "07-spin": {
+      "old_s": 14.17,
+      "new_s": 14.17,
+      "match": true
+    },
+    "red_first_s": {
+      "07-spin": 1.5,
+      "06-hold": 0.4,
+      "06-spin": 3.1
+    }
+  },
+  "direct": {
+    "01-hold": {
+      "old_s": 22.73,
+      "new_s": 22.73,
+      "match": true
+    },
+    "01-spin": {
+      "old_s": 8.6,
+      "new_s": 8.6,
+      "match": true
+    },
+    "02-hold": {
+      "old_s": 15.6,
+      "new_s": 15.6,
+      "match": true
+    },
+    "02-spin": {
+      "old_s": 10.1,
+      "new_s": 9.93,
+      "match": true
+    },
+    "03-hold": {
+      "old_s": 10.7,
+      "new_s": 10.6,
+      "match": true
+    },
+    "03-spin": {
+      "old_s": 9.33,
+      "new_s": 9.2,
+      "match": true
+    },
+    "04-hold": {
+      "old_s": 10.93,
+      "new_s": 10.93,
+      "match": true
+    },
+    "04-spin": {
+      "old_s": 7.2,
+      "new_s": 7.2,
+      "match": true
+    },
+    "05-hold": {
+      "old_s": 13.33,
+      "new_s": 13.33,
+      "match": true
+    },
+    "05-spin": {
+      "old_s": 13.93,
+      "new_s": 13.93,
+      "match": true
+    },
+    "06-hold": {
+      "old_s": 34.74,
+      "new_s": 34.74,
+      "match": true
+    },
+    "06-spin": {
+      "old_s": 30.37,
+      "new_s": 16.0,
+      "match": true
+    },
+    "07-spin": {
+      "old_s": 14.17,
+      "new_s": 14.17,
+      "match": true
+    },
+    "red_first_s": {
+      "07-spin": 1.5,
+      "06-hold": 0.5,
+      "06-spin": 3.03
+    }
+  },
+  "sparse": {
+    "6": {
+      "trials": 26,
+      "confirmed": 23,
+      "unresolved": [
+        [
+          "04-spin",
+          1
+        ],
+        [
+          "03-spin",
+          0
+        ],
+        [
+          "03-spin",
+          1
+        ]
+      ],
+      "different": 0
+    },
+    "4": {
+      "trials": 39,
+      "confirmed": 31,
+      "unresolved": [
+        [
+          "06-hold",
+          0
+        ],
+        [
+          "05-spin",
+          2
+        ],
+        [
+          "04-spin",
+          0
+        ],
+        [
+          "04-spin",
+          1
+        ],
+        [
+          "04-spin",
+          2
+        ],
+        [
+          "03-spin",
+          0
+        ],
+        [
+          "03-spin",
+          1
+        ],
+        [
+          "03-spin",
+          2
+        ]
+      ],
+      "different": 0
+    }
+  },
+  "full_replay": {
+    "03-spin": {
+      "match": true,
+      "solved": true,
+      "frames": 161
+    },
+    "05-spin": {
+      "match": true,
+      "solved": true,
+      "frames": 312
+    },
+    "04-spin": {
+      "match": true,
+      "solved": true,
+      "frames": 211
+    },
+    "06-hold": {
+      "match": true,
+      "solved": true,
+      "frames": 677
+    }
+  }
+}

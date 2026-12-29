@@ -1,0 +1,7 @@
+html[data-theme=cinema]{--bg:#0b0c0e;--panel:#1a1d20;--panel-soft:#212529;--border:#474b4e;--text:#fff;--text-secondary:#cacecf;--muted:#b6bbbf;--primary:#e7eaed;--primary-hover:#fff;--accent:#9be3ce;color-scheme:dark}
+[data-theme=cinema] body{background:#0b0d0f!important;color:white;animation:none}
+[data-theme=cinema] body::before,[data-theme=cinema] body::after{display:none}
+[data-theme=cinema] body *{font-family:Arial,"Microsoft YaHei","Noto Sans CJK SC",sans-serif!important;text-shadow:none!important;box-shadow:none!important}
+[data-theme=cinema] :is(.topbar,.card,.btn,.panel-title,.card-title,#shotArea,.warped-box,.wide #shotArea,select){border:1px solid #ffffff26!important;background:#1a1d20!important;color:#eee!important;border-radius:10px!important}
+[data-theme=cinema] :is(h1,h2,h3,#localHint,#orient,.card h2,.card-header,.card p,label){color:#e2e5e8!important;background:none!important}
+[data-theme=cinema] :is(.btn-primary,.btn:hover){background:#eef1f4!important;color:#111!important}

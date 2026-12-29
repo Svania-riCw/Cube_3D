@@ -1,0 +1,72 @@
+[
+  {
+    "id": "01",
+    "group": 14,
+    "seconds": 4.235,
+    "edits": 1,
+    "validation": true
+  },
+  {
+    "id": "02",
+    "group": 15,
+    "seconds": 8.7,
+    "edits": 0,
+    "validation": false
+  },
+  {
+    "id": "03",
+    "group": 17,
+    "seconds": 5.936,
+    "edits": 0,
+    "validation": false
+  },
+  {
+    "id": "04",
+    "group": 19,
+    "seconds": 6.164,
+    "edits": 0,
+    "validation": false
+  },
+  {
+    "id": "05",
+    "group": 20,
+    "seconds": 7.7,
+    "edits": 0,
+    "validation": false
+  },
+  {
+    "id": "06",
+    "group": 21,
+    "seconds": 6.768,
+    "edits": 0,
+    "validation": false
+  },
+  {
+    "id": "07",
+    "group": 22,
+    "seconds": 14.872,
+    "edits": 0,
+    "validation": false
+  },
+  {
+    "id": "08",
+    "group": 23,
+    "seconds": 16.668,
+    "edits": 0,
+    "validation": false
+  },
+  {
+    "id": "09",
+    "group": 24,
+    "seconds": 12.9,
+    "edits": 1,
+    "validation": false
+  },
+  {
+    "id": "10",
+    "group": 25,
+    "seconds": 4.267,
+    "edits": 2,
+    "validation": false
+  }
+]

@@ -1,6 +1,8 @@
+import {vision} from './vision.js'
+import {experiment} from './experiment.js'
 import {landscape} from './horizon.js'
-import {pic,gallery,render,resize,ease,pi,mix,clamp,sets,select,photos} from '../core.js'
-import {sample,rectified,net,state,approach} from '../sequence.js'
+import {gallery,render,resize,ease,pi,mix,clamp,sets,select} from '../core.js'
+import {sample,rectified,state,approach} from '../sequence.js'
 import pose from '../../journey/cv/pose.json'
 import trial from '../../journey/cv/trial.json'
 import {coda} from './coda.js'
@@ -9,6 +11,7 @@ c.width=innerWidth;c.height=innerHeight
 const g=c.getContext('2d',{alpha:false,willReadFrequently:true})
 const W=1920,H=1080,ivory='#fff6df',gold='#ffd295',sea='#87eced',night='#041121'
 await gallery('art',12)
+const test=await experiment()
 const serif='"Noto Serif CJK SC",serif'
 const horizon=landscape(sheet)
 const sans='"Noto Sans CJK SC",sans-serif',mono='monospace'
@@ -38,7 +41,7 @@ function tag(k,title,en){
  g.restore()
 }
 function stage(opts,x=0,y=0,w=W,h=H){
- resize(Math.round(w*S),Math.round(h*S));g.drawImage(render(opts),x,y,w,h)
+ resize(Math.round(w*S),Math.round(h*S));g.drawImage(render({...opts,studioLight:!!opts.clay}),x,y,w,h)
 }
 let seed=58
 function rnd(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
@@ -67,7 +70,7 @@ function aperture(t,r=401,x=960,y=513){
  }
  g.restore()
 }
-const moves=trial.li_mgc.moves,pre=trial.scramble,slots=state(pre)
+const moves=trial.li_mgc.moves,pre=trial.scramble
 if(!state([...pre,...moves]).every(([k,r],i)=>i===k&&!r))throw Error('invalid solve')
 function route(u){
  let p=clamp(u)*moves.length,k=Math.floor(p)
@@ -81,7 +84,8 @@ function capture(t){
  g.drawImage(sample,srcX,srcY,l,l,-d/2,-d/2,d,d)
  g.strokeStyle='#eec7948c';g.lineWidth=2;g.strokeRect(-d/2,-d/2,d,d)
  g.restore()
- let pts=pose.pts.map(([p,q])=>[x+d*(p-srcX)/l,y+d*(q-srcY)/l])
+ const refine=ramp(t,7.99,8.57)
+ let pts=pose.detected.map(([p,q],i)=>[x+d*(mix(p,pose.pts[i][0],refine)-srcX)/l,y+d*(mix(q,pose.pts[i][1],refine)-srcY)/l])
  alpha(ramp(t,7.6,8.28),()=>{
   line([...pts,pts[0]],sea,4)
   for(let [p,q] of pts){rect(p-7,q-7,14,14,gold)}
@@ -99,8 +103,8 @@ function capture(t){
   pose.rgb.forEach((c,j)=>alpha(ramp(t,10.22+.16*j,10.87+.16*j),()=>rect(x+j%3*l/3+3,y+Math.floor(j/3)*l/3+3,l/3-6,l/3-6,'rgb('+c.join(',')+')')))
   text('0'+Math.round(9*a)+'   /   09',x+l/2,834,27,sea,500,mono)
  })
- tag(1,'读出一面','CAPTURE')
- caption('四个角，定出九格颜色。')
+ tag(1,t<8.5?'四角定位':'透视校正',t<8.5?'KEYPOINTS':'HOMOGRAPHY')
+ caption(t<8.5?'模型定位四角，再手动微调。':'把斜拍的魔方面拉正，采样九格颜色。')
 }
 function main(t){
  horizon(g,t,t<13?.29:t<26?.57:t<32?.27:t<40?.42:t<45?.25:t<53?.16:.97)
@@ -111,7 +115,7 @@ function main(t){
   aperture(t,396)
   stage({kind:'color',...route(u),az:-.38+1.05*u,el:.57-.22*u,span:7.5-1.6*u,y:.47,spread:.28*(1-ramp(t,13,14.5))})
   tag(2,'转层复原','SOLVE')
-  caption('六面，五十四格。')
+  caption('六面样例  ·  54 格颜色确定魔方状态。')
  }else if(t<26){
   const u=ramp(t,20,26)
   const opts={kind:'art',level:0,span:5.9-1.49*u,az:.67*(1-u),el:.35*(1-u),y:.47}
@@ -128,34 +132,17 @@ function main(t){
   tag(3,'图案魔方','GALLERY')
   caption('换上一幅画，每一格都有了方向。')
  }else if(t<32){
-  const u=ramp(t,26.9,31.2)
-  net(g,sets.bridge,slots,u,[276,100,1368,788])
-  tag(3,'盲拼','54 TILES')
-  caption('沿着断开的石缝，拼回这座桥。')
+  cv.seams(t)
+ }else if(t<36){
+  cv.depth(t)
  }else if(t<40){
   select('bridge')
-  const u=ramp(t,32,39.9),z=ramp(t,33,37.8)
-  const opts={kind:'art',f:2,az:.05+.58*u,el:1.56-1.24*u,pan:.09,level:z*1.45,span:3.56-.72*u,spread:.16*Math.sin(pi*u),sun:5*u,y:.45}
-  stage(opts)
-  const q=ramp(t,32.1,34.8),x=960+(q-.5)*940
-  alpha(Math.sin(pi*q),()=>{
-   g.save();g.beginPath();g.rect(x-225,0,225,H);g.clip()
-   g.drawImage(depth,490,16,940,940);g.restore()
-   line([[x,32],[x,924]],gold,4)
-  })
-  tag(4,'单目深度','RELIEF')
-  caption(t<36?'从一张照片，读出远近。':'可我们能穿过桥洞吗？')
+  const u=ramp(t,36,39.9)
+  stage({kind:'art',f:2,az:.05+.58*u,el:1.56-1.24*u,pan:.09,level:.32+1.1*u,span:3.56-.72*u,spread:.13*Math.sin(pi*u),sun:5*u,y:.45})
+  tag(4,'深度浮雕','TINYDEPTHNET v3   /   DISTILLED')
+  caption('一张深度图，能看见桥拱背面吗？')
  }else if(t<45){
-  const q=ramp(t,40,45)
-  photos.forEach((im,i)=>{
-   const a=ramp(t,40+i*.12,40.84+i*.12)
-   const x=960+(i%3-1)*(538+90*q),y=506+((i/3|0)-.5)*(366+64*q)
-   g.save();g.translate(x,y);g.scale(a*(1+.18*q),a*(1+.18*q))
-   g.rotate((1-a)*(i-2)*.12)
-   g.drawImage(im,0,im.height*.06,im.width,im.height*.88,-262,-175,524,350);g.restore()
-  })
-  tag(5,'多视角','135 VIEWS')
-  caption('一百三十五个视角，绕到石拱背后。')
+  cv.matches(t)
  }else if(t<53){
   const u=ramp(t,45,53)
   const opts={az:-.96+1.06*u,el:.54-.39*u,pan:.29,span:3.19-1.25*u,y:.48}
@@ -169,6 +156,7 @@ function main(t){
    if(x<W)rect(x-2,0,4,H,gold)
    g.restore()
   })
+  alpha(1-ramp(t,47.5,48.35),()=>caption('融合 135 张照片的深度，恢复三维点云。'))
   tag(5,t<48.45?'融合点云':t<50.35?'网格剖切':'实景纹理',t<48.45?'3,737,275 PTS':t<50.35?'WIREFRAME':'TEXTURE')
  }else{
   let p=(t-53)/6,u=.42*p+.58*ease(p)
@@ -178,13 +166,13 @@ function main(t){
   alpha(ramp(t,57.85,59),()=>rect(0,0,W,H,'#fff2d5'))
  }
 }
-const depth=await pic('hbridge2','image/png')
-const finale=await coda({g,S,stage,ramp,text,line,rect,grad,caption,tag,alpha,aperture,dust,horizon,ivory,gold,mono,serif})
+const cv=vision({g,ramp,text,line,caption,tag,alpha,gold,sea,ivory,mono,test})
+const finale=await coda({g,test,sea,stage,ramp,text,line,rect,grad,caption,tag,alpha,dust,horizon,ivory,gold,mono,serif})
 function draw(t){
  g.setTransform(S,0,0,S,0,0);g.globalAlpha=1;rect(0,0,W,H,night)
  if(t>=6&&t<59)main(t)
  else finale(t)
- const gap=Math.min(...[6,13,26,32,40,45,53,65,75,78,84].map(x=>Math.abs(x-t)))
+ const gap=Math.min(...[6,13,26,32,36,40,45,53,64,68.5,74,78,83,87].map(x=>Math.abs(x-t)))
  if(gap<.18)alpha(.55*(1-ease(gap/.18)),()=>rect(0,0,W,H,night))
  if(t<.4||t>89.25)alpha(1-Math.min(ramp(t,0,.4),1-ramp(t,89.25,90)),()=>rect(0,0,W,H,night))
 }

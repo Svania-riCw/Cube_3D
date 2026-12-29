@@ -1,0 +1,216 @@
+{
+  "five_crops_only": {
+    "01-hold": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.573
+    },
+    "01-spin": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.682
+    },
+    "02-hold": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.556
+    },
+    "02-spin": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.565
+    },
+    "03-hold": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.514
+    },
+    "03-spin": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.515
+    },
+    "04-hold": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.571
+    },
+    "04-spin": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.56
+    },
+    "05-hold": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.507
+    },
+    "05-spin": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.528
+    },
+    "06-hold": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.562
+    },
+    "06-spin": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.545
+    },
+    "07-spin": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.523
+    }
+  },
+  "five_crops_calibrated": {
+    "01-hold": {
+      "views": 5,
+      "result": "unconfirmed",
+      "confidence": 0.585
+    },
+    "01-spin": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.892
+    },
+    "02-hold": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.888
+    },
+    "02-spin": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.668
+    },
+    "03-hold": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.896
+    },
+    "03-spin": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.608
+    },
+    "04-hold": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.914
+    },
+    "04-spin": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.68
+    },
+    "05-hold": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.617
+    },
+    "05-spin": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.55
+    },
+    "06-hold": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.546
+    },
+    "06-spin": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.846
+    },
+    "07-spin": {
+      "views": 5,
+      "result": "match",
+      "confidence": 0.536
+    }
+  },
+  "stream": {
+    "01-spin-12fps-0": "match",
+    "01-spin-6fps-0": "match",
+    "01-spin-6fps-1": "match",
+    "01-spin-4fps-0": "match",
+    "01-spin-4fps-1": "match",
+    "01-spin-4fps-2": "match",
+    "01-hold-12fps-0": "match",
+    "01-hold-6fps-0": "match",
+    "01-hold-6fps-1": "match",
+    "01-hold-4fps-0": "match",
+    "01-hold-4fps-1": "match",
+    "01-hold-4fps-2": "match",
+    "02-spin-12fps-0": "match",
+    "02-spin-6fps-0": "match",
+    "02-spin-6fps-1": "match",
+    "02-spin-4fps-0": "match",
+    "02-spin-4fps-1": "match",
+    "02-spin-4fps-2": "match",
+    "02-hold-12fps-0": "match",
+    "02-hold-6fps-0": "match",
+    "02-hold-6fps-1": "match",
+    "02-hold-4fps-0": "match",
+    "02-hold-4fps-1": "match",
+    "02-hold-4fps-2": "match",
+    "03-spin-12fps-0": "match",
+    "03-spin-6fps-0": "match",
+    "03-spin-6fps-1": "unconfirmed",
+    "03-spin-4fps-0": "unconfirmed",
+    "03-spin-4fps-1": "unconfirmed",
+    "03-spin-4fps-2": "match",
+    "03-hold-12fps-0": "match",
+    "03-hold-6fps-0": "match",
+    "03-hold-6fps-1": "match",
+    "03-hold-4fps-0": "match",
+    "03-hold-4fps-1": "match",
+    "03-hold-4fps-2": "match",
+    "04-spin-12fps-0": "match",
+    "04-spin-6fps-0": "match",
+    "04-spin-6fps-1": "unconfirmed",
+    "04-spin-4fps-0": "unconfirmed",
+    "04-spin-4fps-1": "unconfirmed",
+    "04-spin-4fps-2": "unconfirmed",
+    "04-hold-12fps-0": "match",
+    "04-hold-6fps-0": "match",
+    "04-hold-6fps-1": "match",
+    "04-hold-4fps-0": "match",
+    "04-hold-4fps-1": "match",
+    "04-hold-4fps-2": "match",
+    "05-spin-12fps-0": "match",
+    "05-spin-6fps-0": "match",
+    "05-spin-6fps-1": "match",
+    "05-spin-4fps-0": "match",
+    "05-spin-4fps-1": "match",
+    "05-spin-4fps-2": "unconfirmed",
+    "05-hold-12fps-0": "match",
+    "05-hold-6fps-0": "match",
+    "05-hold-6fps-1": "match",
+    "05-hold-4fps-0": "match",
+    "05-hold-4fps-1": "match",
+    "05-hold-4fps-2": "match",
+    "06-spin-12fps-0": "match",
+    "06-spin-6fps-0": "match",
+    "06-spin-6fps-1": "match",
+    "06-spin-4fps-0": "match",
+    "06-spin-4fps-1": "match",
+    "06-spin-4fps-2": "match",
+    "06-hold-12fps-0": "match",
+    "06-hold-6fps-0": "match",
+    "06-hold-6fps-1": "match",
+    "06-hold-4fps-0": "unconfirmed",
+    "06-hold-4fps-1": "match",
+    "06-hold-4fps-2": "match",
+    "07-spin-12fps-0": "match",
+    "07-spin-6fps-0": "match",
+    "07-spin-6fps-1": "match",
+    "07-spin-4fps-0": "match",
+    "07-spin-4fps-1": "match",
+    "07-spin-4fps-2": "match"
+  }
+}

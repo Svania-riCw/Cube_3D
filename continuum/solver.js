@@ -220,7 +220,7 @@ function irlsCorrectFaces(res,rawEdges,inEdges,deepEdges){
   }
   return out
  })
- return [applyRing(rawEdges),applyRing(inEdges),applyRing(deepEdges)]
+ return [applyRing(rawEdges),applyRing(inEdges),applyRing(deepEdges),{gain:u,bias:v}]
 }
 
 // 4. Innovation 1: SO(2)-Invariant 3D Cut-Plane Geometry Seam Cost
@@ -260,28 +260,36 @@ function costGeometry3D(geoBorders){
 }
 
 // Core 26-cubie rigid-body solver with optional strict 4-invariant Supercube ECC
-function matchCost(cost,enforceECC=true){
+function matchCost(cost,enforceECC=true,joint=false){
  let state=[],best=Infinity,res,valid=false
  const sets=[rules.edges,rules.corners]
  const parts=rules.opts.map((pieces,k)=>pieces.map((options,i)=>options.map(([dest,tiles])=>{
-  let changes=[],terms=[]
+  let changes=[],terms=[],lateral=[]
   tiles.forEach(([to,turn],j)=>{
    let from=sets[k][i][j]
    changes.push([to,from,turn])
    for(let side=0;side<4;side++){
     let cell=to%9,x=cell%3-1,y=(cell/3|0)-1
-    if(!(y>0&&side===0||x<0&&side===1||y<0&&side===2||x>0&&side===3))continue
+    const primary=y>0&&side===0||x<0&&side===1||y<0&&side===2||x>0&&side===3
+    if(!primary){
+     if(joint&&k===0&&(x===0?side%2===1:side%2===0))lateral.push([cost[4*from+((side-turn+4)%4)],to+[-3,1,3,-1][side],side+6])
+     continue
+    }
     terms.push([cost[4*from+((side-turn+4)%4)],to+[-3,1,3,-1][side],side+6])
    }
   })
-  return {dest,changes,terms,cost:0}
+  return {dest,changes,terms,lateral,cost:0}
  })))
- function place(k){
+ function place(k,refine=false){
   let rows=parts[k].map(options=>{
    let row=[]
    for(let opt of options){
     let s=0
     for(let [a,to,side] of opt.terms){let [from,turn]=state[to];s+=a[from*4+(side-turn)%4]}
+    if(refine)for(let [a,to,side] of opt.lateral){
+     const [from,turn]=state[to]
+     s+=a[from*4+(side-turn)%4]
+    }
     opt.cost=s
     if(!row[opt.dest]||row[opt.dest].cost>s)row[opt.dest]=opt
    }
@@ -291,11 +299,33 @@ function matchCost(cost,enforceECC=true){
   for(let part of match)for(let [d,f,t] of part.changes)state[d]=[f,t]
   return c
  }
+ function score(){
+  let s=0
+  for(let to=0;to<54;to++){
+   const [f,t]=state[to]
+   for(const side of [1,2]){
+    if(side===1?to%3===2:to%9>=6)continue
+    const [other,turn]=state[to+(side===1?1:3)]
+    s+=cost[4*f+(side-t+4)%4][4*other+(side+6-turn)%4]
+   }
+  }
+  return s
+ }
  for(let mask=0;mask<4096;mask++){
   for(let i=0;i<6;i++)state[i*9+4]=[i*9+4,mask>>(2*i)&3]
   let s=place(0)
   if(s>=best)continue
   s+=place(1)
+  // Revisit edge assignments after seeing the corner matches. A legal edge
+  // candidate has two neighbors on each side as well as a fixed center.
+  if(joint){
+   for(let iter=0;iter<4;iter++){
+    const next=place(0,true)
+    if(next>=s-1e-6)break
+    place(1)
+    s=score()
+   }
+  }
   if(s<best){
    let a=[]
    state.forEach(([from,t],to)=>a[from]=to*4+(4-t)%4)
@@ -356,6 +386,39 @@ function short(a){
  return moves
 }
 
+// Conditional minimization over center orientations. With the perimeter fixed,
+// each center contributes four independent seams. Keep the permutation parity.
+function refineCenters(sol,cost){
+ const at=Array(54)
+ sol.res.forEach((v,i)=>at[v>>2]=i*4+(v&3))
+ let parity=0
+ const rows=seq(6,f=>{
+  const center=f*9+4
+  parity^=at[center]&1
+  return seq(4,r=>{
+   let value=0
+   for(let k=0;k<4;k++){
+    const edge=at[center+[-3,1,3,-1][k]]
+    value+=cost[4*center+((r+k)&3)][(edge&~3)+((edge+k+2)&3)]
+   }
+   return value
+  })
+ })
+ let best=Infinity,mask=0
+ for(let i=0;i<4096;i++){
+  let p=0,v=0
+  for(let j=0;j<6;j++){const r=(i>>(2*j))&3;p^=r&1;v+=rows[j][r]}
+  if(p===parity&&v<best){best=v;mask=i}
+ }
+ let prior=0
+ for(let f=0;f<6;f++){
+  const center=f*9+4
+  prior+=rows[f][sol.res[center]&3]
+  sol.res[center]=center*4+((mask>>(2*f))&3)
+ }
+ sol.score+=(best-prior)/72
+}
+
 self.onmessage=({data})=>{
  try{
   if(data.colors)return postMessage({moves:colors(data.colors)})
@@ -369,14 +432,17 @@ self.onmessage=({data})=>{
   if(data.mode==='li_mgc_ecc'){
    const bez=!!data.bezel,lt=!!data.lighting
    const cost1=costLiMgcStage(data.rawEdges,data.inEdges,data.deepEdges,bez,lt)
-   let sol=matchCost(cost1,true)
+   let sol=matchCost(cost1,true,lt&&bez)
    if(lt){
     // Stage 2: Cauchy-IRLS cross-face exposure & white-balance recovery, then clean LI-MGC+ECC refine!
     const [r2,i2,d2]=irlsCorrectFaces(sol.res,data.rawEdges,data.inEdges,data.deepEdges)
     const cost2=costLiMgcStage(r2,i2,d2,bez,false)
-    sol=matchCost(cost2,true)
+    sol=matchCost(cost2,true,bez)
+    if(bez)refineCenters(sol,cost2)
    }
-   return postMessage({moves:short(sol.res),score:sol.score,res:sol.res,valid:sol.valid})
+   // Fit the display transform on the final arrangement, never on reference images.
+   const exposure=lt&&data.showExposure?irlsCorrectFaces(sol.res,data.rawEdges,data.inEdges,data.deepEdges)[3]:undefined
+   return postMessage({moves:short(sol.res),score:sol.score,res:sol.res,valid:sol.valid,exposure})
   }
   if(data.mode==='geo_only'){
    const cost=costGeometry3D(data.geoBorders)

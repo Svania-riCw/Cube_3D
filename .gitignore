@@ -265,3 +265,10 @@ demo/World_in_a_Cube.mp4
 demo/World_in_a_Cube.glb
 demo/CV_Bridge.html
 demo/Six_Postmarks.html
+demo/CUBE_*.mp4
+demo/CUBE_CV_Guide.pdf
+demo/.prior-*/
+demo/.stage-*/
+cube_camera_v3/
+real.mp4
+real1.mp4

@@ -40,7 +40,7 @@ with ZipFile(target,'w',compression=ZIP_DEFLATED,compresslevel=2) as z:
   z.write(p,'CUBE/'+(inside or p.as_posix()),compress_type=ZIP_STORED if p.suffix in {'.pt','.mp4','.webm','.jpg','.png'} else ZIP_DEFLATED)
  for f in ['run_web.py','run_cube.sh','requirements.txt','LICENSE','demo/THIRD_PARTY.txt']:
   put(f)
- for f in ['CUBE.html','CUBE.md','CUBE.jpg','CUBE.mp4','CUBE.webm','CUBE.glb','CUBE_Studio.jpg','CUBE_ShanghaiTech.jpg','CUBE_Scan.jpg','CUBE_Map.jpg','CUBE_Live.html','CUBE_Original.glb','CUBE_Taj.jpg','CUBE_Atlas.csv','CUBE_World.jpg']:
+ for f in ['CUBE.html','CUBE_CV_Guide.html','CUBE.en.srt','CUBE.md','CUBE.jpg','CUBE.mp4','CUBE.webm','CUBE.glb','CUBE_Studio.jpg','CUBE_CV.jpg','CUBE_YOLO.mp4','CUBE_Selimiye.mp4','CUBE_VLM.jpg','CUBE_VLM.mp4','CUBE_ShanghaiTech.jpg','CUBE_Scan.jpg','CUBE_Map.jpg','CUBE_Live.html','CUBE_Original.glb','CUBE_Taj.jpg','CUBE_Atlas.csv','CUBE_World.jpg']:
   put(demo/f)
  for p in sorted(Path('src').glob('*.py')):put(p)
  for p in sorted(Path('src/translations').glob('*.json')):put(p)

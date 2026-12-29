@@ -1,3 +1,6 @@
+import {setupVlm} from './vlm.js'
+import {setupSpin} from './spin.js'
+import realCase from './real_case.json'
 import {displayCase} from './display.js'
 import {openMirror} from './mirror/interactive.js'
 import {$,faces,pi,vec,clamp,mix,ease,pic,bytes,blob,sets,select,gallery,setArtDepthEngine,getArtDepthInfo,palette,render,resize,photos,order,rot,ensureSites,setJourney,exportCube,heritage,captureFaces,captureClayFaces,captureGeoFaces,surveyViews,renderThumb} from './core.js'
@@ -40,7 +43,7 @@ let activeCubeId=null,activeCubeName=''
 // Innovation 2 (Ch03 degradation PK), Innovation 1 (Ch06 clay/3D geo), & Ch04 Zero-Weight Classical 2.5D Depth state
 let degBezel=false,degLight=false,artSolver='li_mgc_ecc'
 let clayMode=false,geoSolver='geo_only'
-let reliefEngine='da2'
+let reliefEngine='distill'
 let az=.68,el=.47,zoom=1,spin=true,spread=false,dirty=true,playing=false,frac=0,job=null,epoch=0,
  filmOpen=false,loading=false,ready=false,map,viewIndex=0,recordIndex=0
 
@@ -119,10 +122,36 @@ async function bring(){
  finally{loading=false;$('bring').disabled=false;txt('bring','带入复原 →')}
 }
 on('bring',bring)
+function loadRecordedCube(a,route,label='自由翻转仿真'){
+ try{
+  const steps=verifyColors(a,route)
+  sessions[2]={steps,route,pos:0,original:[...steps],note:label+' · 已核验 '+route.length+' 步',source:a}
+  origin=[...steps];replay=null;sessions[3]=empty();sessions[4]=empty();sessions[5]=empty()
+  go(2,true)
+ }catch(e){flash(e.message)}
+}
+function loadLiveResult(){
+ try{
+  const {state,moves}=JSON.parse(sessionStorage.getItem('cubeScan')||'{}')
+  if(!/^[URFDLB]{54}$/.test(state)||!Array.isArray(moves)||moves.length>80||
+    !moves.every(m=>typeof m==='string'&&/^[URFDLB][2']?$/.test(m)))throw Error()
+  verifyColors(state,moves)
+  loadRecordedCube(state,moves,'实时扫描')
+ }catch{flash('请先用实时扫描台完成六面识别。')}
+}
+const openSpin=setupSpin(loadRecordedCube)
+const openVlm=setupVlm(loadRecordedCube)
+function openQwen(){
+ if(location.protocol==='file:'||location.pathname==='/exhibit'||location.port==='8765'){
+  window.open('http://127.0.0.1:8876/cube?memory=1#vlm','_blank','noopener,noreferrer')
+ }else openVlm('qwen')
+}
 
 const museum=trials.trials.filter(t=>t.verified).sort((a,b)=>a.moves.length-b.moves.length)
 const isArt=()=>ch===3||ch===4
-const kind=()=>!ch?'cover':ch<3?'color':ch<5?'art':ch===5?'real':preview?'paper':'custom'
+const cinema=()=>document.documentElement.dataset.theme==='cinema'
+const opening=inverse("U B' R L2 D R2 D F L' B' U2 R2 U2 D F2 D R2 D2 L2 F2".split(" "))
+const kind=()=>!ch?(cinema()?'color':'cover'):ch<3?'color':ch<5?'art':ch===5?'real':preview?'paper':'custom'
 const level=()=>ch===3?0:ch===4?depth:1
 const remain=()=>s.steps.length&&(s.route.length===0||s.pos<s.route.length)
 const activeMoves=()=>s.steps.concat(s.route.slice(0,s.pos))
@@ -466,10 +495,25 @@ function go(n,fromScan=false,assembled=false){
  }
  if(n!==6||assembled)map?.close()
  if(n===6&&!assembled){map??=setupMap(updateMap,assemble,flash);map.open();return}
- palette(n===2?['#f8fafc','#dc2626','#16a34a','#facc15','#f97316','#2563eb']:undefined)
+ palette(!ch&&cinema()?filmColors:n===2?['#f8fafc','#dc2626','#16a34a','#facc15','#f97316','#2563eb']:undefined)
  if(isArt())select(theme)
  buildUI()
 }
+const filmColors=['#fffdf4','#df1835','#00b080','#ffce24','#ff621c','#195ef0']
+$('guideBtn').href=blob(bytes('guideData'),'text/html;charset=utf-8')
+const themeLabel=()=>txt('themeToggle',cinema()?'像素版':'电影版')
+themeLabel()
+on('themeToggle',()=>{
+ window.setCubeTheme(cinema()?'pixel':'cinema')
+ const skin=document.documentElement.dataset.theme
+ try{localStorage.setItem('cube-skin',skin)}catch{}
+ themeLabel()
+ if(ready)$('scanner').contentDocument.documentElement.dataset.theme=skin
+ if(!ch){palette(cinema()?filmColors:undefined);buildUI()}
+ dirty=true
+})
+on('spinDemo',openSpin);on('campusHome',visitCampus)
+document.addEventListener('click',e=>{if(!e.target.closest('#more summary'))$('more').open=false})
 on('brand',()=>go(0));on('leaveScan',()=>go(0))
 
 async function updateMap(a){
@@ -518,6 +562,11 @@ function buildUI(){
   ['06　/　WORLDS',curCubeName,'六处真实三维建筑已封存为一座「记忆宫殿」。可自由步入漫游、重演折叠封存、分步展示三维盲拼，或在收藏台切换你的多座记忆宫殿。']
  ][ch]
  let [over,title,lead]=headlines
+ if(!ch&&cinema()){
+   over='COMPUTER VISION     /     3 × 3'
+   title='CUBE'
+   lead='从 54 格颜色，走进 '+sites.length+' 处三维建筑。'
+ }
  if(intro()){
   title=({photo:'环视古桥',cloud:'从照片到点云',arch:'桥拱之下',fly:'穿过桥洞'})[sub]
   lead=({photo:'真德雷古桥的 135 张实拍照片中，这六个视角记录了桥面、石拱和河床。',cloud:'不同视角下匹配到的同一个点，能帮我们估计相机位置与空间坐标。拖动点云，看看桥洞。',arch:'把空间采样连成三角网格，再从照片中取回石头的颜色。现在可以从下方看见拱顶。',fly:'沿河床穿过拱门，再退回魔方，看看整座桥怎样被切成九块。'})[sub]
@@ -526,10 +575,10 @@ function buildUI(){
  const opts=$('options'),work=$('work');opts.replaceChildren();work.replaceChildren()
  work.className='row'+(ch?' smallBtn':'')
  if(!ch){
-  button(work,'开始识别　→',()=>go(1),'main').id='enter'
-  button(work,svg('cube')+' 记忆宫殿收藏台',openVault)
-  button(work,svg('play')+' 观看短片',openFilm)
-  button(work,'上海科技大学 · 校园漫游',visitCampus).id='campusHome'
+  button(work,'YOLO 逐面识别',()=>go(1),'main').id='enter'
+  button(work,'Qwen 独立试拍',openQwen).id='qwenTrial'
+  button(work,'VLM 空间记忆',openVlm).id='vlmDemo'
+
  }
  if(isArt()){
   let block=document.createElement('div');block.id='themes';opts.append(block)
@@ -562,10 +611,17 @@ function buildUI(){
    $('height').oninput=e=>{depth=+e.target.value/100;txt('percent',e.target.value+'%');dirty=true}
    const lab=document.createElement('div');lab.className='cvLab';opts.append(lab)
    const r1=document.createElement('div');r1.className='cvLabRow';r1.innerHTML='<small>深度引擎</small>';lab.append(r1)
-   button(r1,'DA2 大模型',()=>{reliefEngine='da2';setArtDepthEngine(theme,'da2');dirty=true;buildUI()},reliefEngine==='da2'?'sel':'').id='engDa2'
-   button(r1,'零权重 CV (SfS+DCP)',()=>{reliefEngine='classical';setArtDepthEngine(theme,'classical');dirty=true;buildUI()},reliefEngine==='classical'?'sel':'').id='engClassical'
-   button(r1,'自训 TinyDepthNet',()=>{reliefEngine='tiny_unet';setArtDepthEngine(theme,'tiny_unet');dirty=true;buildUI()},reliefEngine==='tiny_unet'?'sel':'').id='engTinyNet'
-   const cmpEngine=reliefEngine==='tiny_unet'?'tiny_unet':'classical'
+   const variants={
+    distill:['蒸馏 v3','engDistill','TinyDepthNet v3 · DA2-S 蒸馏','192×192 · 281 万参数 · 预计算'],
+    scratch:['自训 v3','engScratch','TinyDepthNet v3 · 从零训练','192×192 · 建筑与传感器 · 预计算'],
+    tiny_unet:['自训 v2','engTinyNet','TinyDepthNet v2 · 从零训练','80×80 · 30 万参数 · 浏览器推理'],
+    classical:['传统 CV','engClassical','传统 CV · 无训练参数','明暗恢复 · 暗通道 · 引导滤波'],
+    da2:['DA2','engDa2','Depth Anything V2','预训练参考深度 · 预计算']
+   }
+   for(const [key,[label,id]] of Object.entries(variants)){
+    button(r1,label,()=>{reliefEngine=key;dirty=true;buildUI()},reliefEngine===key?'sel':'').id=id
+   }
+   const cmpEngine=reliefEngine==='da2'?'distill':reliefEngine
    const info=getArtDepthInfo(theme,cmpEngine,one>=0?one:2)
    if(info){
     const cmp=document.createElement('div');cmp.className='depthCmp';lab.append(cmp)
@@ -576,13 +632,12 @@ function buildUI(){
      b.append(c,sp);return b
     }
     cmp.append(mkBox('DA2 (335M)',info.da2Canvas,reliefEngine==='da2'))
-    cmp.append(mkBox(cmpEngine==='tiny_unet'?'自训 v2 304K':'零权重 CV',info.altCanvas,reliefEngine!=='da2'))
+    cmp.append(mkBox(variants[cmpEngine][0],info.altCanvas,reliefEngine!=='da2'))
     const meta=document.createElement('div');meta.className='depthMeta'
-    const head=reliefEngine==='tiny_unet'?'3D建筑+DIODE+NYU 从零训 · 0 预训练':reliefEngine==='classical'?'纯数学零权重实时推理':'Depth Anything V2 预训练大模型'
-    const subLine=cmpEngine==='tiny_unet'?'80×80 空洞 U-Net · 304K 参数 (纯 JS)':'SfS + 2D FFT 泊松 + DCP + 引导滤波'
+    const [,,head,subLine]=variants[reliefEngine]
     meta.innerHTML='<b>'+head+'</b>'
      +'<small>'+subLine+'</small>'
-     +'<small>与 DA2 相关 r = '+info.corr.toFixed(2)+(info.ms!=null?' · '+info.ms+' ms':'')+'</small>'
+     +'<small>'+variants[cmpEngine][0]+' 与 DA2 的相关系数 r = '+info.corr.toFixed(2)+(info.ms!=null?' · '+info.ms+' ms':'')+'</small>'
     cmp.append(meta)
    }
   }
@@ -608,6 +663,13 @@ function buildUI(){
  if(ch&&!intro()){
   button(work,ch===5?'打乱 · 实验记录':'随机打乱',shuffle,'main').id='shuffle'
   button(work,ch===2?'计算解法':ch===5?'回放求解':ch===6?'三维盲拼':'现场盲拼',compute).id='solve'
+  if(ch===2)button(work,'Qwen 独立试拍',openQwen,'main').id='qwenTrial'
+  if(ch===2)button(work,'VLM 空间记忆',openVlm).id='vlmDemo'
+  if(ch===2)button(work,'实拍双片复原',()=>loadRecordedCube(realCase.state,[...realCase.moves],'两段实拍 · 54 格一致')).id='realCapture'
+  if(ch===2&&location.pathname==='/exhibit'){
+   button(work,'实时扫描',()=>location.assign('/')).id='openLive'
+   if(sessionStorage.getItem('cubeScan'))button(work,'本次扫描',loadLiveResult).id='liveResult'
+  }
   if(ch===5||ch===6){
    button(work,'进入游览',()=>enterRoam(one>=0?one:(ch===6?order[0]:2)),'main').id='roamBtn'
    button(work,'折叠演示',()=>triggerFold('镜像空间折叠 · 六处世界收束入掌心…')).id='foldBtn'
@@ -946,10 +1008,9 @@ async function compute(stayStep=0,inPlace=false){
 let prev=0
 function frame(t){
  requestAnimationFrame(frame)
- // Cap WebGL->2D blit to ~60 FPS so 120Hz/165Hz multi-monitor setups don't burn 3x GPU
  if(t-prev<15.5)return
  const dt=Math.min(.12,(t-prev)/1000);prev=t
- if(document.hidden||filmOpen||$('studio').hidden||$('mirrorRoom').open||!$('vaultModal').hidden)return
+ if(document.hidden||filmOpen||$('vlmLab').open||$('studio').hidden||$('mirrorRoom').open||!$('vaultModal').hidden)return
  let v=+$('speed').value
 
  // Free-Roam 3D Explorer physics & dive-in camera
@@ -1135,9 +1196,9 @@ function paint(){
   g.drawImage(im,(w-im.width*k)/2,(h-im.height*k)/2,im.width*k,im.height*k);return
  }
  const solo=one>=0,natural=ch>=5&&!preview
- const base=!ch?7.05:intro()?4.15:solo?(natural?5.1:4.5):natural?7.95:6.5
+ const base=!ch?(cinema()?6.26:7.05):intro()?4.15:solo?(natural?5.1:4.5):natural?7.95:6.5
  let opts={kind:intro()?sub:kind(),f:one,az,el,span:base*Math.max(1,h/w*1.06)/zoom*(spread?1.12:1),
-  pan:natural?.39:.1,spread:spread?.22:0,level:level(),y:solo?.465:.48,moves:activeMoves(),next:s.route[s.pos],portion:frac,fold:1,clay:ch===6&&clayMode}
+  pan:natural?.39:.1,spread:spread?.22:0,level:level(),y:solo?.465:.48,moves:!ch&&cinema()?opening:activeMoves(),next:s.route[s.pos],portion:frac,fold:1,clay:ch===6&&clayMode}
  if(job?.type==='shuffle')Object.assign(opts,{moves:job.target.slice(0,job.p|0),next:job.target[job.p|0],portion:job.p%1})
  if(job?.type==='fold'){
   const u=ease(job.p)
@@ -1211,9 +1272,9 @@ const notes=[
  ['01 物理钥匙 · 从像素到 54 格','识别工作台支持相机实时录入、6 色校准与手动修色，已在单屏内集成所有核心控件。在线模式支持 YOLO-Pose 与三面检测；离线模式运行项目导出的单面角点 ONNX 模型，在浏览器本地推理。','识别和校验','四个角点确定单应变换，把透视四边形校正为正方形并读出 9 格颜色。按 U、R、F、D、L、B 排列 54 格空间槽位。','示例图','实拍示例来自 Cemrecan Yurtman（Unsplash），六面样例为独立合法状态。'],
  ['02 空间秩序 · 从 54 格到群论转层','检查棱块、角块的置换奇偶性与朝向合法性后，通过层先法或两阶段算法（Cube.js / Kociemba）求解。','状态交接','用求解动作逆序重建三维姿态。单色中心自转角无法由纯色确定，切换为图像与三维建筑后以同一串刚体转层精准同步。'],
  ['03 记忆碎片 · 无原图 3D 超魔方盲拼','不给原图，仅给打乱后的 54 块贴片。右侧实验室支持实时开启 +6px 物理黑缝（真实裁除跨缝 12.5% 像素并绘制实体塑料黑框）与跨面光照偏移，并在同一组打乱下对比「基线 RGB L2 (无纠错)」与「自研 LI-MGC + ECC」。','核心原创算法与消融基准','我们自研了仿射光照不变梯度接缝 LI-MGC（感知对立色空间 + Z-norm + 内向梯度黑缝外推）与 O(1) 4-不变量超魔方 ECC（中心自转和奇偶 ≡ 棱块置换奇偶）。Python 后端 50 轮消融评测显示：6px 黑边场景将基线 L2 的 0% 提升至 100%，黑边+跨面光照偏移场景从 12.0% 提升至 94.0%。'],
- ['04 单目纵深 · 零权重 CV / 自训小网络 / 大模型三方同台','支持在同一颗魔方上实时切换三代单目深度引擎：① 方案 A 零权重经典 CV（SfS + Frankot-Chellappa 2D FFT 泊松积分 + 暗通道 DCP + 引导滤波，0 参数）；② 方案 B 自训 TinyDepthNet-v2（304,161 参数 80×80 多尺度空洞 CoordConv U-Net，0 外部预训练权重，合并本项目 120 处 .glb 三维建筑 2,400 视角 + DIODE 激光雷达 + NYU Depth v2 深度相机共 3,288 组真实多域数据从零训练，以 Float16 纯 JS 实时推理）；③ Depth Anything V2（335M 预训练 ViT-L 大模型）。','定量消融对照（严守零泄漏划分）','在留出的 27 处未见真实三维建筑（含真德雷古桥，270 视角 vs 真实 3D Z-Buffer 深度）上，TinyDepthNet-v2 将经典 CV 的 r = 0.624 提升至 r = 0.882（SI-MAE 0.657 → 0.322）；在留出的真实传感器测试集上，NYU Depth v2 达 r = 0.907（经典 CV 0.274），DIODE LiDAR 达 r = 0.576；在跨领域第 04 章 24 张图上全类领先经典 CV（均值 r = 0.627 vs 0.458，其中自然摄影 0.735、浮世绘 0.667、古桥实拍 0.608）。而三者共享同一物理局限：单视角一条视线只保留一层表面，要穿桥必须进入第 05 章多视角三维重建。'],
+ ['04 单目纵深 · 从一张照片到浮雕','选择同一张图，分别观察桥拱、树梢和前景轮廓在不同深度图中的变化。亮处更靠近观察者。深度只记录每条视线上的一个表面，因此桥洞背后的空间还需要多视角重建。','TinyDepthNet v3','192×192 的残差 U-Net 同时学习相对深度、多尺度梯度和表面法向。自训版从随机权重开始，使用 112 处建筑的 7,168 张渲染图和 1,800 张传感器图。蒸馏版在此基础上加入 9,469 张由 DA2-S 标注的照片。两版均加载已计算的展图深度，可随时切回浏览器推理的 v2 或传统 CV。','如何读对照图','在留出的 27 座建筑、270 个视角上，v2、自训 v3、蒸馏 v3 与渲染深度的平均相关系数分别为 0.846、0.918、0.917。面板里的 r 只描述当前画面与 DA2 参考图的一致程度，无法验证真实距离。'],
  ['05 构筑殿堂 · 多视角 MVS 与手写纹理烘焙','真德雷古桥由 135 张已标定实拍照片经 PatchMatch 稠密立体匹配融合出 373 万彩色点云（ETH3D 基准定量评测误差 10.63 mm），再经 Poisson 曲面重建生成水密网格。','原创 C++ 纹理烘焙与重心坐标剖切','我们手写了 C++17 多视角软件 Z-Buffer 遮挡感知纹理烘焙器（bake.cpp），防止墙体穿透采样；随后将建筑精确剖切为 9 块三维魔方切片，并用三角形重心坐标（cut.py）无损传递 UV 贴图，让整座古桥可随魔方旋转且支持第一人称穿桥与点云透视。','数据来源','FUNES.WORLD Research Team · Open 3D Architecture Dataset，CC BY-NC 4.0。'],
- ['06 记忆宫殿 · '+sites.length+' 处地标与 3D 地球','支持在真实 3D 地球仪与平面地图间一键切换，从 '+sites.length+' 处全球建筑（含上海科技大学校园与浦江两岸）中挑选 6 座构筑并永久收藏你的专属记忆宫殿。','原创突破 · 无纹理纯 3D 几何盲拼（0 RGB · 0 预训练权重）','一键「剥离纹理 · 纯白模」后，传统 2D RGB 匹配完全崩溃（60 组消融均值 0.0% / 6.5% 贴片率）。我们提出 SO(2)-不变切面 TBN 局部标架连续性描述子 [z, ∂⊥z, n⊥, n∥, nz, occ]，利用跨切面反平行符号翻转约束结合 26 刚体匈牙利匹配与超魔方 ECC：在 60 组实测网格消融中，MVS（16/16）与机载 LiDAR（18/18）及跨模态混合（6/6）均达 100.0% 精确 54/54 还原（非平坦地面真实三维网格整体 53/55 = 96.4%），且组群合法率 100%；对于大面积平坦地面的 OSM 模型，可一键切换「3D+2D 联合」互补几何退化。','多源三维重建构成','15 处多视角摄影测量（MVS），38 处 IGN / USGS 实测机载激光点云（LiDAR），87 处 DA3-LARGE 深度估计 + SegFormer 语义分割实体化补全，上海 7 处采用 OpenStreetMap 建筑轮廓与程序化建模。']
+ ['06 记忆宫殿 · '+sites.length+' 处地标与 3D 地球','支持在真实 3D 地球仪与平面地图间一键切换，从 '+sites.length+' 处全球建筑（含上海科技大学校园与浦江两岸）中挑选 6 座构筑并永久收藏你的专属记忆宫殿。','原创突破 · 无纹理纯 3D 几何盲拼（0 RGB · 0 预训练权重）','剥离纹理后，沿 216 条有向边采样高程、坡度与表面法向。在每条切缝的局部坐标系中比较相邻曲面，再用匈牙利算法与魔方群约束核对 26 个块的位置和朝向。也可以选择「3D+2D 联合」，把纹理线索加入匹配。','多源三维重建构成','15 处多视角摄影测量（MVS），38 处 IGN / USGS 实测机载激光点云（LiDAR），87 处 DA3-LARGE 深度估计 + SegFormer 语义分割实体化补全，上海 7 处采用 OpenStreetMap 建筑轮廓与程序化建模。']
 ]
 function tech(){
  let [title,...a]=notes[ch];txt('techTitle',title)
@@ -1237,7 +1298,20 @@ function tech(){
 }
 on('scanTech',tech);on('tech',tech);on('closeTech',()=>show('scrim',false));on('scrim',e=>{if(e.target===$('scrim'))show('scrim',false)})
 
-const film=$('movie')
+const film=$('movie'),filmSection=$('filmSection')
+const filmChapters=[
+ [0,'Worlds Within'],[6,'YOLO · Photos'],[13,'VLM · Video'],[20,'Selected clips'],[25,'20 moves'],[32,'Picture cube'],[38,'Lighting test'],
+ [44,'Depth'],[52,'Two views'],[57,'Point cloud'],[65,'Selimiye'],[71,'Geometry'],
+ [80.5,'Edge profiles'],[86,'Tile matching'],[90,'Reassembly'],[95,'Credits']
+]
+const filmTime=t=>[Math.floor(t/60),Math.floor(t%60)].map(n=>String(n).padStart(2,'0')).join(':')
+for(const [t,name] of filmChapters)filmSection.add(new Option(filmTime(t)+'  '+name,String(t)))
+filmSection.onchange=()=>{
+ const start=Number(filmSection.value)
+ // Seek just beyond the cut so a paused demonstration lands on a visible frame.
+ film.currentTime=start+(start===71?.8:start===95?1.1:.52)
+ revealPlayer()
+}
 let fadeTimer
 function revealPlayer(){
  $('player').classList.remove('fade')
@@ -1249,7 +1323,15 @@ function playMovie(){
   if(filmOpen&&e.name!=='AbortError')flash('短片无法播放，请检查视频文件或浏览器格式支持。')
  })
 }
-function openFilm(){
+$('yoloFootage').onclick=()=>{
+ $('vlmLab').close()
+ openFilm(6)
+}
+$('vlmFootage').onclick=()=>{
+ $('vlmLab').close()
+ openFilm(13)
+}
+function openFilm(at=0){
  if(roam.active)exitRoam(false)
  if(ch===1&&ready)scanner().scanPause()
  filmOpen=true;show('theater',true)
@@ -1262,7 +1344,7 @@ function openFilm(){
    film.append(source)
   }
  }
- film.currentTime=0
+ film.currentTime=typeof at==='number'?at:0
  playMovie()
 }
 function toggleFilm(){if(film.paused)playMovie();else film.pause()}
@@ -1273,21 +1355,24 @@ function exitFilm(){
 film.ontimeupdate=()=>{
  const t=film.currentTime
  $('timeline').value=t
- txt('clock',String(Math.floor(t/60)).padStart(2,'0')+':'+String(Math.floor(t%60)).padStart(2,'0'))
+ txt('clock',filmTime(t))
+ const i=filmChapters.findLastIndex(([start])=>start<=t)
+ if(i>=0&&filmSection.selectedIndex!==i)filmSection.selectedIndex=i
 }
-film.onplay=()=>{txt('pauseFilm','暂停');revealPlayer()}
-film.onpause=()=>{txt('pauseFilm','播放');revealPlayer()}
-film.onended=()=>txt('pauseFilm','重播')
+film.onplay=()=>{txt('pauseFilm','Pause');revealPlayer()}
+film.onpause=()=>{txt('pauseFilm','Play');revealPlayer()}
+film.onended=()=>txt('pauseFilm','Replay')
 $('theater').onpointermove=revealPlayer
 film.onclick=toggleFilm
 on('filmBtn',openFilm);on('pauseFilm',toggleFilm);on('exitFilm',exitFilm)
-on('mute',()=>{film.muted=!film.muted;txt('mute',film.muted?'开声':'静音')})
+on('mute',()=>{film.muted=!film.muted;txt('mute',film.muted?'Unmute':'Mute')})
 $('timeline').oninput=e=>film.currentTime=+e.target.value
 
 const roamNavKeys=new Set(['KeyW','KeyA','KeyS','KeyD','KeyQ','KeyE','KeyC','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space','ShiftLeft','ShiftRight'])
 addEventListener('keydown',e=>{
- if($('mirrorRoom').open)return
+ if($('mirrorRoom').open||$('spinLab').open||$('vlmLab').open)return
  if(e.key==='Escape'){
+  if($('more').open){$('more').open=false;return}
   if(filmOpen)exitFilm()
   else if(!$('vaultModal').hidden)closeVault()
   else if(roam.active)exitRoam(false)
@@ -1322,3 +1407,6 @@ addEventListener('blur',()=>{roam.keys.clear()})
 
 updateVaultBadge()
 go(0);show('loading',false);requestAnimationFrame(frame)
+
+if(location.pathname==='/exhibit'&&location.hash==='#live')loadLiveResult()
+if(location.hash==='#vlm')openVlm()

@@ -27,13 +27,15 @@ try{
  await p.waitForFunction(()=>document.getElementById('movie').currentTime>0)
  const duration=await p.evaluate(()=>document.getElementById('movie').duration)
  console.log('duration',duration)
- assert(Math.abs(duration-90)<.1)
+ assert(Math.abs(duration-102)<.1)
  await js('#pauseFilm')
- for(const [time,name] of [[1.6,'opening'],[61.5,'playback'],[85.8,'collection']]){
+ for(const [time,name] of [[1.6,'opening'],[18.3,'memory'],[46.2,'depth'],[56,'matches'],[73.5,'clay'],[85.6,'profiles'],[97.8,'reveal']]){
   await p.evaluate(t=>document.getElementById('movie').currentTime=t,time)
   await p.waitForFunction(()=>!document.getElementById('movie').seeking)
   await capture(name)
  }
+ await p.selectOption('#filmSection','52')
+ await p.waitForFunction(()=>!movie.seeking&&movie.currentTime>=52&&movie.currentTime<53&&movie.paused)
  await js('#exitFilm')
  await p.click('#filmBtn')
  await p.waitForFunction(()=>{const v=document.getElementById('movie');return !v.paused&&v.currentTime>0&&v.currentTime<6})

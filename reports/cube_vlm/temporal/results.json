@@ -1,0 +1,106 @@
+{
+  "baseline": {
+    "clips": 128,
+    "frames": 5504,
+    "success": 116,
+    "rescan": 12,
+    "wrong": 0,
+    "extended": [],
+    "additional": 0
+  },
+  "fixed_dev": {
+    "clips": 128,
+    "frames": 5504,
+    "success": 128,
+    "rescan": 0,
+    "wrong": 0,
+    "extended": [],
+    "additional": 0
+  },
+  "fixed_repeat": {
+    "clips": 128,
+    "frames": 5504,
+    "success": 128,
+    "rescan": 0,
+    "wrong": 0,
+    "extended": [],
+    "additional": 0
+  },
+  "variable_dev": {
+    "clips": 128,
+    "frames": 21785,
+    "success": 127,
+    "rescan": 1,
+    "wrong": 0,
+    "extended": [],
+    "additional": 0
+  },
+  "variable_repeat": {
+    "clips": 128,
+    "frames": 21818,
+    "success": 126,
+    "rescan": 2,
+    "wrong": 0,
+    "extended": [],
+    "additional": 0
+  },
+  "multiview_dev": {
+    "clips": 128,
+    "frames": 21785,
+    "success": 128,
+    "rescan": 0,
+    "wrong": 0,
+    "extended": [],
+    "additional": 0
+  },
+  "multiview_repeat": {
+    "clips": 128,
+    "frames": 21818,
+    "success": 126,
+    "rescan": 2,
+    "wrong": 0,
+    "extended": [],
+    "additional": 0
+  },
+  "persistent_dev": {
+    "clips": 128,
+    "frames": 21662,
+    "success": 127,
+    "rescan": 1,
+    "wrong": 0,
+    "extended": [],
+    "additional": 0
+  },
+  "persistent_holdout": {
+    "clips": 128,
+    "frames": 21880,
+    "success": 128,
+    "rescan": 0,
+    "wrong": 0,
+    "extended": [],
+    "additional": 0
+  },
+  "variable_extended": {
+    "clips": 128,
+    "frames": 21981,
+    "success": 128,
+    "rescan": 0,
+    "wrong": 0,
+    "extended": [
+      192,
+      207
+    ],
+    "additional": 163
+  },
+  "persistent_extended": {
+    "clips": 128,
+    "frames": 21738,
+    "success": 128,
+    "rescan": 0,
+    "wrong": 0,
+    "extended": [
+      37
+    ],
+    "additional": 76
+  }
+}

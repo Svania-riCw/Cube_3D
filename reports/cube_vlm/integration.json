@@ -1,0 +1,40 @@
+{
+  "complete": true,
+  "exit_code": 0,
+  "counts": {
+    "cubes": 64,
+    "frames": 2752,
+    "detected": 2320,
+    "verified_on_truth": 56,
+    "wrong_solution": 0,
+    "needs_rescan": 8
+  },
+  "snapshots": {
+    "motion": {
+      "time": "Tue Dec 29 13:08:03 2026",
+      "step": 1000,
+      "task": "motion",
+      "world": 4,
+      "validation": {
+        "examples": 256,
+        "front_up_first": 0.57421875,
+        "front_up_second": 0.57421875,
+        "action": 0.67578125,
+        "all_correct": 0.296875
+      }
+    },
+    "logic": {
+      "time": "Tue Dec 29 13:05:19 2026",
+      "step": 800,
+      "task": "logic",
+      "world": 4,
+      "validation": {
+        "examples": 256,
+        "assembly": 0.9921875,
+        "accept_correct": 0.991869918699187,
+        "reject_misrotated": 0.9924812030075187,
+        "piece": 0.898632824420929
+      }
+    }
+  }
+}

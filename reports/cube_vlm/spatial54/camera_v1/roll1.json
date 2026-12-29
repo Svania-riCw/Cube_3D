@@ -1,0 +1,56 @@
+{
+  "device": "cpu",
+  "steps": 1200,
+  "batch": 48,
+  "train_roll_rate": 0.055,
+  "params": 85260,
+  "train_states": 18432,
+  "conditions": [
+    "real_1",
+    "real_3",
+    "synthetic_3"
+  ],
+  "before": [
+    {
+      "n": 256,
+      "exact": 111,
+      "wrong": 621,
+      "loss": 0.5684353709220886
+    },
+    {
+      "n": 256,
+      "exact": 121,
+      "wrong": 378,
+      "loss": 0.16298237442970276
+    },
+    {
+      "n": 256,
+      "exact": 120,
+      "wrong": 380,
+      "loss": 0.18631857633590698
+    }
+  ],
+  "selected": {
+    "step": 1200,
+    "metrics": [
+      {
+        "n": 256,
+        "exact": 150,
+        "wrong": 581,
+        "loss": 0.14856965839862823
+      },
+      {
+        "n": 256,
+        "exact": 173,
+        "wrong": 181,
+        "loss": 0.04289530962705612
+      },
+      {
+        "n": 256,
+        "exact": 158,
+        "wrong": 219,
+        "loss": 0.04802173748612404
+      }
+    ]
+  }
+}

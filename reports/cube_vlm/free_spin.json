@@ -1,0 +1,10 @@
+{
+  "cubes": 256,
+  "stickers": 13824,
+  "correct_stickers": 13745,
+  "exact_54_unaligned": 195,
+  "resolved": 243,
+  "verified_on_truth": 243,
+  "wrong_solution": 0,
+  "needs_rescan": 13
+}

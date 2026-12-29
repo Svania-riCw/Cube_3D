@@ -1,0 +1,1950 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>方寸世界 · 记忆宫殿 — CV 核心知识交互精讲 &amp; 答辩速成手册</title>
+<style>
+  :root {
+    --bg: #f8f6f1;
+    --paper: #ffffff;
+    --paper-alt: #f2efe8;
+    --ink: #1a1f2c;
+    --muted: #5a6475;
+    --line: #e2ddd2;
+    --blue: #1d4ed8;
+    --blue-soft: #eff4ff;
+    --orange: #c2410c;
+    --orange-soft: #fff3ec;
+    --green: #047857;
+    --green-soft: #ecfdf5;
+    --purple: #6d28d9;
+    --purple-soft: #f5f3ff;
+    --amber: #b45309;
+    --amber-soft: #fffbeb;
+    --red: #b91c1c;
+    --red-soft: #fef2f2;
+    --shadow: 0 4px 20px rgba(24, 28, 36, 0.06);
+    --radius: 14px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: "PingFang SC", "Noto Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.72;
+    font-size: 15.5px;
+  }
+
+  /* Layout */
+  .app {
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    min-height: 100vh;
+  }
+  .sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    background: #141923;
+    color: #e2e8f0;
+    padding: 22px 18px 28px;
+    border-right: 1px solid #232b3b;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .brand {
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+    padding-bottom: 14px;
+  }
+  .brand-kicker {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    font-weight: 700;
+  }
+  .brand h1 {
+    margin: 6px 0 4px;
+    font-size: 18px;
+    line-height: 1.3;
+    color: #ffffff;
+  }
+  .brand p {
+    margin: 0;
+    font-size: 12px;
+    color: #94a3b8;
+  }
+  .progress-box {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.09);
+    border-radius: 10px;
+    padding: 12px;
+  }
+  .progress-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12.5px;
+    margin-bottom: 7px;
+  }
+  .progress-bar {
+    height: 7px;
+    background: rgba(255,255,255,0.12);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #38bdf8, #34d399);
+    transition: width 0.25s ease;
+  }
+  .nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    color: #cbd5e1;
+    text-decoration: none;
+    font-size: 13.5px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-item:hover, .nav-item.active {
+    background: rgba(59, 130, 246, 0.18);
+    color: #ffffff;
+  }
+  .nav-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.1);
+    font-size: 11.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .nav-item.done .nav-num {
+    background: #10b981;
+    color: #052e16;
+  }
+  .nav-text { flex: 1; line-height: 1.3; }
+  .sidebar-footer {
+    margin-top: auto;
+    font-size: 11.5px;
+    color: #94a3b8;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    padding-top: 12px;
+  }
+  .sidebar-footer code {
+    color: #fde68a;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+
+  /* Main content */
+  .main {
+    max-width: 1060px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 32px 36px 88px;
+  }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(135deg, #16213e 0%, #1d3557 52%, #1e40af 100%);
+    color: #ffffff;
+    border-radius: 18px;
+    padding: 28px 32px;
+    box-shadow: 0 12px 34px rgba(29, 78, 216, 0.18);
+    margin-bottom: 26px;
+  }
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+  .hero h2 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    line-height: 1.25;
+  }
+  .hero p {
+    margin: 0;
+    color: #dbeafe;
+    max-width: 680px;
+    font-size: 14.5px;
+  }
+  .pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .pill {
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.22);
+    color: #f8fafc;
+    font-weight: 600;
+  }
+
+  /* Sections */
+  section.module {
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 26px 28px 28px;
+    margin-bottom: 26px;
+    box-shadow: var(--shadow);
+  }
+  .mod-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+    margin-bottom: 18px;
+  }
+  .mod-tag {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: var(--blue-soft);
+    color: var(--blue);
+    margin-bottom: 6px;
+  }
+  .mod-tag.orange { background: var(--orange-soft); color: var(--orange); }
+  .mod-tag.green { background: var(--green-soft); color: var(--green); }
+  .mod-tag.purple { background: var(--purple-soft); color: var(--purple); }
+  .mod-tag.amber { background: var(--amber-soft); color: var(--amber); }
+  .mod-header h3 {
+    margin: 0;
+    font-size: 21px;
+    line-height: 1.3;
+  }
+  .master-btn {
+    border: 1px solid var(--line);
+    background: var(--paper-alt);
+    color: var(--ink);
+    padding: 7px 13px;
+    border-radius: 99px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.15s;
+  }
+  .master-btn:hover { border-color: var(--green); }
+  .master-btn.checked {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  /* Callouts & Boxes */
+  .tldr {
+    background: var(--blue-soft);
+    border-left: 4px solid var(--blue);
+    padding: 13px 16px;
+    border-radius: 0 10px 10px 0;
+    margin: 0 0 18px;
+    font-size: 15px;
+  }
+  .tldr strong { color: #1e3a8a; }
+  .warn-box {
+    background: var(--amber-soft);
+    border-left: 4px solid var(--amber);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    margin: 14px 0;
+    font-size: 14.5px;
+  }
+  .pitfall-box {
+    background: var(--red-soft);
+    border-left: 4px solid var(--red);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    margin: 14px 0;
+    font-size: 14.5px;
+  }
+  .ok-box {
+    background: var(--green-soft);
+    border-left: 4px solid var(--green);
+    padding: 12px 16px;
+    border-radius: 0 10px 10px 0;
+    margin: 14px 0;
+    font-size: 14.5px;
+  }
+
+  /* Cards & Grids */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin: 14px 0;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin: 14px 0;
+  }
+  .card {
+    background: #fcfbf8;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 15px 16px;
+  }
+  .card h4 {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card p { margin: 0 0 8px; font-size: 14.2px; color: #334155; }
+  .card p:last-child { margin-bottom: 0; }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: #e2e8f0;
+    color: #334155;
+  }
+  .badge.ours { background: #dcfce7; color: #166534; }
+  .badge.oss { background: #e0e7ff; color: #3730a3; }
+
+  /* Math formatting (zero external CDN) */
+  .math-box {
+    background: #141923;
+    color: #f8fafc;
+    border-radius: 10px;
+    padding: 13px 16px;
+    margin: 12px 0;
+    font-family: var(--mono);
+    font-size: 14px;
+    overflow-x: auto;
+    line-height: 1.65;
+  }
+  .math-box .m-label {
+    display: block;
+    font-size: 11px;
+    color: #93c5fd;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 5px;
+  }
+  .math-box .m-hl { color: #fde68a; font-weight: 700; }
+  .math-box .m-ok { color: #6ee7b7; font-weight: 700; }
+  .math-box .m-dim { color: #94a3b8; font-size: 12.5px; }
+  .inline-code, code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: #eef2f6;
+    padding: 1px 6px;
+    border-radius: 5px;
+    color: #0f172a;
+  }
+  .math-box code { background: transparent; color: inherit; padding: 0; }
+
+  /* Interactive Lab Container */
+  .lab {
+    background: #f5f7fb;
+    border: 1.5px solid #cbd5e1;
+    border-radius: 13px;
+    padding: 16px 18px;
+    margin: 18px 0;
+  }
+  .lab-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .lab-title {
+    font-weight: 800;
+    font-size: 15px;
+    color: #0f172a;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .lab-badge {
+    font-size: 11px;
+    background: var(--blue);
+    color: #fff;
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 700;
+  }
+  .controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 18px;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+  }
+  .controls label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #334155;
+  }
+  .controls input[type="range"] { width: 130px; accent-color: var(--blue); }
+  .btn-group { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .btn {
+    border: 1px solid #cbd5e1;
+    background: #fff;
+    color: #1e293b;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12.8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s;
+  }
+  .btn:hover { border-color: var(--blue); color: var(--blue); }
+  .btn.active {
+    background: var(--blue);
+    border-color: var(--blue);
+    color: #fff;
+  }
+  .btn.danger.active { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.success.active { background: var(--green); border-color: var(--green); color: #fff; }
+  canvas.sim {
+    width: 100%;
+    height: auto;
+    display: block;
+    background: #ffffff;
+    border: 1px solid #dbe2ec;
+    border-radius: 10px;
+  }
+  .lab-readout {
+    margin-top: 10px;
+    font-size: 13.3px;
+    color: #334155;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 9px 12px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+  }
+  .lab-readout b { color: var(--ink); }
+
+  /* Tables */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 14px 0;
+    font-size: 13.8px;
+    overflow: hidden;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+  }
+  th, td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+  th {
+    background: var(--paper-alt);
+    font-weight: 700;
+    color: #1e293b;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr.hl td { background: #ecfdf5; font-weight: 700; }
+  td.num, th.num { text-align: right; font-family: var(--mono); }
+
+  /* Roadmap Flow */
+  .roadmap {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin: 14px 0 6px;
+  }
+  .road-step {
+    background: #fcfbf8;
+    border: 1.5px solid var(--line);
+    border-radius: 11px;
+    padding: 12px;
+    text-decoration: none;
+    color: inherit;
+    transition: transform 0.14s, border-color 0.14s;
+    position: relative;
+  }
+  .road-step:hover {
+    transform: translateY(-2px);
+    border-color: var(--blue);
+  }
+  .road-step .ch {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--blue);
+    margin-bottom: 4px;
+  }
+  .road-step .title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 5px;
+  }
+  .road-step .desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.45;
+  }
+
+  /* Bar Chart */
+  .bar-chart { display: flex; flex-direction: column; gap: 10px; margin: 12px 0; }
+  .bar-row { display: grid; grid-template-columns: 185px 1fr 72px; align-items: center; gap: 10px; font-size: 13.5px; }
+  .bar-track { height: 22px; background: #e8edf5; border-radius: 7px; overflow: hidden; position: relative; }
+  .bar-fill {
+    height: 100%;
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    padding-left: 8px;
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    transition: width 0.35s ease;
+  }
+
+  /* Flashcards */
+  .qa-list { display: flex; flex-direction: column; gap: 11px; margin-top: 12px; }
+  .qa-card {
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    background: #fcfbf8;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .qa-card.open { border-color: var(--blue); background: #fff; }
+  .qa-q {
+    width: 100%;
+    background: none;
+    border: none;
+    text-align: left;
+    padding: 13px 16px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+  }
+  .qa-q .q-num {
+    display: inline-block;
+    min-width: 26px;
+    color: var(--orange);
+    font-family: var(--mono);
+  }
+  .qa-q .chev { font-size: 13px; color: var(--muted); transition: transform 0.18s; }
+  .qa-card.open .qa-q .chev { transform: rotate(180deg); color: var(--blue); }
+  .qa-a {
+    display: none;
+    padding: 0 16px 15px 46px;
+    font-size: 14.3px;
+    color: #334155;
+    border-top: 1px dashed var(--line);
+  }
+  .qa-card.open .qa-a { display: block; padding-top: 12px; }
+  .qa-a .short {
+    font-weight: 700;
+    color: #065f46;
+    background: #ecfdf5;
+    padding: 7px 10px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+  }
+
+  /* Speech timer */
+  .timer-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: #141923;
+    color: #fff;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+  }
+  .timer-clock {
+    font-family: var(--mono);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: #38bdf8;
+  }
+  .script-step {
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 14px 16px;
+    margin-bottom: 12px;
+    background: #fcfbf8;
+  }
+  .script-step.speaking {
+    border-color: var(--blue);
+    background: var(--blue-soft);
+  }
+  .script-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 13px;
+  }
+  .time-chip {
+    font-family: var(--mono);
+    font-weight: 700;
+    background: #1e293b;
+    color: #f8fafc;
+    padding: 2px 8px;
+    border-radius: 6px;
+  }
+  .cue-chip {
+    background: #ffedd5;
+    color: #9a3412;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 6px;
+  }
+
+  h4.sub {
+    margin: 20px 0 8px;
+    font-size: 16.5px;
+    color: #0f172a;
+    border-left: 3.5px solid var(--blue);
+    padding-left: 10px;
+  }
+  ul { padding-left: 20px; margin: 8px 0; }
+  li { margin-bottom: 5px; }
+
+  @media (max-width: 980px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { position: static; height: auto; }
+    .main { padding: 20px 16px 60px; }
+    .grid-2, .grid-3, .roadmap { grid-template-columns: 1fr; }
+    .bar-row { grid-template-columns: 135px 1fr 56px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <!-- LEFT SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-kicker">CS172 · Pre 速成学习舱</div>
+      <h1>方寸世界 · 记忆宫殿</h1>
+      <p>从 2D 感知到纯 3D 几何盲拼的完整 CV 精讲</p>
+    </div>
+
+    <div class="progress-box">
+      <div class="progress-row">
+        <span>学习掌握进度</span>
+        <strong id="progText">0 / 7</strong>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progFill"></div></div>
+    </div>
+
+    <nav class="nav-list" id="navList">
+      <a class="nav-item" href="#m0" data-mod="m0"><span class="nav-num">0</span><span class="nav-text">全局主线：开源 vs 原创</span></a>
+      <a class="nav-item" href="#m1" data-mod="m1"><span class="nav-num">1</span><span class="nav-text">Ch01 相机定位·SE(3)·RPCA·TTA</span></a>
+      <a class="nav-item" href="#m2" data-mod="m2"><span class="nav-num">2</span><span class="nav-text">Ch02-03 群论·LI-MGC·IRLS 盲拼</span></a>
+      <a class="nav-item" href="#m3" data-mod="m3"><span class="nav-num">3</span><span class="nav-text">Ch04 2.5D 单目深度三代同台</span></a>
+      <a class="nav-item" href="#m4" data-mod="m4"><span class="nav-num">4</span><span class="nav-text">Ch05 MVS·C++烘焙·重心剖切</span></a>
+      <a class="nav-item" href="#m5" data-mod="m5"><span class="nav-num">5</span><span class="nav-text">Ch06 无纹理纯 3D 几何盲拼</span></a>
+      <a class="nav-item" href="#m6" data-mod="m6"><span class="nav-num">6</span><span class="nav-text">5 分钟演练台 + 老师 10 问抽认卡</span></a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div><strong>明午 Pre 启动口令：</strong></div>
+      <div><code>python3 run_web.py --cube</code></div>
+      <div style="margin-top:4px;">打开 <code>http://127.0.0.1:8765/cube</code></div>
+      <div style="margin-top:6px;">提示：每学完一章点右上角 <strong>「标记已掌握」</strong>，进度自动保存在本地浏览器。</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="hero">
+      <div class="hero-top">
+        <div>
+          <h2>一页吃透「方寸世界 · 记忆宫殿」全部 CV 核心技术</h2>
+          <p>专为明天下午答辩打造：每个模块都按 <strong>「大白话直觉 → 交互可视化实验 → 关键公式 → 工程避坑 → 实测数据」</strong> 展开。先动手拉一拉每个模块的滑块，理解物理直觉，再去背 5 分钟讲稿和 10 道老师高频追问。</p>
+        </div>
+      </div>
+      <div class="pill-row">
+        <span class="pill">4 个交互式算法 Canvas 实验</span>
+        <span class="pill">4 份实测消融报告原数据</span>
+        <span class="pill">开源 vs 原创清晰划界</span>
+        <span class="pill">5 分钟倒计时演练台</span>
+        <span class="pill">10 张老师拷问翻转自测卡</span>
+      </div>
+    </div>
+
+    <!-- ==================== MODULE 0 ==================== -->
+    <section class="module" id="m0">
+      <div class="mod-header">
+        <div>
+          <span class="mod-tag">Module 0 · 先建立全局地图</span>
+          <h3>先背熟一条故事主线 + 分清「开源底座」和「真正原创」</h3>
+        </div>
+        <button class="master-btn" data-toggle="m0">☐ 标记已掌握</button>
+      </div>
+
+      <div class="tldr">
+        <strong>一句话记住整个项目：</strong>用一颗<strong>三阶魔方</strong>做空间钥匙，把计算机视觉从 <strong>2D 像素感知 → 无原图 2D 盲拼 → 2.5D 单目深度 → 多视角 3D 重建 → 纯 3D 几何盲拼</strong> 串成一条不断「升维」且层层递进的闭环，最终把全球 147 处真实建筑折进「记忆宫殿」。
+      </div>
+
+      <div class="roadmap">
+        <a class="road-step" href="#m1">
+          <div class="ch">CH 01–02</div>
+          <div class="title">真实感知 &amp; 群论求解</div>
+          <div class="desc">2D 相机看到物理魔方：16点精化 + SE(3)滤波 + RPCA去高光 + 群论TTA</div>
+        </a>
+        <a class="road-step" href="#m2">
+          <div class="ch">CH 03 · 创新 1</div>
+          <div class="title">抗退化 2D 图案盲拼</div>
+          <div class="desc">无原图只给54块乱图：外推LI-MGC + Cauchy-IRLS + 超魔方4不变量</div>
+        </a>
+        <a class="road-step" href="#m3">
+          <div class="ch">CH 04 · 创新 2</div>
+          <div class="title">2.5D 单目深度三代PK</div>
+          <div class="desc">零权重经典CV vs 零预训练自训304K小网 vs DA2大模型；揭示单目天花板</div>
+        </a>
+        <a class="road-step" href="#m4">
+          <div class="ch">CH 05</div>
+          <div class="title">多视角 3D 建筑重建</div>
+          <div class="desc">135张实拍→373万点云→原创C++17遮挡感知烘焙 + 重心坐标无损剖切</div>
+        </a>
+        <a class="road-step" href="#m5">
+          <div class="ch">CH 06 · 创新 3</div>
+          <div class="title">纯 3D 几何盲拼 &amp; 宫殿</div>
+          <div class="desc">彻底剥离RGB成纯白模：SO(2)局部切面TBN + 反平行符号翻转还原54/54</div>
+        </a>
+      </div>
+
+      <h4 class="sub">答辩最关键的界线：哪些是开源底座，哪些是我们自己原创的 CV？</h4>
+      <div class="grid-2">
+        <div class="card">
+          <h4><span class="badge oss">开源底座 / 对比参考</span> 我们诚实说明不夸大</h4>
+          <ul>
+            <li><strong>YOLO-Pose</strong>：Ch01 魔方外框 4 角点粗定位（我们用自己的合成+真实数据微调，但底座是 YOLO）。</li>
+            <li><strong>Depth Anything V2 (335M)</strong>：Ch04 第三代「大模型参照组」，专门拿来和我们自研前两代同台对比。</li>
+            <li><strong>PatchMatch MVS / Poisson / Kociemba</strong>：Ch05 稠密重建与 Ch02 两阶段群论求解的成熟工具底座。</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="badge ours">100% 原创自研 CV（0 预训练权重）</span> 老师拷问时重点打这 4 张牌</h4>
+          <ul>
+            <li><strong>原创 ① Ch01 后端三支柱</strong>：16 点亚像素精化 + SE(3) 李群滤波 + IALM-RPCA 反光分离 + 零标注群论 Ridge TTA。</li>
+            <li><strong>原创 ② Ch03 抗物理退化盲拼</strong>：无偏外推 <code>LI-MGC</code> + <code>Cauchy-IRLS</code> 跨面曝光恢复 + 超魔方 4-不变量 ECC。</li>
+            <li><strong>原创 ③ Ch04 前两代深度引擎</strong>：手写经典 CV（SfS+2N镜像FFT+DCP+引导滤波）+ 从零自训 304K <code>TinyDepthNet-v2</code>。</li>
+            <li><strong>原创 ④ Ch05-06 三维核心</strong>：C++17 软件 Z-Buffer 遮挡烘焙 + 重心坐标剖切 + <strong>纯白模 SO(2) TBN 3D 几何盲拼</strong>。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 1 ==================== -->
+    <section class="module" id="m1">
+      <div class="mod-header">
+        <div>
+          <span class="mod-tag">Module 1 · Chapter 01</span>
+          <h3>真实物理魔方感知：16 点精化 · SE(3) 李群 · IALM-RPCA · 群论 TTA</h3>
+        </div>
+        <button class="master-btn" data-toggle="m1">☐ 标记已掌握</button>
+      </div>
+
+      <div class="tldr">
+        <strong>一句话直觉：</strong>真实摄像头拍魔方有四大噩梦——<strong>手抖框漂、塑料反光发白、六面受光不均、暖黄灯下红橙不分</strong>。我们用四个层层递进的数学工具把它们逐个击破，最后用魔方自带的<strong>群论校验当免费“真值老师”</strong>在线自学。
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h4>1.1 单应性（Homography）+ 16 点亚像素精化</h4>
+          <p><strong>痛点：</strong>YOLO 只回归魔方外框 4 个角点，会有 <code>3–4 px</code> 抖动，透视矫正（<code>warpPerspective</code>）和 3D 位姿会跟着晃。</p>
+          <p><strong>做法：</strong>魔方内部天然有横竖 4 条黑缝，构成 <strong>4×4 = 16 个网格交点</strong>。我们在粗矫正图上沿黑缝搜梯度极值做亚像素拟合，再反投影回原图，用 16 个超定对应点重算单应矩阵 <code>H</code> 和 PnP。</p>
+          <p><strong>实测：</strong>角点误差 <code>4.47 px → 3.83 px</code>，锁定率 <code>93.8%</code>，仅 <code>11.5 ms</code>（<code>src/geometry_refiner.py</code>）。</p>
+        </div>
+        <div class="card">
+          <h4>1.2 为什么必须用 SE(3) 李群滤波，不能直接平均欧拉角？</h4>
+          <p><strong>核心数学：</strong>旋转矩阵属于弯曲流形 <code>SO(3)</code>（满足 R<sup>T</sup>R=I, det R=1）。两个旋转矩阵直接算术平均会破坏正交性（魔方变扁）；欧拉角有万向锁和 ±180° 跳变。</p>
+          <p><strong>做法：</strong>先用 <code>log(R<sub>t-1</sub><sup>T</sup> R<sub>meas</sub>)</code> 把旋转差投影到平直切空间李代数 <code>so(3)</code>，乘阻尼系数 α 衰减抖动，再用罗德里格斯公式 <code>exp(·)</code> 映回 <code>SO(3)</code>。</p>
+          <p><strong>实测：</strong>静止手持 RMS 抖动 <code>2.14° → 0.77°</code>（<strong>平滑 2.79 倍</strong>）。</p>
+        </div>
+        <div class="card">
+          <h4>1.3 IALM-RPCA 低秩稀疏反光分离</h4>
+          <p><strong>物理直觉：</strong>连拍 K=7 帧对齐贴片拼成矩阵 <code>M ∈ R<sup>D×K</sup></code>。人手微晃时，贴纸真实漫反射颜色几乎不动 → <strong>低秩矩阵 L</strong>；白色高光斑点随入射角滑动、只在局部像素突然变亮 → <strong>稀疏矩阵 S</strong>。</p>
+          <p><strong>做法：</strong>快速 IALM 求解 <code>min ||L||<sub>*</sub> + λ||S||<sub>1</sub> s.t. M = L + S</code>，提取干净的 <code>L</code>。</p>
+          <p><strong>实测：</strong>色差 ΔE 从 <code>7.53 → 4.05</code>，PSNR <code>15.51 → 20.62 dB</code>（优于时间中值 <code>18.47 dB</code>）。</p>
+        </div>
+        <div class="card">
+          <h4>1.4 零标注群论自监督 TTA（核心亮点）</h4>
+          <p><strong>核心洞见：</strong>换到陌生暖光台灯下，颜色网容易把红/橙看反。别人做 TTA 缺标注，而魔方 54 格状态必须满足极其严苛的群论约束——<strong>随机错判蒙混过关的概率 &lt; 10<sup>-8</sup></strong>！</p>
+          <p><strong>做法：</strong>只要一颗魔方 6 面通过群论 ECC 校验，这 54 个标签就是<strong>免费且近乎 100% 准确的伪标签</strong>。在 ConvNeXt 256 维特征空间做闭式 Ridge 回归（<code>&lt; 2 ms</code>），越扫越准！</p>
+          <p><strong>实测：</strong>40 颗极端暖光陌生魔方：直接全对率 <code>67.5% → 77.5%</code>，叠加 ECC 达 <code>97.5%</code>。</p>
+        </div>
+      </div>
+
+      <div class="math-box">
+        <span class="m-label">Module 1 核心四公式（背住物理含义即可，不用背推导细节）</span>
+        <div>1) 单应投影： <span class="m-hl">[u', v', 1]ᵀ ~ H · [u, v, 1]ᵀ</span>  <span class="m-dim">（8自由度，4点定初值，16内缝交点超定精化）</span></div>
+        <div>2) 李群滤波： <span class="m-hl">R_t = R_{t-1} · exp( α · log(R_{t-1}ᵀ · R_meas) )</span>  <span class="m-dim">（切空间 so(3) 线性平滑 → 映回 SO(3)）</span></div>
+        <div>3) RPCA分离： <span class="m-hl">min ||L||_* + λ||S||_1  s.t. M = L + S</span>  <span class="m-dim">（||L||_* 核范数保低秩真色，||S||_1 剥稀疏高光）</span></div>
+        <div>4) 群论TTA：  <span class="m-hl">W_ridge = (EᵀE + λI)⁻¹ Eᵀ Y</span>  <span class="m-dim">（256维归一化特征闭式求解，&lt;2ms，零反向传播）</span></div>
+      </div>
+
+      <!-- Interactive Lab 1 -->
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-badge">交互实验 1</span> SE(3) 滤波平滑 &amp; IALM-RPCA 剥离高光直观演示</div>
+        </div>
+        <div class="controls">
+          <label>抖动幅度 σ: <input type="range" id="sim1Jitter" min="0.5" max="4.0" step="0.1" value="2.1" /><span id="sim1JitterV">2.1°</span></label>
+          <label>李群阻尼 α: <input type="range" id="sim1Alpha" min="0.08" max="0.80" step="0.02" value="0.22" /><span id="sim1AlphaV">0.22</span></label>
+          <label>高光强度: <input type="range" id="sim1Glare" min="0.2" max="1.0" step="0.05" value="0.85" /><span id="sim1GlareV">85%</span></label>
+        </div>
+        <canvas class="sim" id="canvas1" width="940" height="230"></canvas>
+        <div class="lab-readout" id="readout1"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 2 ==================== -->
+    <section class="module" id="m2">
+      <div class="mod-header">
+        <div>
+          <span class="mod-tag orange">Module 2 · Chapter 02–03 · 核心创新点一</span>
+          <h3>无原图超魔方盲拼：群论 4 不变量 + 无偏外推 LI-MGC + Cauchy-IRLS</h3>
+        </div>
+        <button class="master-btn" data-toggle="m2">☐ 标记已掌握</button>
+      </div>
+
+      <div class="tldr">
+        <strong>一句话直觉：</strong>不给原图、不给打乱步骤，只给你打乱后的 54 块碎片，还原 6 幅图。普通拼图只拼 2D 边缘，遇到<strong>实体塑料黑缝（像素被切掉）+ 6 面受光不同（色温亮度偏移）</strong>直接全军覆没。我们用<strong>「梯度外推跨黑缝 + 两阶段 Cauchy-IRLS 恢复真色 + 26刚体匈牙利 + 超魔方4条群论铁律」</strong>把基线的 <code>12%</code> 拉到 <code>94%</code>（浏览器 12/12 全 <code>54/54</code>）。
+      </div>
+
+      <h4 class="sub">2.1 为什么不能当普通 54 块平面拼图？先懂「26 刚体 + 超魔方 4 不变量」</h4>
+      <div class="grid-2">
+        <div class="card">
+          <h4>结构约束：不是 54 张贴纸，是 26 个物理块</h4>
+          <ul>
+            <li><strong>6 个中心块</strong>：位置固定，但图案魔方每个中心有 <strong>4 种自转朝向</strong> → 最多 <code>4⁶ = 4096</code> 种组合。</li>
+            <li><strong>12 个棱块</strong>：每块粘着 2 张贴纸（2 种翻转），一旦 6 中心朝向定了，12 棱块互不耦合，直接变成 <strong>12×12 匈牙利匹配</strong>（还能用分支定界剪掉 95%+ 分支）。</li>
+            <li><strong>8 个角块</strong>：每块粘着 3 张贴纸（3 种旋转），12 棱块落定后变成 <strong>8×8 匈牙利匹配</strong>！</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4>物理铁律：超魔方 4 条 O(1) 群不变量（ECC 核心）</h4>
+          <ol style="padding-left:18px;margin:4px 0;">
+            <li><strong>角块朝向和：</strong><code>Σ co_i ≡ 0 (mod 3)</code>（不能单拧一个角）</li>
+            <li><strong>棱块朝向和：</strong><code>Σ eo_i ≡ 0 (mod 2)</code>（不能单翻一个棱）</li>
+            <li><strong>置换奇偶一致：</strong><code>parity(cp) = parity(ep)</code>（不能单换两块）</li>
+            <li><strong>超魔方第 4 不变量：</strong><code>Σ r_center ≡ parity(ep) (mod 2)</code></li>
+          </ol>
+          <p style="margin-top:6px;color:#047857;"><strong>为什么第 4 条成立？</strong>你每拧任意一面 90°，既让该中心转 90°（中心和 +1），又制造了一个 4-轮换棱块奇置换（棱奇偶 +1），两者永远同奇同偶！</p>
+        </div>
+      </div>
+
+      <h4 class="sub">2.2 两阶段抗退化核心：黑缝怎么跨？色温偏移怎么修？</h4>
+      <div class="math-box">
+        <span class="m-label">Stage 1（无偏对称外推接缝）→ Stage 2（Cauchy-IRLS 跨面曝光/白平衡恢复）</span>
+        <div>1) 黑缝线性外推：<span class="m-hl">ẽ_A(p) = e_{A,0}(p) + α · clip(0.65·(e_{A,0} - e_{A,1}) + 0.35·(e_{A,1} - e_{A,2}), -24, 24)</span></div>
+        <div class="m-dim">   ↑ 不拿被黑缝污染的像素，而是从贴片内侧 0/1/2 px 算趋势斜率，把真实颜色推算到黑缝中心去对接！</div>
+        <div style="margin-top:6px;">2) 跨面光照模型：<span class="m-hl">u_{f_a} · I_a(p) + v_{f_a} ≈ u_{f_b} · I_b(q) + v_{f_b}</span>  <span class="m-dim">(每个面每通道仅2参数：增益u与偏置v)</span></div>
+        <div>3) Cauchy 鲁棒权：<span class="m-ok">w = 1 / (1 + (r / c)²)</span>  <span class="m-dim">↑ Stage 1 就算有 5% 错缝，残差 r 大 → 权重 w→0 自动剔除，不被带偏！</span></div>
+      </div>
+
+      <div class="pitfall-box">
+        <strong>🔥 老师最爱夸的深坑复盘（统计学直觉）：为什么不能直接除以逐边标准差 <code>invStd</code>？</strong><br/>
+        真实高斯负对数似然是 <code>(x - y)² / σ² + log(σ²)</code>。如果你只写 <code>|x - y| / σ</code> 却忘了 <code>+ log(σ)</code> 惩罚项，就会出现荒谬的作弊：<strong>树叶、石头这类高方差噪声边（σ 很大）和任何其他边一除，代价都变得极小</strong>，疯狂抢占本该配给光滑天空边的名额！所以我们改成<strong>无偏对称 L1 + 均值中心化不变项 + Z-norm</strong>，一举把浏览器 12 组退化全部拉满到 <code>54/54</code>。
+      </div>
+
+      <!-- Interactive Lab 2 -->
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-badge">交互实验 2</span> 亲手拉黑缝与光照偏移：看传统 RGB L2 如何崩、LI-MGC + IRLS 如何救</div>
+        </div>
+        <div class="controls">
+          <label>物理黑缝宽度: <input type="range" id="sim2Bezel" min="0" max="6" step="1" value="6" /><span id="sim2BezelV">6 px/侧 (12px 缺口)</span></label>
+          <label>右面曝光增益: <input type="range" id="sim2Gain" min="0.7" max="1.35" step="0.05" value="1.25" /><span id="sim2GainV">1.25×</span></label>
+          <label>右面亮度偏置: <input type="range" id="sim2Bias" min="-35" max="35" step="5" value="25" /><span id="sim2BiasV">+25</span></label>
+          <div class="btn-group">
+            <button class="btn active" id="sim2Stage1">查看外推 + Z-norm (Stage 1)</button>
+            <button class="btn success" id="sim2Stage2">开启 Cauchy-IRLS 恢复真色 (Stage 2)</button>
+          </div>
+        </div>
+        <canvas class="sim" id="canvas2" width="940" height="250"></canvas>
+        <div class="lab-readout" id="readout2"></div>
+      </div>
+
+      <h4 class="sub">2.3 定量消融证据（50 轮随机 20 步打乱，见 <code>reports/picture_cube_ablation.md</code>）</h4>
+      <table>
+        <thead>
+          <tr><th>算法</th><th class="num">理想无缝 (0px)</th><th class="num">物理黑缝 (6px/侧)</th><th class="num">黑缝 + 跨面光照偏移</th><th class="num">物理群合法率</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>基线 Lab Border L2 (无 ECC)</td><td class="num">100.0%</td><td class="num" style="color:var(--red);font-weight:700;">0.0%</td><td class="num" style="color:var(--red);font-weight:700;">12.0%</td><td class="num">34.0%</td></tr>
+          <tr><td>传统 MGC (无 ECC)</td><td class="num">100.0%</td><td class="num">50.0%</td><td class="num">28.0%</td><td class="num">48.0%</td></tr>
+          <tr><td>MGC + 超魔方 ECC</td><td class="num">100.0%</td><td class="num">100.0%</td><td class="num">42.0%</td><td class="num">100.0%</td></tr>
+          <tr class="hl"><td>自研 LI-MGC + 语义 + 超魔方 ECC</td><td class="num">100.0%</td><td class="num">100.0%</td><td class="num" style="color:var(--green);">94.0% (99.81%贴片)</td><td class="num">100.0%</td></tr>
+        </tbody>
+      </table>
+      <p style="font-size:13.5px;color:var(--muted);margin-top:-6px;">注：网页端新增两阶段无偏外推 + Cauchy-IRLS 后，4 套图集 × 3 种退化组合（12 组全测）实测全部达成 <strong>12/12 = 54/54 (100%)</strong>。</p>
+    </section>
+
+    <!-- ==================== MODULE 3 ==================== -->
+    <section class="module" id="m3">
+      <div class="mod-header">
+        <div>
+          <span class="mod-tag purple">Module 3 · Chapter 04 · 核心创新点二</span>
+          <h3>单目 2.5D 深度三代同台：经典 CV vs 零预训练自训小网 vs 大模型</h3>
+        </div>
+        <button class="master-btn" data-toggle="m3">☐ 标记已掌握</button>
+      </div>
+
+      <div class="tldr">
+        <strong>一句话直觉：</strong>为什么单靠一张照片很难知道哪里近、哪里远？因为 3D 投成 2D 丢掉了深度维，是个<strong>病态反问题</strong>。我们同台跑了三代 CV 路线：<strong>① 0 权重经典数学 CV</strong>（暴露反照率歧义）→ <strong>② 0 外部预训练、自己从零训的 304K 小网 <code>TinyDepthNet-v2</code></strong>（比大模型小 1,100 倍，未见建筑 r=0.882）→ <strong>③ 335M 大模型 DA2</strong>，最后用「穿不过桥洞」引出真正的 3D 重建。
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h4><span class="badge ours">方案 A · 0 权重</span> 经典 CV 引擎</h4>
+          <p>文件：<code>continuum/classical_depth.js</code></p>
+          <ul>
+            <li><strong>SfS + Frankot-Chellappa 2D FFT 泊松积分</strong>：亮度估梯度 <code>(p,q)</code> → 频域投影到可积曲面；<strong>2N×2N 镜像对称延拓</strong>满足 Neumann 边界不穿帮。</li>
+            <li><strong>暗通道先验 (DCP, He 2009)</strong>：空气散射 <code>t(x)=e<sup>-βd(x)</sup></code>，越远越发灰发白，透射率直接对应景深！</li>
+            <li><strong>纹理高频 + 引导滤波 (He 2010)</strong>：O(N) 盒式滤波让深度边缘死死贴合桥拱轮廓。</li>
+          </ul>
+          <p style="color:var(--red);"><strong>理论天花板：</strong>「反照率-明暗歧义」——分不清黑头发是因为颜色黑，还是因为凹进去！</p>
+        </div>
+        <div class="card">
+          <h4><span class="badge ours">方案 B · 0 预训练自训</span> TinyDepthNet-v2</h4>
+          <p>参数：<code>304,161</code>（Float16 仅 <code>793 KB</code>，纯 JS 推理）</p>
+          <ul>
+            <li><strong>自建多域真值（3,288 组）</strong>：用本地 4060 CUDA Z-Buffer 渲染 120 座真实 <code>.glb</code> 建筑（2,400 张）+ <strong>DIODE 激光雷达</strong> + <strong>NYU Kinect</strong>，刻意留出真德雷古桥不进训练集！</li>
+            <li><strong>CoordConv 5 通道 <code>[R,G,B,x,y]</code></strong>：普通卷积平移不变，不知道像素在天上还是地上；拼上坐标 <code>(x,y)</code> 立刻懂透视！</li>
+            <li><strong>空洞卷积 (dilation=2)</strong>：10×10 瓶颈看全图。</li>
+            <li><strong>去 BatchNorm！</strong>防油画域分布漂移，全线涨点！</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h4><span class="badge oss">方案 C · 335M 参考</span> Depth Anything V2</h4>
+          <p>参数：<code>335,000,000</code>（比自训小网大 <strong>1,100×</strong>）</p>
+          <ul>
+            <li>在百万级真实 + 合成深度图上蒸馏的大容量 ViT-Large。</li>
+            <li>在抽象油画（《蒙娜丽莎》《星月夜》）上具备高层语义理解，能分清人脸和背景夜空。</li>
+            <li><strong>但三代都有同一个物理天花板：</strong>单目 2.5D 永远是单值函数 <code>z = f(u,v)</code>——每条视线只能记一个表面，<strong>桥洞背后是一堵封死的纸壳墙，飞不进去！</strong></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="math-box">
+        <span class="m-label">Module 3 核心数学：频域泊松积分 · 暗通道景深 · 复合尺度不变损失</span>
+        <div>1) Frankot-Chellappa： <span class="m-hl">Ẑ(ωx, ωy) = (-j·ωx·P̂ - j·ωy·Q̂) / (ωx² + ωy² + λ)</span>  <span class="m-dim">（把不可积梯度场投影到最近可积曲面）</span></div>
+        <div>2) 暗通道大气散射：    <span class="m-hl">I(x) = J(x)·t(x) + A·(1 - t(x)),  t(x) = exp(-β·d(x))</span>  <span class="m-dim">（透射率 t 越大 → 景深 d 越近）</span></div>
+        <div>3) TinyDepthNet 损失： <span class="m-ok">L = L1_masked + 0.5·L_grad(多尺度边缘) + 0.25·Var(d̂ - d)</span>  <span class="m-dim">（保锐利边缘 + 尺度不变相对排序）</span></div>
+      </div>
+
+      <!-- Interactive Chart / Switcher 3 -->
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-badge">交互对比 3</span> 切换 4 个严格留出测试集，直观查看三代单目深度指标飞跃</div>
+          <div class="btn-group" id="depthTabs">
+            <button class="btn active" data-ds="glb">27 座未见 3D 建筑 (Z-Buffer 真值)</button>
+            <button class="btn" data-ds="nyu">NYU Depth v2 (真实 Kinect)</button>
+            <button class="btn" data-ds="diode">DIODE (FARO 激光雷达)</button>
+            <button class="btn" data-ds="ch04">Ch04 24 张跨领域零样本 (vs DA2)</button>
+          </div>
+        </div>
+        <div class="bar-chart" id="depthBars"></div>
+        <div class="lab-readout" id="depthNote"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 4 ==================== -->
+    <section class="module" id="m4">
+      <div class="mod-header">
+        <div>
+          <span class="mod-tag green">Module 4 · Chapter 05</span>
+          <h3>多视角 3D 重建 + 原创 C++17 遮挡感知纹理烘焙 + 重心坐标无损剖切</h3>
+        </div>
+        <button class="master-btn" data-toggle="m4">☐ 标记已掌握</button>
+      </div>
+
+      <div class="tldr">
+        <strong>一句话直觉：</strong>要真正「飞穿古桥桥洞」，必须从单视角 2.5D 升级到<strong>多视角 3D（MVS）</strong>：用 135 张不同角度实拍照片做三角测量恢复 373 万真彩点云和网格；但现成网格有两个硬骨头要自己啃——<strong>① 怎么把照片贴上网格不“穿墙”？② 怎么把整座桥切成 9 块魔方接缝不糊？</strong>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <h4>4.1 PatchMatch MVS + Poisson</h4>
+          <p>135 张已标定相机照片 → 为每像素估计深度与法向 → 用<strong>光度一致性 (NCC) + 多视角几何重投影误差</strong>剔除外点 → 融合出 <strong>373 万真彩点云</strong>（ETH3D 基准误差仅 <code>10.63 mm</code>）→ Poisson 方程重建水密网格。</p>
+        </div>
+        <div class="card">
+          <h4>4.2 原创 C++17 遮挡感知烘焙 (<code>bake.cpp</code>)</h4>
+          <p><strong>痛点：</strong>直接把 3D 顶点投到照片上取色会“穿墙”——桥背面的点被错误采成桥正面的石头！</p>
+          <p><strong>做法：</strong>在 C++17 里手写<strong>软件 Z-Buffer 深度缓冲</strong>：每个视角先光栅化最近深度，只给没被遮挡、且法向最正对相机（<code>cos θ = n·v</code> 最大）的视角赋权烘焙纹理。</p>
+        </div>
+        <div class="card">
+          <h4>4.3 三角形重心坐标剖切 (<code>cut.py</code>)</h4>
+          <p>用 <code>x = ±0.5, y = ±0.5</code> 四个平面把建筑切成 9 块三维魔方切片。</p>
+          <p>凡是跨过切面的三角形，交点写成三顶点的<strong>重心坐标</strong> <code>p = αv₀ + βv₁ + γv₂</code>（α+β+γ=1），用完全相同的 <code>(α,β,γ)</code> 线性插值新顶点的 <code>UV</code> 坐标，保证切开后像素级无缝！</p>
+        </div>
+      </div>
+
+      <!-- Interactive Lab 4 -->
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-badge">交互实验 4</span> Z-Buffer 遮挡防穿墙 &amp; 三角形重心坐标无损剖切演示</div>
+        </div>
+        <div class="controls">
+          <div class="btn-group">
+            <button class="btn danger" id="sim4NoZ">关闭 Z-Buffer（看背面穿墙取错色）</button>
+            <button class="btn success active" id="sim4WithZ">开启 C++17 软件 Z-Buffer（遮挡剔除）</button>
+          </div>
+          <label>拖动魔方切面 x: <input type="range" id="sim4Cut" min="0.22" max="0.78" step="0.02" value="0.50" /><span id="sim4CutV">x = 0.50</span></label>
+        </div>
+        <canvas class="sim" id="canvas4" width="940" height="235"></canvas>
+        <div class="lab-readout" id="readout4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 5 ==================== -->
+    <section class="module" id="m5">
+      <div class="mod-header">
+        <div>
+          <span class="mod-tag amber">Module 5 · Chapter 06 · 核心创新点三（全场最硬核）</span>
+          <h3>无纹理纯 3D 几何盲拼：SO(2) 局部切面 TBN 与反平行符号翻转</h3>
+        </div>
+        <button class="master-btn" data-toggle="m5">☐ 标记已掌握</button>
+      </div>
+
+      <div class="tldr">
+        <strong>一句话直觉：</strong>把 6 座三维建筑魔方的全部彩色贴图剥得一干二净，变成<strong>纯白石膏块</strong>！2D RGB 算法看到的到处都是 <code>(255,255,255)</code> 直接崩溃到 <code>0%</code>；我们的算法<strong>0 RGB、0 神经网络</strong>，只靠相邻两块白模跨切面的<strong>高度 z、坡度 ∂z、曲面法向 n 必须连续</strong>，用一套旋转不变的局部坐标系把 54 块纯白石膏 100% 拼回原样！
+      </div>
+
+      <div class="warn-box">
+        <strong>⚠️ 必考澄清（老师 99% 会问）：网页上白模切出来为什么我人眼还能看见建筑轮廓？算法是不是偷偷读了灰度图？</strong><br/>
+        <strong>绝对不是！</strong>人眼看见立体石膏轮廓，是因为屏幕渲染时方向光按 Lambert 定律 <code>I = max(0, n·l)</code> 给白模打了明暗阴影——这是给观众看的。<strong>我们的几何盲拼求解器完全不读渲染图、不读 RGB、不读阴影！</strong>它直接读取 GPU 正射几何缓冲（Python 基准直接对 <code>.glb</code> 网格做射线求交）里的真实三维高程 <code>z</code> 和表面法向 <code>n</code>。
+      </div>
+
+      <h4 class="sub">5.1 核心数学：为什么要建 SO(2)-不变局部切面标架 (TBN)？</h4>
+      <p>打乱魔方时，每一块三维切片会在平面里随机旋转 <code>0° / 90° / 180° / 270°</code>。如果你直接存全局坐标系的法向 <code>(n_x, n_y, n_z)</code>，切片一转 90°，原来的 <code>n_x</code> 变成 <code>n_y</code>，直接对不上了！</p>
+      <p><strong>破局点：</strong>我们给每条有向切边 <code>e</code> 绑定一套<strong>跟着边一起转的局部坐标系</strong> <code>(e_⊥ 外法线, e_∥ 顺时针切向, e_z 竖直向上)</code>。无论切片怎么转，这 6 个几何量永远旋转不变：</p>
+
+      <div class="math-box">
+        <span class="m-label">SO(2)-不变局部切面 6 维特征 &amp; 跨切面 C¹ 连续性反平行 5 条符号定律</span>
+        <div>每条切边采 L=64 点（向内微缩 <span class="m-hl">pad = 2 px / 0.020</span> 避开垂直切壁）：</div>
+        <div style="margin:4px 0;">  <span class="m-hl">g_e(s) = [ z(s),  ∂_⊥ z(s),  n_⊥(s),  n_∥(s),  n_z(s),  occ(s) ]</span></div>
+        <div style="margin-top:6px;">相邻两块 A、B 共享同一条切面时，它们的顺时针有向边严格<strong>头尾反向（反平行）</strong>：<code>e_⊥^A = -e_⊥^B, e_∥^A = -e_∥^B</code>，故必有：</div>
+        <div style="margin-top:4px;">  <span class="m-ok">z_A(s) = +z_B(L-1-s)</span>          <span class="m-dim">（高度相等）</span></div>
+        <div>  <span class="m-ok">∂_⊥ z_A(s) = -∂_⊥ z_B(L-1-s)</span>  <span class="m-dim">（外向坡度反号：A 往外上坡 = B 往外下坡！）</span></div>
+        <div>  <span class="m-ok">n_⊥,A(s) = -n_⊥,B(L-1-s)</span>      <span class="m-dim">（垂直切面法向分量反号）</span></div>
+        <div>  <span class="m-ok">n_∥,A(s) = -n_∥,B(L-1-s)</span>      <span class="m-dim">（沿切边切向法向分量反号）</span></div>
+        <div>  <span class="m-ok">n_z,A(s) = +n_z,B(L-1-s)</span>      <span class="m-dim">（竖直法向分量同号）</span></div>
+      </div>
+
+      <!-- Interactive Lab 5 -->
+      <div class="lab">
+        <div class="lab-head">
+          <div class="lab-title"><span class="lab-badge">交互实验 5</span> 旋转切片看全局法向如何错乱、SO(2) 局部 TBN 如何严格反平行匹配</div>
+        </div>
+        <div class="controls">
+          <span>右切片 B 旋转角度：</span>
+          <div class="btn-group" id="sim5RotGroup">
+            <button class="btn active" data-rot="0">0°</button>
+            <button class="btn" data-rot="90">90°</button>
+            <button class="btn" data-rot="180">180°</button>
+            <button class="btn" data-rot="270">270°</button>
+          </div>
+          <div class="btn-group">
+            <button class="btn danger" id="sim5Pad0">pad = 0（撞垂直侧壁 → 3/54）</button>
+            <button class="btn success active" id="sim5Pad2">pad = 2 px（避开侧壁 → 54/54）</button>
+          </div>
+        </div>
+        <canvas class="sim" id="canvas5" width="940" height="255"></canvas>
+        <div class="lab-readout" id="readout5"></div>
+      </div>
+
+      <h4 class="sub">5.2 60 组真实 .glb 白模定量消融 + 诚实的 OSM 退化边界（<code>reports/geo_3d_blind_ablation.md</code>）</h4>
+      <table>
+        <thead>
+          <tr><th>重建模态（共 111 座真实建筑 .glb）</th><th class="num">组数</th><th class="num">2D 白模基线</th><th class="num">仅高程 z</th><th class="num">纯 3D 几何 + ECC (Ours)</th></tr>
+        </thead>
+        <tbody>
+          <tr class="hl"><td>MVS 多视角实景（真德雷古桥等）</td><td class="num">16</td><td class="num">0.0%</td><td class="num">100.0%</td><td class="num" style="color:var(--green);">100.0% (16/16)</td></tr>
+          <tr class="hl"><td>机载 LiDAR（纽约 USGS / 巴黎 IGN）</td><td class="num">18</td><td class="num">0.0%</td><td class="num">100.0%</td><td class="num" style="color:var(--green);">100.0% (18/18)</td></tr>
+          <tr class="hl"><td>跨模态混合（6 面任选不同来源）</td><td class="num">6</td><td class="num">0.0%</td><td class="num">83.3%</td><td class="num" style="color:var(--green);">100.0% (6/6) ↑TBN价值</td></tr>
+          <tr><td>DA3-Large 单目 3D 网格</td><td class="num">15</td><td class="num">0.0%</td><td class="num">86.7%</td><td class="num">86.7% (贴片 99.1%)</td></tr>
+          <tr><td><strong>非平坦真实三维网格总计</strong></td><td class="num"><strong>55</strong></td><td class="num"><strong>0.0%</strong></td><td class="num"><strong>94.5%</strong></td><td class="num" style="color:var(--green);"><strong>96.4% (53/55)</strong></td></tr>
+          <tr><td>上海·浦江两岸 (程序化 OSM 退化边界)</td><td class="num">5</td><td class="num">0.0%</td><td class="num">0.0%</td><td class="num" style="color:var(--amber);">0.0% (贴片 81.5% · 见下注)</td></tr>
+        </tbody>
+      </table>
+      <div class="ok-box">
+        <strong>为什么诚实展示 OSM 失败反而超级加分？</strong><br/>
+        OSM 摩天楼外围的多块角块全是绝对平坦的 <code>z = 0, n = (0,0,1)</code> 空白地面——两块全等平面在纯几何上信息熵严格为 0，这是<strong>物理几何对称退化</strong>而非 Bug！正因如此，我们才自然设计了 <strong>「3D+2D 联合」</strong> 模式：一旦保留实景地表纹理，黄浦江水岸与道路网立刻打破几何对称，瞬间达成 <code>54/54</code>。这在学术答辩里叫 <strong>Failure-Mode Analysis（失效边界分析）</strong>，老师非常吃这一套！
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 6 ==================== -->
+    <section class="module" id="m6">
+      <div class="mod-header">
+        <div>
+          <span class="mod-tag">Module 6 · 明午答辩实战演练</span>
+          <h3>5 分钟倒计时演练台 + 老师高频拷问 10 题翻转自测卡</h3>
+        </div>
+        <button class="master-btn" data-toggle="m6">☐ 标记已掌握</button>
+      </div>
+
+      <h4 class="sub">Part A · 5 分钟带鼠标口令演练台（今晚照着念两遍就稳了）</h4>
+      <div class="timer-bar">
+        <div>
+          <div style="font-size:12px;color:#94a3b8;">5 分钟答辩节奏计时器（自动高亮当前该讲的段落）</div>
+          <div class="timer-clock" id="timerDisplay">00:00 / 05:00</div>
+        </div>
+        <div class="btn-group">
+          <button class="btn success active" id="timerStart">▶ 开始演练</button>
+          <button class="btn" id="timerPause">⏸ 暂停</button>
+          <button class="btn" id="timerReset">↺ 重置</button>
+        </div>
+      </div>
+
+      <div id="scriptList">
+        <div class="script-step" data-from="0" data-to="30">
+          <div class="script-meta"><span class="time-chip">0:00 – 0:30</span><span class="cue-chip">操作：停在首页旋转建筑魔方</span><strong>开场定主线</strong></div>
+          “老师好，我们的项目叫<strong>「方寸世界 · 记忆宫殿」</strong>。很多 CV 项目容易流于独立模块堆砌，所以我们用一颗<strong>实体三阶魔方</strong>做空间钥匙，串起一条完整的视觉升维主线：从 2D 相机感知与色差纠错，到无原图 2D 图案盲拼、2.5D 单目深度三代对照、多视角 3D 重建，最后挑战剥离全部颜色的纯 3D 几何盲拼，把 147 处世界建筑折进记忆宫殿。”
+        </div>
+        <div class="script-step" data-from="30" data-to="75">
+          <div class="script-meta"><span class="time-chip">0:30 – 1:15</span><span class="cue-chip">操作：点 01 识别魔方 → 扫1面或点「六面样例」→ 带入 02 复原</span><strong>Ch01-02 物理感知</strong></div>
+          “第一章解决真实镜头下的感知难题：YOLO 四角定位后做 <strong>16 点亚像素内缝精化</strong>与 <strong>SE(3) 李群滤波</strong>，把旋转抖动从 <code>2.14°</code> 压到 <code>0.77°</code>；多帧 <strong>IALM-RPCA</strong> 分离塑料高光把色差 ΔE 从 <code>7.53</code> 降到 <code>4.05</code>；最关键是用魔方严苛的<strong>群论合法性</strong>作零标注监督，在 256 维特征空间做闭式 Ridge TTA，陌生暖光魔方直接全对率从 <code>67.5%</code> 升到 <code>77.5%</code>，加 ECC 达 <code>97.5%</code>。”
+        </div>
+        <div class="script-step" data-from="75" data-to="135">
+          <div class="script-meta"><span class="time-chip">1:15 – 2:15</span><span class="cue-chip">操作：03 图案盲拼 → 54张乱图页勾选「+6px黑缝」「+跨面光照」→ 基线崩 → 不重打乱一键切自研 54/54</span><strong>Ch03 创新 1 现场 PK</strong></div>
+          “第三章是无原图盲拼。看屏幕：我直接在 54 张乱图里打开 <code>+6px 物理黑缝</code> 和 <code>+跨面光照偏移</code>。传统 <code>RGB L2</code> 瞬间满屏红框崩溃；现在不重打乱，原地切到我们自研的 <strong>两阶段无偏外推 LI-MGC + Cauchy-IRLS + 超魔方 ECC</strong>——先梯度外推跨越黑缝，再用 72 条内缝做鲁棒 IRLS 反解 6 面色温增益，叠加超魔方第 4 条群不变量，瞬间还原 <code>54/54</code>！50 轮消融从 <code>12%</code> 拉升至 <code>94%</code>。”
+        </div>
+        <div class="script-step" data-from="135" data-to="195">
+          <div class="script-meta"><span class="time-chip">2:15 – 3:15</span><span class="cue-chip">操作：04 立体浮雕 → 依次点「零权重CV」→「自训 TinyDepthNet」→「DA2大模型」→ 转侧面看桥洞封死</span><strong>Ch04 创新 2 三代同台</strong></div>
+          “第四章做单目 2.5D 深度三代同台：第一代<strong>零权重经典 CV</strong>（SfS+2N镜像FFT泊松+暗通道+引导滤波），诚实暴露反照率-明暗歧义；第二代是我们<strong>0 外部预训练、从零训练的 304K 小网 <code>TinyDepthNet-v2</code></strong>（仅 793 KB，比大模型小 1,100 倍），用自渲染 120 座真实 .glb + DIODE 雷达 + NYU Kinect 共 3,288 组真值训练，未见 27 座建筑达 <code>r=0.882</code>，未见真德雷古桥正面零样本达 <code>0.88</code>；第三代是 335M 大模型 DA2。但把古桥转到侧面——三者都是单值高度壳，桥洞背后封死，走不进去！”
+        </div>
+        <div class="script-step" data-from="195" data-to="235">
+          <div class="script-meta"><span class="time-chip">3:15 – 3:55</span><span class="cue-chip">操作：05 建筑重建 → 进入游览飞穿桥洞 → 按 Tab 看切缝点云 → 按 M 切白模</span><strong>Ch05 多视角 3D 穿桥</strong></div>
+          “于是第五章升级到多视角 MVS 重建：135 张实拍融出 373 万点云（ETH3D 误差 10.63mm）与水密网格。我们手写了 <strong>C++17 软件 Z-Buffer 遮挡感知纹理烘焙器</strong>防止背面穿墙采错色，以及<strong>三角形重心坐标无损剖切器</strong>把桥切成 9 块无缝魔方切片。按 <code>Tab</code> 可以看到 3×3 切缝，也能真正飞穿镂空桥洞。”
+        </div>
+        <div class="script-step" data-from="235" data-to="300">
+          <div class="script-meta"><span class="time-chip">3:55 – 5:00</span><span class="cue-chip">操作：06 六面世界 → 随机打乱 → 三维盲拼 → 勾选「剥离纹理·纯白模」→ 基线崩 → 一键切「纯3D几何」54/54 → 3D地球/记忆宫殿收尾</span><strong>Ch06 创新 3 王炸收尾</strong></div>
+          “最后第六章把盲拼推到纯三维几何：一键开启<strong>剥离纹理·纯白模</strong>，RGB 全清零，2D 基线崩到 2/54；一键切到我们的<strong>纯 3D 几何盲拼（0 RGB · 0 预训练）</strong>，内缩 2px 避开切壁提取 <strong>SO(2)-不变局部切面 TBN 特征</strong>，靠跨切面 C¹ 反平行符号翻转实现 <code>54/54</code> 复原！60 组真实 .glb 评测中 MVS 与 LiDAR 均达 <code>100%</code>，非平坦建筑 <code>96.4%</code>，对 OSM 纯平坦地面则用 <code>3D+2D 联合</code> 打破对称。最后可在 3D 地球仪上任选 6 座地标封存进记忆宫殿。谢谢老师！”
+        </div>
+      </div>
+
+      <h4 class="sub">Part B · 老师高频拷问 10 题自测抽认卡（先自己口答，再点开核对）</h4>
+      <div style="margin-bottom:8px;">
+        <button class="btn" id="qaExpandAll">全部展开</button>
+        <button class="btn" id="qaCollapseAll">全部收起自测</button>
+      </div>
+      <div class="qa-list" id="qaList"></div>
+    </section>
+  </main>
+</div>
+
+<script>
+// ===================== 1. Progress & Navigation =====================
+const MODS = ['m0','m1','m2','m3','m4','m5','m6'];
+const STORE_KEY = 'cube3d_cv_study_v1';
+let mastered = {};
+try { mastered = JSON.parse(localStorage.getItem(STORE_KEY) || '{}'); } catch { mastered = {}; }
+
+function syncProgress() {
+  let count = 0;
+  MODS.forEach(id => {
+    const done = !!mastered[id];
+    if (done) count++;
+    const btn = document.querySelector(`.master-btn[data-toggle="${id}"]`);
+    const nav = document.querySelector(`.nav-item[data-mod="${id}"]`);
+    if (btn) {
+      btn.classList.toggle('checked', done);
+      btn.textContent = done ? '✓ 已掌握' : '☐ 标记已掌握';
+    }
+    if (nav) nav.classList.toggle('done', done);
+  });
+  document.getElementById('progText').textContent = `${count} / ${MODS.length}`;
+  document.getElementById('progFill').style.width = `${(count / MODS.length) * 100}%`;
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(mastered)); } catch {}
+}
+
+document.querySelectorAll('.master-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const id = btn.dataset.toggle;
+    mastered[id] = !mastered[id];
+    syncProgress();
+  });
+});
+syncProgress();
+
+// Highlight active nav on scroll
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      document.querySelectorAll('.nav-item').forEach(a => a.classList.remove('active'));
+      const cur = document.querySelector(`.nav-item[data-mod="${e.target.id}"]`);
+      if (cur) cur.classList.add('active');
+    }
+  });
+}, { rootMargin: '-25% 0px -65% 0px' });
+MODS.forEach(id => { const el = document.getElementById(id); if (el) observer.observe(el); });
+
+// ===================== 2. Lab 1: SE(3) & RPCA =====================
+function drawLab1() {
+  const sigma = parseFloat(document.getElementById('sim1Jitter').value);
+  const alpha = parseFloat(document.getElementById('sim1Alpha').value);
+  const glare = parseFloat(document.getElementById('sim1Glare').value);
+  document.getElementById('sim1JitterV').textContent = sigma.toFixed(1) + '°';
+  document.getElementById('sim1AlphaV').textContent = alpha.toFixed(2);
+  document.getElementById('sim1GlareV').textContent = Math.round(glare * 100) + '%';
+
+  const c = document.getElementById('canvas1');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Left half: SE(3) filter waveform
+  const Lx = 18, Ly = 28, Lw = 490, Lh = 175;
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(Lx, Ly, Lw, Lh);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.strokeRect(Lx, Ly, Lw, Lh);
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('A. 手持 6DoF 旋转抖动：原始 PnP（红）vs SE(3) 李群滤波（蓝）', Lx, 19);
+
+  // Deterministic pseudo-random noise
+  const N = 90;
+  const raw = [], filt = [];
+  let state = 0;
+  let sumRaw2 = 0, sumFilt2 = 0;
+  for (let i = 0; i < N; i++) {
+    const n = (Math.sin(i * 1.93) * 0.55 + Math.cos(i * 3.71) * 0.45 + Math.sin(i * 7.13) * 0.35) * sigma;
+    raw.push(n);
+    state = state + alpha * (n - state);
+    filt.push(state);
+    if (i >= 10) { sumRaw2 += n * n; sumFilt2 += state * state; }
+  }
+  const rmsRaw = Math.sqrt(sumRaw2 / (N - 10));
+  const rmsFilt = Math.sqrt(sumFilt2 / (N - 10));
+
+  // Midline
+  const midY = Ly + Lh / 2;
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(Lx, midY); ctx.lineTo(Lx + Lw, midY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  const yScale = Lh / 11;
+  ctx.strokeStyle = 'rgba(220, 38, 38, 0.72)';
+  ctx.lineWidth = 1.8;
+  ctx.beginPath();
+  raw.forEach((v, i) => {
+    const x = Lx + (i / (N - 1)) * Lw;
+    const y = midY - v * yScale;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.strokeStyle = '#1d4ed8';
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  filt.forEach((v, i) => {
+    const x = Lx + (i / (N - 1)) * Lw;
+    const y = midY - v * yScale;
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Right half: RPCA M = L + S visual diagram (3 sticker tiles)
+  const Rx = 532;
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('B. IALM-RPCA 反光分离：M（含高光）= L（低秩真色）+ S（稀疏白斑）', Rx, 19);
+
+  function drawTile(x, y, sz, mode) {
+    // True orange sticker color (#ea580c)
+    ctx.fillStyle = mode === 'S' ? '#1e293b' : '#ea580c';
+    ctx.fillRect(x, y, sz, sz);
+    // Subtle sticker bevel
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x, y, sz, sz);
+    if (mode === 'M' || mode === 'S') {
+      const grad = ctx.createRadialGradient(x + sz * 0.62, y + sz * 0.36, 4, x + sz * 0.62, y + sz * 0.36, sz * 0.44);
+      grad.addColorStop(0, `rgba(255,255,255,${glare})`);
+      grad.addColorStop(0.55, `rgba(255,255,255,${glare * 0.42})`);
+      grad.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = grad;
+      ctx.fillRect(x, y, sz, sz);
+    }
+    if (mode === 'L') {
+      // Slight residual clean orange
+      ctx.fillStyle = 'rgba(255,255,255,0.06)';
+      ctx.fillRect(x + 8, y + 8, sz - 16, sz - 16);
+    }
+  }
+  const sz = 104, ty = 52;
+  drawTile(Rx, ty, sz, 'M');
+  drawTile(Rx + 142, ty, sz, 'L');
+  drawTile(Rx + 284, ty, sz, 'S');
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 20px sans-serif';
+  ctx.fillText('=', Rx + 115, ty + 58);
+  ctx.fillText('+', Rx + 257, ty + 58);
+  ctx.font = '12.5px sans-serif';
+  ctx.fillStyle = '#334155';
+  ctx.fillText('输入 M (易误判白色)', Rx - 2, ty + sz + 20);
+  ctx.fillStyle = '#047857';
+  ctx.fillText('低秩 L (纯净橙色)', Rx + 144, ty + sz + 20);
+  ctx.fillStyle = '#b91c1c';
+  ctx.fillText('稀疏 S (剥离高光)', Rx + 286, ty + sz + 20);
+
+  const deltaERaw = (4.0 + glare * 4.5).toFixed(2);
+  const deltaERpca = (3.1 + glare * 1.1).toFixed(2);
+  document.getElementById('readout1').innerHTML =
+    `<span><b>SE(3) 平滑效果：</b>原始 RMS <code>${rmsRaw.toFixed(2)}°</code> → 滤波后 <code>${rmsFilt.toFixed(2)}°</code>（平滑 <b>${(rmsRaw / Math.max(0.01, rmsFilt)).toFixed(2)}×</b>）</span>` +
+    `<span><b>RPCA 效果：</b>高光强度 ${Math.round(glare*100)}% 时，橙色贴片 ΔE 从 <code>${deltaERaw}</code> 降至 <code>${deltaERpca}</code>（真实基准 7.53 → 4.05）</span>`;
+}
+['sim1Jitter','sim1Alpha','sim1Glare'].forEach(id => document.getElementById(id).addEventListener('input', drawLab1));
+drawLab1();
+
+// ===================== 3. Lab 2: Bezel Extrapolation + Cauchy-IRLS =====================
+let sim2UseIRLS = false;
+document.getElementById('sim2Stage1').addEventListener('click', () => {
+  sim2UseIRLS = false;
+  document.getElementById('sim2Stage1').classList.add('active');
+  document.getElementById('sim2Stage2').classList.remove('active');
+  drawLab2();
+});
+document.getElementById('sim2Stage2').addEventListener('click', () => {
+  sim2UseIRLS = true;
+  document.getElementById('sim2Stage2').classList.add('active');
+  document.getElementById('sim2Stage1').classList.remove('active');
+  drawLab2();
+});
+
+function drawLab2() {
+  const bezel = parseInt(document.getElementById('sim2Bezel').value, 10);
+  const gain = parseFloat(document.getElementById('sim2Gain').value);
+  const bias = parseFloat(document.getElementById('sim2Bias').value);
+  document.getElementById('sim2BezelV').textContent = `${bezel} px/侧 (${bezel*2}px 缺口)`;
+  document.getElementById('sim2GainV').textContent = gain.toFixed(2) + '×';
+  document.getElementById('sim2BiasV').textContent = (bias >= 0 ? '+' : '') + bias;
+
+  const c = document.getElementById('canvas2');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Underlying smooth true signal across seam x in [-40, +40], seam at x=0
+  const trueVal = x => 118 + 1.35 * x + 22 * Math.sin(x * 0.055);
+  const padL = 56, padR = 24, padT = 34, padB = 34;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const mapX = x => padL + ((x + 40) / 80) * plotW;
+  const mapY = v => padT + (1 - Math.max(0, Math.min(255, v)) / 255) * plotH;
+
+  // Background grid
+  ctx.fillStyle = '#fafbfc';
+  ctx.fillRect(padL, padT, plotW, plotH);
+  ctx.strokeStyle = '#e2e8f0';
+  ctx.strokeRect(padL, padT, plotW, plotH);
+
+  // Black bezel zone [-bezel, +bezel]
+  if (bezel > 0) {
+    const bx1 = mapX(-bezel), bx2 = mapX(bezel);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.14)';
+    ctx.fillRect(bx1, padT, bx2 - bx1, plotH);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 12px sans-serif';
+    ctx.fillText(`黑缝盲区 (${bezel*2}px 像素永久缺失)`, (bx1 + bx2) / 2 - 74, padT + 18);
+  }
+  // Seam line x = 0
+  ctx.strokeStyle = '#64748b';
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(mapX(0), padT); ctx.lineTo(mapX(0), padT + plotH); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // True continuous curve (dashed gray)
+  ctx.strokeStyle = '#94a3b8';
+  ctx.lineWidth = 1.6;
+  ctx.setLineDash([5, 5]);
+  ctx.beginPath();
+  for (let x = -40; x <= 40; x += 1) {
+    const px = mapX(x), py = mapY(trueVal(x));
+    x === -40 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Left observed tile [-40, -bezel]
+  ctx.strokeStyle = '#1d4ed8';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  for (let x = -40; x <= -bezel; x += 0.5) {
+    const px = mapX(x), py = mapY(trueVal(x));
+    x === -40 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  // Right observed tile [+bezel, +40] (with lighting shift!)
+  const rightObs = x => Math.max(0, Math.min(255, trueVal(x) * gain + bias));
+  const rightCorr = x => (rightObs(x) - bias) / gain; // Recovered via Stage-2 Cauchy-IRLS
+  ctx.strokeStyle = sim2UseIRLS ? 'rgba(220,38,38,0.32)' : '#dc2626';
+  ctx.lineWidth = sim2UseIRLS ? 2 : 3;
+  ctx.beginPath();
+  for (let x = bezel; x <= 40; x += 0.5) {
+    const px = mapX(x), py = mapY(rightObs(x));
+    x === bezel ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  if (sim2UseIRLS) {
+    ctx.strokeStyle = '#059669';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    for (let x = bezel; x <= 40; x += 0.5) {
+      const px = mapX(x), py = mapY(rightCorr(x));
+      x === bezel ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  // Extrapolation from left & right edges into x = 0
+  const l0 = trueVal(-bezel), l1 = trueVal(-bezel - 1), l2 = trueVal(-bezel - 2);
+  const lSlope = Math.max(-24, Math.min(24, 0.65 * (l0 - l1) + 0.35 * (l1 - l2)));
+  const lExt = l0 + lSlope * bezel;
+
+  const rFn = sim2UseIRLS ? rightCorr : rightObs;
+  const r0 = rFn(bezel), r1 = rFn(bezel + 1), r2 = rFn(bezel + 2);
+  const rSlope = Math.max(-24, Math.min(24, 0.65 * (r0 - r1) + 0.35 * (r1 - r2)));
+  const rExt = r0 + rSlope * bezel;
+
+  // Draw extrapolation arrows into seam x=0
+  if (bezel > 0) {
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 2.5;
+    ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(mapX(-bezel), mapY(l0)); ctx.lineTo(mapX(0), mapY(lExt)); ctx.stroke();
+
+    ctx.strokeStyle = sim2UseIRLS ? '#059669' : '#dc2626';
+    ctx.beginPath(); ctx.moveTo(mapX(bezel), mapY(r0)); ctx.lineTo(mapX(0), mapY(rExt)); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
+  // Points at edges & seam
+  ctx.fillStyle = '#1d4ed8';
+  ctx.beginPath(); ctx.arc(mapX(0), mapY(lExt), 5, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = sim2UseIRLS ? '#059669' : '#dc2626';
+  ctx.beginPath(); ctx.arc(mapX(0), mapY(rExt), 5, 0, Math.PI * 2); ctx.fill();
+
+  // Labels
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('左贴片 A（正常曝光）', padL + 10, padT + 18);
+  ctx.fillStyle = sim2UseIRLS ? '#047857' : '#b91c1c';
+  ctx.fillText(sim2UseIRLS ? '右贴片 B（Cauchy-IRLS 反解曝光后，完美对齐！）' : '右贴片 B（跨面光照偏移，直接比像素 L2 误差巨大）', mapX(8), padT + 18);
+  ctx.fillStyle = '#64748b';
+  ctx.font = '12px sans-serif';
+  ctx.fillText('像素亮度 (0–255)', 6, 18);
+  ctx.fillText('沿跨缝剖面位置 x', W / 2 - 48, H - 9);
+
+  const l2Gap = Math.abs(l0 - rightObs(bezel));
+  const ourGap = Math.abs(lExt - rExt);
+  document.getElementById('readout2').innerHTML =
+    `<span><b>基线 RGB L2 直接比边缘差：</b><code style="color:#b91c1c;font-weight:700;">${l2Gap.toFixed(1)} 灰阶</code>（黑缝跳变 + 曝光偏移叠加，直接错拼）</span>` +
+    `<span><b>${sim2UseIRLS ? 'Stage-2 外推 + Cauchy-IRLS 残差：' : 'Stage-1 外推（未去光照）绝对差：'}</b><code style="color:${sim2UseIRLS ? '#047857' : '#b45309'};font-weight:700;">${ourGap.toFixed(1)} 灰阶</code>${sim2UseIRLS ? '（跨缝真色完全弥合！）' : '（Stage-1 靠均值中心化+Z-norm 先拼出 90%+ 拓扑，再点右侧 Stage-2 看真色恢复！）'}</span>`;
+}
+['sim2Bezel','sim2Gain','sim2Bias'].forEach(id => document.getElementById(id).addEventListener('input', drawLab2));
+drawLab2();
+
+// ===================== 4. Lab 3: Depth Comparison Chart =====================
+const DEPTH_DATA = {
+  glb: {
+    note: '<strong>严格留出测试集（27 座未见真实 .glb 建筑，270 视角，对比真值 3D Z-Buffer 度量逆深度）：</strong>方案 A 经典 CV 已远超单一 SfS/DCP，而完全零外部预训练的 304K 自训 <code>TinyDepthNet-v2</code> 把相关性从 <code>0.624</code> 拉升到 <code>0.882</code>，SI-MAE 直接减半（<code>0.657 → 0.322</code>）！',
+    rows: [
+      { label: '仅 SfS 泊松积分 (0参)', val: 0.0, raw: '-0.151', color: '#94a3b8' },
+      { label: '仅 DCP 暗通道 (0参)', val: 49.8, raw: 'r = 0.498', color: '#64748b' },
+      { label: '方案 A：经典多线索 CV (0参)', val: 62.4, raw: 'r = 0.624', color: '#2563eb' },
+      { label: '方案 B：自训 TinyDepthNet-v2 (304K)', val: 88.2, raw: 'r = 0.882', color: '#059669' }
+    ]
+  },
+  nyu: {
+    note: '<strong>真实传感器留出测试集（NYU Depth v2 室内 Kinect，77 视角）：</strong>在真实深度相机真值上，零预训练自训的 <code>TinyDepthNet-v2</code> 达到 <code>r = 0.907</code>（SI-MAE 仅 <code>0.248</code>），证明小网络靠 CoordConv + 透视多域训练已学到扎实的空间纵深感。',
+    rows: [
+      { label: '方案 A：经典多线索 CV (0参)', val: 27.4, raw: 'r = 0.274', color: '#2563eb' },
+      { label: '方案 B：自训 TinyDepthNet-v2 (304K)', val: 90.7, raw: 'r = 0.907', color: '#059669' }
+    ]
+  },
+  diode: {
+    note: '<strong>真实激光雷达留出测试集（DIODE FARO 室内+室外 LiDAR，25 视角）：</strong>激光雷达室外大尺度场景下，<code>TinyDepthNet-v2</code> 依然比经典 CV 提升 +0.255（<code>0.321 → 0.576</code>）。',
+    rows: [
+      { label: '方案 A：经典多线索 CV (0参)', val: 32.1, raw: 'r = 0.321', color: '#2563eb' },
+      { label: '方案 B：自训 TinyDepthNet-v2 (304K)', val: 57.6, raw: 'r = 0.576', color: '#059669' }
+    ]
+  },
+  ch04: {
+    note: '<strong>第 04 章 24 张跨领域零样本测试（对比 335M 参数 DA2 ViT-L）：</strong>小 1,100 倍的 <code>TinyDepthNet-v2</code> 在未见过的古桥正面达 <code>r = 0.88</code>、自然摄影 <code>0.735</code>、浮世绘 <code>0.667</code>，油画 <code>0.497</code>（诚实体现小网 vs 335M 大模型在抽象语义上的规模边界）。',
+    rows: [
+      { label: '方案 A：经典多线索 CV (24图均值)', val: 45.8, raw: 'r = 0.458', color: '#2563eb' },
+      { label: '方案 B：TinyDepthNet-v2 (24图均值)', val: 62.7, raw: 'r = 0.627', color: '#059669' },
+      { label: 'TinyDepthNet-v2 · 自然摄影', val: 73.5, raw: 'r = 0.735', color: '#0d9488' },
+      { label: 'TinyDepthNet-v2 · 未见古桥正面', val: 88.0, raw: 'r = 0.880', color: '#047857' }
+    ]
+  }
+};
+
+function renderDepth(key) {
+  const d = DEPTH_DATA[key];
+  const box = document.getElementById('depthBars');
+  box.innerHTML = d.rows.map(r => `
+    <div class="bar-row">
+      <div><strong>${r.label}</strong></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.max(6, r.val)}%;background:${r.color};">${r.val > 18 ? r.raw : ''}</div></div>
+      <div style="font-family:var(--mono);font-weight:700;text-align:right;">${r.raw}</div>
+    </div>
+  `).join('');
+  document.getElementById('depthNote').innerHTML = d.note;
+}
+document.querySelectorAll('#depthTabs .btn').forEach(b => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#depthTabs .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    renderDepth(b.dataset.ds);
+  });
+});
+renderDepth('glb');
+
+// ===================== 5. Lab 4: Z-Buffer & Barycentric Cut =====================
+let sim4Z = true;
+document.getElementById('sim4NoZ').addEventListener('click', () => {
+  sim4Z = false;
+  document.getElementById('sim4NoZ').classList.add('active');
+  document.getElementById('sim4WithZ').classList.remove('active');
+  drawLab4();
+});
+document.getElementById('sim4WithZ').addEventListener('click', () => {
+  sim4Z = true;
+  document.getElementById('sim4WithZ').classList.add('active');
+  document.getElementById('sim4NoZ').classList.remove('active');
+  drawLab4();
+});
+
+function drawLab4() {
+  const cut = parseFloat(document.getElementById('sim4Cut').value);
+  document.getElementById('sim4CutV').textContent = `x = ${cut.toFixed(2)}`;
+  const c = document.getElementById('canvas4');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Left: Z-Buffer Occlusion diagram
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('A. C++17 软件 Z-Buffer 遮挡感知纹理烘焙', 16, 20);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(16, 30, 435, 185);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.strokeRect(16, 30, 435, 185);
+
+  // Camera on left
+  const camX = 56, camY = 122;
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(camX - 16, camY - 12, 26, 24);
+  ctx.beginPath(); ctx.moveTo(camX + 10, camY - 7); ctx.lineTo(camX + 24, camY - 14); ctx.lineTo(camX + 24, camY + 14); ctx.lineTo(camX + 10, camY + 7); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#334155'; ctx.font = '12px sans-serif';
+  ctx.fillText('相机视角', camX - 20, camY + 30);
+
+  // Front wall (orange stone) & Back wall (blue shadow)
+  const fx = 210, bx = 355;
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(fx, 62, 18, 120);
+  ctx.fillStyle = sim4Z ? '#2563eb' : '#d97706';
+  ctx.fillRect(bx, 62, 18, 120);
+
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 12px sans-serif';
+  ctx.fillText('桥正面 (z=1.2m)', fx - 32, 54);
+  ctx.fillText(sim4Z ? '桥背面 (z=2.8m · 被遮挡剔除)' : '桥背面 (穿墙误采正面色!)', bx - 64, 54);
+
+  // Ray
+  ctx.strokeStyle = '#dc2626';
+  ctx.lineWidth = 2.2;
+  ctx.beginPath(); ctx.moveTo(camX + 24, camY); ctx.lineTo(fx, camY); ctx.stroke();
+  if (!sim4Z) {
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(fx + 18, camY); ctx.lineTo(bx, camY); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = '#b91c1c';
+    ctx.font = 'bold 12.5px sans-serif';
+    ctx.fillText('× 无深度缓冲：视线穿透前墙，把前墙照片贴到背面！', 95, 202);
+  } else {
+    ctx.fillStyle = '#047857';
+    ctx.font = 'bold 12.5px sans-serif';
+    ctx.fillText('✓ Z-Buffer 记录 z=1.2m，背面点 z=2.8m > 1.2m 直接拒绝，改由背面相机采样！', 34, 202);
+  }
+
+  // Right: Barycentric triangle cut
+  const Rx = 480;
+  ctx.fillStyle = '#0f172a';
+  ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('B. 三角形重心坐标无损剖切 (cut.py)：切面交点精确插值 UV', Rx, 20);
+  ctx.fillStyle = '#f8fafc';
+  ctx.fillRect(Rx, 30, 444, 185);
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.strokeRect(Rx, 30, 444, 185);
+
+  const v0 = { x: Rx + 68, y: 175, u: 0.1, v: 0.8 };
+  const v1 = { x: Rx + 382, y: 162, u: 0.9, v: 0.7 };
+  const v2 = { x: Rx + 230, y: 55, u: 0.5, v: 0.1 };
+  const cutX = Rx + 68 + cut * (382 - 68);
+
+  // Fill triangle with subtle gradient
+  const tg = ctx.createLinearGradient(v0.x, v0.y, v1.x, v2.y);
+  tg.addColorStop(0, 'rgba(29, 78, 216, 0.22)');
+  tg.addColorStop(0.5, 'rgba(16, 185, 129, 0.22)');
+  tg.addColorStop(1, 'rgba(217, 119, 6, 0.26)');
+  ctx.fillStyle = tg;
+  ctx.beginPath(); ctx.moveTo(v0.x, v0.y); ctx.lineTo(v1.x, v1.y); ctx.lineTo(v2.x, v2.y); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Compute intersections with vertical cutX
+  function intersectEdge(a, b, x) {
+    if ((a.x - x) * (b.x - x) > 0 || Math.abs(b.x - a.x) < 1e-6) return null;
+    const t = (x - a.x) / (b.x - a.x);
+    return { x, y: a.y + t * (b.y - a.y), u: a.u + t * (b.u - a.u), v: a.v + t * (b.v - a.v), t };
+  }
+  const pA = intersectEdge(v0, v1, cutX);
+  const pB = intersectEdge(v0, v2, cutX) || intersectEdge(v2, v1, cutX);
+
+  // Draw cut plane
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 2.4; ctx.setLineDash([6, 4]);
+  ctx.beginPath(); ctx.moveTo(cutX, 38); ctx.lineTo(cutX, 206); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Vertices & intersection points
+  [
+    { p: v0, lbl: 'v₀ (u=0.1,v=0.8)', dx: -26, dy: 16 },
+    { p: v1, lbl: 'v₁ (u=0.9,v=0.7)', dx: -68, dy: 16 },
+    { p: v2, lbl: 'v₂ (u=0.5,v=0.1)', dx: -44, dy: -8 },
+  ].forEach(o => {
+    ctx.fillStyle = '#1e293b';
+    ctx.beginPath(); ctx.arc(o.p.x, o.p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.font = '11.5px monospace';
+    ctx.fillText(o.lbl, o.p.x + o.dx, o.p.y + o.dy);
+  });
+
+  let infoB = '';
+  if (pA && pB) {
+    ctx.strokeStyle = '#059669'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+    [pA, pB].forEach((pt, idx) => {
+      ctx.fillStyle = '#059669';
+      ctx.beginPath(); ctx.arc(pt.x, pt.y, 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#065f46'; ctx.font = 'bold 11.5px monospace';
+      ctx.fillText(`p${idx+1} uv=(${pt.u.toFixed(2)},${pt.v.toFixed(2)})`, pt.x + 8, pt.y + (idx === 0 ? -6 : 4));
+    });
+    infoB = `切面 x=${cut.toFixed(2)} 把原三角形无损一分为二，新顶点 p₁ 的插值 UV=(${pA.u.toFixed(2)}, ${pA.v.toFixed(2)})、p₂ UV=(${pB.u.toFixed(2)}, ${pB.v.toFixed(2)})，左右魔方切片共用同一 UV，接缝像素级无缝！`;
+  }
+  document.getElementById('readout4').innerHTML =
+    `<span><b>烘焙状态：</b>${sim4Z ? '已启用软件 Z-Buffer（零穿墙重影）' : '已关闭 Z-Buffer（背面错误投影正面纹理）'}</span><span><b>剖切插值：</b>${infoB}</span>`;
+}
+document.getElementById('sim4Cut').addEventListener('input', drawLab4);
+drawLab4();
+
+// ===================== 6. Lab 5: SO(2) TBN Rotation & Pad Inset =====================
+let sim5Rot = 0;
+let sim5Pad = 2;
+document.querySelectorAll('#sim5RotGroup .btn').forEach(b => {
+  b.addEventListener('click', () => {
+    sim5Rot = parseInt(b.dataset.rot, 10);
+    document.querySelectorAll('#sim5RotGroup .btn').forEach(x => x.classList.remove('active'));
+    b.classList.add('active');
+    drawLab5();
+  });
+});
+document.getElementById('sim5Pad0').addEventListener('click', () => {
+  sim5Pad = 0;
+  document.getElementById('sim5Pad0').classList.add('active');
+  document.getElementById('sim5Pad2').classList.remove('active');
+  drawLab5();
+});
+document.getElementById('sim5Pad2').addEventListener('click', () => {
+  sim5Pad = 2;
+  document.getElementById('sim5Pad2').classList.add('active');
+  document.getElementById('sim5Pad0').classList.remove('active');
+  drawLab5();
+});
+
+function drawLab5() {
+  const c = document.getElementById('canvas5');
+  const ctx = c.getContext('2d');
+  const W = c.width, H = c.height;
+  ctx.clearRect(0, 0, W, H);
+
+  // Left side: Top-down tile A (fixed) and tile B (rotated by sim5Rot)
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('A. 俯视切片：旋转右块 B 后，全局法向 (nx, ny) 错乱，但局部切面标架 (e⊥, e∥) 始终反平行！', 16, 20);
+
+  const sz = 128, ay = 64, ax = 48, bx = 250;
+  // Tile A
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(ax, ay, sz, sz);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.strokeRect(ax, ay, sz, sz);
+  // Highlight shared edge on right of A
+  ctx.strokeStyle = '#1d4ed8'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(ax + sz, ay); ctx.lineTo(ax + sz, ay + sz); ctx.stroke();
+  // Local frame on A's right edge: e_perp = (+1,0), e_par = (0,+1) (clockwise)
+  function drawArrow(x1, y1, x2, y2, color, lbl) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2.4;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+    const ang = Math.atan2(y2 - y1, x2 - x1);
+    ctx.beginPath();
+    ctx.moveTo(x2, y2);
+    ctx.lineTo(x2 - 8 * Math.cos(ang - 0.4), y2 - 8 * Math.sin(ang - 0.4));
+    ctx.lineTo(x2 - 8 * Math.cos(ang + 0.4), y2 - 8 * Math.sin(ang + 0.4));
+    ctx.closePath(); ctx.fill();
+    if (lbl) { ctx.font = 'bold 11.5px monospace'; ctx.fillText(lbl, x2 + 4, y2 + 4); }
+  }
+  const acx = ax + sz, acy = ay + sz / 2;
+  drawArrow(acx, acy, acx + 30, acy, '#1d4ed8', 'e⊥A');
+  drawArrow(acx, acy, acx, acy + 32, '#7c3aed', 'e∥A');
+  // Surface normal n on A (world: +0.6, +0.3)
+  drawArrow(ax + sz - 24, ay + sz / 2, ax + sz + 10, ay + sz / 2 + 16, '#059669', 'n');
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('切片 A (0°)', ax + 28, ay + 24);
+
+  // Tile B rotated around its center
+  const bcx = bx + sz / 2, bcy = ay + sz / 2;
+  const rad = (sim5Rot * Math.PI) / 180;
+  ctx.save();
+  ctx.translate(bcx, bcy);
+  ctx.rotate(rad);
+  ctx.fillStyle = '#f1f5f9'; ctx.fillRect(-sz / 2, -sz / 2, sz, sz);
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.strokeRect(-sz / 2, -sz / 2, sz, sz);
+  // Shared edge originally on left of B (-sz/2)
+  ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(-sz / 2, -sz / 2); ctx.lineTo(-sz / 2, sz / 2); ctx.stroke();
+  // B's local frame on its left edge: e_perp = (-1,0), e_par = (0,-1) (clockwise around B!)
+  drawArrow(-sz / 2, 0, -sz / 2 - 30, 0, '#dc2626', 'e⊥B');
+  drawArrow(-sz / 2, 0, -sz / 2, -32, '#7c3aed', 'e∥B');
+  // Surface normal n rotated with B
+  drawArrow(-sz / 2 + 24, 0, -sz / 2 + 58, 16, '#059669', 'n');
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText(`切片 B (${sim5Rot}°)`, -38, -sz / 2 + 24);
+  ctx.restore();
+
+  // Compute global vs local TBN numbers for B
+  const nx0 = 0.60, ny0 = 0.30, nz0 = 0.74;
+  const cosR = Math.round(Math.cos(rad)), sinR = Math.round(Math.sin(rad));
+  const nxB_glob = nx0 * cosR - ny0 * sinR;
+  const nyB_glob = nx0 * sinR + ny0 * cosR;
+  // Local TBN projections are rotation-invariant!
+  // On A: e_perp=(1,0), e_par=(0,1) -> n_perpA = +0.60, n_parA = +0.30
+  // On B (rotated with B): e_perpB = (-cosR, -sinR), e_parB = (sinR, -cosR) -> dot with rotated n = (-0.60, -0.30) ALWAYS!
+  const nPerpA = 0.60, nParA = 0.30;
+  const nPerpB = -0.60, nParB = -0.30;
+
+  // Right side: Cross-section showing vertical cut wall & pad=0 vs pad=2px
+  const Rx = 490;
+  ctx.fillStyle = '#0f172a'; ctx.font = 'bold 13px sans-serif';
+  ctx.fillText('B. 侧视剖面：为什么必须向内微缩 pad = 2 px 采样？', Rx, 20);
+  ctx.fillStyle = '#f8fafc'; ctx.fillRect(Rx, 34, 432, 198);
+  ctx.strokeStyle = '#cbd5e1'; ctx.strokeRect(Rx, 34, 432, 198);
+
+  // Draw 3D building relief profile cut in half with vertical skirt walls!
+  const baseY = 205, seamX = Rx + 216;
+  ctx.fillStyle = '#e2e8f0';
+  // Left block profile
+  ctx.beginPath();
+  ctx.moveTo(Rx + 30, baseY);
+  ctx.lineTo(Rx + 30, 155);
+  ctx.quadraticCurveTo(Rx + 130, 88, seamX - 10, 95);
+  ctx.lineTo(seamX - 10, baseY); // vertical cut wall!
+  ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; ctx.stroke();
+
+  // Right block profile
+  ctx.beginPath();
+  ctx.moveTo(seamX + 10, baseY);
+  ctx.lineTo(seamX + 10, 95); // vertical cut wall!
+  ctx.quadraticCurveTo(Rx + 305, 102, Rx + 402, 168);
+  ctx.lineTo(Rx + 402, baseY);
+  ctx.closePath(); ctx.fill();
+  ctx.stroke();
+
+  // Sampling points
+  const sAx = sim5Pad === 0 ? seamX - 10 : seamX - 30;
+  const sAy = sim5Pad === 0 ? 152 : 97;
+  const sBx = sim5Pad === 0 ? seamX + 10 : seamX + 30;
+  const sBy = sim5Pad === 0 ? 152 : 97;
+
+  ctx.fillStyle = sim5Pad === 0 ? '#dc2626' : '#059669';
+  ctx.beginPath(); ctx.arc(sAx, sAy, 6, 0, Math.PI * 2); ctx.fill();
+  ctx.beginPath(); ctx.arc(sBx, sBy, 6, 0, Math.PI * 2); ctx.fill();
+  if (sim5Pad === 0) {
+    drawArrow(sAx, sAy, sAx + 28, sAy, '#dc2626', '撞侧壁!');
+    drawArrow(sBx, sBy, sBx - 28, sBy, '#dc2626', '');
+    ctx.fillStyle = '#b91c1c'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('× pad=0 踩在垂直封闭侧壁上，高程跳水、法向全变水平 → 3/54 崩溃', Rx + 24, 56);
+  } else {
+    drawArrow(sAx, sAy, sAx + 12, sAy - 28, '#059669', '真实屋顶法向');
+    drawArrow(sBx, sBy, sBx + 12, sBy - 28, '#059669', '');
+    ctx.fillStyle = '#047857'; ctx.font = 'bold 12px sans-serif';
+    ctx.fillText('✓ 向内微缩 pad=2px，精准踩在建筑顶面 → 跨缝 C¹ 连续 54/54！', Rx + 24, 56);
+  }
+
+  document.getElementById('readout5').innerHTML =
+    `<span><b>全局法向对比（旋转 ${sim5Rot}° 后）：</b>A=(+0.60, +0.30, +0.74) vs B=(${nxB_glob>=0?'+':''}${nxB_glob.toFixed(2)}, ${nyB_glob>=0?'+':''}${nyB_glob.toFixed(2)}, +0.74) → <b style="color:${sim5Rot===0?'#047857':'#b91c1c'}">${sim5Rot===0?'碰巧一致':'直接失配!'}</b></span>` +
+    `<span><b>SO(2) 局部 TBN：</b>A=(<code>+0.60, +0.30</code>) vs B=(<code>${nPerpB.toFixed(2)}, ${nParB.toFixed(2)}</code>) → <b style="color:#047857;">永远严格满足 n_A = -n_B（误差 0.00）！</b></span>`;
+}
+drawLab5();
+
+// ===================== 7. Module 6: 5-Minute Speech Timer =====================
+let timerSec = 0, timerHandle = null;
+function updateTimerUI() {
+  const mm = String(Math.floor(timerSec / 60)).padStart(2, '0');
+  const ss = String(timerSec % 60).padStart(2, '0');
+  const el = document.getElementById('timerDisplay');
+  el.textContent = `${mm}:${ss} / 05:00`;
+  el.style.color = timerSec > 300 ? '#f87171' : '#38bdf8';
+  document.querySelectorAll('.script-step').forEach(s => {
+    const f = parseInt(s.dataset.from, 10), t = parseInt(s.dataset.to, 10);
+    s.classList.toggle('speaking', timerSec >= f && timerSec < t);
+  });
+}
+document.getElementById('timerStart').addEventListener('click', () => {
+  if (timerHandle) return;
+  timerHandle = setInterval(() => { timerSec++; updateTimerUI(); }, 1000);
+});
+document.getElementById('timerPause').addEventListener('click', () => {
+  clearInterval(timerHandle); timerHandle = null;
+});
+document.getElementById('timerReset').addEventListener('click', () => {
+  clearInterval(timerHandle); timerHandle = null; timerSec = 0; updateTimerUI();
+});
+updateTimerUI();
+
+// ===================== 8. Module 6: 10 Professor Q&A Flashcards =====================
+const QA_DATA = [
+  {
+    q: '你们用了 YOLO、Depth Anything V2，感觉开源模型不少，真正原创的 CV 是什么？',
+    short: '开源模型只做基础检测底座和对比参照（Baseline/Reference）；真正原创且 0 预训练权重的 CV 有 4 块，全有可复现消融表。',
+    detail: '① Ch01 后端三支柱（16 点亚像素精化 + SE(3) 李群滤波 + IALM-RPCA 高光分离 + 零标注群论 Ridge TTA）；② Ch03 两阶段无偏外推 LI-MGC + Cauchy-IRLS 跨面曝光恢复 + 超魔方 4-不变量 ECC；③ Ch04 零权重手写经典 2.5D 引擎 + 从零自训 304K TinyDepthNet-v2；④ Ch05-06 C++17 软件 Z-Buffer 遮挡烘焙、重心坐标剖切以及纯白模 SO(2) TBN 3D 几何盲拼。'
+  },
+  {
+    q: '白模切出来为什么还能看到建筑轮廓？算法是不是偷偷读了明暗阴影图？',
+    short: '绝对没有！人眼看到的明暗是方向光给白模打的 Lambert 投影，算法压根不读渲染图和 RGB。',
+    detail: '白模模式下所有贴图反照率被强制清空为纯白常数，2D 基线只看到全白像素崩溃到 0%（贴片 6.5%）。我们的 3D 几何盲拼求解器直接读取 GPU 正射几何缓冲（Python 基准直接对 .glb 网格做光线求交）里的真实物理高程 z 和表面法向 n，靠跨切面 C¹ 连续性拼图。'
+  },
+  {
+    q: '为什么 Ch04 既手写了经典数学深度，又从零训了小网，油画上还不如大模型？',
+    short: '这正是三代科学对照的价值：讲清经典几何的物理歧义、自训小网的数据效率，以及小网 vs 335M 大模型的规模边界。',
+    detail: '经典 CV（0 参数）在石块细节上锐利，但诚实暴露“反照率-明暗歧义”；从零自训的 TinyDepthNet-v2 仅 304K 参数（小 1,100 倍、0 外部权重），在 27 座未见真实 3D 建筑上做到 r=0.882、NYU 真实 Kinect 达 0.907、未见古桥正面达 0.88；而在《蒙娜丽莎》等抽象油画上落后 DA2，恰好说明 3,288 组几何数据还不足以学出高层绘画语义，这是非常诚实的科学对比。'
+  },
+  {
+    q: '为什么 Ch03 的 LI-MGC 一定要分两阶段（先 Z-norm 再 Cauchy-IRLS）？',
+    short: '单用 Z-norm 虽抗光照但丢失光滑区域的色阶区分度；两阶段先靠不变特征定出 90%+ 正确拓扑，再用鲁棒 IRLS 恢复真色后复算。',
+    detail: '如果全靠均值中心化/Z-norm，像天空、水面这种平缓渐变区会丧失绝对色彩信息；而且在 Stage 2 用 72 条跨面内缝拟合每面每通道的 (u_f, v_f) 时，必须加 Cauchy 鲁棒权 w=1/(1+(r/c)²)，这样 Stage 1 里哪怕有少量错缝，残差大权重自动趋零，不会被外点带偏，最终 12/12 退化全达 54/54。'
+  },
+  {
+    q: '超魔方第 4 条群不变量有什么用？不加行不行？',
+    short: '不加的话中心块可能单转错 90°，物理上绝对拧不回去！加了以后 O(1) 筛掉所有非法解，黑缝精确率直接从 50% 拉到 100%。',
+    detail: '每拧一次魔方 90° 转动，中心自转奇偶 +1，同时棱块经历一个 4-轮换（奇置换，奇偶 +1），所以必然守恒 Σ r_center ≡ parity(ep) (mod 2)。在 6px 黑缝消融中，MGC 不加 ECC 只有 50% 全对（刚好一半掉进非法中心奇偶），加上 O(1) 超魔方 ECC 立刻跳到 100%。'
+  },
+  {
+    q: 'Ch01 的群论 TTA 会不会因为误识别产生误差累积、越学越歪？',
+    short: '不会，因为魔方 54 格合法性校验严到随机错判蒙混过关的概率小于 10⁻⁸，相当于自带近乎无噪的自动老师。',
+    detail: '只有 100% 同时满足 6 色各 9 格、12 棱 8 角双射、棱/角朝向和守恒、置换奇偶一致的魔方状态才会被写入 Ridge 缓冲区；并且使用带 λI 正则化的闭式 Ridge 回归与基础网络 logits 融合，既快速适应当前暖光/磨损魔方（<2ms），又不会灾难性遗忘。'
+  },
+  {
+    q: '为什么 Ch01 旋转平滑一定要用 SE(3) 李群，不能直接对欧拉角或矩阵做滑动平均？',
+    short: '旋转矩阵不在欧氏空间里而在弯曲流形 SO(3) 上，直接相加不再是正交旋转矩阵；欧拉角还有万向锁和 ±180° 跳变。',
+    detail: '正确做法是把当前测量相对上一帧的增量旋转 R_{t-1}ᵀ R_meas 用矩阵对数 log 映射到平直切空间李代数 so(3)（轴角向量），乘阻尼系数 α 衰减抖动后，再用罗德里格斯指数映射 exp 投回 SO(3)，保证每帧输出都是严格合法的刚体旋转，实测静止抖动从 2.14° 降到 0.77°。'
+  },
+  {
+    q: '为什么 Ch04 自训 TinyDepthNet-v2 去掉 BatchNorm 反而泛化更好？',
+    short: '因为 BatchNorm 会把训练集的均值方差统计（建筑/室内）写死在 running_mean/var 里，一遇到油画/版画就发生严重域偏移！',
+    detail: '实验中带 BN 时 NYU 室内验证集高达 0.948，但一测 Ch04 的油画和浮世绘，相关性直接跌到 0.46；同时我们发现 DIODE 原始数据里 46% 的室内图是抬头拍近天花板（上近下远，与常规透视相反）。去掉 BN 消除统计漂移、并过滤反透视镜头后，Ch04 跨领域零样本均值立刻拉升到 0.627（未见古桥正面 0.88）。'
+  },
+  {
+    q: '上海浦江两岸 OSM 模型在纯 3D 几何盲拼里失败，是不是算法有 Bug？',
+    short: '不是 Bug，是物理上的几何对称退化（多块完全平坦的 z=0 空白地面角块在纯几何上信息熵为 0）。',
+    detail: '真实 MVS（16/16=100%）和机载 LiDAR（18/18=100%）每块切片都有丰富的三维地形与建筑起伏；而程序化建模的 OSM 摩天楼把孤立大楼放在绝对平坦的 z=0 底板上，导致外围几块纯空白角块完全全等、数学上不可区分。因此系统提供「3D+2D 联合」模式，一旦引入道路和水岸纹理就立刻打破对称，实现 54/54。'
+  },
+  {
+    q: '你们怎么避免 Ch03 和 Ch06 的“数据泄漏”质疑？真的完全没偷看原图吗？',
+    short: '零泄漏、零原图、零打乱历史：求解器拿到的输入只有打乱后的 54 块独立贴片/几何切片。',
+    detail: '在 Ch03 中，DeepSeamNet 仅用 129 张完全不相交的 Picsum 图像训练，测试图是独立名画与实拍；而我们最强的 LI-MGC + Cauchy-IRLS 甚至是纯数学算法、0 训练数据。在 Ch04 中，真德雷古桥（id=2）和另外 26 座建筑严格留出测试集。在 Ch06 中，纯 3D 几何盲拼 0 神经网络、0 RGB，直接靠物理几何连续性求解。'
+  }
+];
+
+const qaBox = document.getElementById('qaList');
+QA_DATA.forEach((item, idx) => {
+  const el = document.createElement('div');
+  el.className = 'qa-card';
+  el.innerHTML = `
+    <button class="qa-q">
+      <span><span class="q-num">Q${String(idx+1).padStart(2,'0')}</span>${item.q}</span>
+      <span class="chev">▼</span>
+    </button>
+    <div class="qa-a">
+      <div class="short">一句话镇场答法：${item.short}</div>
+      <div>${item.detail}</div>
+    </div>
+  `;
+  el.querySelector('.qa-q').addEventListener('click', () => el.classList.toggle('open'));
+  qaBox.appendChild(el);
+});
+document.getElementById('qaExpandAll').addEventListener('click', () => {
+  document.querySelectorAll('.qa-card').forEach(c => c.classList.add('open'));
+});
+document.getElementById('qaCollapseAll').addEventListener('click', () => {
+  document.querySelectorAll('.qa-card').forEach(c => c.classList.remove('open'));
+});
+</script>
+</body>
+</html>

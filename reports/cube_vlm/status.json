@@ -1,0 +1,155 @@
+{
+  "updated": "2026-12-29T14:27:21+08:00",
+  "motion": {
+    "latest": {
+      "time": "Tue Dec 29 14:26:03 2026",
+      "step": 8605,
+      "task": "motion",
+      "world": 4,
+      "validation": {
+        "examples": 256,
+        "front_up_first": 0.7109375,
+        "front_up_second": 0.74609375,
+        "action": 0.83984375,
+        "all_correct": 0.53515625
+      }
+    },
+    "best": {
+      "time": "Tue Dec 29 14:22:07 2026",
+      "step": 8200,
+      "task": "motion",
+      "world": 4,
+      "validation": {
+        "examples": 256,
+        "front_up_first": 0.74609375,
+        "front_up_second": 0.75,
+        "action": 0.87109375,
+        "all_correct": 0.55859375
+      }
+    },
+    "held_out": {
+      "examples": 1024,
+      "front_up_first": 0.6865234375,
+      "front_up_second": 0.677734375,
+      "action": 0.82421875,
+      "all_correct": 0.4560546875
+    },
+    "exit_code": 0
+  },
+  "logic": {
+    "latest": {
+      "time": "Tue Dec 29 14:26:04 2026",
+      "step": 6193,
+      "task": "logic",
+      "world": 4,
+      "validation": {
+        "examples": 256,
+        "assembly": 0.98046875,
+        "accept_correct": 0.967479674796748,
+        "reject_misrotated": 0.9924812030075187,
+        "piece": 0.91015625
+      }
+    },
+    "best": {
+      "time": "Tue Dec 29 14:03:42 2026",
+      "step": 5000,
+      "task": "logic",
+      "world": 4,
+      "validation": {
+        "examples": 256,
+        "assembly": 0.99609375,
+        "accept_correct": 0.991869918699187,
+        "reject_misrotated": 1.0,
+        "piece": 0.9066406488418579
+      }
+    },
+    "held_out": {
+      "examples": 1024,
+      "assembly": 0.978515625,
+      "accept_correct": 0.9612244897959183,
+      "reject_misrotated": 0.9943820224719101,
+      "piece": 0.885693371295929
+    },
+    "exit_code": 0
+  },
+  "integration": {
+    "complete": true,
+    "exit_code": 0,
+    "counts": {
+      "cubes": 64,
+      "frames": 2752,
+      "detected": 2320,
+      "verified_on_truth": 56,
+      "wrong_solution": 0,
+      "needs_rescan": 8
+    },
+    "snapshots": {
+      "motion": {
+        "time": "Tue Dec 29 13:08:03 2026",
+        "step": 1000,
+        "task": "motion",
+        "world": 4,
+        "validation": {
+          "examples": 256,
+          "front_up_first": 0.57421875,
+          "front_up_second": 0.57421875,
+          "action": 0.67578125,
+          "all_correct": 0.296875
+        }
+      },
+      "logic": {
+        "time": "Tue Dec 29 13:05:19 2026",
+        "step": 800,
+        "task": "logic",
+        "world": 4,
+        "validation": {
+          "examples": 256,
+          "assembly": 0.9921875,
+          "accept_correct": 0.991869918699187,
+          "reject_misrotated": 0.9924812030075187,
+          "piece": 0.898632824420929
+        }
+      }
+    }
+  },
+  "confirmation": {
+    "complete": true,
+    "exit_code": 0,
+    "counts": {
+      "cubes": 64,
+      "frames": 2752,
+      "detected": 2289,
+      "verified_on_truth": 59,
+      "wrong_solution": 0,
+      "needs_rescan": 5
+    },
+    "snapshots": {
+      "motion": {
+        "time": "Tue Dec 29 13:59:35 2026",
+        "step": 6000,
+        "task": "motion",
+        "world": 4,
+        "validation": {
+          "examples": 256,
+          "front_up_first": 0.75,
+          "front_up_second": 0.70703125,
+          "action": 0.8359375,
+          "all_correct": 0.52734375
+        }
+      },
+      "logic": {
+        "time": "Tue Dec 29 14:03:42 2026",
+        "step": 5000,
+        "task": "logic",
+        "world": 4,
+        "validation": {
+          "examples": 256,
+          "assembly": 0.99609375,
+          "accept_correct": 0.991869918699187,
+          "reject_misrotated": 1.0,
+          "piece": 0.9066406488418579
+        }
+      }
+    }
+  }
+}

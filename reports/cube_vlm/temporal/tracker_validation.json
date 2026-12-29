@@ -1,0 +1,9 @@
+{
+  "step": 5200,
+  "validation": {
+    "center_error_px": 1.0511229038238525,
+    "adjacent_error_px": 1.2737178802490234,
+    "under_10px": 1.0,
+    "visibility": 0.995225727558136
+  }
+}

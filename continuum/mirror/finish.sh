@@ -22,5 +22,8 @@ for ext in mp4 webm;do
  "$ff" -v error -xerror -threads 3 -i "$work/CUBE.$ext" -f null -
  cp "$work/CUBE.$ext" "demo/CUBE.next.$ext"
 done
+# Four full frames from the final edit for the course-demo guide.
+"$ff" -v error -nostdin -y -threads 3 -i "$work/CUBE.mp4" -vf "select='eq(n,818)+eq(n,1055)+eq(n,1765)+eq(n,1977)',scale=960:540:flags=lanczos,tile=2x2" -frames:v 1 -q:v 2 demo/CUBE_CV.next.jpg
+mv demo/CUBE_CV.next.jpg demo/CUBE_CV.jpg
 cp "$work/frames/2112.jpg" demo/CUBE.next.jpg
 for ext in mp4 webm jpg;do mv "demo/CUBE.next.$ext" "demo/CUBE.$ext";done

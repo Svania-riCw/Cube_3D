@@ -1,0 +1,25 @@
+{
+  "images": 400,
+  "positives": 268,
+  "negatives": 132,
+  "true_detections": 268,
+  "false_detections": 0,
+  "mean_px": 3.3133044242858887,
+  "all_under_10px": 249,
+  "p50_ms": 27.13327598758042,
+  "p95_ms": 28.733083209954195,
+  "steps": 750,
+  "world": 8,
+  "train_images": 7706,
+  "head_params": 1555777,
+  "handheld_before": {
+    "images": 536,
+    "mean_px": 6.709400233937733,
+    "all_under_10px": 310
+  },
+  "handheld_after": {
+    "images": 536,
+    "mean_px": 2.98020434023729,
+    "all_under_10px": 506
+  }
+}

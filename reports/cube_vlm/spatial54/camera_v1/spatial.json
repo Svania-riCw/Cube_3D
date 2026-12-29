@@ -1,0 +1,36 @@
+{
+  "15": {
+    "views": 61,
+    "heads": {
+      "original": {
+        "proposed": false,
+        "correct": false,
+        "final_written": 54,
+        "final_matches": 48
+      },
+      "adapted": {
+        "proposed": false,
+        "correct": false,
+        "final_written": 54,
+        "final_matches": 49
+      }
+    }
+  },
+  "17": {
+    "views": 22,
+    "heads": {
+      "original": {
+        "proposed": false,
+        "correct": false,
+        "final_written": 54,
+        "final_matches": 44
+      },
+      "adapted": {
+        "proposed": false,
+        "correct": false,
+        "final_written": 54,
+        "final_matches": 44
+      }
+    }
+  }
+}

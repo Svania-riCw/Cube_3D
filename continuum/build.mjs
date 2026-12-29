@@ -15,6 +15,7 @@ const pack=async entry=>(await build({entryPoints:['continuum/'+entry+'.js'],bun
 let scripts=''
 const put=(id,buf)=>scripts+='<script type="application/octet-stream" id="'+id+'">'+buf.toString('base64')+'</script>'
 const asset=(id,path)=>put(id,read(path))
+for(const variant of ['scratch','distill'])asset('depth_'+variant,'continuum/depth/'+variant+'.bin')
 for(let [i,n] of ['Yuhuang','Selimiye','Cendere','Fullerton','Detroit','Mariamman'].entries()){
  asset('site'+i,'demo/Heritage_3D/'+n+'.glb');asset('view'+i,'journey/data/view'+i+'.jpg')
  for(let name of ['edo','art','photo','bridge']){
@@ -34,6 +35,7 @@ for(let [id,f] of Object.entries({arch:'journey/data/bridge.bin',cloud:'heritage
  put('worker',Buffer.from(await pack('solver')))
  put('originalScanner',Buffer.from(await scannerPage()))
 }
+asset('guideData','demo/CUBE_CV_Guide.html')
 if(!service)asset('filmData','demo/CUBE.webm')
 let page=read('continuum/index.html','utf8')
 if(service){
@@ -41,7 +43,9 @@ if(service){
  for(const file of ['demo/CUBE.mp4','demo/CUBE.webm'])if(existsSync(file))version.update(read(file))
  page=page.replace('<video id="movie"', '<video id="movie" data-version="'+version.digest('hex').slice(0,16)+'"')
 }
-page=page.replace('</style>',()=>read('web/themes/pixel.css','utf8')+'\n@font-face{font-family:Pixel;src:url(data:font/woff2;base64,'+read('continuum/fonts/fusion-pixel-12px-proportional-zh_hans.otf.woff2').toString('base64')+')}\n'+read('continuum/pixel.css','utf8')+'</style>')
+page=page.replace('/*BASE_PIXEL*/',()=>read('web/themes/pixel.css','utf8'))
+ .replace('/*CINEMA*/',()=>read('continuum/cinema.css','utf8'))
+ .replace('/*CONTROLS*/',()=>'\n@font-face{font-family:Pixel;src:url(data:font/woff2;base64,'+read('continuum/fonts/fusion-pixel-12px-proportional-zh_hans.otf.woff2').toString('base64')+')}\n'+read('continuum/pixel.css','utf8'))
 const js=await pack('app')
 const target=service?'demo/CUBE_Live.html':'demo/CUBE.html'
 write(target+'.part',page.replace('<!--BODY-->',()=>scripts+'<script type="module">'+js+'</script>')+'<!--'+['demo/THIRD_PARTY.txt','journey/CUBEJS_LICENSE.txt','journey/ORT_LICENSE.txt'].map(x=>read(x,'utf8')).join('\n')+'-->')

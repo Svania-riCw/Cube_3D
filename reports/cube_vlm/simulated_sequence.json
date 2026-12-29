@@ -1,0 +1,8 @@
+{
+  "cubes": 64,
+  "frames": 2752,
+  "detected": 2320,
+  "verified_on_truth": 57,
+  "wrong_solution": 0,
+  "needs_rescan": 7
+}

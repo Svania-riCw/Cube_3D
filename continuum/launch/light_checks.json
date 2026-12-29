@@ -1,0 +1,324 @@
+{
+  "source": "journey/data/audit.json, first 10 scrambles per scene",
+  "conditions": "Synthetic bezel and per-face affine lighting applied to aerial photographs",
+  "metric": "Correct tile positions AND orientations out of 54",
+  "verification": "Every returned move sequence checked against the full 54-tile state",
+  "cases": [
+    {
+      "scene": "Selimiye",
+      "scramble": [
+        "U'",
+        "R'",
+        "D'",
+        "L'",
+        "R'",
+        "B2",
+        "D2",
+        "F'"
+      ],
+      "correct": 54,
+      "solution_length": 8
+    },
+    {
+      "scene": "Selimiye",
+      "scramble": [
+        "R",
+        "F",
+        "L2",
+        "U",
+        "L2",
+        "R'",
+        "U",
+        "F2"
+      ],
+      "correct": 54,
+      "solution_length": 8
+    },
+    {
+      "scene": "Selimiye",
+      "scramble": [
+        "U",
+        "B",
+        "L",
+        "D2",
+        "F2",
+        "R",
+        "D2",
+        "B2"
+      ],
+      "correct": 54,
+      "solution_length": 8
+    },
+    {
+      "scene": "Selimiye",
+      "scramble": [
+        "L'",
+        "B",
+        "D'",
+        "F2",
+        "B'",
+        "U",
+        "D",
+        "B"
+      ],
+      "correct": 54,
+      "solution_length": 8
+    },
+    {
+      "scene": "Selimiye",
+      "scramble": [
+        "F",
+        "R2",
+        "F2",
+        "U",
+        "L",
+        "U",
+        "D",
+        "R'",
+        "D"
+      ],
+      "correct": 54,
+      "solution_length": 41
+    },
+    {
+      "scene": "Selimiye",
+      "scramble": [
+        "L2",
+        "R2",
+        "F",
+        "B",
+        "U'",
+        "D",
+        "R",
+        "F",
+        "B2"
+      ],
+      "correct": 54,
+      "solution_length": 65
+    },
+    {
+      "scene": "Selimiye",
+      "scramble": [
+        "B'",
+        "D",
+        "F2",
+        "U'",
+        "R2",
+        "U2",
+        "D'",
+        "R'",
+        "D"
+      ],
+      "correct": 54,
+      "solution_length": 32
+    },
+    {
+      "scene": "Selimiye",
+      "scramble": [
+        "D2",
+        "B'",
+        "D2",
+        "B2",
+        "U'",
+        "R2",
+        "B'",
+        "D'",
+        "B2"
+      ],
+      "correct": 54,
+      "solution_length": 70
+    },
+    {
+      "scene": "Selimiye",
+      "scramble": [
+        "L2",
+        "D'",
+        "F'",
+        "U",
+        "F2",
+        "U'",
+        "B'",
+        "D'",
+        "B",
+        "L2"
+      ],
+      "correct": 54,
+      "solution_length": 85
+    },
+    {
+      "scene": "Selimiye",
+      "scramble": [
+        "L'",
+        "U2",
+        "F'",
+        "L2",
+        "R2",
+        "F",
+        "L2",
+        "F",
+        "L'",
+        "D2"
+      ],
+      "correct": 54,
+      "solution_length": 48
+    },
+    {
+      "scene": "Cendere",
+      "scramble": [
+        "U'",
+        "R'",
+        "D'",
+        "L'",
+        "R'",
+        "B2",
+        "D2",
+        "F'"
+      ],
+      "correct": 54,
+      "solution_length": 8
+    },
+    {
+      "scene": "Cendere",
+      "scramble": [
+        "R",
+        "F",
+        "L2",
+        "U",
+        "L2",
+        "R'",
+        "U",
+        "F2"
+      ],
+      "correct": 54,
+      "solution_length": 8
+    },
+    {
+      "scene": "Cendere",
+      "scramble": [
+        "U",
+        "B",
+        "L",
+        "D2",
+        "F2",
+        "R",
+        "D2",
+        "B2"
+      ],
+      "correct": 54,
+      "solution_length": 8
+    },
+    {
+      "scene": "Cendere",
+      "scramble": [
+        "L'",
+        "B",
+        "D'",
+        "F2",
+        "B'",
+        "U",
+        "D",
+        "B"
+      ],
+      "correct": 54,
+      "solution_length": 8
+    },
+    {
+      "scene": "Cendere",
+      "scramble": [
+        "F",
+        "R2",
+        "F2",
+        "U",
+        "L",
+        "U",
+        "D",
+        "R'",
+        "D"
+      ],
+      "correct": 54,
+      "solution_length": 41
+    },
+    {
+      "scene": "Cendere",
+      "scramble": [
+        "L2",
+        "R2",
+        "F",
+        "B",
+        "U'",
+        "D",
+        "R",
+        "F",
+        "B2"
+      ],
+      "correct": 54,
+      "solution_length": 65
+    },
+    {
+      "scene": "Cendere",
+      "scramble": [
+        "B'",
+        "D",
+        "F2",
+        "U'",
+        "R2",
+        "U2",
+        "D'",
+        "R'",
+        "D"
+      ],
+      "correct": 54,
+      "solution_length": 32
+    },
+    {
+      "scene": "Cendere",
+      "scramble": [
+        "D2",
+        "B'",
+        "D2",
+        "B2",
+        "U'",
+        "R2",
+        "B'",
+        "D'",
+        "B2"
+      ],
+      "correct": 54,
+      "solution_length": 70
+    },
+    {
+      "scene": "Cendere",
+      "scramble": [
+        "L2",
+        "D'",
+        "F'",
+        "U",
+        "F2",
+        "U'",
+        "B'",
+        "D'",
+        "B",
+        "L2"
+      ],
+      "correct": 54,
+      "solution_length": 85
+    },
+    {
+      "scene": "Cendere",
+      "scramble": [
+        "L'",
+        "U2",
+        "F'",
+        "L2",
+        "R2",
+        "F",
+        "L2",
+        "F",
+        "L'",
+        "D2"
+      ],
+      "correct": 54,
+      "solution_length": 48
+    }
+  ]
+}

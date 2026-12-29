@@ -1,0 +1,40 @@
+// Drop the first acknowledgement after the server has allocated a recording.
+const {chromium}=require('../continuum/node_modules/playwright')
+const fs=require('node:fs'),{resolve}=require('node:path'),assert=require('node:assert/strict')
+const [dir,source]=process.argv.slice(2)
+assert.ok(!resolve(dir).endsWith('/.cube-local/cv3/live'))
+const url=fs.readFileSync(dir+'/.url','utf8').trim()
+const files=()=>fs.readdirSync(dir).filter(x=>x.endsWith('.webm')||x.endsWith('.part')||x.endsWith('.mp4')).length
+;(async()=>{
+ const before=files()
+ const b=await chromium.launch({executablePath:resolve('.cube-local/browser/chromium'),args:['--no-sandbox','--disable-dev-shm-usage','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-angle=swiftshader','--enable-unsafe-swiftshader','--use-file-for-fake-video-capture='+resolve(source)]})
+ try{
+  const p=await b.newPage()
+  p.setDefaultTimeout(80000)
+  const attempts=[],names=[]
+  await p.route('**/start',async route=>{
+   attempts.push(route.request().headers()['x-start-id'])
+   const response=await route.fetch()
+   names.push((await response.json()).name)
+   if(attempts.length===1)await route.abort('connectionfailed')
+   else await route.fulfill({response})
+  })
+  await p.goto(url)
+  await p.waitForSelector('#camera:enabled')
+  assert.equal(await p.inputValue('#engine'),'recovery')
+  await p.click('#camera')
+  await p.click('#record')
+  await p.waitForSelector('#record.live')
+  assert.equal(attempts.length,2)
+  assert.match(attempts[0],/^[a-f0-9]{32}$/)
+  assert.equal(attempts[0],attempts[1])
+  assert.ok(names[0])
+  assert.equal(names[0],names[1])
+  await p.waitForTimeout(1650)
+  if(await p.locator('#record.live').count())await p.click('#record')
+  await p.waitForSelector('#record:not(.live):enabled')
+  assert.equal(files(),before+1)
+  assert.ok(fs.statSync(dir+'/'+names[0]).size>0)
+  console.log('Two requests, same ID and filename, one saved video')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e.message);process.exitCode=1})

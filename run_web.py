@@ -24,8 +24,16 @@ def main():
     parser.add_argument('--no-camera', action='store_true', help='Start without opening webcam immediately')
     parser.add_argument('--no-browser', action='store_true', help='Do not auto-open browser')
     parser.add_argument('--cube', action='store_true', help='Open the CUBE exhibition with the original recognition workspace')
+    parser.add_argument('--vlm', action='store_true', help='Enable the optional loopback Qwen spatial camera')
     parser.add_argument('--preload-art', action='store_true', help='Prepare the two picture encoders and depth estimator in the background')
     args = parser.parse_args()
+    spatial = None
+    if args.vlm:
+        if args.host not in ('localhost', '127.0.0.1'):
+            parser.error('--vlm requires a loopback host')
+        sys.path.append(os.path.join(ROOT_DIR, 'scripts'))
+        from project_spatial import ProjectSpatial
+        spatial = ProjectSpatial()
 
     url = f'http://{args.host}:{args.port}'
     if args.cube:
@@ -45,6 +53,7 @@ def main():
         autostart_camera=not (args.no_camera or args.cube),
         preload_art=args.preload_art,
         on_ready=ready,
+        spatial=spatial,
     )
 
 

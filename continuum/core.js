@@ -194,12 +194,36 @@ export function ensureTinyNetSurfaces(name){
  }
  return artSurfaces.get(key)
 }
+// Each binary stores six URFDLB maps per theme, baked from the exported ONNX model.
+function depthSurfaces(name,engine){
+ if(engine==='tiny_unet')return ensureTinyNetSurfaces(name)
+ if(engine==='classical')return ensureClassicalSurfaces(name)
+ const key=name+':'+engine
+ if(!artSurfaces.has(key)&&['scratch','distill'].includes(engine)){
+  const idx=['bridge','edo','art','photo'].indexOf(name),size=192,n=size*size
+  if(idx<0)return
+  const maps=bytes('depth_'+engine)
+  if(maps.length!==24*n)throw Error('Invalid depth atlas '+engine)
+  artSurfaces.set(key,list(6,f=>{
+   const raw=new Uint8ClampedArray(n*4),start=(idx*6+f)*n
+   for(let j=0;j<n;j++){
+    raw[j*4]=raw[j*4+1]=raw[j*4+2]=maps[start+j]
+    raw[j*4+3]=255
+   }
+   const canvas=document.createElement('canvas')
+   canvas.width=canvas.height=size
+   canvas.getContext('2d').putImageData(new ImageData(raw,size,size),0,0)
+   return {raw,size,canvas}
+  }))
+ }
+ return artSurfaces.get(key)
+}
 export function registerArtSurfaces(name,engine,surfaces){
  artSurfaces.set(name+':'+engine,surfaces)
 }
 export function getArtDepthInfo(name,engine='classical',faceIdx=2){
  const da2=artSurfaces.get(name+':da2')
- const alt=engine==='tiny_unet'?ensureTinyNetSurfaces(name):ensureClassicalSurfaces(name)
+ const alt=depthSurfaces(name,engine)
  if(!da2||!alt)return null
  const f=faceIdx>=0&&faceIdx<6?faceIdx:2
  const dA=da2[f].canvas.getContext('2d').getImageData(0,0,64,64).data
@@ -217,9 +241,7 @@ export function getArtDepthInfo(name,engine='classical',faceIdx=2){
 export function setArtDepthEngine(name,engine='da2'){
  const gal=galleries.get(name)
  if(!gal)return
- if(engine==='classical')ensureClassicalSurfaces(name)
- else if(engine==='tiny_unet')ensureTinyNetSurfaces(name)
- const surfs=artSurfaces.get(name+':'+engine)||artSurfaces.get(name+':da2')
+ const surfs=depthSurfaces(name,engine)||artSurfaces.get(name+':da2')
  if(!surfs)return
  for(let f=0;f<6;f++){
   for(let j=0;j<9;j++)applySurfaceLift(gal[f][j],Math.floor(j/3),j%3,surfs[f])
@@ -557,7 +579,7 @@ export function renderThumb(kind='custom',size=220){
 }
 export function resize(w,h){if(renderer.domElement.width!==w||renderer.domElement.height!==h)renderer.setSize(w,h,false)}
 export const surfaceCanvas=renderer.domElement
-export function render({kind='real',f=-1,az=.66,el=.48,level=1,span=7.35,x=.5,y=.5,pan=.53,spread=0,moves=[],next='',portion=0,turn,focus,points=1,eye,look,fov=31,sun=0,fold=1,xray=0,siteId=null,clay=false}={}){
+export function render({kind='real',f=-1,az=.66,el=.48,level=1,span=7.35,x=.5,y=.5,pan=.53,spread=0,moves=[],next='',portion=0,turn,focus,points=1,eye,look,fov=31,sun=0,fold=1,xray=0,siteId=null,clay=false,studioLight=false}={}){
  const w=surfaceCanvas.width,h=surfaceCanvas.height
  const isCloudXray=f>=0&&xray===2&&!['arch','cloud'].includes(kind)
  const useCendereCloud=isCloudXray&&siteId===2
@@ -589,6 +611,7 @@ export function render({kind='real',f=-1,az=.66,el=.48,level=1,span=7.35,x=.5,y=
  let natural=['real','arch','custom','cloud','cover'].includes(kind)
  key.intensity=natural?.81:kind==='art'?2.55:1.47;sky.intensity=natural?2.48:kind==='art'?1.65:1.98
  fill.intensity=natural?.45:.68
+ if(studioLight){key.intensity=2.02;sky.intensity=.81;fill.intensity=.32}
  key.position.copy(single?vec(-3.8+sun,-4.2,kind==='art'?2.2:7):vec(4,7,5))
  fill.position.copy(single?vec(5,3,3):vec(-4,2,-3))
  camera.up.copy(single?axes[2]:axes[0]);camera.clearViewOffset();camera.fov=fov;camera.aspect=w/h

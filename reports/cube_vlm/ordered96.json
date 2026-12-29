@@ -1,0 +1,11 @@
+{
+  "cubes": 256,
+  "faces": 1536,
+  "stickers": 13824,
+  "correct_stickers": 13589,
+  "correct_faces": 1328,
+  "raw_exact": 107,
+  "constrained_exact": 255,
+  "verified_on_truth": 255,
+  "unlabelled_single_face": "LUUUUUFUU"
+}

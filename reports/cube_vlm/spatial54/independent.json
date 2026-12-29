@@ -1,0 +1,80 @@
+{
+  "random": [
+    {
+      "cubes": 512,
+      "verified": 58,
+      "wrong": 0,
+      "rescan": 454,
+      "clips": 2,
+      "key_views": 32
+    },
+    {
+      "cubes": 512,
+      "verified": 149,
+      "wrong": 0,
+      "rescan": 363,
+      "clips": 3,
+      "key_views": 48
+    },
+    {
+      "cubes": 512,
+      "verified": 376,
+      "wrong": 1,
+      "rescan": 135,
+      "clips": 4,
+      "key_views": 64
+    }
+  ],
+  "guided": [
+    {
+      "cubes": 512,
+      "verified": 491,
+      "wrong": 0,
+      "rescan": 21,
+      "clips": 2,
+      "key_views": 32
+    },
+    {
+      "cubes": 512,
+      "verified": 497,
+      "wrong": 0,
+      "rescan": 15,
+      "clips": 3,
+      "key_views": 48
+    },
+    {
+      "cubes": 512,
+      "verified": 505,
+      "wrong": 0,
+      "rescan": 7,
+      "clips": 4,
+      "key_views": 64
+    }
+  ],
+  "random_then_guided": [
+    {
+      "cubes": 512,
+      "verified": 58,
+      "wrong": 0,
+      "rescan": 454,
+      "clips": 2,
+      "key_views": 32
+    },
+    {
+      "cubes": 512,
+      "verified": 180,
+      "wrong": 0,
+      "rescan": 332,
+      "clips": 3,
+      "key_views": 48
+    },
+    {
+      "cubes": 512,
+      "verified": 498,
+      "wrong": 0,
+      "rescan": 14,
+      "clips": 4,
+      "key_views": 64
+    }
+  ]
+}

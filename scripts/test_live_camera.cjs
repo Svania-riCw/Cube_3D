@@ -1,0 +1,43 @@
+// Exercise actual browser capture, same-origin inference, animation and exhibition handoff.
+const {chromium}=require('../continuum/node_modules/playwright')
+const {readFileSync}=require('node:fs'), {resolve}=require('node:path'),assert=require('node:assert/strict')
+const [directory,source,reference]=process.argv.slice(2)
+const url=readFileSync(directory+'/.url','utf8').trim()
+const expected=JSON.parse(readFileSync(reference))
+;(async()=>{
+ const browser=await chromium.launch({executablePath:resolve('.cube-local/browser/chromium'),args:['--no-sandbox','--disable-dev-shm-usage','--use-angle=swiftshader','--enable-unsafe-swiftshader','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-video-capture='+resolve(source)]})
+ const p=await browser.newPage({viewport:{width:1420,height:960}})
+ const errors=[]
+ p.on('pageerror',e=>{errors.push(e.message);console.log('ERROR',e.message)})
+ p.on('response',r=>{if(!r.ok())console.log('status',r.status(),r.url().split('#')[0].slice(0,100))})
+ p.setDefaultTimeout(40000)
+ try{
+  await p.goto(url)
+  await p.waitForSelector('#camera:enabled')
+  await p.screenshot({path:directory+'/empty.jpg'})
+  await p.click('#camera')
+  if(process.env.ENGINE)await p.selectOption('#engine',process.env.ENGINE)
+  await p.click('#record')
+  await p.waitForSelector('#record.live',{timeout:110000})
+  await p.waitForTimeout(4500)
+  console.log('progress',await p.locator('#count').textContent(),await p.locator('#fps').textContent())
+  await p.waitForSelector('#controls:visible',{timeout:65000})
+  const actual=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('cubeScan')))
+  assert.equal(actual.state,expected.state)
+  console.log('match',actual.moves.length)
+  await p.waitForFunction(()=>document.querySelector('#phase').textContent==='六面已复原')
+  await p.screenshot({path:directory+'/solved.jpg',fullPage:true})
+  await p.click('#reset');await p.click('#next');await p.waitForSelector('#prev:enabled');await p.click('#prev')
+  await p.waitForFunction(()=>document.querySelector('#step').textContent.startsWith('0 /'))
+  console.log('stepping ok')
+  await p.click('#exhibit')
+  await p.waitForSelector('#liveResult',{timeout:90000})
+  console.log('exhibit',await p.locator('#notify').textContent(),await p.locator('#liveResult').textContent())
+  assert.deepEqual(errors,[])
+ }catch(e){
+  console.error(e.message)
+  console.log((await p.locator('body').innerText()).slice(0,650))
+  await p.screenshot({path:directory+'/fail.jpg'})
+  process.exitCode=1
+ }finally{await browser.close()}
+})()

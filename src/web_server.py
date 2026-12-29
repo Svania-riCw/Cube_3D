@@ -287,7 +287,8 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
             return
 
         if path == '/api/health':
-            self._send_json({'ok': True, 'solved_state': SOLVED_STATE})
+            self._send_json({'ok': True, 'solved_state': SOLVED_STATE,
+                             'spatial': getattr(self.server, 'spatial', None) is not None})
             return
 
         if path == '/':
@@ -298,6 +299,26 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         parsed = urlparse(self.path)
         path = parsed.path
         scanner = self.server.scanner
+        if path.startswith('/api/vlm/'):
+            spatial = getattr(self.server, 'spatial', None)
+            if spatial is None:
+                self._send_json({'error': '当前服务未启用 VLM。'}, HTTPStatus.NOT_FOUND)
+                return
+            if (self.headers.get('X-Cube-View') != 'spatial' or
+                    self.headers.get('Sec-Fetch-Site', 'same-origin') != 'same-origin'):
+                self.send_error(HTTPStatus.FORBIDDEN)
+                return
+            try:
+                size = int(self.headers.get('Content-Length', '0'))
+                if not 0 <= size <= 512 * 1024:
+                    raise ValueError()
+                result = spatial.handle(path.split('/')[-1], self.headers.get('X-Session', ''),
+                                        self.rfile.read(size))
+            except ValueError:
+                self._send_json({'error': '无法读取相机画面。'}, HTTPStatus.BAD_REQUEST)
+                return
+            self._send_json(result)
+            return
 
         try:
             payload = self._read_json()
@@ -630,12 +651,13 @@ class CubeRequestHandler(SimpleHTTPRequestHandler):
         self._send_json({'ok': False, 'error': f'Unknown endpoint: {path}'}, HTTPStatus.NOT_FOUND)
 
 
-def run_server(host='127.0.0.1', port=8765, camera_index=0, autostart_camera=True, preload_art=False, on_ready=None):
+def run_server(host='127.0.0.1', port=8765, camera_index=0, autostart_camera=True, preload_art=False, on_ready=None, spatial=None):
     scanner = CameraScanner(camera_index=camera_index)
     if autostart_camera:
         scanner.start()
 
     server = CubeHTTPServer((host, port), CubeRequestHandler, scanner)
+    server.spatial = spatial
     if preload_art:
         def preload():
             try:

@@ -1,0 +1,78 @@
+{
+  "single_window_cpu_ms": [
+    23.69226422160864,
+    48.115414101630435
+  ],
+  "clips": {
+    "01-hold": {
+      "frames": 460,
+      "detected_frames": 409,
+      "HSV": "match",
+      "fusion": "match",
+      "VLM": "match"
+    },
+    "01-spin": {
+      "frames": 530,
+      "detected_frames": 464,
+      "HSV": "match",
+      "fusion": "match",
+      "VLM": "match"
+    },
+    "02-hold": {
+      "frames": 547,
+      "detected_frames": 485,
+      "HSV": "match",
+      "fusion": "match",
+      "VLM": "match"
+    },
+    "02-spin": {
+      "frames": 700,
+      "detected_frames": 613,
+      "HSV": "match",
+      "fusion": "match",
+      "VLM": "match"
+    },
+    "03-hold": {
+      "frames": 472,
+      "detected_frames": 451,
+      "HSV": "match",
+      "fusion": "match",
+      "VLM": "match"
+    },
+    "03-spin": {
+      "frames": 440,
+      "detected_frames": 416,
+      "HSV": "match",
+      "fusion": "match",
+      "VLM": "match"
+    },
+    "04-hold": {
+      "frames": 498,
+      "detected_frames": 460,
+      "HSV": "match",
+      "fusion": "match",
+      "VLM": "match"
+    },
+    "04-spin": {
+      "frames": 496,
+      "detected_frames": 465,
+      "HSV": "match",
+      "fusion": "match",
+      "VLM": "match"
+    },
+    "05-hold": {
+      "frames": 535,
+      "detected_frames": 507,
+      "HSV": "match",
+      "fusion": "match",
+      "VLM": "match"
+    },
+    "05-spin": {
+      "frames": 354,
+      "detected_frames": 285,
+      "HSV": "match",
+      "fusion": "match",
+      "VLM": "no_legal_alignment"
+    }
+  }
+}

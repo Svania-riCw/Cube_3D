@@ -119,12 +119,37 @@ input[type=range]{accent-color:var(--gold);min-width:0;flex:1;cursor:pointer;mar
 .home #actions{margin-top:0}
 @media(max-width:800px){#slots{grid-template-columns:repeat(3,minmax(0,1fr))}#slots .slot{gap:1px;height:53px;padding:6px 8px}#slots .slot span{top:3px;right:4px;font-size:11px}#faces{max-height:65px;overflow-y:auto}#notify{width:max-content;max-width:86vw;font-size:13px}}
 @media(min-width:801px) and (max-height:770px){#copy{overflow:auto;scrollbar-width:thin;padding:8px 2px;justify-content:safe center}#themes canvas{height:36px}#actions{gap:7px}#moves{max-height:67px}#faces button{font-size:12px;padding:5px 7px}}
-</style></head><body>
+</style>
+<style id="pixels">/*BASE_PIXEL*/</style>
+<style>/*CONTROLS*/</style>
+<style id="filmSkin">/*CINEMA*/</style>
+<style>
+#player{top:max(8px,1.5dvh);bottom:auto}
+.tools a{color:inherit;text-underline-offset:5px;white-space:nowrap}
+#more{position:relative}#more summary{cursor:pointer;list-style:none;font-size:14px;white-space:nowrap}
+#more summary::-webkit-details-marker{display:none}
+#more[open] summary{opacity:.75}
+#more>div{position:absolute;z-index:24;top:calc(100% + 14px);right:0;display:grid;gap:6px;background:var(--paper);padding:10px;border:1px solid var(--rule);color:var(--ink)}
+#more button{justify-content:start}#more .long{display:inline}
+@media(max-width:800px){#more summary,.tools a{font-size:12px}#filmBtn svg,#brand span,.tools>.sq{display:none}.tools{gap:8px}#brand{letter-spacing:0}#brand svg{width:20px}}
+@media(max-width:465px){#brand svg,#filmBtn .long{display:none}#themeToggle,#filmBtn{padding:5px;font-size:12px}}
+</style>
+<script>
+function setCubeTheme(mode){
+ const retro=mode==='pixel'
+ document.documentElement.dataset.theme=retro?'pixel':'cinema'
+ document.getElementById('pixels').media=retro?'all':'not all'
+ document.getElementById('filmSkin').media=retro?'not all':'all'
+}
+let savedMode
+try{savedMode=localStorage.getItem('cube-skin')}catch{}
+setCubeTheme(new URLSearchParams(location.search).get('theme')||savedMode)
+</script></head><body>
 <div id="loading"><h1>方寸世界</h1><div class="track"><i></i></div><p id="loadingText">正在打开建筑图鉴 · 载入魔方</p></div>
 <script>window.addEventListener('error',e=>{if(!document.getElementById('loading').hidden)document.getElementById('loadingText').textContent='请用支持 WebGL 2 的新版 Chrome 或 Edge 打开完整文件。 '+e.message})</script>
 <div class="frame">
 <header class="topbar"><button class="brand clean" id="brand" aria-label="回到首页"><svg viewBox="0 0 36 40"><path d="M18 1 35 10.5v19L18 39 1 29.5v-19ZM1 10.5 18 20l17-9.5M18 20v19M9.5 5.75l17 9.5v19M9.5 34.25v-19l17-9.5M1 20l17 9.5L35 20"/></svg>CUBE<span>方寸世界</span></button>
-<div class="tools"><button id="vaultBtn" data-icon="cube"><span class="long">记忆宫殿</span><b id="vaultCount"></b></button><button id="filmBtn" data-icon="play"><span class="long">短片 </span>01:30</button><button id="tech" data-icon="layers">技术解析</button><button id="fullscreen" data-icon="expand" class="sq" aria-label="全屏"></button></div></header>
+<div class="tools"><a id="guideBtn" href="CUBE_CV_Guide.html" target="_blank" rel="noopener">CV 讲解</a><button id="themeToggle">像素版</button><button id="filmBtn" data-icon="play"><span class="long">短片 </span>01:42</button><details id="more"><summary>更多 ﹀</summary><div><button id="vaultBtn" data-icon="cube"><span class="long">记忆宫殿</span><b id="vaultCount"></b></button><button id="spinDemo">自由翻转仿真</button><button id="campusHome">上海科技大学 · 校园漫游</button><button id="tech" data-icon="layers">本章技术解析</button></div></details><button id="fullscreen" data-icon="expand" class="sq" aria-label="全屏"></button></div></header>
 <main>
 <section id="studio">
 <div id="copy"><div id="over" class="kicker"></div><h1 id="title"></h1><p class="lede" id="lead"></p>
@@ -141,12 +166,27 @@ input[type=range]{accent-color:var(--gold);min-width:0;flex:1;cursor:pointer;mar
 <nav id="chapters"></nav></div>
 <div id="scrim" hidden><aside id="drawer"><div class="row"><span class="small">TECHNICAL NOTES</span><button class="clean" id="closeTech" data-icon="x" aria-label="关闭"></button></div><h2 id="techTitle"></h2><div id="techBody"></div></aside></div>
 <div id="vaultModal" hidden><div id="vaultPanel"><div class="vaultHead"><div><span class="small">MEMORY PALACE VAULT · WORLDS IN YOUR HANDS</span><h2>记忆宫殿收藏台</h2><p class="footnote">每一颗魔方都是一座随身记忆宫殿，封存六处三维建筑。选择任意宫殿折叠入掌心，或直接步入漫游。</p></div><div class="row"><button id="campusVisit">漫游上海科技大学</button><button id="vaultNew" class="main">＋ 转动地球新建宫殿</button><button class="clean" id="closeVault" data-icon="x" aria-label="关闭"></button></div></div><div id="vaultGrid"></div></div></div>
+<dialog id="vlmLab" aria-labelledby="vlmTitle">
+ <header><h2 id="vlmTitle">VLM · 翻过一面，记住一面</h2><button id="vlmDirect" class="main" hidden>Qwen 独立试拍</button><button id="vlmClose" aria-label="关闭空间记忆">×</button></header>
+ <canvas id="vlmScene" width="1600" height="900" aria-label="输入视角和六面空间记忆"></canvas>
+ <div id="vlmControls"><button id="vlmPlay">暂停</button><button id="vlmPrev" aria-label="上一视角">‹</button><input type="range" id="vlmSeek" min="0" max="151" value="0" aria-label="推理回放进度"><button id="vlmNext" aria-label="下一视角">›</button><button id="vlmAsk">查看补扫</button></div>
+ <p id="vlmNote"></p>
+ <footer><button id="vlmCam" hidden>开始试拍</button><button id="yoloFootage">YOLO 实拍</button><button id="vlmFootage">VLM 实拍</button><button id="vlmSummary" aria-pressed="false">精选实拍</button><a href="/" id="vlmIntake" hidden>返回实拍页</a><button id="vlmBring" class="main" disabled>带入复原 →</button><small id="vlmPrivacy"></small></footer>
+ <details><summary>模型怎样记住 54 格？</summary><p>Qwen3-VL 提取视觉特征，时序网络结合前后帧判断 24 种朝向。每格保存局部特征、颜色概率和累计权重，遮挡时降低写入权重。回放展示两段仿真视频的窗口内写入过程。</p><p>在 512 局变速仿真中，最多转动 60 次，随机观察完成 487 局，按记忆提示观察完成 503 局。常规试拍使用 YOLO 定位，空间模型与相机投票并行。Qwen 独立试拍仅用视觉编码器和学习头定位、读色、对齐多帧，最后用魔方规则检查朝向与解法。</p></details>
+</dialog>
+<dialog id="spinLab" aria-labelledby="spinTitle">
+ <header><div><div class="small">01　/　CV × VLM · 变速仿真回放</div><h2 id="spinTitle">翻转魔方，找回 54 格</h2></div><button id="spinClose" aria-label="关闭仿真">×</button></header>
+ <div class="spinBody"><div class="spinView"><div class="spinCamera"><img id="spinFrame" alt="有局部遮挡的仿真相机画面"><canvas id="spinTrace" width="640" height="640" aria-hidden="true"></canvas><span id="spinStamp"></span></div><div id="spinNote"></div></div>
+ <div class="spinRead"><div id="spinCount"></div><span id="spinProgress"></span><div id="spinGrid"></div>
+ <p>整颗翻转，各层保持不动。时序模型从整段视频判断朝向，Qwen3-VL 逐格读色。白框标出定位结果，叉号表示遮挡，缺格可从邻帧补齐。</p></div></div>
+ <footer><button id="spinPlay">暂停</button><button id="spinPrev" aria-label="上一关键帧">‹</button><input type="range" min="0" value="0" id="spinTime" aria-label="仿真帧"><button id="spinNext" aria-label="下一关键帧">›</button><button id="spinSolve" class="main" disabled>带入复原 →</button></footer>
+</dialog>
 <dialog id="mirrorRoom">
  <canvas id="cityView"></canvas>
  <div class="cityTitle"><b>镜像长廊</b><span id="cityNames"></span></div>
  <div class="cityBar"><button id="flyCity">暂停穿行</button><button id="spinCity">旋转 90°</button><label>折叠角度 <input id="bendCity" type="range" min="0" max="90" value="90"></label><button id="exitCity" class="main">返回魔方</button></div>
 </dialog>
-<div id="theater" hidden><video id="movie" playsinline preload="none" aria-label="方寸世界短片"></video><div id="player"><button id="pauseFilm">暂停</button><span id="clock"></span><input type="range" id="timeline" min="0" max="90" value="0" step=".05" aria-label="短片进度"><button id="mute">静音</button><button id="exitFilm">返回</button></div></div>
+<div id="theater" hidden><video id="movie" lang="en" playsinline preload="none" aria-label="CUBE · Worlds Within"></video><div id="player"><button id="pauseFilm">Pause</button><span id="clock"></span><select id="filmSection" aria-label="Jump to chapter" title="Jump to chapter"></select><input type="range" id="timeline" min="0" max="102" value="0" step=".05" aria-label="Playback position"><button id="mute">Mute</button><button id="exitFilm">Back</button></div></div>
 <div id="notify" role="status" hidden></div>
 <!--BODY-->
 </body></html>

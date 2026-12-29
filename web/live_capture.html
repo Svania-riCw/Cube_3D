@@ -1,0 +1,824 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>方寸世界 · 实时魔方</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a1c;color:#f2f5ee;font:15px/1.55 system-ui,sans-serif}
+main{max-width:1220px;margin:auto;padding:3vh 26px}header,.row,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin-bottom:18px}b{letter-spacing:.15em;color:#a4efc8}h1{font-size:clamp(23px,2.4vw,32px);margin:3px 0}
+#connection{font-size:14px;border:1px solid #48635c;padding:5px 12px;border-radius:30px;white-space:nowrap}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:18px;align-items:start}.panel{background:#19282b;border:1px solid #354549;border-radius:18px;overflow:hidden;min-width:0}
+.screen{position:relative;aspect-ratio:16/9;background:#081012;display:grid;place-items:center}
+video,#overlay{width:100%;height:100%;position:absolute;object-fit:contain}#empty{color:#a1b4b7;text-align:center}
+#clock,#fps{position:absolute;top:12px;left:12px;background:#101a1cda;padding:4px 12px;border-radius:6px;font-variant-numeric:tabular-nums}
+#fps{left:auto;right:12px}aside,.pad{padding:18px}.bar{flex-wrap:wrap}button,select,input,a.action{font:inherit;border-radius:10px;color:inherit;background:#283b3e;border:1px solid #486063;padding:9px 13px;text-decoration:none}
+button,a.action{cursor:pointer;font-weight:600}button:hover:enabled,a.action:hover{filter:brightness(1.14)}button:disabled{opacity:.4;cursor:default}
+#record,#play{background:#a4efc8;color:#122d26;border:none;flex:1}#record.live{background:#ff9b83;color:#381a0e}input[type=number]{width:68px}
+select{flex:1;min-width:0}small,p,label{color:#b5c6c8;font-size:14px}p{margin:10px 0}hr{border:0;border-top:1px solid #3a4a4e;margin:14px 0}
+#msg,#detect{font-size:15px;color:#c4f7db;overflow-wrap:anywhere}a{color:#aff5db}
+#saved{padding:0;list-style:none;color:#a8c5be;font-size:14px;overflow-wrap:anywhere}#saved li{padding:6px 0;border-bottom:1px solid #354549}
+#cube{height:clamp(210px,31vh,330px);touch-action:none;background:radial-gradient(ellipse,#345256,transparent 69%);cursor:grab}
+#net{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;width:min(100%,300px);margin:10px auto}
+.face{display:grid;padding:3px;grid-template-columns:repeat(3,1fr);gap:2px;aspect-ratio:1;background:#0b1214;border-radius:7px}
+.face i{background:#39494c;border-radius:3px}.focus{outline:2px dashed #b0efcd;outline-offset:2px}
+#progress{height:5px;border-radius:6px;background:#385054;margin-top:10px}#fill{height:100%;background:#98f7c8;width:0;transition:width .25s}
+#moves{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}#moves span{font:600 14px monospace;padding:4px 7px;border-radius:5px;background:#2c4045}
+#moves .past{color:#769996}#moves .next{background:#adefcf;color:#0a2821}
+#controls .row{gap:6px}#controls button{padding:8px 10px}
+#detect{min-height:26px}#guide{border-left:3px solid #a4efc8;padding-left:10px;margin:0 0 15px}
+#faces{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin-top:12px}
+#faces div{background:#101c1f;border:1px solid #354549;border-radius:8px;text-align:center;padding:5px 1px;font-size:13px;font-variant-numeric:tabular-nums}
+#faces .ask{border-color:#aff5db;box-shadow:inset 0 -2px #aff5db}
+#faces i{display:inline-block;width:8px;height:8px;margin-right:4px;border-radius:50%}
+#spatialStatus{margin-top:9px;display:block}#history{margin-top:16px;padding:15px 18px}#history summary,#blind summary{cursor:pointer}
+#score{color:#c4f7db}#trialList{overflow:auto;max-height:300px}table{font-size:13px;width:100%;white-space:nowrap;text-align:left;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px solid #354549}th{color:#a8c5be}#trialList a{cursor:pointer}
+#verdict{display:block;overflow-wrap:anywhere}#challenge{font:600 18px/1.6 monospace;word-spacing:3px}
+[hidden]{display:none!important}
+@media(max-width:810px){.grid{grid-template-columns:1fr}main{padding:14px}header{margin-bottom:12px}.bar,.row{gap:7px}button{padding:9px}aside,.pad{padding:13px}#cube{height:220px}#net{width:220px}.setup{flex-wrap:wrap}#connection{font-size:12px;padding:4px 8px}}
+#coach{width:min(740px,96vw);max-height:94dvh;overflow:auto;color:#effaf5;background:#152427;border:1px solid #516768;border-radius:22px;padding:clamp(14px,3vw,26px);box-shadow:0 24px 88px #0009}
+#coach::backdrop{background:#030c0fcc;backdrop-filter:blur(5px)}
+#coach h2{font-size:clamp(21px,3.3vw,28px);line-height:1.35;margin:12px 0 6px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#coachMove{font:bold 24px monospace;border-radius:9px;color:#0d191b;background:var(--face);min-width:52px;text-align:center;padding:5px 10px}
+#coach .row{flex-wrap:wrap}
+#coachClose{font-size:14px;padding:5px 11px}
+#coachGrip{color:#ccdadb;font-size:14px;margin:8px 0 12px}
+#coachGrip i{display:inline-block;width:10px;height:10px;border-radius:50%;margin:0 4px 0 7px}
+#coachStage{display:grid;grid-template-columns:1.55fr 1fr;background:radial-gradient(ellipse at 26% 50%,#304a4f,#0e191c 67%);border-radius:15px;align-items:center;overflow:hidden}
+#coach3d{height:clamp(200px,33vh,300px);min-width:0;touch-action:pan-y;pointer-events:none}
+#facePlan{text-align:center;border-left:1px solid #355057;padding:8px;min-width:0}
+#facePlan svg{display:block;width:clamp(106px,21vw,170px);max-width:100%;margin:4px auto}
+#facePlan small{display:block;font-size:13px}
+#coachAction{font-size:clamp(16px,2.5vw,20px);line-height:1.45;margin:0 0 14px;color:#b1f3d1}
+#coachSteps{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;margin:15px 0}
+#coachSteps button{font:600 15px monospace;padding:8px 0;border-color:transparent;border-radius:6px;background:#26393d}
+#coachSteps button[data-past]{color:#86a99e}
+#coachSteps button[aria-current]{color:#0e2825;background:#aff5cf}
+#coachNav{display:flex;gap:8px}
+#coachNav button{font-size:15px;padding:11px 14px}
+#coachNext,#scramble{background:#a4efc8;color:#122d26}
+#coachNext{flex:1}
+#coachNote{font-size:13px;margin-bottom:0}
+#blind .bar button{font-size:14px}
+#checkFaces{display:flex;gap:16px;justify-content:center;text-align:center;font-size:12px;color:#bdd6d0;margin:8px auto 14px}
+#checkFaces .face{width:68px;margin-top:4px}
+#chainHint{color:#bbf6d4;font-size:15px}
+#blind summary{color:#bcf4d8;font-weight:600}
+#challenge{letter-spacing:.04em}
+@media(max-width:560px){
+ #coach{width:96vw;padding:14px}
+ #coachSteps{grid-template-columns:repeat(7,1fr);margin:12px 0}
+ #coachNav{gap:5px}
+ #coachNav button{padding:11px 8px;font-size:14px}
+ #coachStage{grid-template-columns:1.43fr 1fr}
+ #coach3d{height:clamp(146px,46vw,215px)}
+ #coachGrip,#facePlan small{font-size:12px}
+ #coach h2{font-size:19px;gap:7px}
+ #coachMove{font-size:20px;min-width:42px}
+ #coachAction{min-height:2.9em;margin-bottom:8px}
+ #facePlan{padding:4px}
+}
+</style>
+<main>
+<header><div><b>CUBE / LIVE</b><h1>方寸世界 · 实时魔方</h1></div><a class="action" href="http://127.0.0.1:8876/cube?memory=1#vlm" target="_blank" rel="noopener noreferrer">Qwen 独立试拍</a><span id="connection">正在连接</span></header>
+<div class="grid"><section class="panel">
+<div class="screen">
+<div id="empty">打开摄像头，先在本机取景<br><small>开始扫描后才会上传视频</small></div>
+<video id="video" playsinline muted autoplay></video><canvas id="overlay"></canvas>
+<div id="clock">00:00</div><div id="fps">等待扫描</div></div>
+<div class="pad">
+<div id="guide"><strong id="detect">翻转整颗魔方，不拧层。让六个面依次入镜。</strong></div>
+<div class="bar"><button id="camera" disabled>打开摄像头</button><button id="record" disabled>开始扫描并上传</button></div>
+<hr>
+<div class="row" style="margin-bottom:12px"><label for="engine">识别方式</label><select id="engine"><option value="recovery" disabled>实拍多帧 v4 · 智能补扫</option><option value="neural" disabled>实拍多帧 v3 · 六面识别</option><option value="yolo">YOLO · 本地 CPU</option><option value="spatial" disabled>Qwen 空间记忆 · CPU 实验版</option><option value="memory" disabled>Qwen 多帧识别 · A100</option><option value="visual" disabled>Qwen 视觉编码器 · A100</option><option value="direct" disabled>完整 Qwen3-VL · A100</option></select></div>
+<div class="row setup"><label for="group">局号</label><input id="group" type="number" value="1" min="1" max="99"><select aria-label="拍摄方式" id="mode"><option value="spin">自由翻转</option><option value="hold">六面短停</option></select><label><input id="auto" type="checkbox" checked> 识别后停录</label></div>
+<p id="tip">尽量露出四角，每面停半秒。采集期间保持同一个打乱状态。</p>
+<div class="row"><small>已传输 <span id="amount">0.00 MB</span></small><button hidden id="review">用 YOLO 复查录像</button><a id="backup" hidden>下载本机备份</a></div>
+<p id="msg" role="status">等待连接</p>
+<div class="row"><label for="scenario">测试场景</label><select id="scenario"><option value="normal">正常翻转</option><option value="fast">快速翻转</option><option value="tilt">倾斜视角</option><option value="cover">手指遮挡</option><option value="lighting">光照变化</option></select></div>
+<details id="blind" style="margin-top:12px"><summary>盲测 · 跟着动画打乱魔方</summary>
+<p id="chainHint">第一局请从复原状态开始。之后每局可直接接着打乱。</p>
+<p>每局开始先把白心朝上、绿心朝你、红心朝右。跟着动画拧 14 步，扫描时只翻整颗魔方。打乱表保留在当前标签页。</p>
+<div id="checkFaces" hidden aria-label="当前打乱状态的上面、正面和右面"></div>
+<div class="bar"><button id="scramble">生成打乱并演示</button><button id="resumeCoach" hidden>继续看演示</button><button id="restartBlind" hidden>从复原状态开始</button><button id="forget">取消盲测</button></div>
+<p id="challenge"></p><strong id="verdict"></strong></details>
+</div></section>
+<aside class="panel">
+<div class="row"><b id="phase">六面采集</b><strong id="count">0 / 54 格</strong></div>
+<div id="progress"><div id="fill"></div></div>
+<div id="faces" aria-label="各面已读格数"></div>
+<small id="spatialStatus" hidden></small>
+<div id="cube"></div>
+<div class="row"><small id="orientation">拖动查看 · 扫描结束后统一朝向</small><button id="resetView">正视</button></div>
+<hr>
+<div id="net" aria-label="六面展开图"></div>
+<div id="controls" hidden>
+<div class="row"><strong id="step"></strong><small>白上 · 绿前 · 红右</small></div>
+<div id="moves"></div>
+<div class="row"><button id="prev">上一步</button><button id="play">播放复原</button><button id="next">下一步</button><button id="reset">重置</button></div>
+<p class="bar"><a id="exhibit" class="action" href="/exhibit#live">带入方寸世界 ↗</a><a id="download" download="cube-scan.json">导出状态</a></p>
+</div>
+</aside></div>
+<p>仅在扫描时发送无声视频，最长 60 秒。录像和识别结果保存在项目私有目录。关闭页面前请等待保存完成。</p>
+<details id="history" class="panel" open><summary>实拍记录与盲测成绩</summary>
+<div class="bar" style="margin-top:12px"><select id="filter" aria-label="按识别方式筛选"><option value="">全部识别方式</option></select><button id="export" disabled>导出记录</button></div>
+<p id="score">尚无盲测成绩</p><div id="trialList"></div>
+<small>按首次扫描统计，手动或自动复查单独保存。耗时从开始录制算到首次返回完整状态。点击记录中的录像可下载复查。</small></details>
+<ul id="saved"></ul>
+</main>
+<dialog id="coach" aria-labelledby="coachTitle">
+ <div class="row"><b id="coachIndex">打乱跟练</b><button id="coachClose" autofocus>收起演示</button></div>
+ <p id="coachGrip">握法不变<i style="background:#fff"></i>白心朝上<i style="background:#45db84"></i>绿心朝你<i style="background:#fa6056"></i>红心朝右</p>
+ <div id="coachStage">
+  <div id="coach3d" role="img" aria-label="魔方转层动画，亮色为本步要转的层"></div>
+  <div id="facePlan">
+   <small id="coachFace"></small>
+   <svg viewBox="0 0 160 160" aria-hidden="true">
+    <g id="coachTiles"></g>
+    <g id="coachArrow" fill="none" stroke="#b1f3d1" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+     <path id="coachArc"/><path id="coachTip"/>
+    </g>
+   </svg>
+   <small id="coachDirection"></small>
+  </div>
+ </div>
+ <div aria-live="polite"><h2 id="coachTitle"><span id="coachMove"></span><span id="coachLayer"></span></h2>
+ <p id="coachAction"></p></div>
+ <nav id="coachSteps" aria-label="选择打乱步骤"></nav>
+ <div id="coachNav"><button id="coachPrev">上一步</button><button id="coachReplay">再演示一次</button><button id="coachNext">已跟做，下一步</button></div>
+ <p id="coachNote">只转亮起的那一层。演示会停在转完的位置，重播时不用再拧一次。可点上方符号回看任意一步。</p>
+</dialog>
+<script src="/cubejs.js"></script>
+<script type="importmap">{"imports":{"three":"/vendor/three.module.min.js","three/addons/controls/OrbitControls.js":"/vendor/OrbitControls.js"}}</script>
+<script type="module">
+import {RubiksCube3D,invertMove} from './cube3d.js'
+const $=id=>document.getElementById(id),video=$('video'),camera=$('camera'),record=$('record'),mode=$('mode'),group=$('group')
+const say=s=>$('msg').textContent=s
+const key=location.hash.slice(1)||sessionStorage.getItem('cubeKey')||''
+if(location.hash)history.replaceState(null,'','/')
+const codes='URFDLB',labels='白红绿黄橙蓝',colors=['#f9faf8','#fa6056','#45db84','#ffda47','#ff9739','#5097fc']
+const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),overlay=$('overlay'),pen=overlay.getContext('2d')
+const cube=new RubiksCube3D($('cube')),blank='?'.repeat(54),solved=[...codes].map(c=>c.repeat(9)).join('')
+const net=[...codes].map((c,i)=>{
+ const face=document.createElement('div')
+ face.className='face';face.style.gridArea=['1/2','2/3','2/2','3/2','2/1','2/4'][i]
+ face.title=labels[i]+'色中心面';face.innerHTML='<i></i>'.repeat(9);$('net').append(face);return face
+})
+const badges=[...codes].map((c,i)=>{
+ const el=document.createElement('div')
+ el.innerHTML='<i></i>'+labels[i]+'<br><span>0/9</span>'
+ el.querySelector('i').style.backgroundColor=colors[i]
+ $('faces').append(el);return el
+})
+let stream,active,backupUrl,solution,pos=0,playing=false,busy=false,epoch=0,lastName,localURL,lastBoard=''
+function draw(board,focus=''){
+ for(let i=0;i<6;i++){
+  badges[i].classList.toggle('ask',codes[i]===focus)
+  badges[i].querySelector('span').textContent=board.slice(i*9,i*9+9).replaceAll('?','').length+'/9'
+  net[i].classList.toggle('focus',codes[i]===focus)
+  for(let j=0;j<9;j++)net[i].children[j].style.backgroundColor=colors[codes.indexOf(board[i*9+j])]||''
+ }
+ const n=54-board.split('?').length+1
+ $('count').textContent=n+' / 54 格'
+ $('fill').style.width=n/54*100+'%'
+}
+function paint(board,focus=''){
+ if(lastBoard!==board){cube.setState(board);lastBoard=board}
+ draw(board,focus)
+}
+function display(state){
+ const {board,guide,target,boxes}=state
+ $('detect').textContent=guide
+ const m=state.spatial
+ if(m){
+  $('spatialStatus').hidden=false
+  $('spatialStatus').textContent=m.errors?'空间模型异常，本局使用相机读色。':
+    '空间记忆 · '+m.views+' 个关键视角 · '+m.windows+' 段'+(m.busy?' · 分析中':m.views?'':' · 等待转动')+
+    (m.suggested&&!state.solution?' · 优先复看 '+[...m.suggested].map(c=>labels[codes.indexOf(c)]).join('、')+' 面':'')
+ }
+ paint(board,target)
+ pen.clearRect(0,0,overlay.width,overlay.height)
+ for(const b of boxes){
+  pen.strokeStyle=colors[codes.indexOf(b.face)];pen.lineWidth=3;pen.beginPath()
+  b.points.forEach(([x,y],i)=>pen[i?'lineTo':'moveTo'](x*overlay.width,y*overlay.height))
+  pen.closePath();pen.stroke()
+ }
+}
+function stepUI(){
+ const total=solution.moves.length
+ $('step').textContent=pos+' / '+total+' 步'
+ $('play').textContent=playing?'暂停':pos===total?'重新播放':'播放复原'
+ $('prev').disabled=playing||busy||!pos
+ $('next').disabled=playing||busy||pos===total
+ $('play').disabled=total===0
+ $('moves').replaceChildren(...solution.moves.map((m,i)=>{
+  const span=document.createElement('span');span.textContent=m;span.className=i<pos?'past':i===pos?'next':'';return span
+ }))
+ if(!busy){
+  draw(cube.getState())
+  $('phase').textContent=pos===total?(cube.getState()===solved?'六面已复原':'复原核验失败'):pos?'复原回放':'六面已对齐'
+ }
+}
+function reset(){
+ ++epoch;playing=false;busy=false;pos=0;cube.cancelAnimations();cube.setState(solution.state);stepUI()
+}
+async function move(dir){
+ if(busy||!solution||pos+dir<0||pos+dir>solution.moves.length)return
+ const token=epoch;busy=true;stepUI()
+ await cube.animateMove(dir>0?solution.moves[pos]:invertMove(solution.moves[pos-1]))
+ if(token!==epoch)return
+ pos+=dir;busy=false
+ if(pos===solution.moves.length)playing=false
+ stepUI()
+ if(playing)await move(1)
+}
+function play(){
+ if(playing){playing=false;stepUI();return}
+ if(pos===solution.moves.length)reset()
+ playing=true
+ if(!busy)move(1)
+}
+// The guide is browser-only. Its model and all prefix states are separate from the scanner.
+const turns={
+ U:['上层','y',1,'正面最上面一排','向左推','向右推'],
+ R:['右层','x',1,'正面最右边一列','向上推','向下推'],
+ F:['前层','z',1,'朝你的这一面，最上面一排','向右转','向左转'],
+ D:['下层','y',-1,'正面最下面一排','向右推','向左推'],
+ L:['左层','x',-1,'正面最左边一列','向下推','向上推'],
+ B:['后层','z',-1,'顶面离你最远的一排','向左转','向右转']
+}
+let demonstration,sequence=[],prefixes=[],guideIndex=0,revision=0
+const coach=$('coach')
+const tiles=Array.from({length:9},(_,i)=>{
+ const tile=document.createElementNS('http://www.w3.org/2000/svg','rect')
+ for(const [k,v] of Object.entries({x:36+i%3*30,y:36+Math.floor(i/3)*30,width:28,height:28,rx:4}))tile.setAttribute(k,v)
+ $('coachTiles').append(tile)
+ return tile
+})
+function showCoachStep(index){
+ if(!coach.open||index<0||index>=sequence.length)return
+ const token=++revision
+ guideIndex=index
+ remember()
+ const move=sequence[index],face=move[0],half=move[1]==='2',ccw=move[1]==="'"
+ const i=codes.indexOf(face),[layer,axis,side,edge,cwHint,ccwHint]=turns[face]
+ const direction=half?'转半圈 · 180°':ccw?'逆时针 90°':'顺时针 90°'
+ $('coachIndex').textContent='打乱跟练　'+(index+1)+' / '+sequence.length
+ $('coachFace').textContent='正对'+labels[i]+'色中心看'
+ $('coachDirection').textContent=half?'半圈 · 两个方向都可以':direction
+ $('coachMove').textContent=move
+ coach.style.setProperty('--face',colors[i])
+ $('coachLayer').textContent=layer+' · '+labels[i]+'色中心 · '+(half?'转半圈':ccw?'逆时针转 90°':'顺时针转 90°')
+ $('coachAction').textContent=edge+(ccw?ccwHint:cwHint)+(half?'两次，每次 90°。':'一次。')
+ $('coachPrev').disabled=!index
+ $('coachNext').textContent=index===sequence.length-1?'打乱完成，去扫描':'已跟做，下一步'
+ for(const [j,button] of [...$('coachSteps').children].entries()){
+  button.toggleAttribute('data-past',j<index)
+  if(j===index)button.setAttribute('aria-current','step')
+  else button.removeAttribute('aria-current')
+ }
+ const before=prefixes[index]
+ demonstration.setState(before)
+ for(const sticker of demonstration.stickerMeshes){
+  const lit=Math.round(sticker.userData.cubie.position[axis])===side
+  sticker.material.emissive.copy(sticker.material.color).multiplyScalar(lit ? .48 : 0)
+  if(!lit)sticker.material.color.multiplyScalar(.36)
+ }
+ const group=$('coachTiles')
+ group.getAnimations().forEach(a=>a.cancel())
+ tiles.forEach((tile,k)=>tile.setAttribute('fill',colors[codes.indexOf(before[i*9+k])]))
+ $('coachArrow').setAttribute('transform',ccw?'translate(160,0) scale(-1,1)':'')
+ $('coachArc').setAttribute('d',half?'M12 80 A68 68 0 0 1 148 80':'M80 12 A68 68 0 0 1 148 80')
+ $('coachTip').setAttribute('d','M138 69 L148 81 L157 68')
+ group.style.transformOrigin='80px 80px'
+ const angle=half?180:ccw?-90:90
+ group.style.transform='rotate(0deg)'
+ $('coachNext').disabled=true
+ setTimeout(async()=>{
+  if(token!==revision||!coach.open)return
+  const duration=half?1380:960
+  group.animate([{transform:'rotate(0deg)'},{transform:'rotate('+angle+'deg)'}],
+                {duration,easing:'cubic-bezier(.65,0,.35,1)',fill:'forwards'})
+  await demonstration.animateMove(move)
+  if(token!==revision||!coach.open)return
+  $('coachNext').disabled=false
+  if(demonstration.getState()!==prefixes[index+1]){
+   $('coachNote').textContent='动画状态与打乱表不一致，请重播本步。'
+   $('coachNext').disabled=true
+  }
+ },360)
+}
+function openCoach(){
+ if(!sequence.length||active)return
+ coach.showModal()
+ if(!demonstration){
+  demonstration=new RubiksCube3D($('coach3d'))
+  demonstration.controls.enabled=false
+  demonstration.setSpeed(1/3)
+  demonstration.camera.position.set(4.2,4.1,7.6)
+  demonstration.camera.lookAt(0,0,0)
+ }
+ demonstration.setPaused(false)
+ showCoachStep(guideIndex)
+}
+function setupCoach(moves,base,index=0){
+ sequence=moves
+ guideIndex=index
+ const shadow=window.Cube.fromString(base)
+ prefixes=[base,...moves.map(move=>shadow.move(move).asString())]
+ truth=prefixes.at(-1)
+ $('challenge').textContent=moves.join('  ')
+ $('coachSteps').replaceChildren(...moves.map((m,i)=>{
+  const button=document.createElement('button')
+  button.textContent=m
+  button.setAttribute('aria-label','第 '+(i+1)+' 步 '+m+' '+turns[m[0]][0])
+  button.onclick=()=>showCoachStep(i)
+  return button
+ }))
+}
+coach.onclose=()=>{
+ // A delayed close event must not cancel a newly opened demonstration.
+ if(coach.open)return
+ ++revision
+ demonstration.cancelAnimations()
+ demonstration.setPaused(true)
+}
+$('coachClose').onclick=()=>coach.close()
+$('resumeCoach').onclick=openCoach
+$('coachReplay').onclick=()=>showCoachStep(guideIndex)
+$('coachPrev').onclick=()=>showCoachStep(guideIndex-1)
+$('coachNext').onclick=()=>{
+ if(guideIndex<sequence.length-1)return showCoachStep(guideIndex+1)
+ coach.close()
+ if(stage==='guiding'){
+  markStage('done')
+  $('verdict').textContent='已完成打乱演示。扫描时只翻整颗魔方，不再拧层。'
+ }
+ $('record').scrollIntoView({block:'center'})
+ const focusTarget=stream?record:camera
+ focusTarget.focus({preventScroll:true})
+}
+
+let truth=null,lastTruth=null,stage='',prior=null
+const chainKey='cubeBlindChain'
+function remember(){
+ if(!sequence.length)return
+ sessionStorage.setItem(chainKey,JSON.stringify({base:prefixes[0],moves:sequence,index:guideIndex,stage}))
+}
+function chainUI(){
+ const passed=stage==='passed'
+ const continuing=passed||stage==='done'
+ $('scramble').textContent=prior?'从上次通过的状态继续':continuing?'接着打乱下一局':
+     stage==='guiding'?'继续本局演示':stage==='uncertain'?'核对后继续打乱':'生成打乱并演示'
+ $('restartBlind').hidden=!truth&&!prior
+ $('resumeCoach').hidden=!truth||stage==='guiding'
+ $('chainHint').textContent=prior?'上次盲测 54 格全对。如果手里的魔方仍与下图一致，可直接继续。':
+  passed?'本局已通过。保留手里的魔方，不用跟着右侧复原动画拧。':
+  stage==='uncertain'?'本局还没核对成功。建议保留当前状态补拍，或先核对下图。':
+  stage==='done'?'已完成 14 步。现在可直接扫描，扫描期间不要拧层。':
+  stage==='guiding'?(prefixes[0]===solved?'本局从复原状态开始。':'本局接着上次的状态打乱。')+'未完成时请继续本局演示。':
+  '第一局请从复原状态开始。之后每局可直接接着打乱。'
+ const check=prior||(truth&&stage!=='guiding'?truth:null)
+ $('checkFaces').hidden=!check
+ $('checkFaces').replaceChildren()
+ if(check)for(const [i,title] of [[0,'上面'],[2,'正面'],[1,'右面']]){
+  const block=document.createElement('div'), grid=document.createElement('div')
+  block.textContent=title
+  grid.className='face'
+  for(const c of check.slice(i*9,i*9+9)){
+   const cell=document.createElement('i')
+   cell.style.backgroundColor=colors[codes.indexOf(c)]
+   grid.append(cell)
+  }
+  block.append(grid)
+  $('checkFaces').append(block)
+ }
+}
+function markStage(next){
+ stage=next
+ remember()
+ chainUI()
+}
+function restoreChain(){
+ const raw=sessionStorage.getItem(chainKey)
+ if(!raw||raw==='off')return
+ try{
+  const data=JSON.parse(raw)
+  if(!/^[URFDLB]{54}$/.test(data.base)||data.moves.length!==14||
+     !data.moves.every(m=>/^[URFDLB]['2]?$/.test(m))||
+     !Number.isInteger(data.index)||data.index<0||data.index>13||
+     !['guiding','done','passed','uncertain'].includes(data.stage))throw Error()
+  setupCoach(data.moves,data.base,data.index)
+  stage=data.stage
+  $('blind').open=true
+  chainUI()
+ }catch{
+  sessionStorage.removeItem(chainKey)
+ }
+}
+function newScramble(base){
+ const moves=[]
+ for(let i=0;i<14;i++){
+  let f
+  do{f=codes[Math.floor(Math.random()*6)]}while(i&&moves[i-1][0]===f)
+  moves.push(f+['',"'","2"][Math.floor(Math.random()*3)])
+ }
+ // During playback the displayed cube may already be solved. Only the local
+ // reference (or the verified previous scan explicitly selected) is a base.
+ prior=null
+ if(mode.value==='hold'&&truth){
+  group.value=Math.min(99,Number(group.value)+1)
+  mode.value='spin'
+  sessionStorage.setItem('cubeNext',JSON.stringify({group:group.value,mode:mode.value}))
+  guide()
+ }
+ ++epoch;playing=busy=false;cube.cancelAnimations()
+ $('controls').hidden=$('review').hidden=true
+ $('spatialStatus').hidden=true
+ $('phase').textContent='六面采集'
+ $('detect').textContent='跟着演示打乱，完成后只翻整颗魔方。'
+ lastBoard='';paint(blank)
+ setupCoach(moves,base)
+ markStage('guiding')
+ $('verdict').textContent='下一次扫描将核对这组打乱'
+ openCoach()
+}
+$('scramble').onclick=()=>{
+ if(stage==='guiding')return openCoach()
+ if(stage==='uncertain'&&!confirm('上局尚未核对成功。请确认手里的魔方和上局预期图一致，再继续打乱。'))return
+ newScramble(prior||truth||solved)
+}
+$('restartBlind').onclick=()=>newScramble(solved)
+$('forget').onclick=()=>{
+ truth=prior=null;stage='';sequence=[];prefixes=[]
+ sessionStorage.setItem(chainKey,'off')
+ $('challenge').textContent=$('verdict').textContent=''
+ chainUI()
+}
+restoreChain()
+function verify(result,reference){
+ if(!reference||!result)return {}
+ const matches=[...reference].filter((c,i)=>c===result.state[i]).length
+ const replay=window.Cube.fromString(reference).move(result.moves.join(' ')).isSolved()
+ return {matches,replay}
+}
+function ready(result,reference=truth){
+ if(reference){
+  const {matches,replay:solvedTruth}=verify(result,reference)
+  $('verdict').textContent='与打乱表一致 '+matches+'/54 格 · '+(solvedTruth?'原状态回放通过':'原状态回放未通过，请核对打乱步骤')
+  $('blind').open=true
+  if(reference===truth)markStage(matches===54&&solvedTruth?'passed':'uncertain')
+  if(matches!==54||!solvedTruth){
+   $('detect').textContent='盲测未通过，已停止自动演示。请核对打乱步骤或补拍。'
+   $('controls').hidden=true
+   $('review').hidden=false
+   sessionStorage.removeItem('cubeScan')
+   return false
+  }
+ }
+ solution=result;lastBoard='';$('controls').hidden=false;$('orientation').textContent='拖动查看 · 滚轮缩放'
+ $('detect').textContent=(['neural','recovery'].includes(result.source)?'实拍多帧已确认。'+(result.inferred?.length?'结构约束补全 '+result.inferred.length+' 格。':''):result.source==='spatial54'?'空间记忆与实拍读色一致。':result.source==='camera-consensus'?'本次由相机多帧投票确认。':result.source==='memory'?'已用多帧模型复核。':result.inferred?.length?'根据颜色数量补全 1 格。':'')+'六面已对齐，解法已通过复原回放。'
+ $('review').hidden=true;cube.setView('front');reset()
+ if(localURL)URL.revokeObjectURL(localURL)
+ localURL=URL.createObjectURL(new Blob([JSON.stringify(result,null,2)],{type:'application/json'}))
+ $('download').href=localURL
+ sessionStorage.setItem('cubeScan',JSON.stringify(result))
+ if(result.moves.length)play()
+ return true
+}
+$('play').onclick=play;$('reset').onclick=reset;$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1)
+$('resetView').onclick=()=>cube.setView('front')
+$('exhibit').onclick=()=>{if(active)return false;closeCamera()}
+paint(blank)
+function guide(){
+ $('tip').textContent=mode.value==='spin'?'慢慢翻转整颗魔方，让六面都入镜。保持同一打乱状态，不拧层。':'保持同一局。依次将六面朝向镜头，每面停留 1–2 秒，尽量露出四角。'
+}
+mode.onchange=guide
+$('engine').onchange=()=>say($('engine').value==='recovery'?'实拍多帧 v4 会标记需要补拍的面。翻转整颗魔方，保持打乱状态不变。':$('engine').value==='neural'?'实拍多帧 v3 在项目服务器上运行。翻转整颗魔方，保持打乱状态不变。':$('engine').value==='spatial'?'空间模型在项目服务器 CPU 上运行。首次加载需要等待，可同时采集多帧读色证据。':$('engine').value==='yolo'?'本地检测，扫描时只传到项目服务器。':'扫描时会将缩小的画面送至 Yingxy 的 A100，多帧识别还会复查选中的面图。首次加载需稍候。')
+async function post(endpoint,body=null,headers={},timeout=12000){
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),timeout)
+ try{
+  const r=await fetch('/'+endpoint,{method:'POST',headers:{'X-Cube-Key':key,...headers},body,signal:controller.signal})
+  const data=await r.json()
+  if(!r.ok)throw Error(data.error||'连接失败')
+  return data
+ }catch(e){
+  if(controller.signal.aborted || e instanceof TypeError){
+   const err=Error('服务器连接超时或已中断。请检查当前端口转发，连接恢复后可直接重试，无需重新打乱。')
+   err.network=true
+   throw err
+  }
+  throw e
+ }finally{clearTimeout(timer)}
+}
+let retryStart=false,pendingStart=null
+async function startCapture(tag,engine){
+ if(!retryStart)return post('start',null,{'X-Tag':tag,'X-Engine':engine})
+ if(!pendingStart||pendingStart.tag!==tag||pendingStart.engine!==engine){
+  const id=Array.from(crypto.getRandomValues(new Uint8Array(16)),n=>n.toString(16).padStart(2,'0')).join('')
+  pendingStart={id,tag,engine}
+ }
+ for(let i=0;i<3;i++){
+  try{
+   const ack=await post('start',null,{'X-Tag':tag,'X-Engine':engine,'X-Start-Id':pendingStart.id},6000)
+   pendingStart=null
+   $('connection').textContent='● 服务器已连接'
+   return ack
+  }catch(e){
+   if(!e.network)throw e
+   $('connection').textContent='转发连接中断'
+   if(i===2)throw e
+   say('连接较慢，正在重试（'+(i+1)+'/2）。尚未录制，请保持当前打乱。')
+   await new Promise(resolve=>setTimeout(resolve,500))
+  }
+ }
+}
+const engineNames={recovery:'实拍多帧 v4',neural:'实拍多帧 v3',yolo:'YOLO',spatial:'空间记忆',memory:'同面多帧',direct:'完整 Qwen',visual:'视觉编码器','camera-consensus':'相机投票',spatial54:'空间确认'}
+const outcomes={correct:'通过',wrong:'误判',incomplete:'未完成',unverified:'未盲测'}
+const reasons={missing_faces:'缺面',no_detection:'未检测到',uncertain_colors:'读色不全',ambiguous:'朝向或颜色待确认',model_error:'模型异常',mismatch:'格子不匹配',replay_failed:'回放失败'}
+let trials=[]
+function download(blob,filename){
+ const a=document.createElement('a')
+ a.href=URL.createObjectURL(blob);a.download=filename;a.click()
+ setTimeout(()=>URL.revokeObjectURL(a.href),30000)
+}
+function filtered(){return trials.filter(t=>!$('filter').value||t.engine===$('filter').value)}
+function showTrials(){
+ const rows=filtered(), rated=rows.filter(t=>t.blind)
+ const count=k=>rated.filter(t=>t.result===k).length
+ const ok=rated.filter(t=>t.result==='correct'), avg=ok.reduce((s,t)=>s+t.first,0)/ok.length
+ $('score').textContent=rated.length?'盲测 '+rated.length+' 局 · 通过 '+count('correct')+' · 误判 '+count('wrong')+' · 未完成 '+count('incomplete')+(ok.length?' · 成功平均 '+avg.toFixed(2)+' 秒':''):'暂无盲测成绩 · 生成打乱后再开始扫描'
+ $('export').disabled=!rows.length
+ $('trialList').replaceChildren()
+ if(!rows.length)return
+ const table=document.createElement('table')
+ const header=table.insertRow()
+ for(const title of ['局号 / 时间','场景','识别方式','确认来源','首轮结果','匹配','首次确认','提示次数','录像']){
+  const th=document.createElement('th');th.textContent=title;header.append(th)
+ }
+ for(const t of rows){
+  const row=table.insertRow()
+  const scenario=Array.from($('scenario').options).find(o=>o.value===t.scenario)
+  const source=t.first==null?'—':engineNames[t.source]||t.source
+  const label=t.name.match(/-(\d\d)-(spin|hold)\./)?.[1]||''
+  for(const value of [label+' · '+t.at.slice(5),scenario?.textContent,engineNames[t.engine]||t.engine,source,
+   outcomes[t.result]+(t.reason?' · '+reasons[t.reason]:''),t.matches==null?'—':t.matches+'/54',
+   t.first==null?'—':t.first.toFixed(2)+' 秒',t.prompts]){
+   row.insertCell().textContent=value
+  }
+  const btn=document.createElement('button')
+  btn.textContent='下载 '+t.recording.toFixed(1)+' 秒'
+  btn.onclick=async()=>{
+   btn.disabled=true
+   try{
+    const r=await fetch('/recording',{method:'POST',headers:{'X-Cube-Key':key,'X-Name':t.name},body:''})
+    if(!r.ok)throw Error()
+    download(await r.blob(),t.name)
+   }catch{say('录像下载失败，请检查连接。')}finally{btn.disabled=false}
+  }
+  row.insertCell().append(btn)
+ }
+ $('trialList').append(table)
+}
+function renderHistory(){
+ const filter=$('filter'), previous=filter.value
+ filter.length=1
+ for(const engine of new Set(trials.map(t=>t.engine)))filter.add(new Option(engineNames[engine]||engine,engine))
+ filter.value=[...filter.options].some(o=>o.value===previous)?previous:''
+ showTrials()
+}
+async function refreshTrials(){
+ trials=(await post('trials')).trials
+ renderHistory()
+}
+async function logTrial(s,scan){
+ const data={blind:Boolean(s.truth),scenario:s.scenario,recording:s.recording,first:s.first,
+             elapsed:(performance.now()-s.start)/1000,...verify(scan?.solution,s.truth)}
+ const send=()=>post('trial',JSON.stringify(data),{'X-Name':s.name})
+ try{
+  const {trial}=await send().catch(send)
+  trials=[trial,...trials.filter(t=>t.name!==s.name)]
+  renderHistory()
+ }catch(e){
+  download(new Blob([JSON.stringify({name:s.name,engine:s.engine,...data},null,2)],{type:'application/json'}),'trial-local.json')
+  throw e
+ }
+}
+$('filter').onchange=showTrials
+$('export').onclick=()=>download(new Blob([JSON.stringify(filtered(),null,2)],{type:'application/json'}),'cube-trials.json')
+
+async function connect(){
+ try{
+  const info=await post('check')
+  retryStart=Boolean(info.retryStart)
+  for(const opt of $('engine').options)opt.disabled=opt.value!=='yolo'&&!info.gpu
+  $('engine').querySelector('[value="memory"]').disabled=!info.memory
+  $('engine').querySelector('[value="spatial"]').disabled=!info.spatial
+  $('engine').querySelector('[value="neural"]').disabled=!info.neural
+  $('engine').querySelector('[value="recovery"]').disabled=!info.recovery
+  if(info.recovery)$('engine').value='recovery'
+  else if(info.neural)$('engine').value='neural'
+  else if(info.spatial && info.preferSpatial)$('engine').value='spatial'
+  else $('engine').value='yolo'
+  sessionStorage.setItem('cubeKey',key)
+  if(!sessionStorage.getItem(chainKey)&&info.lastPassed){
+   prior=info.lastPassed
+   $('blind').open=true
+   chainUI()
+  }
+  refreshTrials().catch(()=>{$('score').textContent='暂时无法读取历史成绩'})
+  $('connection').textContent='● 服务器已连接'
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)throw Error('请使用本机 Chrome 或 Edge 打开专属链接')
+  camera.disabled=false
+  group.value=info.next||1
+  const saved=sessionStorage.getItem('cubeNext')
+  if(saved){const a=JSON.parse(saved);group.value=a.group;mode.value=a.mode;guide()}
+  say($('engine').value==='recovery'?'已选实拍多帧 v4。高亮面表示需要补拍，请将对应的中心色正对镜头。':$('engine').value==='neural'?'已选实拍多帧 v3。可直接扫描，或先在盲测中生成打乱。':$('engine').value==='spatial'?'已选空间记忆。打开摄像头，或先展开下方盲测生成打乱。':'打开摄像头，调整好取景后再开始。')
+ }catch(e){$('connection').textContent='连接不可用';say(e.message)}
+}
+function closeCamera(){
+ stream?.getTracks().forEach(t=>t.stop())
+ stream=null;video.srcObject=null;camera.textContent='打开摄像头';record.disabled=true;$('empty').hidden=false
+}
+camera.onclick=async()=>{
+ if(stream){closeCamera();say('摄像头已关闭');return}
+ camera.disabled=true
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30},facingMode:{ideal:'environment'}}})
+  video.srcObject=stream;await video.play();$('empty').hidden=true
+  camera.textContent='关闭摄像头';record.disabled=$('review').disabled;say('本机预览中，尚未上传。')
+  stream.getVideoTracks()[0].onended=()=>{if(active)stop(active);else closeCamera()}
+ }catch(e){closeCamera();say('摄像头未开启，请检查浏览器权限及设备占用。')}
+ finally{camera.disabled=false}
+}
+
+async function detect(s){
+ if(active!==s||s.stopping||s.inflight>=3||!video.videoWidth||s.videoTime===video.currentTime)return
+ s.inflight++;s.videoTime=video.currentTime
+ const sequence=++s.sequence
+ try{
+  const scale=Math.min(1,640/Math.max(video.videoWidth,video.videoHeight))
+  canvas.width=Math.round(video.videoWidth*scale);canvas.height=Math.round(video.videoHeight*scale)
+  if(overlay.width!==canvas.width||overlay.height!==canvas.height){overlay.width=canvas.width;overlay.height=canvas.height}
+  ctx.drawImage(video,0,0,canvas.width,canvas.height)
+  const jpg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.85))
+  if(active!==s||s.stopping)return
+  const data=await post('frame',jpg,{'X-Name':s.name,'X-Sequence':String(sequence)},4000)
+  if(active!==s||s.stopping)return
+  if(s.last&&data.frames<=s.last.frames)return
+  display(data)
+  s.last=data
+  $('fps').textContent=(data.frames*1000/(performance.now()-s.start)).toFixed(1)+' 帧/秒'
+  if(data.solution){
+   s.first??=(performance.now()-s.start)/1000
+   clearInterval(s.scan)
+   if($('auto').checked)stop(s)
+   else $('detect').textContent='识别完成，录像仍在继续。请点「停止并保存」。'
+  }
+ }catch{if(active===s&&!s.stopping)$('detect').textContent='等待检测响应，录像仍在上传。'}
+ finally{s.inflight--}
+}
+async function reviewRecording(){
+ const name=lastName
+ $('review').disabled=true;record.disabled=true
+ say('正在逐帧复查已保存的录像…')
+ try{
+  for(;;){
+   const r=await post('review',null,{'X-Name':name})
+   if(!r.pending){
+    display(r.scan)
+    if(r.scan.solution){
+     if(!ready(r.scan.solution,lastTruth)){say('复查结果仍与盲测不符。');break}
+     if(mode.value==='hold'){
+      mode.value='spin'
+      group.value=Math.min(99,Number(group.value)+1)
+      sessionStorage.setItem('cubeNext',JSON.stringify({group:group.value,mode:mode.value}))
+      guide()
+     }
+     say('录像复查完成，已恢复六面。')
+    }
+    else say('复查后仍有歧义。'+r.scan.guide)
+    break
+   }
+   await new Promise(resolve=>setTimeout(resolve,1000))
+  }
+ }catch{say('录像已保存，暂时无法复查。')}
+ finally{$('review').disabled=false;record.disabled=!stream}
+}
+$('review').onclick=reviewRecording
+function lock(on){$('restartBlind').disabled=on;$('resumeCoach').disabled=on;$('scenario').disabled=on;$('scramble').disabled=$('forget').disabled=on;$('engine').disabled=on;$('auto').disabled=on;camera.disabled=mode.disabled=group.disabled=on;record.disabled=on||!stream}
+function stop(s){
+ if(s.stopping)return
+ s.recording=(performance.now()-s.start)/1000
+ s.stopping=true;clearInterval(s.timer);clearInterval(s.scan);record.disabled=true;say('正在确认最后一段，请保持页面打开…')
+ if(s.rec.state!=='inactive')s.rec.stop()
+}
+async function send(s,endpoint,body){
+ const headers={'X-Name':s.name,'X-Offset':String(s.bytes)}
+ try{return await post(endpoint,body,headers)}
+ catch{return await post(endpoint,body,headers)}
+}
+async function finish(s){
+ stop(s)
+ await s.queue
+ try{
+  if(s.error||!s.bytes)throw Error('上传未完成')
+  const {saved,scan}=await send(s,'finish',null)
+  if(saved!==s.name)throw Error('未确认保存')
+  lastTruth=s.truth
+  if(scan?.solution)s.first??=(performance.now()-s.start)/1000
+  await logTrial(s, scan).catch(()=>{$('score').textContent='录像已保存，成绩未写入，请导出本机记录。';$('history').open=true})
+  if(scan)display(scan)
+  if(s.truth&&!scan?.solution){
+   markStage('uncertain')
+   $('verdict').textContent='首轮未完成 · 已保留录像供复查'
+  }
+
+  const li=document.createElement('li')
+  li.textContent='已保存 · 第 '+group.value+' 局 · '+mode.selectedOptions[0].textContent+'　'+saved
+  $('saved').prepend(li)
+  if(mode.value==='spin'&&!scan?.solution){mode.value='hold';say('已保存。保持同一打乱状态，接着拍六面短停。')}
+  else{mode.value='spin';group.value=Math.min(99,Number(group.value)+1);say('已保存。可从本局状态接着打乱。')}
+  guide()
+  lastName=s.name
+  sessionStorage.setItem('cubeNext',JSON.stringify({group:group.value,mode:mode.value}))
+  if(scan?.solution){
+   if(ready(scan.solution,s.truth))say(s.truth?'盲测通过。手里的魔方不用复原，点「接着打乱下一局」即可。':'已保存 · '+scan.solution.moves.length+' 步解法。可在右侧暂停或逐步核对。')
+   else say('已保存未通过的录像，首轮成绩保留。')
+  }
+  else{
+   $('review').hidden=false
+   if(scan?.frames>=6 && $('auto').checked)await reviewRecording()
+   else say('录像已保存，尚未确认全部六面。可以用 YOLO 复查录像。')
+  }
+ }catch{
+  backupUrl=URL.createObjectURL(new Blob(s.chunks,{type:s.rec.mimeType}))
+  $('backup').href=backupUrl;$('backup').download=s.name;$('backup').hidden=false
+  say('服务器未确认保存，请先下载本机备份。')
+ }
+ pen.clearRect(0,0,overlay.width,overlay.height)
+ active=null;record.className='';record.textContent='开始扫描并上传';lock(false)
+ if(!stream?.active)closeCamera()
+}
+record.onclick=async()=>{
+ if(active){stop(active);return}
+ if(!group.checkValidity()||!group.value){say('局号应在 1 到 99 之间');return}
+ lock(true)
+ try{
+  const mimeType=['video/webm;codecs=vp8','video/webm','video/mp4'].find(m=>MediaRecorder.isTypeSupported(m))
+  if(!mimeType)throw Error('请使用 Chrome 或 Edge 录制')
+  const rec=new MediaRecorder(stream,{mimeType,videoBitsPerSecond:3500000})
+  const tag=group.value.padStart(2,'0')+'-'+mode.value+(mimeType.includes('mp4')?'.mp4':'.webm')
+  const engine=$('engine').value
+  if(engine==='spatial'){
+   say('正在加载空间记忆模型，首次加载可能需要几分钟。录像尚未开始。')
+   const deadline=performance.now()+300000
+   while(!(await post('prepare',null,{'X-Engine':engine})).ready){
+    if(performance.now()>deadline)throw Error('模型仍在加载，请稍后重试。')
+    await new Promise(done=>setTimeout(done,1200))
+   }
+  }else if(!['yolo','neural','recovery'].includes(engine)){
+   say('正在连接 A100 并加载模型，录像尚未开始…')
+   await post('prepare',null,{'X-Engine':engine},96000)
+  }
+  const {name}=await startCapture(tag,engine)
+  const s={rec,name,engine,truth,scenario:$('scenario').value,sequence:0,inflight:0,bytes:0,chunks:[],queue:Promise.resolve()}
+  rec.ondataavailable=({data})=>{
+   if(!data.size)return
+   s.chunks.push(data)
+   s.queue=s.queue.then(async()=>{
+    if(s.error)return
+    const ack=await send(s,'chunk',data)
+    if(ack.bytes!==s.bytes+data.size)throw Error('接收长度异常')
+    s.bytes=ack.bytes;$('amount').textContent=(s.bytes/1048576).toFixed(2)+' MB'
+   }).catch(()=>{s.error=true;stop(s)})
+  }
+  rec.onerror=()=>{s.error=true;stop(s)}
+  rec.onstop=()=>finish(s)
+  rec.start(1000);active=s
+  if(backupUrl)URL.revokeObjectURL(backupUrl)
+  $('backup').hidden=true
+  ++epoch;busy=playing=false;solution=null;cube.cancelAnimations();lastBoard='';paint(blank)
+  $('spatialStatus').hidden=engine!=='spatial'
+  $('spatialStatus').textContent='空间记忆 · 等待转动'
+  $('phase').textContent='六面采集';$('orientation').textContent='拖动查看 · 扫描结束后统一朝向'
+  $('controls').hidden=$('review').hidden=true
+  $('detect').textContent='请将魔方完整放进画面。'
+  $('verdict').textContent=''
+  $('count').textContent='0 / 54 格';$('amount').textContent='0.00 MB';$('clock').textContent='00:00'
+  const start=s.start=performance.now()
+  s.timer=setInterval(()=>{
+   const sec=Math.floor((performance.now()-start)/1000)
+   $('clock').textContent='● '+String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0')
+   if(sec>=60)stop(s)
+  },250)
+  s.scan=setInterval(()=>detect(s),engine==='direct'?135:62);detect(s)
+  record.disabled=false;record.textContent='停止并保存';record.className='live';say($('auto').checked?'识别成功后会自动停止并保存。':'正在上传，拍完请点「停止并保存」。')
+ }catch(e){say('未能开始录制。'+e.message);lock(false)}
+}
+window.addEventListener('beforeunload',e=>{if(active){e.preventDefault();e.returnValue=''}})
+window.addEventListener('pagehide',()=>{if(active)stop(active);closeCamera()})
+connect()
+</script>
+</html>

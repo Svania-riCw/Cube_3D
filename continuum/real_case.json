@@ -1,0 +1,35 @@
+{
+  "state": "RRRUUUBDULLUDRRBFFLBBFFFFLULDRLDLDDLDRDULUBBUFFFBBBDRR",
+  "moves": [
+    "D'",
+    "B",
+    "U",
+    "B",
+    "U'",
+    "B'",
+    "U'",
+    "F",
+    "R2",
+    "U",
+    "R2",
+    "U",
+    "R2",
+    "U2",
+    "B2",
+    "R2"
+  ],
+  "stats": [
+    {
+      "detectedFrames": 502,
+      "candidates": 611,
+      "mirror": true,
+      "corrections": 3
+    },
+    {
+      "detectedFrames": 681,
+      "candidates": 714,
+      "mirror": true,
+      "corrections": 0
+    }
+  ]
+}

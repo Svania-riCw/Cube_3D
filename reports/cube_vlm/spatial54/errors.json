@@ -1,0 +1,254 @@
+[
+  {
+    "seed": 99000056,
+    "clips": 4,
+    "wrong": false,
+    "visits": [
+      7,
+      10,
+      0,
+      17,
+      10,
+      20
+    ],
+    "pose_errors": 0,
+    "face_errors": 0,
+    "raw_errors": [
+      21,
+      22,
+      25,
+      41
+    ],
+    "changes": [
+      19,
+      23,
+      41
+    ],
+    "gap": 0.40875008702278137,
+    "weak": 0.0,
+    "mistakes": [
+      19,
+      21,
+      23,
+      25
+    ],
+    "oracle_pass": false
+  },
+  {
+    "seed": 99000065,
+    "clips": 2,
+    "wrong": true,
+    "visits": [
+      2,
+      1,
+      2,
+      8,
+      10,
+      9
+    ],
+    "pose_errors": 4,
+    "face_errors": 0,
+    "raw_errors": [
+      39,
+      41,
+      42,
+      43
+    ],
+    "changes": [
+      19,
+      21,
+      42,
+      43
+    ],
+    "gap": 3.6336841583251953,
+    "weak": 0.06549277901649475,
+    "mistakes": [
+      19,
+      21,
+      39,
+      41
+    ],
+    "oracle_pass": true
+  },
+  {
+    "seed": 99000291,
+    "clips": 1,
+    "wrong": true,
+    "visits": [
+      3,
+      2,
+      2,
+      4,
+      2,
+      3
+    ],
+    "pose_errors": 1,
+    "face_errors": 0,
+    "raw_errors": [
+      10,
+      12,
+      14,
+      16,
+      17
+    ],
+    "changes": [
+      10,
+      14,
+      17
+    ],
+    "gap": 2.5870258808135986,
+    "weak": 0.10364723950624466,
+    "mistakes": [
+      12,
+      14,
+      16
+    ],
+    "oracle_pass": true
+  },
+  {
+    "seed": 99000203,
+    "clips": 4,
+    "wrong": false,
+    "visits": [
+      11,
+      14,
+      11,
+      7,
+      9,
+      12
+    ],
+    "pose_errors": 14,
+    "face_errors": 4,
+    "raw_errors": [
+      16,
+      26,
+      28,
+      29,
+      30,
+      32,
+      34
+    ],
+    "changes": [
+      26,
+      29,
+      30,
+      39,
+      52
+    ],
+    "gap": 0.8439979553222656,
+    "weak": 0.10393045097589493,
+    "mistakes": [
+      16,
+      28,
+      32,
+      34,
+      39,
+      52
+    ],
+    "oracle_pass": true
+  },
+  {
+    "seed": 99000109,
+    "clips": 4,
+    "wrong": false,
+    "visits": [
+      18,
+      19,
+      14,
+      5,
+      0,
+      8
+    ],
+    "pose_errors": 2,
+    "face_errors": 0,
+    "raw_errors": [
+      38,
+      39,
+      40,
+      41,
+      42,
+      43
+    ],
+    "changes": [
+      38,
+      39,
+      41,
+      42,
+      43
+    ],
+    "gap": 3.752007782459259,
+    "weak": 0.0,
+    "mistakes": [],
+    "oracle_pass": false
+  },
+  {
+    "seed": 99000221,
+    "clips": 4,
+    "wrong": false,
+    "visits": [
+      11,
+      5,
+      5,
+      20,
+      11,
+      12
+    ],
+    "pose_errors": 3,
+    "face_errors": 0,
+    "raw_errors": [
+      18,
+      19,
+      21,
+      23,
+      25,
+      26
+    ],
+    "changes": [
+      6,
+      19,
+      25,
+      29
+    ],
+    "gap": 2.7027029991149902,
+    "weak": 0.7950453758239746,
+    "mistakes": [
+      6,
+      18,
+      21,
+      23,
+      26,
+      29
+    ],
+    "oracle_pass": true
+  },
+  {
+    "seed": 99000446,
+    "clips": 3,
+    "wrong": true,
+    "visits": [
+      5,
+      11,
+      14,
+      8,
+      2,
+      8
+    ],
+    "pose_errors": 3,
+    "face_errors": 0,
+    "raw_errors": [
+      12,
+      32
+    ],
+    "changes": [
+      43
+    ],
+    "gap": 9.16629958152771,
+    "weak": 0.11423541605472565,
+    "mistakes": [
+      12,
+      32,
+      43
+    ],
+    "oracle_pass": false
+  }
+]

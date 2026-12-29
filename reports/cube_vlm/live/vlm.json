@@ -1,0 +1,15 @@
+{
+  "images": 400,
+  "positives": 268,
+  "negatives": 132,
+  "true_detections": 268,
+  "false_detections": 0,
+  "mean_px": 4.513331413269043,
+  "all_under_10px": 220,
+  "p50_ms": 120.09759247303009,
+  "p95_ms": 120.2949178405106,
+  "steps": 500,
+  "world": 8,
+  "train_images": 3200,
+  "head_params": 1555777
+}

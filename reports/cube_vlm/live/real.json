@@ -1,0 +1,212 @@
+{
+  "01-spin": {
+    "direct": {
+      "outcome": "match",
+      "seconds": 8.6,
+      "inferred": 0
+    },
+    "visual": {
+      "outcome": "match",
+      "seconds": 8.6,
+      "inferred": 0
+    },
+    "yolo": {
+      "outcome": "match",
+      "seconds": 8.86,
+      "inferred": 0,
+      "cpu_ms_p50_p95": [
+        28.04,
+        72.23
+      ]
+    }
+  },
+  "01-hold": {
+    "direct": {
+      "outcome": "match",
+      "seconds": 22.73,
+      "inferred": 0
+    },
+    "visual": {
+      "outcome": "match",
+      "seconds": 22.8,
+      "inferred": 0
+    },
+    "yolo": {
+      "outcome": "match",
+      "seconds": 22.8,
+      "inferred": 0,
+      "cpu_ms_p50_p95": [
+        32.54,
+        81.19
+      ]
+    }
+  },
+  "02-spin": {
+    "visual": {
+      "outcome": "match",
+      "seconds": 10.03,
+      "inferred": 0
+    },
+    "direct": {
+      "outcome": "match",
+      "seconds": 10.1,
+      "inferred": 0
+    },
+    "yolo": {
+      "outcome": "match",
+      "seconds": 10.03,
+      "inferred": 0,
+      "cpu_ms_p50_p95": [
+        33.65,
+        83.55
+      ]
+    }
+  },
+  "02-hold": {
+    "direct": {
+      "outcome": "match",
+      "seconds": 15.6,
+      "inferred": 0
+    },
+    "visual": {
+      "outcome": "match",
+      "seconds": 15.6,
+      "inferred": 0
+    },
+    "yolo": {
+      "outcome": "match",
+      "seconds": 15.7,
+      "inferred": 0,
+      "cpu_ms_p50_p95": [
+        34.28,
+        77.58
+      ]
+    }
+  },
+  "03-spin": {
+    "visual": {
+      "outcome": "match",
+      "seconds": 9.2,
+      "inferred": 1
+    },
+    "direct": {
+      "outcome": "match",
+      "seconds": 9.33,
+      "inferred": 0
+    },
+    "yolo": {
+      "outcome": "match",
+      "seconds": 5.54,
+      "inferred": 0,
+      "cpu_ms_p50_p95": [
+        26.38,
+        77.55
+      ]
+    }
+  },
+  "03-hold": {
+    "direct": {
+      "outcome": "match",
+      "seconds": 10.7,
+      "inferred": 0
+    },
+    "visual": {
+      "outcome": "match",
+      "seconds": 10.7,
+      "inferred": 0
+    },
+    "yolo": {
+      "outcome": "match",
+      "seconds": 10.53,
+      "inferred": 0,
+      "cpu_ms_p50_p95": [
+        29.95,
+        81.56
+      ]
+    }
+  },
+  "04-spin": {
+    "direct": {
+      "outcome": "match",
+      "seconds": 7.2,
+      "inferred": 0
+    },
+    "visual": {
+      "outcome": "match",
+      "seconds": 7.2,
+      "inferred": 0
+    },
+    "yolo": {
+      "outcome": "match",
+      "seconds": 7.2,
+      "inferred": 0,
+      "cpu_ms_p50_p95": [
+        28.64,
+        84.86
+      ]
+    }
+  },
+  "04-hold": {
+    "direct": {
+      "outcome": "match",
+      "seconds": 10.93,
+      "inferred": 0
+    },
+    "visual": {
+      "outcome": "match",
+      "seconds": 10.93,
+      "inferred": 0
+    },
+    "yolo": {
+      "outcome": "match",
+      "seconds": 10.93,
+      "inferred": 0,
+      "cpu_ms_p50_p95": [
+        34.45,
+        93.27
+      ]
+    }
+  },
+  "05-spin": {
+    "direct": {
+      "outcome": "match",
+      "seconds": 13.93,
+      "inferred": 0
+    },
+    "visual": {
+      "outcome": "match",
+      "seconds": 14.06,
+      "inferred": 0
+    },
+    "yolo": {
+      "outcome": "match",
+      "seconds": 14.13,
+      "inferred": 0,
+      "cpu_ms_p50_p95": [
+        33.06,
+        77.37
+      ]
+    }
+  },
+  "05-hold": {
+    "direct": {
+      "outcome": "match",
+      "seconds": 13.33,
+      "inferred": 0
+    },
+    "visual": {
+      "outcome": "match",
+      "seconds": 13.33,
+      "inferred": 0
+    },
+    "yolo": {
+      "outcome": "match",
+      "seconds": 13.33,
+      "inferred": 0,
+      "cpu_ms_p50_p95": [
+        31.7,
+        71.19
+      ]
+    }
+  }
+}

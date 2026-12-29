@@ -1,10 +1,16 @@
 # Cube 3D — 端到端网页版 3×3×3 魔方扫描与 3D 复原演示系统
 
+[自由翻转六面识别进展 · VLM 训练、实拍对照与具身路线](reports/cube_vlm/spatial54/camera_v4/README.md)
+
 ## 方寸世界 · CV 课程演示
+
+[VLM 空间记忆回放](demo/CUBE.html#vlm) · [12 秒片段](demo/CUBE_VLM.mp4) · [补扫截图](demo/CUBE_VLM.jpg) · [与 YOLO 的对照](reports/cube_vlm/spatial54/vlm_vs_yolo.md)
+
+已安装空间模型的环境可用 `scripts/run_vlm_exhibit.sh` 启动[实时试拍](http://127.0.0.1:8876/cube#vlm)。普通启动和离线网页保留逐帧回放、补扫与 21 步复原演示。
 
 运行 `python run_web.py --cube` 或 `./run_cube.sh`，在 [六章交互展](http://127.0.0.1:8765/cube) 中从原识别工作台进入颜色复原、图案盲拼、浮雕、建筑重建和世界地图。直接运行 `python run_web.py` 仍进入原版。
 
-[离线网页](demo/CUBE.html) · [原图鉴 100 处](demo/CUBE_100.jpg) · [前 140 处](demo/CUBE_140.jpg) · [重建方法清单](demo/CUBE_Atlas.csv) · [世界地图](demo/CUBE_Map.jpg) · [90 秒短片 · 从上海科技大学出发](demo/CUBE.mp4) · [演示说明](demo/CUBE.md)
+[离线网页](demo/CUBE.html) · [原图鉴 100 处](demo/CUBE_100.jpg) · [前 140 处](demo/CUBE_140.jpg) · [重建方法清单](demo/CUBE_Atlas.csv) · [世界地图](demo/CUBE_Map.jpg) · [102 秒 CV 短片 · 从角点定位到白模盲拼](demo/CUBE.mp4) · [影片预览](demo/CUBE_CV.jpg) · [演示说明](demo/CUBE.md)
 
 ## 山海六景 · 浮雕魔方
 

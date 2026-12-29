@@ -188,7 +188,15 @@ h1,.home h1{font-weight:400;font-size:clamp(36px,3.35vw,68px);line-height:1.2;le
 .vPreview canvas{width:100%;height:100%;min-height:0;object-fit:contain;transition:transform .24s ease}
 .vPreview:hover canvas{transform:translateY(-4px) scale(1.05)}
 #campusHome{color:#28593b}
-#player{bottom:max(8px,1.4dvh)}
+#player{bottom:max(8px,1.4dvh);width:min(820px,95vw)}
+#player #timeline{flex:1;min-width:45px}
+#player #filmSection{font:14px system-ui,sans-serif;color:#ffedba;background:#102636;border:1px solid #92794e;box-shadow:none;padding:6px 8px;height:auto;min-width:0;width:185px;letter-spacing:0}
+#player #filmSection:focus-visible{outline:2px solid #ffda84}
+@media(max-width:600px){
+ #player{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto auto}
+ #player #filmSection{width:100%;font-size:12px;padding:6px 2px}
+ #player #timeline{grid-row:1;grid-column:1/-1;width:100%}
+}
 #player.fade:not(:hover){opacity:0}
 #player:focus-visible,#player:has(:focus-visible){opacity:1}
 #movie{display:block;object-fit:contain;background:#05121d}
@@ -249,3 +257,53 @@ h1,.home h1{font-weight:400;font-size:clamp(36px,3.35vw,68px);line-height:1.2;le
 .depthMeta{display:flex;flex-direction:column;gap:1px;font-size:11px;color:#5c3111;line-height:1.3;min-width:0}
 .depthMeta b{font:12px Pixel;color:#3d1d07}
 .depthMeta small{color:#78461c;font-size:11px}
+
+/* Recorded free-spin scan and orientation check. */
+#spinLab{width:min(850px,94vw);max-height:94dvh;overflow:auto;background:#fff1c9;color:#542a0a;border:4px solid #542a0a;padding:clamp(16px,3vw,30px);box-shadow:inset 0 0 0 3px #bc7037,inset 0 0 0 6px #f5bf6a,0 10px #3a210b73}
+#spinLab::backdrop{background:#0b2023c7}
+#spinLab header,#spinLab footer{display:flex;gap:14px;align-items:center;justify-content:space-between}
+#spinLab h2{font:clamp(22px,3vw,32px) Pixel;margin:7px 0;color:#68300f}
+#spinLab .small,#spinProgress{color:#80501e;font:15px Pixel}
+#spinClose{padding:3px 11px;font-size:25px}
+.spinBody{display:grid;grid-template-columns:1fr 1fr;gap:clamp(15px,3vw,30px);margin:12px 0 18px}
+.spinView{display:flex;flex-direction:column;background:#172f39;border:3px solid #592e12;color:#ffe1a1}
+#spinFrame{width:100%;aspect-ratio:1;object-fit:contain;image-rendering:auto}
+#spinNote{font:15px/1.55 var(--serif);padding:9px 13px;min-height:66px}
+.spinRead{display:flex;flex-direction:column;justify-content:center}
+#spinCount{font:32px Pixel;color:#24603d;margin-bottom:5px}
+#spinGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 13px;margin:18px 0 6px}
+#spinGrid section{display:block;text-align:center;font:14px Pixel}
+#spinGrid section>div{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;background:#35271e;padding:4px;margin-bottom:6px}
+#spinGrid i{aspect-ratio:1}
+#spinGrid section.picked>div{outline:4px solid #d28110}
+.spinRead p{font:15px/1.6 var(--serif);margin-bottom:0}
+#spinTime{flex:1;min-width:45px;accent-color:#23725a}
+@media(max-width:620px){.spinBody{grid-template-columns:1fr}.spinView{display:grid;grid-template-columns:46% 1fr;align-items:center}#spinGrid{grid-template-columns:repeat(6,1fr);gap:4px;margin:10px 0}#spinGrid section>div{padding:2px;gap:1px}#spinGrid section{font-size:11px}#spinLab footer{gap:6px}#spinLab button{padding:6px;font-size:14px}#spinNote{font-size:13px;padding:7px}}
+#spinLab .spinCamera{position:relative;aspect-ratio:1;overflow:hidden}
+#spinFrame,#spinTrace{display:block;position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#spinStamp{position:absolute;top:4%;left:4%;font:14px Pixel;padding:4px 7px;background:#0c272dd9;color:#b9ffe0}
+#spinLab #spinPrev,#spinLab #spinNext{font:24px/1 Pixel;padding:5px 10px}
+#spinLab #spinPlay{min-width:4em}
+#spinLab #spinTime{width:0}
+@media(max-width:620px){#spinStamp{font-size:10px;padding:2px 4px}#spinLab #spinPrev,#spinLab #spinNext{padding:3px 7px}#spinLab footer{flex-wrap:wrap}#spinLab #spinPlay{min-width:3em}}
+#vlmLab{width:min(1000px,95vw,128dvh);padding:clamp(12px,2vw,23px);max-height:95dvh;overflow:auto;color:#4b2c16;background:#fff2d0;border:4px solid #502e15;box-shadow:inset 0 0 0 3px #be7737,inset 0 0 0 6px #f5c06d,0 8px #3a210b80}
+#vlmLab::backdrop{background:#071e28ce}
+#vlmLab header,#vlmLab footer,#vlmControls{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#vlmLab header{justify-content:space-between;margin-bottom:12px}
+#vlmLab h2{font:clamp(18px,2vw,28px) Pixel;margin:0}
+#vlmLab button{font:17px Pixel;padding:8px 13px}
+#vlmLab #vlmClose{font-size:23px;padding:3px 10px}
+#vlmScene{display:block;width:100%;height:auto;background:#0b202a;border:2px solid #4a2917}
+#vlmControls{padding-top:12px}
+#vlmSeek{flex:1;min-width:50px;accent-color:#236858}
+#vlmLab p,#vlmLab details{font:16px/1.55 var(--serif);margin:10px 0}
+#vlmLab small{font-size:14px;color:#735033}
+#vlmLab summary{cursor:pointer;color:#743a14;font-family:Pixel}
+#vlmLab [hidden]{display:none!important}
+#vlmLab #vlmPlay{min-width:4em}
+#vlmDemo{color:#175f48}
+@media(max-width:600px){#vlmLab button{font-size:14px;padding:7px}#vlmControls{gap:5px}#vlmSeek{width:0}#vlmLab p{font-size:14px}}
+
+#qwenTrial,#vlmDirect,#vlmLab #vlmCam{background:#176450;color:#fff7d7;text-shadow:0 1px #103d34;border-color:#153f37;box-shadow:inset 0 0 0 2px #3c8e70,0 3px #422f1f}
+#vlmDirect{margin-left:auto}
+@media(max-width:600px){#vlmLab #vlmDirect{order:3;width:100%}}

@@ -1,0 +1,59 @@
+{
+  "train": [
+    7,
+    10,
+    11,
+    12,
+    13
+  ],
+  "val": [
+    14
+  ],
+  "test": [
+    15,
+    17
+  ],
+  "device": "cpu",
+  "steps": 900,
+  "train_stickers": 3694,
+  "validation_before": {
+    "n": 473,
+    "wrong": 78,
+    "red_orange": 147,
+    "red_orange_wrong": 62,
+    "red_as_orange": 0,
+    "orange_as_red": 59,
+    "loss": 0.470401
+  },
+  "selected": {
+    "step": 700,
+    "validation": {
+      "n": 473,
+      "wrong": 7,
+      "red_orange": 147,
+      "red_orange_wrong": 4,
+      "red_as_orange": 2,
+      "orange_as_red": 2,
+      "loss": 0.048081
+    }
+  },
+  "test_before": {
+    "n": 1381,
+    "wrong": 173,
+    "red_orange": 553,
+    "red_orange_wrong": 126,
+    "red_as_orange": 0,
+    "orange_as_red": 118,
+    "loss": 0.376459
+  },
+  "test_after": {
+    "n": 1381,
+    "wrong": 37,
+    "red_orange": 553,
+    "red_orange_wrong": 32,
+    "red_as_orange": 11,
+    "orange_as_red": 20,
+    "loss": 0.07227
+  },
+  "parameters": 17494
+}

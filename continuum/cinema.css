@@ -1,0 +1,73 @@
+:root{--bg:#080909;--paper:#141617;--ink:#fafafa;--brown:#fff;--mute:#b3b6bb;--faint:#a0a5a9;--sea:#9ee3d7;--gold:#fafafa;--rule:#ffffff29;--serif:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;color-scheme:dark}
+body{background:radial-gradient(ellipse 52% 70% at 69% 43%,#292c2f,#101213 61%,#070808);background-attachment:fixed;color:#fafafa;font-size:15px}
+body,body *{font-family:var(--serif)!important;text-shadow:none!important;box-shadow:none!important}
+#loading,#theater{background:#080909;color:white}
+.topbar{border:0;padding:0 4.8vw;background:none;color:var(--ink)}
+#brand{letter-spacing:-.04em;font-size:23px;font-weight:700;gap:10px;color:white}
+#brand svg{filter:none;color:white;height:27px;width:26px;stroke-width:1.4px}
+#brand span{font-size:13px;letter-spacing:.22em;color:#a9acaf}
+body :is(button,select,input[type=search],input[type=text]),#player #filmSection{
+ background:#ffffff09!important;color:#eceeef!important;border:1px solid #ffffff32!important;border-radius:8px!important;transition:background .18s,color .18s}
+body select option{background:#1d2022;color:#fff}
+body button:is(.main,.sel,.on),body #map button.picked,body #filmBtn{background:#f6f7f8!important;color:#101214!important;border-color:transparent!important}
+body button:hover:not(:disabled){background:#ffffff21!important;color:white!important;border-color:#ffffff6e!important}
+body :is(button.main,#filmBtn):hover:not(:disabled){background:#d8dadd!important;color:black!important}
+body #brand,body #advance,body #themeToggle,body #fullscreen{background:none!important;border:0!important;color:#fff!important}
+.tools{gap:1.4vw;color:#d8d8da}
+.tools a{text-decoration:none;font-size:14px}
+.tools a:hover,#more summary:hover{text-decoration:underline}
+#more>div{border-radius:14px;background:#161819}
+.tools #filmBtn,.home #work button{border-radius:40px!important}
+#filmBtn svg{width:15px}
+#studio{padding:1vh 4vw 1vh 6.6vw;grid-template-columns:minmax(390px,38%) minmax(0,1fr)}
+#studio.home{grid-template-columns:minmax(405px,40%) minmax(0,1fr)}
+#copy{border:0;background:none;padding:12px 2px}
+#copy .kicker,#drawer .small{font-size:12px;letter-spacing:.21em;color:#c6c8cb;white-space:pre-wrap}
+#copy .kicker:before,.home .toolbox,#rings{display:none}
+#copy h1{letter-spacing:-.035em;font-weight:600;color:#fcfcfc;font-size:clamp(34px,3.65vw,67px)}
+.home #copy h1{font-weight:700;font-size:clamp(94px,10.3vw,220px);line-height:.95;letter-spacing:-.075em;margin:3.6vh 0 4vh -.048em}
+.home #title:after{content:"WORLDS WITHIN";display:block;font-size:.131em;font-weight:500;letter-spacing:.45em;padding:.88em 0 0 .48em}
+#copy .lede,#status,#drawer p{color:#bfc3c8;font-size:clamp(14px,1.05vw,19px);line-height:1.75}
+.home #copy .lede{font-size:clamp(17px,1.42vw,27px);letter-spacing:.035em}
+.home #work{gap:8px;margin-top:3.5vh}
+.home #work button{padding:12px clamp(13px,1.21vw,26px);font-size:clamp(14px,1vw,18px)}
+#stageHint{color:#a2a6aa;background:none;letter-spacing:.13em;font-size:12px}
+#shade{background:#000a;clip-path:none;filter:blur(16px);border-radius:50%;height:5%;bottom:9%}
+.toolbox,#player,#player #filmSection,#side,#mapLeft,#drawer,#tooltip,#notify,#more>div,body :is(#vlmLab,#spinLab,.vaultPanel,.roamBadge,.roamKeys,.cvStepRow,.cvLiveLab,.cityBar,.cityTitle){
+ color:#f4f4f6;background:#131516f5;border:1px solid var(--rule);border-radius:14px}
+#player{background:#111416f2;color:#eee}#player #filmSection{color:white}
+#drawer{border-radius:0}#map #field,#map #mCube{background:#0c1115;border:1px solid var(--rule)}
+#scanStat,.chapter-title .small,#vlmLab small,#vlmLab summary,#spinLab small,.roamBadge b,.roamBadge span,#vaultModal h2,#vaultModal p{color:#c2c6ca}
+#vlmScene,#spinScene{border:0;border-radius:8px}#vlmLab button,#spinLab button{font-size:14px}
+input[type=range],#vlmSeek{accent-color:#e3e7eb}
+#chapters{margin:0 4.8vw 2vh;background:none;padding:0;gap:0;border:0;border-top:1px solid #ffffff26;border-radius:0}
+#chapters button,#chapters button:hover:not(:disabled),#chapters button.sel{border:0!important;background:none!important;border-radius:0!important;color:#afb3b7!important;gap:1.2vw}
+#chapters button:is(:hover,.sel):not(:disabled){background:#ffffff08!important;color:white!important}
+#chapters button.sel{box-shadow:inset 0 2px white!important}
+#chapters button svg,#chapters button:nth-child(n) svg{color:inherit;stroke-width:1.25;width:26px}
+#chapters b{font-size:16px;font-weight:500;letter-spacing:.04em}
+#chapters small,#chapters button.sel small{font-size:10px;letter-spacing:.14em;line-height:2;color:#a1a7ac}
+@media(max-width:1100px){#studio,#studio.home{padding:1vh 3vw;grid-template-columns:minmax(368px,43%) minmax(0,1fr)}.home #work button{font-size:13px;padding:11px}#chapters small{letter-spacing:0}#chapters b{font-size:14px}}
+@media(max-width:800px){
+ body{background:radial-gradient(ellipse 90% 50% at 50% 27%,#25282c,#090a0b)}
+ #studio,#studio.home{padding:0 5vw 10px}
+ .topbar{padding:0 4vw}#brand{font-size:18px}.tools{gap:2vw}.tools a{font-size:12px}
+ #studio.home #stage{height:clamp(210px,36dvh,395px)}
+ .home #copy{text-align:center;padding:4px 0}
+ .home #copy .kicker{display:none}
+ .home #copy h1{font-size:clamp(60px,18vw,90px);margin:2px 0 14px}
+ .home #copy .lede{font-size:15px}
+ .home #work{margin:16px auto 0;gap:5px;justify-content:center}
+ .home #work button{font-size:clamp(11px,3.3vw,14px);padding:10px 2.4vw}
+ #chapters{margin:10px 3vw}#chapters button:nth-child(n) svg{width:19px}
+ #chapters button{padding:7px 0}#chapters small{font-size:9px}
+ #vlmLab button{font-size:13px;padding:7px}
+}
+#copy .cvLab,#copy .depthThumb,#vaultPanel,#vaultGrid .vCard,#mapMode,#field:not(.globe-mode) #mapMode,#vaultCount,#spinLab .spinView{background:#191c1e;border:1px solid var(--rule);border-radius:10px;color:var(--ink)}
+#copy .depthThumb.active,#vaultGrid .vCard.active,#vaultGrid .vCard:hover{border-color:#bfc6cf}
+#copy .cvLab small,#copy .depthThumb span,#copy .depthMeta,#copy .depthMeta b,#vaultPanel :is(.small,b,span,h3),#spinLab :is(h2,.small,#spinCount,#spinProgress){color:#d4d7dc}
+.depthCmp{border-color:var(--rule)}
+#vaultModal{background:#030608bc}
+#vaultStrip{background:#101112dd;border-color:var(--rule)}
+#vaultStrip :is(span,b){color:white}
+#vlmLab header,#spinLab header{margin-inline:0}

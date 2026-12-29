@@ -1,0 +1,22 @@
+{
+  "step": 800,
+  "validation": {
+    "views": 4096,
+    "baseline_errors": 76,
+    "alignment_errors": 10
+  },
+  "steps": 1000,
+  "batch": 1024,
+  "parameters": 6898,
+  "clips": 18432,
+  "test_random": {
+    "views": 16384,
+    "baseline_errors": 340,
+    "alignment_errors": 35
+  },
+  "test_guided": {
+    "views": 16384,
+    "baseline_errors": 124,
+    "alignment_errors": 6
+  }
+}
