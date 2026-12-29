@@ -946,6 +946,8 @@ async function compute(stayStep=0,inPlace=false){
 let prev=0
 function frame(t){
  requestAnimationFrame(frame)
+ // Cap WebGL->2D blit to ~60 FPS so 120Hz/165Hz multi-monitor setups don't burn 3x GPU
+ if(t-prev<15.5)return
  const dt=Math.min(.12,(t-prev)/1000);prev=t
  if(document.hidden||filmOpen||$('studio').hidden||$('mirrorRoom').open||!$('vaultModal').hidden)return
  let v=+$('speed').value
