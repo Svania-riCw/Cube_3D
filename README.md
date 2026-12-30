@@ -135,8 +135,8 @@
 
 ### 方式 B：本地完整服务（含实时摄像头扫描魔方）
 ```bash
-git clone https://github.com/Svania-riCw/Cube.git
-cd Cube
+git clone https://github.com/Svania-riCw/Cube_3D.git
+cd Cube_3D
 python3 -m venv env
 source env/bin/activate
 pip install -r requirements.txt
