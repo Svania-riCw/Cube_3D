@@ -1,125 +1,268 @@
-# Cube 3D — 端到端网页版 3×3×3 魔方扫描与 3D 复原演示系统
+<div align="center">
 
-[自由翻转六面识别进展 · VLM 训练、实拍对照与具身路线](reports/cube_vlm/spatial54/camera_v4/README.md)
+# CUBE · 方寸世界
 
-## 方寸世界 · CV 课程演示
+**把 147 座真实三维世界建筑折叠进一颗魔方 — 端到端计算机视觉 × VLM 空间记忆 × WebGL 2 交互系统**
 
-[VLM 空间记忆回放](demo/CUBE.html#vlm) · [12 秒片段](demo/CUBE_VLM.mp4) · [补扫截图](demo/CUBE_VLM.jpg) · [与 YOLO 的对照](reports/cube_vlm/spatial54/vlm_vs_yolo.md)
+*From a single physical Rubik's Cube to 2D blind jigsaw, 2.5D neural relief, real 3D photogrammetry & pure clay geometry solving.*
 
-已安装空间模型的环境可用 `scripts/run_vlm_exhibit.sh` 启动[实时试拍](http://127.0.0.1:8876/cube#vlm)。普通启动和离线网页保留逐帧回放、补扫与 21 步复原演示。
+[![License: MIT](https://img.shields.io/badge/Code_License-MIT-blue.svg)](LICENSE)
+[![Third-Party Notices](https://img.shields.io/badge/Third--Party-Attributions_%26_Licenses-orange.svg)](THIRD_PARTY_NOTICES.md)
+[![Course](https://img.shields.io/badge/ShanghaiTech-CS172_CV_Project-0F766E.svg)](#)
+[![WebGL 2](https://img.shields.io/badge/Demo-Offline_Single--File_HTML-7C3AED.svg)](demo/CUBE.md)
 
-运行 `python run_web.py --cube` 或 `./run_cube.sh`，在 [六章交互展](http://127.0.0.1:8765/cube) 中从原识别工作台进入颜色复原、图案盲拼、浮雕、建筑重建和世界地图。直接运行 `python run_web.py` 仍进入原版。
+<br/>
 
-[离线网页](demo/CUBE.html) · [原图鉴 100 处](demo/CUBE_100.jpg) · [前 140 处](demo/CUBE_140.jpg) · [重建方法清单](demo/CUBE_Atlas.csv) · [世界地图](demo/CUBE_Map.jpg) · [102 秒 CV 短片 · 从角点定位到白模盲拼](demo/CUBE.mp4) · [影片预览](demo/CUBE_CV.jpg) · [演示说明](demo/CUBE.md)
+<img src="demo/CUBE_Studio.jpg" width="49%" alt="CUBE 3D Studio Home" />
+<img src="demo/CUBE_CV.jpg" width="49%" alt="CUBE 3D CV Pipeline Overview" />
 
-## 山海六景 · 浮雕魔方
+</div>
 
-[31 秒 MP4](demo/Cube_3D_Shanhai.mp4) · [离线交互展映](demo/Cube_3D_Shanhai.html) · [本地运行和复验](demo/README.md) · [评测记录](reports/relief_notes.md)
+---
 
-运行 `./run_art.sh` 后打开 `http://127.0.0.1:8765/?art=1`，可打乱图案、盲拼六幅画，并在平面和三档浮雕之间切换。
+## 目录
 
-基于 [kkoomen/qbr](https://github.com/kkoomen/qbr) 重构的端到端 Web 3D 魔方求解器：将**摄像头实时识别、6 色校准、实时 3D 魔方建模、手动修色与转动、层先法 / Kociemba 双引擎求解及逐步 3D 动画还原**全部整合在一个本地网页中。
+- [项目主线：一局魔方的六次升维](#项目主线一局魔方的六次升维)
+- [核心技术与架构图](#核心技术与架构图)
+  - [1. Cross54-Faces：19.5K 参数 VLM 空间记忆与软寻址](#1-cross54-faces195k-参数-vlm-空间记忆与软寻址)
+  - [2. TinyDepthNetV3：2.81M 轻量 5 级 U-Net 自训与蒸馏](#2-tinydepthnetv3281m-轻量-5-级-u-net-自训与蒸馏)
+  - [3. 实时摄像头双路线与无原图 2D/3D 盲拼](#3-实时摄像头双路线与无原图-2d3d-盲拼)
+- [原创自研模块 vs. 开源预训练权重清单（完全透明）](#原创自研模块-vs-开源预训练权重清单完全透明)
+- [快速开始（免环境离线体验 / 本地实拍）](#快速开始免环境离线体验--本地实拍)
+- [项目目录结构](#项目目录结构)
+- [开源协议、第三方致谢与学术引用（BibTeX）](#开源协议第三方致谢与学术引用bibtex)
 
-## 核心特性
+---
 
-- **端到端网页体验**：无需先在 OpenCV 弹窗扫描再回终端看文字，扫描每一面后右侧 **3D 立体魔方**与左侧 **2D 展开图**实时同步填色；支持自由旋转魔方自动稳定录入，无需按固定顺序或手势摆放。
-- **核心计算机视觉（CV）流水线**：
-  - **单面 `YOLOv8n-pose` 4 角点检测（默认模式，RTX 4060 约 149 FPS）**：基于自定义权重 `models/cube_pose_best.pt`（含人脸/眼镜/室内杂物硬负样本与暗光域随机化训练）实时预测魔方正面 4 个有序角点，叠加光照无关的 **4 缝正交 3×3 网格物理校验**（过滤人脸、眼镜框、头发与背景误检）、3 帧光流防抖桥接及 5 帧稳态时域中值采样，兼容黑边、无贴纸与 GAN 圆形 Logo 魔方。
-  - **亚像素 16 交点网格精定位 + SE(3) 李群 6DoF 位姿滤波**（[geometry_refiner.py](src/geometry_refiner.py)）：在 YOLO 4 角点基础上，于 288×288 扩展矫正域内检测 4 条内部接缝与 4 条外边缘，拟合全部 16 个 3×3 亚像素交点，执行 16 点 Levenberg-Marquardt `solvePnP` + 时序连续性 IPPE 消歧 + 速度自适应 SE(3) 李群滤波（稳态角抖动降至 ~0.77°，平滑度提升 **2.8×**），支持棋盘格相机内参标定（`scripts/calibrate_camera.py`）。
-  - **多帧秩-1 AltProj-RPCA 高光剥离 + 跨面曝光均衡 Albedo UV 重建**（[photometric_fusion.py](src/photometric_fusion.py)）：对稳态连续矫正帧执行非凸秩-1 交替投影 RPCA，在 ~48 ms 内将移动镜面高光与漫反射贴纸分离（PSNR 较单帧提升 +5.1 dB，CIEDE2000 色差降低 46%）；6 面求解完成后执行 Brown & Lowe 跨面多视图增益补偿（跨面色差一致性提升 **+89%**），支持在 3D 舞台一键切换「贴图」查看去高光均衡后的真实魔方 UV 贴图，并在「CV 视窗」查看原图 / 高光残差 S / 漫反射 L 三联分解图。
-  - **预训练 `ConvNeXt-Tiny` 多尺度 3×3 `RoIAlign` 双头识别 + 群论自监督 TTA**（[neural_color_net.py](src/neural_color_net.py) / [neural_tta.py](src/neural_tta.py)）：基于 `models/cube_color_roi_best.pt` 一次前向输出 **9×6 颜色概率分布**、**真伪有效度分数**（与 4 缝物理校验构成双重防误检防火墙）及每格香农熵不确定度；每次 6 面经魔方群论 ECC 验证可解后，自动用 54 格零人工标注伪标签触发 **259 维神经-光度混合 Ridge 在线域适应（Group-Theory Self-Supervised TTA）**，并可在「CV 视窗」高亮显示高不确定度与 ECC 自动纠错贴纸。
-  - **全程 3D AR 闭环跟拧教练 + 稳像分层光流抓错重规划**（[closed_loop_coach.py](src/closed_loop_coach.py) / [ar_guide.py](src/ar_guide.py)）：在求解卡片点击「**AR 跟拧**」，利用 16 点 $SE(3)$ 平滑位姿在真实魔方视频上贴合投影 3D 旋转箭头（支持任意可见面与任意 90° 握持朝向）；结合单应性稳像 DIS 分层光流先验与 `RoI-Net` 软概率 Cayley 图 1-hop 状态解码，**拧对自动跳下一步，拧错当场抓包并毫秒级重新规划复原路径**。
-  - **无原图 3D 图案超级魔方盲拼与复原仿真（Blind 3D Picture Supercube）**（[supercube_model.py](src/supercube_model.py) / [picture_cube_solver.py](src/picture_cube_solver.py) / [deep_seam_net.py](src/deep_seam_net.py)）：当魔方 6 个面为 6 张不同图像且**不提供任何原图与打乱历史**时，算法仅输入打乱后的 54 块独立贴纸图像，利用 **光照不变中心化 MGC（LI-MGC）**、冻结 `ConvNeXt-Tiny` 旋转不变语义特征（及可选自监督训练的 `DeepSeamNet` `models/deep_seam_scorer.pt`）、**3D 刚体棱块“拓扑罗盘”**（在 $4^6=4096$ 中心朝向空间内联合求解 6 中心 + 12 棱 + 8 角 6 缝匹配）与**全部 4 项超级魔方群论不变量 ECC**（棱翻转 mod 2、角扭转 mod 3、棱角置换同奇偶、中心旋转和与置换同奇偶），盲推 6 面复原目标图与 54 槽位状态表，并输出完整超级魔方还原步骤（Kociemba + 验证过的纯外层中心归正公式）；点击顶栏「**图案盲拼**」即可在 3D 舞台交互体验（50 次随机打乱评测：理想无缝 **100.0%**、12px 物理黑缝 **100.0%**、黑缝 + 跨面光照偏移 **94.0%** Exact 54/54 / **99.81%** 单贴纸准确率，单次 ~285 ms）。
-  - **实验性无约束 3D NOCS 密集坐标 + 手部遮挡分割引擎**（[nocs_cube_net.py](src/nocs_cube_net.py) / `models/cube_nocs_best.pt`）：基于 ResNet18-FPN 预测 64×64 相机规范域 3D NOCS 坐标与无遮挡前景掩码，配合 RANSAC-PnP 与 54 槽位贝叶斯增量拼装（当前为纯合成预训练实验模块，尚未取代默认单面流水线，待补充真实手握魔方微调数据）。
-  - **Lucas-Kanade 稀疏光流 + 4⁶ 几何 CSP 自由旋转填表**：通过稀疏光流追踪翻面方向并在线推导过渡朝向；6 面扫齐后由 4⁶ 群论约束回溯求解器（平均 ~16 ms）唯一锁定 6 面标准朝向。
-  - **双路联合配色优化与群论纠错（Joint MAP Solver）**：优先将 `ConvNeXt-Tiny` 输出的 `48×6` 负对数似然代价矩阵（无神经网络环境时自动回退至无 Logo 白平衡 + 色度加权 CIE Lab 多模型）送入 `scipy.optimize.linear_sum_assignment` 6×9 匈牙利分配，并与魔方群论可解性联合搜索（支持自动纠正 1～4 格误判；误差过大时自动提示需重扫的可疑面）。
-- **网页内引导式 6 色校准**：按 `C` 依次采样绿/红/蓝/橙/白/黄中心块，自动保存至 `~/.config/qbr/settings.json`，支持一键恢复默认配色。
-- **Three.js 交互式 3D 魔方（含 Canvas 2D 降级渲染）**：
-  - 鼠标拖拽 360° 旋转视角、滚轮缩放，一键切换正面 / 底面 / 背面视角。
-  - 支持通过底部修色画笔点击 3D 魔方或 2D 展开图手动修色（未选画笔时点击 2D 展开图非中心贴纸也可循环切色）。
-  - 支持按钮和键盘（`U / D / L / R / F / B`，加 `Shift` 逆时针）手动转动，以及一键随机打乱、清空与重置复原态。
-- **双求解引擎（层先法 + Kociemba 最短解）与逐步动画播放**：
-  - **层先法（默认，新手七步教学）**：按「底层十字 → 底层角块 → 中层棱块 → 顶层十字 → 顶层翻色 → 顶层角块归位 → 顶层棱块归位」分阶段展示，支持点击阶段快速跳转并查看口诀提示。
-  - **Kociemba 二阶段最短解**：约 20 步极速还原，可与层先法一键切换对比。
-  - 统一 5 键播放器（起点 / 上一步 / 求解·播放·暂停 / 下一步 / 终点），支持点击任意公式步跳转、`←` / `→` / `Space` 快捷键与 0.4x–2.5x 倍速调节。
-- **多套可切换主题 & 离线零框架依赖**：默认搭载像素森林与蓝天白云主题（`pixel`），支持通过 `?theme=pixel|apple|y2k|default` 切换界面风格；后端基于 Python 标准库 `ThreadingHTTPServer`，前端本地内嵌 Three.js 与 OrbitControls，并在标签页后台时自动释放视频流连接。
+## 项目主线：一局魔方的六次升维
 
-## 快速开始
+《CUBE · 方寸世界》用**同一局真实魔方的打乱与复原**，将计算机视觉从 2D 识别一路推进到真 3D 几何重建与沉浸漫游，并支持将全球 147 处三维建筑（含上海地标与上海科技大学校园）封存为随身**「记忆宫殿」**：
 
+| 章节 | 主题 | 核心 CV / 图形学内容 | 交互体验 |
+| :---: | :--- | :--- | :--- |
+| **01** | **识别魔方** | `YOLOv8n-pose` 4 角点透视拉正 + `ConvNeXt-Tiny` 3×3 `RoIAlign` 读色 + 16 交点 `SE(3)` 位姿 + 秩-1 `AltProj-RPCA` 去高光 | 实时摄像头自动录入、6 色校准、CV 视窗三联图 |
+| **02** | **VLM 空间记忆与复原** | 冻结 `Qwen3-VL` + 自研 **`Cross54-Faces`（19.5K）** 拓扑发现、9 轮因子图消息传递与 54-Query Cross-Attention；层先法 / Kociemba 双求解 | 自由旋转视频 10/10 复测回放、`VLM 架构介绍` 交互弹窗 |
+| **03** | **2D 图案超级魔方盲拼** | **无原图、无打乱历史**：光照不变中心化 `LI-MGC` + 4⁶ 拓扑罗盘 + 超级魔方 4 项群论不变量 ECC | 一键叠加 `+6px 物理黑缝` 与 `+跨面光照偏移`，实时 PK 基线 RGB L2 |
+| **04** | **2.5D 单目深度浮雕** | 自研 **`TinyDepthNetV3`（2.81M）** 5 级 U-Net（零预训练自训 vs. DA2-S 蒸馏），探讨 $z=f(x,y)$ 单值高度膜的背面遮挡局限 | 同屏对比 `DA2 (335M)` / `蒸馏 v3` / `自训 v3` / `传统 CV`、`U-Net 架构介绍` 弹窗 |
+| **05** | **真 3D 遗迹重建** | PatchMatch MVS 多视图立体匹配 + Poisson 曲面重建 + 实拍纹理烘焙（15 处摄影测量 + 38 处激光点云） | 实拍 / 点云 / 网格切换，**第一人称穿过真德雷古桥洞** |
+| **06** | **3D 地球、白模盲拼与记忆宫殿** | 剥离全部 RGB 纹理，纯靠 **3D 高程剖面 + 坡度 + TBN 法向 + ECC** 完成 54 块纯白模几何盲拼 | 3D 地球任选 6 处世界封存魔方、纯白模/实景漫游、上科大校园航线 |
+
+<div align="center">
+<img src="demo/CUBE_Map.jpg" width="49%" alt="3D World Map and Memory Palace" />
+<img src="demo/CUBE_ShanghaiTech.jpg" width="49%" alt="ShanghaiTech Campus 3D Model" />
+</div>
+
+---
+
+## 核心技术与架构图
+
+### 1. `Cross54-Faces`：19.5K 参数 VLM 空间记忆与软寻址
+
+在冻结的 `Qwen3-VL` 视觉特征之上，我们设计并从零训练了极轻量的 **`Cross54-Faces`**（仅 **19,458** 个可训练参数，源码见 [scripts/cross54_faces.py](scripts/cross54_faces.py)，完整实验报告见 [reports/cube_vlm/spatial54/cross54/README.md](reports/cube_vlm/spatial54/cross54/README.md)）：
+
+<div align="center">
+<img src="demo/Figure_VLM_Cross54_CVPR.png" width="96%" alt="Figure 2: Cross54-Faces Architecture" />
+</div>
+
+- **蓝色模块（2,178 参数）— 统计拓扑发现 + 9 轮可微因子图消息传递**：
+  - 训练前通过无监督颜色共现残差（`fit_graph`，12,288 次合法打乱）**自动恢复 12 条棱（二元）+ 8 个角（三元）的 3D 依赖图**，无需手写棱角坐标表；
+  - 在因子图上展开 **9 轮可微消息传递（Loopy BP GNN）**，学习棱/角兼容度张量（`edge`, `corner`）及每轮阻尼增益（`gain`），直接输出 6 面各自的 4 旋转概率 $P(r_f)\in\Delta^4$，彻底取代 $4^6 = 4096$ 穷举。
+- **橙色模块（17,280 参数）— 54-Query Cross-Attention 软寻址**：
+  - 54 个可学习标准槽位查询 $Q\in\mathbb{R}^{54\times 64}$ 与按 $P(r_f)$ 混合的动态位置键 $K$ 计算归一化注意力 $A=\operatorname{softmax}(30\hat{Q}\hat{K}^\top)$，一步加权读出 $\hat{y}=A\cdot V$，**前向推理零硬编码地址表**。
+- **核心实测与消融（评测阶段关闭 4⁶ 搜索、合法性过滤与求解器修格）**：
+  - **4,096 局全新随机打乱（任意面内旋转）**：**`3,989 / 4,096`（97.4%）** 直接 54/54 全对；**消融去掉 8 个三元角块依赖后暴跌至 `2 / 4,096`**，直接验证了三维角块拓扑推理的必要性；
+  - **10 段原始真实 WebM 录屏（14 fps 重解码）**：首次确认 `8/10`，录像结束 **`10/10` 直接 54/54 全对**；
+  - **浏览器端真实运行**：独立演示页 [demo/CUBE_Cross54.html](demo/CUBE_Cross54.html) 在 JS 中动态运行导出权重，与 PyTorch 逐格比对完全一致（`max |Δatt| < 2e-5`）；
+  - **延伸对照（`Cross54-Temporal`，56.6K 参数，[scripts/train_cross54.py](scripts/train_cross54.py)）**：进一步去掉中心硬分面与转移表，在 512 颗未见配色仿真魔方上 Cross-Attention 来源定位命中 **`99.96%`**（51,683 / 51,705），但直接迁移旧实拍缓存仍受 sim-to-real 域差限制（0/10），故实拍演示以 19.5K 面朝向版为主力。
+
+---
+
+### 2. `TinyDepthNetV3`：2.81M 轻量 5 级 U-Net 自训与蒸馏
+
+为将单目深度估计从 335M 大模型压缩至浏览器友好尺度，同时验证无预训练几何监督的能力，我们构建了 5 级对称编码器–解码器 **`TinyDepthNetV3`**（**2,813,644** 参数，比 `Depth Anything V2` 小 **119 倍**，源码见 [scripts/train_depth_v3.py](scripts/train_depth_v3.py)）：
+
+<div align="center">
+<img src="demo/Figure_TinyDepthNetV3_UNet_CVPR.png" width="96%" alt="Figure 3: TinyDepthNetV3 U-Net Architecture" />
+</div>
+
+- **架构**：RGB `192×192` 输入 → 5 级残差下采样 Encoder（`96²×24 → 6²×208`，在 `12²` 引入 `d=2` 空洞残差块获取全局透视）→ 4 级镜像上采样 Decoder + 水平跳跃连接（`⊕`）→ `PixelShuffle ×2 + Sigmoid` 输出高锐度深度图。
+- **三项复合几何损失**：$L = L_1(p,y) + 0.12\,L_{\text{normal}}(\hat{n}_p, \hat{n}_y) + 0.36\sum_{s\in\{1,4,12\}} L_{\text{grad}}(s)$（兼顾绝对远近、表面法向挺拔度与多尺度边缘台阶）。
+- **严格区分的两阶段实验（指标见 [continuum/depth/metrics.json](continuum/depth/metrics.json)）**：
+
+| 版本 | 参数量 | 监督数据来源 | 27 处未见 GLB 建筑 (`r`) | 24 张图库 (`r` vs DA2) | 实拍照片 (`r` vs DA2) |
+| :--- | :---: | :--- | :---: | :---: | :---: |
+| **`TinyDepthNetV3 · Scratch`** | 2.81M | **零预训练**：60+ GLB Z-Buffer 渲染 + NYU-v2 + DIODE | **0.918** | 0.497 | 0.779 |
+| **`TinyDepthNetV3 · Distill`** | 2.81M | `Scratch` 初始化 + 9,000+ `DA2-S` 自然图伪标签混合微调 | **0.917** | **0.743** | **0.859** |
+
+---
+
+### 3. 实时摄像头双路线与无原图 2D/3D 盲拼
+
+- **高速实时摄像头路线（[src/cv_engine.py](src/cv_engine.py)）**：`YOLOv8n-pose` 4 角点定位与透视矫正 → 16 交点亚像素网格精定位 + `SE(3)` 李群平滑滤波（[src/geometry_refiner.py](src/geometry_refiner.py)）→ 秩-1 `AltProj-RPCA` 去高光与跨面曝光均衡（[src/photometric_fusion.py](src/photometric_fusion.py)）→ `ConvNeXt-Tiny` 3×3 内缩 `RoIAlign` 双头识别 + 群论自监督在线 TTA（[src/neural_color_net.py](src/neural_color_net.py), [src/neural_tta.py](src/neural_tta.py)）→ White-Patch CIE Lab + 6×9 匈牙利全局配色（[src/color_solver.py](src/color_solver.py)）→ AR 闭环跟拧教练（[src/closed_loop_coach.py](src/closed_loop_coach.py)）。
+- **无原图 2D/3D 超级魔方盲拼（[src/picture_cube_solver.py](src/picture_cube_solver.py), [src/supercube_model.py](src/supercube_model.py)）**：
+  - 2D 图案盲拼（50 局随机打乱）：无缝 **100%**、12px 物理黑缝 **100%**、黑缝 + 跨面光照偏移 **94.0%** 整局 54/54 全对（单贴纸 **99.81%**，约 285 ms）；
+  - 3D 纯白模盲拼：剥离全部 RGB 纹理，在 216 条有向接缝上采样高程、坡度与切空间法向（TBN），结合超级魔方群论可达性复原全部 54 块三维建筑碎片。
+
+---
+
+## 原创自研模块 vs. 开源预训练权重清单（完全透明）
+
+为严格遵守开源社区透明与署名规范，下表完整标注项目中**哪些模块使用了开源预训练权重、哪些为本项目零预训练/自研实现**（完整许可条款与数据集来源见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)）：
+
+| 模块 / 功能 | 权重来源分类 | 所用开源权重 / 基座 | 对应协议 | 说明 |
+| :--- | :---: | :--- | :--- | :--- |
+| **`Cross54-Faces` (19.5K)** / **`Cross54-Temporal` (56.6K)** | **自研从零训练**（外接冻结 VLM 特征） | 冻结 `Qwen3-VL-4B-Instruct`（仅特征提取，仓库**不分发**权重） | Apache-2.0 | 拓扑发现、9 轮消息传递与 Cross-Attention 头 100% 自研自训 |
+| **`TinyDepthNetV3 · Scratch` (2.81M)** | **100% 零预训练从零训练** | 无预训练权重（数据：GLB Z-Buffer + NYU-v2 + DIODE） | MIT（代码） | 独立验证纯几何监督上限（未见建筑 `r = 0.918`） |
+| **`TinyDepthNetV3 · Distill` (2.81M)** | **知识蒸馏** | 教师：`Depth Anything V2-Small`（仓库**不分发**教师权重） | Apache-2.0 | 由 `Scratch` 初始化后蒸馏自然图深度先验 |
+| **实时魔方角点定位 (`cube_pose_best.pt`)** | **基于开源微调** | `Ultralytics YOLOv8n-pose` | **AGPL-3.0** | 在自制合成 + 硬负样本魔方角点集上微调 |
+| **魔方 9 格颜色与真伪识别 (`cube_color_roi_best.pt`)** | **基于开源微调** | `ConvNeXt-Tiny` (ImageNet-1K, TorchVision) | MIT / BSD-3 | 自研 3×3 内缩 `RoIAlign` + 全局上下文双头架构 |
+| **接缝判别 (`deep_seam_scorer.pt`) / 实验 NOCS** | **基于开源微调** | `ResNet-18` (ImageNet-1K, TorchVision) | BSD-3-Clause | 自监督黑缝/光照接缝判别与实验性 NOCS |
+| **离线 3D 照片推断建筑资产准备** | **离线调用开源模型** | `Depth Anything 3 Large` + `SegFormer-B2 ADE20K`（**不分发**权重） | CC-BY-NC-4.0 / NVIDIA NC | 仅用于离线生成 87 处照片推断类教学演示网格 |
+| **LI-MGC 盲拼 / 纯 3D 白模盲拼 / RPCA / 16 点 SE(3) / 匈牙利配色 / 群论 TTA** | **纯原创算法（零权重）** | 无任何深度学习预训练权重 | MIT | 经典计算机视觉、凸优化、群论与几何求解 |
+
+---
+
+## 快速开始（免环境离线体验 / 本地实拍）
+
+### 方式 A：零安装、浏览器双击体验（推荐快速浏览）
+- **Cross54 空间记忆交互实验页**：直接用 Chrome / Edge 打开 [demo/CUBE_Cross54.html](demo/CUBE_Cross54.html)（浏览器内置 JS 实时跑 19.5K 权重）。
+- **CV 原理互动讲解页**：直接打开 [demo/CUBE_CV_Guide.html](demo/CUBE_CV_Guide.html)。
+- **完整六章离线交互展**：在本地构建完整离线单文件（需 Node.js）：
+  ```bash
+  cd continuum && npm install && cd ..
+  node continuum/build.mjs          # 生成离线单文件 demo/CUBE.html
+  ```
+
+### 方式 B：本地完整服务（含实时摄像头扫描魔方）
 ```bash
-git clone git@github.com:Svania-riCw/Cube.git
+git clone https://github.com/Svania-riCw/Cube.git
 cd Cube
 python3 -m venv env
 source env/bin/activate
 pip install -r requirements.txt
 
-# 如需启用 YOLO（单面 4 角点 / 3D 三面 7 关键点）检测，请额外安装 ultralytics（含 PyTorch）
-# pip install ultralytics
+# 可选：启用 YOLOv8n-pose 实时角点检测与 ConvNeXt-RoI 神经网络读色
+pip install ultralytics torch torchvision
 
-# 启动端到端网页版（默认打开 http://127.0.0.1:8765）
+# 启动《方寸世界》六章交互展（默认访问 http://127.0.0.1:8765/cube）
+./run_cube.sh
+# 或启动经典单页扫描工作台（http://127.0.0.1:8765/）
 python3 run_web.py
 ```
 
-常用启动参数：
+---
 
-```bash
-python3 run_web.py --host 127.0.0.1     # 指定监听地址
-python3 run_web.py --port 8765          # 指定端口
-python3 run_web.py --camera 0           # 指定摄像头编号
-python3 run_web.py --no-camera          # 不启用摄像头，纯 3D 模拟器模式
-python3 run_web.py --no-browser         # 启动服务但不自动弹浏览器
-```
-
-界面主题切换：访问 `http://127.0.0.1:8765/?theme=pixel`（默认） / `apple` / `y2k` / `default`。
-
-## 项目结构
+## 项目目录结构
 
 ```text
-├── run_web.py                  # 端到端 Web 版启动入口
-├── models/
-│   ├── cube_pose_best.pt       # 单面 4 角点 YOLOv8n-pose 模型权重
-│   ├── cube_color_roi_best.pt  # ConvNeXt-Tiny 多尺度 3×3 RoIAlign 9×6 颜色与真伪双头权重
-│   ├── cube_nocs_best.pt       # ResNet18-FPN 密集 NOCS 3D 坐标与手部遮挡分割权重（实验性）
-│   ├── deep_seam_scorer.pt     # 自监督 ResNet18 跨黑缝/跨光照接缝判别网络权重
-│   └── cube_triface_best.pt    # 3D 三面 7 关键点 YOLOv8n-pose 模型权重
-├── scripts/
-│   ├── calibrate_camera.py     # 棋盘格相机内参标定脚本
-│   ├── generate_yolo_dataset.py / generate_tri_face_dataset.py
-│   ├── train_yolo_pose.py / train_tri_face_yolo.py / train_neural_color_net.py / train_nocs_cube.py / train_deep_seam_scorer.py
-│   └── benchmark_cv_ablation.py / benchmark_neural_vs_baseline.py / benchmark_cv_flagship.py / benchmark_a1_a2.py / benchmark_picture_cube.py
-├── src/
-│   ├── web_server.py           # 多线程 HTTP 服务（MJPEG 视频流、矫正图、RPCA 三联图、图案盲拼与 JSON REST API）
-│   ├── supercube_model.py      # 精确 3D 超级魔方刚体运动学仿真与全中心归正求解器
-│   ├── picture_cube_solver.py  # 无原图 3D 图案魔方盲拼引擎（LI-MGC + ConvNeXt + 4⁶ 拓扑罗盘 + 超级魔方 ECC）
-│   ├── deep_seam_net.py        # 轻量跨黑缝/跨光照接缝连续性网络（DeepSeamNet）
-│   ├── cv_engine.py            # 摄像头扫描引擎（YOLO / 16点精定位 / RoI-Net / RPCA / AR 闭环教练）
-│   ├── closed_loop_coach.py    # 稳像分层光流 + 神经概率 Cayley 图闭环跟拧与拧错重规划
-│   ├── nocs_cube_net.py        # ResNet18-FPN 密集 NOCS + 手部遮挡分割与 54 槽位增量 3D 重建（实验性）
-│   ├── geometry_refiner.py     # 16 交点亚像素网格精定位、16 点 PnP 与 SE(3) 李群位姿滤波
-│   ├── photometric_fusion.py   # 多帧秩-1 AltProj-RPCA 去高光与跨面多视图曝光增益补偿
-│   ├── neural_color_net.py     # ConvNeXt-Tiny 3×3 RoIAlign 双头网络与 Neural Joint MAP 求解器
-│   ├── neural_tta.py           # 群论自监督在线域适应（Group-Theory Ridge TTA）与不确定度熵计算
-│   ├── triface_engine.py       # 7 关键点三面单应性矫正、手部遮挡评估、三维手性校验与 7 点 solvePnP
-│   ├── ar_guide.py             # 4 点 IPPE+LM solvePnP 6DoF 姿态估计与相机内参加载
-│   ├── cube_topology.py        # 魔方三维法向量、网格旋转与光流过渡朝向推导
-│   ├── color_solver.py         # 无 Logo 白平衡与 CIE Lab 6×9 匈牙利全局配色优化
-│   ├── orientation_solver.py   # 4⁶ 几何 CSP + 群论 6 面朝向求解器
-│   ├── joint_cube_solver.py    # 联合颜色纠错（ECC）+ 4⁶ 朝向 MAP 求解器
-│   ├── cube_model.py           # 3D 魔方数学模型、状态校验、随机打乱与 Kociemba 求解
-│   ├── lbl_solver.py           # 七步层先法（LBL）求解引擎
-│   ├── colordetection.py       # CIE Lab / CIEDE2000 颜色匹配
-│   ├── helpers.py              # 色彩空间转换与 CIEDE2000 计算
-│   ├── config.py               # 本地配置读写（~/.config/qbr/settings.json）
-│   └── qbr.py                  # 保留的原版 CLI 入口
-└── web/
-    ├── index.html              # 单页应用主界面
-    ├── style.css               # 基础布局与极简浅色样式
-    ├── themes/                 # 可切换界面主题（pixel.css 默认 / apple.css / y2k.css）
-    ├── cube3d.js               # Three.js 3D 魔方渲染、动画与 Canvas 2D 降级兼容
-    ├── app.js                  # 扫描、校准、修色、求解与播放器交互逻辑
-    └── vendor/                 # 本地内嵌 Three.js 与 OrbitControls
+├── run_web.py / run_cube.sh          # 本地 Web 服务与一键启动脚本
+├── THIRD_PARTY_NOTICES.md            # 开源权重、依赖库、数据集与 3D 资产完整署名清单
+├── continuum/                        # 《方寸世界》六章前端源码、双主题 CSS 与单文件打包器
+│   ├── index.html / app.js           # 六章交互逻辑、3D 地球、白模漫游、VLM & U-Net 架构弹窗
+│   ├── cinema.css / pixel.css        # 暗色电影风（默认）与像素风双主题
+│   ├── depth/                        # TinyDepthNetV3 导出的深度图集与评测指标 (metrics.json)
+│   ├── atlas/                        # 147 处建筑目录、校验记录与逐图署名 (credits.json)
+│   └── launch/                       # Cross54 独立实验页构建与 PyTorch 一致性校验脚本
+├── scripts/                          # 训练、蒸馏、评测与复现脚本
+│   ├── cross54_faces.py              # Cross54-Faces (19.5K)：共现建图 + 9 轮 BP + 54Q Cross-Attn
+│   ├── train_cross54.py              # Cross54-Temporal (56.6K)：无地址表时序 24×24 传播 + Self-Attn
+│   ├── infer_cross54.py              # 原始 WebM 14 fps 离线完整推理脚本
+│   ├── prepare_depth_v3.py           # GLB Z-Buffer 渲染与 DA2-S 蒸馏伪标签准备
+│   └── train_depth_v3.py             # TinyDepthNetV3 (2.81M) Scratch & Distill 训练 + ONNX 导出
+├── src/                              # 后端 CV / 几何 / 求解核心引擎
+│   ├── cv_engine.py                  # YOLOv8n-pose / 16 点精定位 / RPCA / RoI-Net / AR 教练主控
+│   ├── neural_color_net.py           # ConvNeXt-Tiny 3×3 RoIAlign 双头颜色与真伪网络
+│   ├── geometry_refiner.py           # 16 交点亚像素网格 + 16 点 PnP + SE(3) 李群滤波
+│   ├── photometric_fusion.py         # 秩-1 AltProj-RPCA 去高光与跨面多视图增益补偿
+│   ├── picture_cube_solver.py        # 无原图 2D 超级魔方盲拼（LI-MGC + 4⁶ 拓扑罗盘 + ECC）
+│   ├── supercube_model.py            # 3D 超级魔方刚体运动学与 4 项群论不变量校验
+│   ├── color_solver.py               # White-Patch 白平衡 + CIE Lab 6×9 匈牙利全局配色
+│   ├── neural_tta.py                 # 群论自监督在线域适应（Group-Theory Ridge TTA）
+│   └── web_server.py                 # 多线程 HTTP / MJPEG 视频流与 REST API 服务
+├── models/                           # 项目微调权重（不含 Qwen/DA2/DA3/SegFormer 大模型权重）
+├── reports/cube_vlm/spatial54/       # Cross54 与 VLM 空间记忆完整实验报告与 JSON 记录
+└── demo/                             # 架构图 (SVG/PNG)、独立演示页与文档说明
 ```
 
-## License
+---
 
-MIT License (based on [kkoomen/qbr](https://github.com/kkoomen/qbr)).
+## 开源协议、第三方致谢与学术引用（BibTeX）
+
+- **代码许可**：本项目原创代码遵循 [MIT License](LICENSE)，底层扫描器框架致谢并基于 [kkoomen/qbr](https://github.com/kkoomen/qbr)（MIT License）重构扩展。
+- **第三方与非商业声明**：3D 建筑实拍素材来自 **FUNES.WORLD Open 3D Architecture Dataset**（`CC BY-NC 4.0`，**仅限非商业用途**）；地图建筑轮廓来自 **© OpenStreetMap contributors**（`ODbL 1.0`）；前端依赖 **Three.js r170**、**ONNX Runtime Web**、**cubejs**（均为 MIT）与 **Fusion Pixel Font**。所有第三方组件、开源模型权重及逐张图片版权请务必查阅 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) 与 [continuum/atlas/credits.json](continuum/atlas/credits.json)。
+
+### 参考文献（BibTeX）
+
+如果本项目中的相关研究模块对你有帮助，请同时引用我们所依赖的上游开创性论文：
+
+```bibtex
+@software{qwen3vl,
+  title  = {Qwen3-VL},
+  author = {{Qwen Team}},
+  url    = {https://github.com/QwenLM/Qwen3-VL},
+  year   = {2025}
+}
+
+@misc{funes_open3d,
+  title        = {Open 3D Architecture Dataset},
+  author       = {{FUNES.WORLD Research Team}},
+  howpublished = {\url{https://funes.world/datasets/open-3d-architecture}},
+  note         = {CC BY-NC 4.0}
+}
+
+@inproceedings{yang2024depthv2,
+  title     = {Depth Anything V2},
+  author    = {Yang, Lihe and Kang, Bingyi and Huang, Zilong and Zhao, Zhen and Xu, Xiaogang and Feng, Jiashi and Zhao, Hengshuang},
+  booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
+  year      = {2024}
+}
+
+@inproceedings{ronneberger2015unet,
+  title     = {U-Net: Convolutional Networks for Biomedical Image Segmentation},
+  author    = {Ronneberger, Olaf and Fischer, Philipp and Brox, Thomas},
+  booktitle = {MICCAI},
+  year      = {2015}
+}
+
+@inproceedings{liu2022convnet,
+  title     = {A ConvNet for the 2020s},
+  author    = {Liu, Zhuang and Mao, Hanzi and Wu, Chao-Yuan and Feichtenhofer, Christoph and Darrell, Trevor and Xie, Saining},
+  booktitle = {CVPR},
+  year      = {2022}
+}
+
+@article{oquab2023dinov2,
+  title   = {DINOv2: Learning Robust Visual Features without Supervision},
+  author  = {Oquab, Maxime and Darcet, Timoth{\'e}e and Moutakanni, Th{\'e}o and Vo, Huy and Szafraniec, Marc and Khalidov, Vasil and others},
+  journal = {TMLR},
+  year    = {2024}
+}
+
+@inproceedings{xie2021segformer,
+  title     = {SegFormer: Simple and Efficient Design for Semantic Segmentation with Transformers},
+  author    = {Xie, Enze and Wang, Wenhai and Yu, Zhiding and Anandkumar, Anima and Alvarez, Jose M. and Luo, Ping},
+  booktitle = {NeurIPS},
+  year      = {2021}
+}
+
+@software{jocher2023yolov8,
+  title  = {Ultralytics YOLOv8},
+  author = {Jocher, Glenn and Chaurasia, Ayush and Qiu, Jing},
+  url    = {https://github.com/ultralytics/ultralytics},
+  year   = {2023}
+}
+
+@article{vasiljevic2019diode,
+  title   = {DIODE: A Dense Indoor and Outdoor DEpth Dataset},
+  author  = {Vasiljevic, Igor and Kolkin, Nick and Zhang, Shanyi and Luo, Ruotian and Wang, Haochen and Dai, Falcon Z. and Daniele, Andrea F. and Mostajabi, Mohammadreza and Basart, Steven and Walter, Matthew R. and Shakhnarovich, Gregory},
+  journal = {arXiv preprint arXiv:1908.00463},
+  year    = {2019}
+}
+
+@inproceedings{silberman2012nyu,
+  title     = {Indoor Segmentation and Support Inference from RGBD Images},
+  author    = {Silberman, Nathan and Hoiem, Derek and Kohli, Pushmeet and Fergus, Rob},
+  booktitle = {ECCV},
+  year      = {2012}
+}
+```
