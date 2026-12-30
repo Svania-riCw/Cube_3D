@@ -1,0 +1,203 @@
+{
+  "chosen": 2,
+  "real": {
+    "total": 10,
+    "exact": 9,
+    "correct": 528,
+    "accuracy": 0.9777777791023254
+  },
+  "hard_roll": {
+    "total": 10,
+    "exact": 9,
+    "correct": 531,
+    "accuracy": 0.9833332896232605
+  },
+  "groups": [
+    {
+      "group": 15,
+      "local_oracle": 54,
+      "correct": 54,
+      "roll": [
+        0,
+        3,
+        1,
+        2,
+        1,
+        3
+      ],
+      "hard": 54,
+      "mean_conf": 0.9901424646377563
+    },
+    {
+      "group": 17,
+      "local_oracle": 54,
+      "correct": 54,
+      "roll": [
+        3,
+        0,
+        0,
+        3,
+        2,
+        1
+      ],
+      "hard": 54,
+      "mean_conf": 0.9962618350982666
+    },
+    {
+      "group": 18,
+      "local_oracle": 54,
+      "correct": 54,
+      "roll": [
+        3,
+        3,
+        1,
+        2,
+        1,
+        3
+      ],
+      "hard": 54,
+      "mean_conf": 0.99798184633255
+    },
+    {
+      "group": 19,
+      "local_oracle": 54,
+      "correct": 54,
+      "roll": [
+        0,
+        2,
+        2,
+        2,
+        1,
+        2
+      ],
+      "hard": 54,
+      "mean_conf": 0.9961472153663635
+    },
+    {
+      "group": 20,
+      "local_oracle": 54,
+      "correct": 54,
+      "roll": [
+        0,
+        2,
+        1,
+        1,
+        1,
+        3
+      ],
+      "hard": 54,
+      "mean_conf": 0.9969463348388672
+    },
+    {
+      "group": 21,
+      "local_oracle": 54,
+      "correct": 54,
+      "roll": [
+        1,
+        2,
+        2,
+        1,
+        2,
+        2
+      ],
+      "hard": 54,
+      "mean_conf": 0.9951933026313782
+    },
+    {
+      "group": 22,
+      "local_oracle": 54,
+      "correct": 54,
+      "roll": [
+        0,
+        2,
+        1,
+        0,
+        0,
+        3
+      ],
+      "hard": 54,
+      "mean_conf": 0.996380627155304
+    },
+    {
+      "group": 23,
+      "local_oracle": 54,
+      "correct": 54,
+      "roll": [
+        1,
+        3,
+        3,
+        0,
+        1,
+        3
+      ],
+      "hard": 54,
+      "mean_conf": 0.9917893409729004
+    },
+    {
+      "group": 24,
+      "local_oracle": 54,
+      "correct": 54,
+      "roll": [
+        2,
+        1,
+        3,
+        3,
+        0,
+        2
+      ],
+      "hard": 54,
+      "mean_conf": 0.9869986772537231
+    },
+    {
+      "group": 25,
+      "local_oracle": 52,
+      "correct": 42,
+      "roll": [
+        0,
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      "hard": 45,
+      "mean_conf": 0.8992328643798828
+    }
+  ],
+  "synthetic": {
+    "full": {
+      "clean": {
+        "total": 4096,
+        "exact": 3989,
+        "correct": 220377,
+        "accuracy": 0.9963514804840088,
+        "hard_roll_exact": 4011
+      },
+      "noise": {
+        "total": 4096,
+        "exact": 1757,
+        "correct": 216457,
+        "accuracy": 0.9786286354064941,
+        "hard_roll_exact": 1764
+      }
+    },
+    "pairs_only": {
+      "clean": {
+        "total": 4096,
+        "exact": 2,
+        "correct": 136066,
+        "accuracy": 0.6151710748672485,
+        "hard_roll_exact": 56
+      },
+      "noise": {
+        "total": 4096,
+        "exact": 0,
+        "correct": 131995,
+        "accuracy": 0.5967655777931213,
+        "hard_roll_exact": 25
+      }
+    }
+  },
+  "edges": 12,
+  "corners": 8
+}

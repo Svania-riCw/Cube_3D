@@ -1,0 +1,154 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CUBE · Cross-Attention 实拍实验</title>
+<style>
+*{box-sizing:border-box}body{background:radial-gradient(ellipse 75% 46% at 64% 16%,#1d2023,#08090a);color:#f8f9fa;font:16px/1.7 Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;margin:0}main{width:min(1180px,92%);margin:auto;padding:22px 0 55px}
+header,.row,.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header,.bar{justify-content:space-between}header{border-bottom:1px solid #ffffff25;padding:0 0 16px}header b{font-size:23px;letter-spacing:-.05em}small,.dim{font-size:13px;color:#afb6be}.tag{font:600 11px/1.5 Arial;letter-spacing:2.3px;color:#a5e6d5}h1,h2,p{margin:0}h1{font-size:clamp(29px,4vw,52px);letter-spacing:-.045em;line-height:1.14;margin:22px 0 10px}h2{font-size:21px;letter-spacing:-.02em}p{color:#c3c9d0;font-size:15px;margin:8px 0 16px}button,select{color:white;font:inherit;font-size:14px;background:#1d2024;border:1px solid #ffffff25;border-radius:30px;cursor:pointer;padding:6px 14px}
+button:hover,select:hover{border-color:#aaa}button[aria-pressed=true],.main{background:white;color:#131518}select{color-scheme:dark}.lab{margin-top:18px;padding:19px 24px;background:#111315d9;border:1px solid #ffffff20;border-radius:20px}.grid{display:grid;grid-template-columns:1fr .8fr 1fr;align-items:center;gap:18px}.net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:16px auto 10px;width:100%;max-width:395px}.face{display:grid;grid-template-columns:repeat(3,1fr);gap:2px}
+.tile{position:relative;border:0;color:#151618;aspect-ratio:1;background:var(--c);border-radius:13%;padding:0;min-width:0;font:bold 12px/1 Arial;display:grid;place-items:center}.tile:hover{filter:brightness(1.2)}
+.pick{outline:2px solid white;outline-offset:2px;z-index:1}.wrong:before{content:'×';position:absolute;inset:0;background:#611420de;display:grid;place-items:center;color:white;border-radius:10%;font-size:20px}.halo{box-shadow:inset 0 0 0 3px white}.align{text-align:center;min-width:0}.middle{padding:18px;border:1px solid #ffffff19;border-radius:16px;background:#ffffff05}.huge{font:bold clamp(28px,3vw,42px)/1.4 Arial;letter-spacing:-.05em}.green{color:#99e6cc}.red{color:#ffab9b}.pill{height:5px;width:100%;background:#34383d;border-radius:5px;overflow:hidden;margin:8px 0 10px}.pill i{display:block;height:100%;background:#9ae8d1}.mono{font:14px/1.65 monospace}.info{border-top:1px solid #ffffff20;margin-top:12px;padding-top:15px}
+#cases{margin-top:12px}#cases button{padding:5px 12px;font-size:13px}#cases i{display:inline-block;border-radius:50%;width:7px;height:7px;margin-right:6px}
+#none{text-align:center;padding:35px 0}#note{margin:10px 0 0}section{margin:32px 0}table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:10px 5px;border-bottom:1px solid #ffffff21;text-align:left}th{color:#abb3ba;font-weight:400}details{border-top:1px solid #ffffff20;padding:15px 0}summary{cursor:pointer;font-weight:600}code{color:#9ae8d1;font:14px/1.65 monospace}#score{font-weight:700}.compact{padding:5px 11px;font-size:13px}.subtitle{max-width:940px}.label{margin-top:8px}
+[hidden]{display:none!important}@media(max-width:850px){.grid{grid-template-columns:1fr 1fr;gap:12px}.middle{grid-column:1/-1;grid-row:2}.lab{padding:16px}.tile{font-size:10px}.net{gap:4px}.face{gap:1px}.bar{gap:10px}h2{font-size:18px}}
+@media(max-width:590px){main{width:92%}.grid{grid-template-columns:minmax(0,1fr)}.net{max-width:318px}.middle{padding:12px}.tag{letter-spacing:1.3px;font-size:10px}button,select{font-size:13px;padding:6px 10px}td,th{font-size:13px}.lab{padding:12px}#cases button{padding:4px 10px}header small{font-size:11px}.row{gap:6px}}
+</style></head><body><main>
+<header><b>CUBE</b><span class="tag">54 QUERIES　 /　 CROSS-ATTENTION</span><small>离线实验 · 真实录像特征</small></header>
+<h1>六张面图，哪条边朝上？</h1>
+<p class="subtitle">从实拍缓存的六面概率出发，让网络预测每张面图的方向，再用 54 个查询读取标准位置。在左边点一张面图转动它，观察右边能否保持同一状态。网络在本页运行，关闭全局朝向穷举、物理筛选、求解和修格。</p>
+<div class="bar"><div class="row"><button id="first">首次确认</button><button id="last">录像结束</button><select id="method" aria-label="同面融合方法"><option value="mean">同面融合 · 置信度加权</option><option value="learned">同面融合 · 学习式</option></select></div>
+<b id="summary"></b></div>
+<div id="cases" class="row"></div>
+<div class="lab"><div class="bar"><b id="stamp"></b><div class="row"><button id="mix" class="compact">随机旋转六张照片</button><button id="reset" class="compact">恢复录像输入</button></div></div>
+<div id="none" hidden>这一局没有达到首次确认条件。可以切换到「录像结束」看最后的预测。</div>
+<div class="grid" id="grid">
+<div class="align"><div class="tag label">01　 /　 LOCAL MEMORY</div><div class="net" id="source"></div><small>点面图旋转 ↻　白框是权重最高的来源</small></div>
+<div class="middle align"><div class="dim">目标格查询的最大注意力权重</div><div class="huge green" id="weight"></div><div class="pill"><i id="fill"></i></div>
+<div id="mapping" class="mono"></div><div class="dim" id="roll"></div><div class="info" id="score"></div><small>与封存参考逐格比较</small></div>
+<div class="align"><div class="tag label">02　 /　 CANONICAL STATE</div><div class="net" id="dest"></div><small>点任意格查看来源　红叉表示错误</small></div>
+</div><p id="note" class="dim"></p></div>
+<section><h2>现场可以这样演示</h2>
+<p>先选 17 局，点「随机旋转六张照片」。此操作只改变相机看到的方向。模型根据不同贴纸的颜色关系推断哪些格子接在一起，再把局部观测写回白上绿前的标准顺序。接着选 18 局，比较首次确认与录像结束。高置信度也会出错，后续观察有可能改变结果。</p>
+<div class="bar"><div class="row"><button class="main" id="good">看 17 局的对齐</button><button id="fail">看 18 局的提前误判</button></div></div></section>
+<section><h2>冻结特征回放 · 比较两种局部融合</h2>
+<table><thead><tr><th>录像回放条件</th><th>54 格全对</th><th>错局</th><th>未确认</th></tr></thead><tbody id="table"></tbody></table>
+<p class="dim">这里的可交互样本使用缓存特征。10 段已有实拍录像的回归结果，部分曾推动前端改进。首次确认要求连续两次不同的有效记忆更新给出同一状态，且两次每格最高概率均至少 0.60。录像结束使用整段最后可用的观察，时间长短不一。表格固定使用原录像缓存，手动旋转不改变统计。</p></section>
+<section><h2>从原始 WebM 直接跑，首次确认 8/10</h2><p>另一次从原始录像重新解码、提取视觉特征并按批处理，同面采用置信度加权。首次确认第 18 局为 52/54 格，第 21 局为 47/54 格，其他八局全对。看到录像结尾时 10/10 局全对。第 21 局的首次确认与缓存回放不一致，因此现场应以原片复测为准。两次都使用同一批历史录像，没有测新操作者。</p></section><details open><summary>模型学到了哪些空间关系？</summary>
+<p>从 12,288 个模拟打乱的颜色共现统计中找出相关位置，恢复 12 对棱和 8 组角。系统知道六个面按中心色分组，每面有四种旋转。模型学习两格与三格颜色的相容程度，经过九轮软消息传递，为每个面产生四个方向概率。没有枚举 4,096 个六面联合组合。</p>
+<p>54 个目标位置各有一个 64 维可学习查询 Q。每个输入格的键 K 由四个方向的键按该面方向概率混合，值 V 是该格六色概率。<code>softmax(30 × Q̂K̂ᵀ) V</code> 读出 54 个目标位置。为减小网页体积，已提前计算固定查询与各方向键的归一化内积，动态混合、注意力与颜色输出仍在浏览器执行。</p>
+<p>白框表示注意力最大的输入格。权重衡量读出时对这一格的依赖，不能直接当成颜色识别正确的概率。网络输入只有六张局部概率图，参考答案仅用于显示准确率。相机、冻结的 Qwen3-VL 视觉特征、同面四向配准与融合都在离线预处理阶段完成。</p></details>
+<details><summary>为什么还要比较硬分配和合成数据？</summary>
+<p>若只想检验方向推断，可以给同样的网络输入 4,096 个新打乱，各面方向随机，读色无误。54 格全对 3,989 个，约 97.39%。去掉角块三格信息并重新训练的对照全对 2 个。将最可能的方向直接用于转回照片，得到 4,011 个全对。说明角块关系在本实验中起关键作用，当前数据没有证明软注意力优于硬转向。</p>
+<p>另一个端到端时序读出实验使用冻结视觉特征、视频姿态网络和本地读色特征。512 个新打乱各有两条仿真路径，合并路径后 317 个全对。直接迁移到旧录像的另一套时序前端得到 0/10。本页展示经过实拍读色前端的独立方向模型，两组输入不同，不能把全部提升都归因于 Cross-Attention。</p></details>
+<details><summary>还有什么不能证明？</summary><p>固定配色、中心分面、方格和离散旋转是人为先验。无方向单面照片可能存在多个合法解释，网络仍可能给出错误的高分答案。扫描时只能整颗翻动。换设备、换人、边拧层边观察均未在本页验证。上述结果不能作为开放环境成功率。</p></details>
+</main><script>
+const D=/*NETWORK*/null
+const $=id=>document.getElementById(id),seq=(n,f)=>Array.from({length:n},(_,i)=>f(i))
+const sum=a=>a.reduce((s,v)=>s+v,0),dot=(x,y)=>sum(x.map((v,i)=>v*y[i])),best=a=>a.indexOf(Math.max(...a))
+const soft=a=>{const mx=Math.max(...a),v=a.map(x=>Math.exp(x-mx)),z=sum(v);return v.map(x=>x/z)}
+function infer(p){
+ const obs=k=>D.roll.map(r=>p[Math.floor(k/9)][r[k%9]])
+ const factor=(a,x)=>a.map(v=>dot(v,x))
+ const edges=D.ei.map(([i,j],g)=>{
+   const a=obs(i),b=obs(j),m=D.edge[g]
+   return a.map(u=>b.map(v=>dot(u,factor(m,v))))
+ })
+ const corners=D.ci.map(([i,j,k],g)=>{
+   const a=obs(i),b=obs(j),c=obs(k),m=D.corner[g]
+   const fixed=c.map(v=>m.map(q=>factor(q,v)))
+   return a.map(u=>b.map(v=>fixed.map(mat=>dot(u,factor(mat,v)))))
+ })
+ const blank=n=>seq(n,()=>[0,0,0,0])
+ let U=blank(6),E=D.ei.map(()=>blank(2)),C=D.ci.map(()=>blank(3))
+ const faces=idx=>idx.map(k=>Math.floor(k/9))
+ for(const [ge,gc] of D.gain){
+   const next=blank(6)
+   function update(ids,old,gain,m){
+    const f=faces(ids),p=f.map((j,k)=>soft(U[j].map((x,r)=>x-old[k][r])))
+    return f.map((j,k)=>seq(4,r=>{
+     let s=0
+     if(f.length===2){
+      for(let h=0;h<4;h++)s+=(k?m[h][r]:m[r][h])*p[1-k][h]
+     }else{
+      for(let h=0;h<4;h++)for(let q=0;q<4;q++){
+       const val=k===0?m[r][h][q]:k===1?m[h][r][q]:m[h][q][r]
+       s+=val*p[k===0?1:0][h]*p[k===2?1:2][q]
+      }
+     }
+     const inc=gain*Math.log(Math.max(s,1e-5))
+     next[j][r]+=inc
+     return inc
+    }))
+   }
+   E=D.ei.map((ids,i)=>update(ids,E[i],ge,edges[i]))
+   C=D.ci.map((ids,i)=>update(ids,C[i],gc,corners[i]))
+   U=next
+ }
+ const u=U.map(soft),v=p.flat()
+ const w=D.aff.map(row=>soft(row.flatMap((keys,i)=>seq(9,j=>dot(u[i],keys.map(r=>r[j]))))))
+ const pred=w.map(a=>best(seq(6,c=>dot(a,v.map(x=>x[c])))))
+ return {pred,u,w}
+}
+const ids=Object.keys(D.rows),palette=['#f8f6e9','#ed4351','#22bc84','#ffd24b','#ff8828','#4e89f7'],order='URFDLB'
+const name=k=>order[Math.floor(k/9)]+' 面第 '+(k%9+1)+' 格'
+let id='17',when='last',rot=Array(6).fill(0),query=0
+const kind=()=>$('method').value,key=()=>kind()+'_'+when
+const byKey={}
+const count=(v,y)=>v.filter((a,i)=>a===y[i]).length
+for(const k of ['mean_first','mean_last','learned_first','learned_last']){
+ const counts=ids.map(i=>{
+  const r=D.rows[i],s=r[k]
+  return s?count(infer(s.p).pred,r.truth):null
+ })
+ const ok=counts.filter(v=>v===54).length,no=counts.filter(v=>v==null).length
+ byKey[k]={counts,ok}
+ $('table').insertAdjacentHTML('beforeend','<tr><td>'+(k.startsWith('mean')?'置信度加权':'学习式')+' · '+(k.endsWith('last')?'结束':'首次')+'</td><td>'+ok+'/10</td><td>'+(10-no-ok)+'</td><td>'+no+'</td></tr>')
+}
+function net(container,colors,click,pick,truth=null){
+ const el=$(container)
+ el.replaceChildren()
+ ;[2,7,6,10,5,8].forEach((n,f)=>{
+  const face=document.createElement('div')
+  face.className='face';face.style.gridArea=(Math.floor((n-1)/4)+1)+' / '+(1+(n-1)%4)
+  for(let j=0;j<9;j++){
+   const k=9*f+j,btn=document.createElement('button')
+   btn.className='tile'+(pick===k?' pick':'')+(truth&&colors[k]!==truth[k]?' wrong':'')
+   btn.style.setProperty('--c',palette[colors[k]])
+   btn.textContent=order[colors[k]];btn.title=name(k)+' · '+btn.textContent
+   btn.setAttribute('aria-label',btn.title);btn.onclick=()=>click(k);face.append(btn)
+  }
+  el.append(face)
+ })
+}
+function render(){
+ const r=D.rows[id],row=r[key()],stats=byKey[key()]
+ for(const i of ['first','last'])$(i).setAttribute('aria-pressed',when===i)
+ $('summary').textContent='缓存回放　'+stats.ok+' / 10 局全对'
+ $('cases').replaceChildren()
+ ids.forEach((n,i)=>{
+  const c=stats.counts[i],b=document.createElement('button')
+  b.setAttribute('aria-pressed',n===id)
+  b.innerHTML='<i style="background:'+(c===54?'#49caa3':c===null?'#80888c':'#ff795e')+'"></i>第 '+n+' 局'
+  b.onclick=()=>{id=n;reset()};$('cases').append(b)
+ })
+ $('grid').hidden=!row;$('none').hidden=!!row
+ $('stamp').textContent='原始录像 '+id+(row?'　/　'+row.sec.toFixed(3)+' s':'')
+ $('mix').disabled=$('reset').disabled=!row
+ if(!row){$('note').textContent='';return}
+ const p=row.p.map((face,i)=>D.roll[rot[i]].map(j=>face[j]))
+ const {pred,u,w}=infer(p),top=best(w[query]),n=count(pred,r.truth)
+ net('source',p.flat().map(best),k=>{let i=Math.floor(k/9);rot[i]=(rot[i]+3)%4;query=9*i;render()},top)
+ net('dest',pred,k=>{query=k;render()},query,r.truth)
+ const weight=w[query][top]*100
+ $('weight').textContent=weight.toFixed(2)+'%';$('fill').style.width=weight+'%'
+ $('mapping').textContent=name(top)+' → '+name(query)
+ const a=u[Math.floor(query/9)]
+ $('roll').textContent='该面建议逆时针转 '+best(a)*90+'°'
+ $('score').textContent=n+' / 54 格正确';$('score').className='info '+(n===54?'green':'red')
+ $('note').textContent=(rot.some(Boolean)?'当前为手动旋转实验。':'当前为原始输入。')+(n===54?'54 格与参考一致。':'红叉处与参考不一致。点击错误格可追踪它读取的来源。')+' 画面时间来自录像，未计入现场计算和传输。'
+}
+function reset(){rot.fill(0);query=0;render()}
+$('mix').onclick=()=>{rot=rot.map(()=>Math.floor(Math.random()*4));if(!rot.some(Boolean))rot[0]=1;render()}
+$('reset').onclick=reset;$('method').onchange=reset
+for(const k of ['first','last'])$(k).onclick=()=>{when=k;reset()}
+$('good').onclick=()=>{id='17';when='last';$('method').value='mean';reset();$('cases').scrollIntoView({block:'start'})}
+$('fail').onclick=()=>{id='18';when='first';$('method').value='mean';reset();$('cases').scrollIntoView({block:'start'})}
+render()
+</script></body></html>

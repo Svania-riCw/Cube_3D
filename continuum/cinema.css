@@ -33,7 +33,7 @@ body #brand,body #advance,body #themeToggle,body #fullscreen{background:none!imp
 .home #work button{padding:12px clamp(13px,1.21vw,26px);font-size:clamp(14px,1vw,18px)}
 #stageHint{color:#a2a6aa;background:none;letter-spacing:.13em;font-size:12px}
 #shade{background:#000a;clip-path:none;filter:blur(16px);border-radius:50%;height:5%;bottom:9%}
-.toolbox,#player,#player #filmSection,#side,#mapLeft,#drawer,#tooltip,#notify,#more>div,body :is(#vlmLab,#spinLab,.vaultPanel,.roamBadge,.roamKeys,.cvStepRow,.cvLiveLab,.cityBar,.cityTitle){
+.toolbox,#player,#player #filmSection,#side,#mapLeft,#drawer,#tooltip,#notify,#more>div,body :is(#vlmLab,#vlmArchModal,#unetArchModal,#spinLab,.vaultPanel,.roamBadge,.roamKeys,.cvStepRow,.cvLiveLab,.cityBar,.cityTitle){
  color:#f4f4f6;background:#131516f5;border:1px solid var(--rule);border-radius:14px}
 #player{background:#111416f2;color:#eee}#player #filmSection{color:white}
 #drawer{border-radius:0}#map #field,#map #mCube{background:#0c1115;border:1px solid var(--rule)}
@@ -70,4 +70,16 @@ input[type=range],#vlmSeek{accent-color:#e3e7eb}
 #vaultModal{background:#030608bc}
 #vaultStrip{background:#101112dd;border-color:var(--rule)}
 #vaultStrip :is(span,b){color:white}
-#vlmLab header,#spinLab header{margin-inline:0}
+#vlmLab header,#vlmArchModal header,#unetArchModal header,#spinLab header{margin-inline:0}
+#vlmArchModal,#unetArchModal{
+ --va-bg:#0d1014;--va-card:#151920;--va-core-bg:#11161d;--va-core-bd:#ffffff26;
+ --va-ink:#f4f6f9;--va-sub:#a7b0bc;--va-mute:#64748b;--va-line:#94a3b8;
+ --va-frozen-bg:#1c2129;--va-frozen-bd:#4b5563;
+ --va-blue:#38bdf8;--va-blue-bg:#102a43;--va-blue-tx:#bae6fd;--va-mem-top:#163859;--va-mem-mid:#1d4ed8;--va-mem-side:#0c2238;
+ --va-orange:#fb923c;--va-orange-bg:#2a170c;--va-orange-tx:#fed7aa;
+ --va-red:#f87171;--va-cube-u:#262d38;--va-cube-f:#1c222b;--va-cube-r:#151a22;
+ background:#111418fa;border:1px solid #ffffff26;color:#f4f6f9;
+}
+#vlmArchModal::backdrop,#unetArchModal::backdrop{background:#020407d9;backdrop-filter:blur(6px)}
+#vlmArchModal h2,#unetArchModal h2{color:#fafafa}#vlmArchModal .small,#vlmArchModal .vlmArchCap,#unetArchModal .small,#unetArchModal .vlmArchCap{color:#b6bcc4}
+#vlmArchModal .vlmArchWrap,#unetArchModal .vlmArchWrap{background:#0d1014;border:1px solid #ffffff1c;border-radius:12px}

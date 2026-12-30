@@ -1,0 +1,282 @@
+[
+  {
+    "group": 15,
+    "kind": "learned",
+    "when": "first",
+    "sec": 8.832,
+    "correct": 54
+  },
+  {
+    "group": 15,
+    "kind": "learned",
+    "when": "last",
+    "sec": 16.432,
+    "correct": 54
+  },
+  {
+    "group": 15,
+    "kind": "mean",
+    "when": "first",
+    "sec": 8.832,
+    "correct": 54
+  },
+  {
+    "group": 15,
+    "kind": "mean",
+    "when": "last",
+    "sec": 16.432,
+    "correct": 54
+  },
+  {
+    "group": 17,
+    "kind": "learned",
+    "when": "first",
+    "sec": 5.936,
+    "correct": 54
+  },
+  {
+    "group": 17,
+    "kind": "learned",
+    "when": "last",
+    "sec": 7.868,
+    "correct": 54
+  },
+  {
+    "group": 17,
+    "kind": "mean",
+    "when": "first",
+    "sec": 5.936,
+    "correct": 54
+  },
+  {
+    "group": 17,
+    "kind": "mean",
+    "when": "last",
+    "sec": 7.868,
+    "correct": 54
+  },
+  {
+    "group": 18,
+    "kind": "learned",
+    "when": "first",
+    "sec": 11.136,
+    "correct": 52
+  },
+  {
+    "group": 18,
+    "kind": "learned",
+    "when": "last",
+    "sec": 56.076,
+    "correct": 54
+  },
+  {
+    "group": 18,
+    "kind": "mean",
+    "when": "first",
+    "sec": 13.268,
+    "correct": 52
+  },
+  {
+    "group": 18,
+    "kind": "mean",
+    "when": "last",
+    "sec": 56.076,
+    "correct": 54
+  },
+  {
+    "group": 19,
+    "kind": "learned",
+    "when": "first",
+    "sec": 6.164,
+    "correct": 54
+  },
+  {
+    "group": 19,
+    "kind": "learned",
+    "when": "last",
+    "sec": 8.632,
+    "correct": 54
+  },
+  {
+    "group": 19,
+    "kind": "mean",
+    "when": "first",
+    "sec": 6.164,
+    "correct": 54
+  },
+  {
+    "group": 19,
+    "kind": "mean",
+    "when": "last",
+    "sec": 8.632,
+    "correct": 54
+  },
+  {
+    "group": 20,
+    "kind": "learned",
+    "when": "first",
+    "sec": 7.7,
+    "correct": 54
+  },
+  {
+    "group": 20,
+    "kind": "learned",
+    "when": "last",
+    "sec": 39.972,
+    "correct": 54
+  },
+  {
+    "group": 20,
+    "kind": "mean",
+    "when": "first",
+    "sec": 7.7,
+    "correct": 54
+  },
+  {
+    "group": 20,
+    "kind": "mean",
+    "when": "last",
+    "sec": 39.972,
+    "correct": 54
+  },
+  {
+    "group": 21,
+    "kind": "learned",
+    "when": "first",
+    "sec": 6.768,
+    "correct": 54
+  },
+  {
+    "group": 21,
+    "kind": "learned",
+    "when": "last",
+    "sec": 6.9,
+    "correct": 54
+  },
+  {
+    "group": 21,
+    "kind": "mean",
+    "when": "first",
+    "sec": 6.768,
+    "correct": 54
+  },
+  {
+    "group": 21,
+    "kind": "mean",
+    "when": "last",
+    "sec": 6.9,
+    "correct": 54
+  },
+  {
+    "group": 22,
+    "kind": "learned",
+    "when": "first",
+    "sec": 7.936,
+    "correct": 33
+  },
+  {
+    "group": 22,
+    "kind": "learned",
+    "when": "last",
+    "sec": 34.472,
+    "correct": 54
+  },
+  {
+    "group": 22,
+    "kind": "mean",
+    "when": "first",
+    "sec": 15.872,
+    "correct": 54
+  },
+  {
+    "group": 22,
+    "kind": "mean",
+    "when": "last",
+    "sec": 34.472,
+    "correct": 54
+  },
+  {
+    "group": 23,
+    "kind": "learned",
+    "when": "first",
+    "sec": 16.732,
+    "correct": 54
+  },
+  {
+    "group": 23,
+    "kind": "learned",
+    "when": "last",
+    "sec": 16.8,
+    "correct": 54
+  },
+  {
+    "group": 23,
+    "kind": "mean",
+    "when": "first",
+    "sec": 16.732,
+    "correct": 54
+  },
+  {
+    "group": 23,
+    "kind": "mean",
+    "when": "last",
+    "sec": 16.8,
+    "correct": 54
+  },
+  {
+    "group": 24,
+    "kind": "learned",
+    "when": "first",
+    "sec": 4.7,
+    "correct": 48
+  },
+  {
+    "group": 24,
+    "kind": "learned",
+    "when": "last",
+    "sec": 15.168,
+    "correct": 54
+  },
+  {
+    "group": 24,
+    "kind": "mean",
+    "when": "first",
+    "sec": 15.1,
+    "correct": 54
+  },
+  {
+    "group": 24,
+    "kind": "mean",
+    "when": "last",
+    "sec": 15.168,
+    "correct": 54
+  },
+  {
+    "group": 25,
+    "kind": "learned",
+    "when": "first",
+    "sec": null,
+    "correct": null
+  },
+  {
+    "group": 25,
+    "kind": "learned",
+    "when": "last",
+    "sec": 6.2,
+    "correct": 42
+  },
+  {
+    "group": 25,
+    "kind": "mean",
+    "when": "first",
+    "sec": 6.2,
+    "correct": 54
+  },
+  {
+    "group": 25,
+    "kind": "mean",
+    "when": "last",
+    "sec": 6.2,
+    "correct": 54
+  }
+]

@@ -149,7 +149,7 @@ setCubeTheme(new URLSearchParams(location.search).get('theme')||savedMode)
 <script>window.addEventListener('error',e=>{if(!document.getElementById('loading').hidden)document.getElementById('loadingText').textContent='请用支持 WebGL 2 的新版 Chrome 或 Edge 打开完整文件。 '+e.message})</script>
 <div class="frame">
 <header class="topbar"><button class="brand clean" id="brand" aria-label="回到首页"><svg viewBox="0 0 36 40"><path d="M18 1 35 10.5v19L18 39 1 29.5v-19ZM1 10.5 18 20l17-9.5M18 20v19M9.5 5.75l17 9.5v19M9.5 34.25v-19l17-9.5M1 20l17 9.5L35 20"/></svg>CUBE<span>方寸世界</span></button>
-<div class="tools"><a id="guideBtn" href="CUBE_CV_Guide.html" target="_blank" rel="noopener">CV 讲解</a><button id="themeToggle">像素版</button><button id="filmBtn" data-icon="play"><span class="long">短片 </span>01:42</button><details id="more"><summary>更多 ﹀</summary><div><button id="vaultBtn" data-icon="cube"><span class="long">记忆宫殿</span><b id="vaultCount"></b></button><button id="spinDemo">自由翻转仿真</button><button id="campusHome">上海科技大学 · 校园漫游</button><button id="tech" data-icon="layers">本章技术解析</button></div></details><button id="fullscreen" data-icon="expand" class="sq" aria-label="全屏"></button></div></header>
+<div class="tools"><a id="guideBtn" href="CUBE_CV_Guide.html" target="_blank" rel="noopener">CV 讲解</a><button id="themeToggle">像素版</button><button id="filmBtn" data-icon="play"><span class="long">短片 </span>01:46</button><details id="more"><summary>更多 ﹀</summary><div><button id="vaultBtn" data-icon="cube"><span class="long">记忆宫殿</span><b id="vaultCount"></b></button><button id="spinDemo">自由翻转仿真</button><button id="campusHome">上海科技大学 · 校园漫游</button><button id="tech" data-icon="layers">本章技术解析</button></div></details><button id="fullscreen" data-icon="expand" class="sq" aria-label="全屏"></button></div></header>
 <main>
 <section id="studio">
 <div id="copy"><div id="over" class="kicker"></div><h1 id="title"></h1><p class="lede" id="lead"></p>
@@ -174,6 +174,299 @@ setCubeTheme(new URLSearchParams(location.search).get('theme')||savedMode)
  <footer><button id="vlmCam" hidden>开始试拍</button><button id="yoloFootage">YOLO 实拍</button><button id="vlmFootage">VLM 实拍</button><button id="vlmSummary" aria-pressed="false">精选实拍</button><a href="/" id="vlmIntake" hidden>返回实拍页</a><button id="vlmBring" class="main" disabled>带入复原 →</button><small id="vlmPrivacy"></small></footer>
  <details><summary>模型怎样记住 54 格？</summary><p>Qwen3-VL 提取视觉特征，时序网络结合前后帧判断 24 种朝向。每格保存局部特征、颜色概率和累计权重，遮挡时降低写入权重。回放展示两段仿真视频的窗口内写入过程。</p><p>在 512 局变速仿真中，最多转动 60 次，随机观察完成 487 局，按记忆提示观察完成 503 局。常规试拍使用 YOLO 定位，空间模型与相机投票并行。Qwen 独立试拍仅用视觉编码器和学习头定位、读色、对齐多帧，最后用魔方规则检查朝向与解法。</p></details>
 </dialog>
+<dialog id="vlmArchModal" aria-labelledby="vlmArchTitle">
+ <header>
+  <div><div class="small">VLM ARCHITECTURE · CROSS54-FACES (19.5K TRAINABLE PARAMS)</div><h2 id="vlmArchTitle">Qwen3-VL + Cross54-Faces 端到端空间记忆架构</h2></div>
+  <button id="vlmArchClose" aria-label="关闭架构介绍">×</button>
+ </header>
+ <div class="vlmArchWrap">
+  <svg class="vlmArchSvg" viewBox="28 14 1504 522" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cross54 Direct Spatial Memory Architecture">
+   <defs>
+    <marker id="va-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="var(--va-line)"/></marker>
+    <marker id="va-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="var(--va-blue)"/></marker>
+    <marker id="va-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="var(--va-orange)"/></marker>
+    <marker id="va-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="var(--va-red)"/></marker>
+    <marker id="va-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="var(--va-mute)"/></marker>
+   </defs>
+   <rect width="1560" height="550" rx="14" fill="var(--va-bg)"/>
+   <g transform="translate(998, 22)" font-size="12.5" fill="var(--va-sub)">
+    <rect x="0" y="0" width="14" height="14" rx="3" fill="var(--va-frozen-bg)" stroke="var(--va-frozen-bd)" stroke-width="1.2"/>
+    <text x="20" y="11.5">Frozen (❄)</text>
+    <rect x="108" y="0" width="14" height="14" rx="3" fill="var(--va-blue-bg)" stroke="var(--va-blue)" stroke-width="1.5"/>
+    <text x="128" y="11.5" fill="var(--va-blue-tx)" font-weight="600">Learned Topology MP</text>
+    <rect x="278" y="0" width="14" height="14" rx="3" fill="var(--va-orange-bg)" stroke="var(--va-orange)" stroke-width="1.5"/>
+    <text x="298" y="11.5" fill="var(--va-orange-tx)" font-weight="600">Cross54 Readout (Ours)</text>
+    <line x1="464" y1="7" x2="490" y2="7" stroke="var(--va-red)" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#va-r)"/>
+    <text x="498" y="11.5" fill="var(--va-red)" font-style="italic">∇ L</text>
+   </g>
+   <rect x="444" y="96" width="794" height="378" rx="18" fill="var(--va-core-bg)" stroke="var(--va-core-bd)" stroke-width="1.4" stroke-dasharray="6 4"/>
+   <text x="464" y="120" font-size="13" font-weight="700" fill="var(--va-blue-tx)">Cross54-Faces Spatial Memory · 19.5K Params (No Hardcoded Adjacency · No 4⁶ Search · No Solver Edits)</text>
+   <path d="M 1344 186 L 1344 64 L 112 64 L 112 162" fill="none" stroke="var(--va-mute)" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#va-g)"/>
+   <rect x="590" y="51" width="262" height="24" rx="12" fill="var(--va-bg)" stroke="var(--va-core-bd)" stroke-width="1.1"/>
+   <text x="721" y="67" text-anchor="middle" font-size="11.5" font-weight="600" fill="var(--va-sub)">Continuous Frame Intake (until confirmed)</text>
+   <g transform="translate(42, 170)">
+    <rect x="0" y="34" width="96" height="96" rx="7" fill="var(--va-frozen-bg)" stroke="var(--va-frozen-bd)" stroke-width="1.3"/>
+    <rect x="22" y="17" width="96" height="96" rx="7" fill="var(--va-card)" stroke="var(--va-frozen-bd)" stroke-width="1.3"/>
+    <rect x="44" y="0" width="96" height="96" rx="7" fill="var(--va-card)" stroke="var(--va-ink)" stroke-width="1.6"/>
+    <g transform="translate(56, 12)">
+     <rect x="0" y="0" width="22" height="22" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1"/>
+     <rect x="25" y="0" width="22" height="22" rx="2" fill="#facc15" stroke="#0f172a" stroke-width="1"/>
+     <rect x="50" y="0" width="22" height="22" rx="2" fill="#3b82f6" stroke="#0f172a" stroke-width="1"/>
+     <rect x="0" y="25" width="22" height="22" rx="2" fill="#f97316" stroke="#0f172a" stroke-width="1"/>
+     <rect x="25" y="25" width="22" height="22" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="1"/>
+     <rect x="50" y="25" width="22" height="22" rx="2" fill="#f8fafc" stroke="#0f172a" stroke-width="1"/>
+     <rect x="0" y="50" width="22" height="22" rx="2" fill="#22c55e" stroke="#0f172a" stroke-width="1"/>
+     <rect x="25" y="50" width="22" height="22" rx="2" fill="#ef4444" stroke="#0f172a" stroke-width="1"/>
+     <rect x="50" y="50" width="22" height="22" rx="2" fill="#3b82f6" stroke="#0f172a" stroke-width="1"/>
+     <circle cx="58" cy="58" r="14" fill="#0f172a" opacity="0.72"/>
+    </g>
+    <text x="70" y="156" text-anchor="middle" font-size="14" font-weight="700" fill="var(--va-ink)">Free-Spin Video</text>
+    <text x="70" y="175" text-anchor="middle" font-size="12" fill="var(--va-sub)" font-style="italic">I<tspan baseline-shift="sub" font-size="9">1:T</tspan> (14 fps Raw WebM)</text>
+   </g>
+   <line x1="184" y1="234" x2="220" y2="234" stroke="var(--va-line)" stroke-width="1.8" marker-end="url(#va-k)"/>
+   <g transform="translate(226, 184)">
+    <polygon points="0,0 124,14 124,86 0,100" fill="var(--va-frozen-bg)" stroke="var(--va-frozen-bd)" stroke-width="1.6"/>
+    <text x="58" y="45" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--va-ink)">Qwen3-VL</text>
+    <text x="58" y="64" text-anchor="middle" font-size="11.5" fill="var(--va-sub)">Vision ❄</text>
+   </g>
+   <g transform="translate(370, 198)">
+    <rect x="0" y="0" width="11" height="72" rx="2" fill="var(--va-frozen-bg)" stroke="var(--va-frozen-bd)" stroke-width="1.1"/>
+    <rect x="13" y="0" width="11" height="72" rx="2" fill="var(--va-frozen-bg)" stroke="var(--va-frozen-bd)" stroke-width="1.1"/>
+    <rect x="26" y="0" width="11" height="72" rx="2" fill="var(--va-mute)" stroke="var(--va-frozen-bd)" stroke-width="1.1"/>
+    <text x="18" y="92" text-anchor="middle" font-size="12" font-style="italic" font-weight="600" fill="var(--va-sub)">V ∈ ℝ<tspan baseline-shift="super" font-size="8.5">6×9×6</tspan></text>
+    <text x="18" y="108" text-anchor="middle" font-size="10.2" fill="var(--va-mute)">6-Face Obs</text>
+   </g>
+   <line x1="350" y1="234" x2="365" y2="234" stroke="var(--va-line)" stroke-width="1.8" marker-end="url(#va-k)"/>
+   <path d="M 407 234 L 468 234" fill="none" stroke="var(--va-blue)" stroke-width="2" marker-end="url(#va-b)"/>
+   <path d="M 424 234 L 424 426 L 892 426 L 892 386" fill="none" stroke="var(--va-line)" stroke-width="1.8" stroke-dasharray="5 3" marker-end="url(#va-k)"/>
+   <text x="763" y="416" text-anchor="middle" font-size="11" font-style="italic" fill="var(--va-sub)">Local Values V ∈ ℝ<tspan baseline-shift="super" font-size="8">54×6</tspan> (Conf-Weighted)</text>
+   <g transform="translate(474, 144)">
+    <rect x="0" y="0" width="320" height="236" rx="14" fill="var(--va-blue-bg)" stroke="var(--va-blue)" stroke-width="2"/>
+    <text x="160" y="25" text-anchor="middle" font-size="13.8" font-weight="800" fill="var(--va-blue-tx)">Co-Occurrence Topology &amp; MP (2.2K)</text>
+    <g transform="translate(16, 42)">
+     <polygon points="56,8 104,34 56,60 8,34" fill="var(--va-cube-u)" stroke="var(--va-line)" stroke-width="1.3"/>
+     <polygon points="8,34 56,60 56,116 8,90" fill="var(--va-cube-f)" stroke="var(--va-line)" stroke-width="1.3"/>
+     <polygon points="104,34 56,60 56,116 104,90" fill="var(--va-cube-r)" stroke="var(--va-line)" stroke-width="1.3"/>
+     <g stroke="var(--va-mute)" stroke-width="0.75"><line x1="24" y1="25.3" x2="72" y2="51.3"/><line x1="40" y1="16.7" x2="88" y2="42.7"/><line x1="40" y1="51.3" x2="88" y2="25.3"/><line x1="24" y1="42.7" x2="72" y2="16.7"/><line x1="24" y1="42.7" x2="24" y2="98.7"/><line x1="40" y1="51.3" x2="40" y2="107.3"/><line x1="8" y1="52.7" x2="56" y2="78.7"/><line x1="8" y1="71.3" x2="56" y2="97.3"/><line x1="72" y1="51.3" x2="72" y2="107.3"/><line x1="88" y1="42.7" x2="88" y2="98.7"/><line x1="56" y1="78.7" x2="104" y2="52.7"/><line x1="56" y1="97.3" x2="104" y2="71.3"/></g>
+     <polygon points="56,42.7 72,51.3 56,60 40,51.3" fill="#fb923c" stroke="#c2410c" stroke-width="1.2"/>
+     <polygon points="40,51.3 56,60 56,78.7 40,70" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+     <polygon points="56,60 72,51.3 72,70 56,78.7" fill="#ea580c" stroke="#9a3412" stroke-width="1.2"/>
+     <polygon points="40,34 56,42.7 40,51.3 24,42.7" fill="#60a5fa" stroke="#1d4ed8" stroke-width="1.2"/>
+     <polygon points="24,42.7 40,51.3 40,70 24,61.3" fill="#3b82f6" stroke="#1e40af" stroke-width="1.2"/>
+     <text x="56" y="142" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--va-blue-tx)">12 Pair + 8 Triple</text>
+     <text x="56" y="158" text-anchor="middle" font-size="10.2" fill="var(--va-sub)">From 12.3K Scrambles</text>
+    </g>
+    <line x1="130" y1="112" x2="152" y2="112" stroke="var(--va-blue)" stroke-width="2" marker-end="url(#va-b)"/>
+    <g transform="translate(158, 54)">
+     <rect x="0" y="0" width="144" height="58" rx="9" fill="var(--va-card)" stroke="var(--va-blue)" stroke-width="1.6"/>
+     <text x="72" y="25" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--va-blue-tx)">Factor-Graph MP</text>
+     <text x="72" y="44" text-anchor="middle" font-size="10.8" fill="var(--va-blue)">9 Rounds · edge + corner</text>
+     <line x1="72" y1="58" x2="72" y2="82" stroke="var(--va-blue)" stroke-width="1.8" marker-end="url(#va-b)"/>
+     <rect x="0" y="88" width="144" height="56" rx="9" fill="var(--va-blue)"/>
+     <text x="72" y="112" text-anchor="middle" font-size="12.5" font-weight="700" fill="#ffffff">Face Rotation Probs</text>
+     <text x="72" y="131" text-anchor="middle" font-size="11" font-style="italic" fill="#eff6ff">P(r<tspan baseline-shift="sub" font-size="8.5">f</tspan>) ∈ Δ<tspan baseline-shift="super" font-size="8.5">4</tspan> (6 × 4)</text>
+    </g>
+   </g>
+   <line x1="794" y1="262" x2="834" y2="262" stroke="var(--va-orange)" stroke-width="2.4" marker-end="url(#va-o)"/>
+   <g transform="translate(840, 144)">
+    <rect x="0" y="0" width="376" height="236" rx="14" fill="var(--va-orange-bg)" stroke="var(--va-orange)" stroke-width="2.2"/>
+    <text x="188" y="25" text-anchor="middle" font-size="14" font-weight="800" fill="var(--va-orange-tx)">Cross54: 54-Query Cross-Attention (17.3K)</text>
+    <g transform="translate(18, 48)">
+     <rect x="0" y="0" width="54" height="118" rx="7" fill="var(--va-orange)"/>
+     <text x="27" y="48" text-anchor="middle" font-size="14" font-weight="800" fill="#ffffff">Q</text>
+     <text x="27" y="68" text-anchor="middle" font-size="10.5" fill="#fff7ed">54×64</text>
+     <text x="27" y="84" text-anchor="middle" font-size="9.8" fill="#ffedd5">Learned</text>
+     <text x="27" y="136" text-anchor="middle" font-size="10.5" font-weight="600" fill="var(--va-orange-tx)">54 Queries</text>
+     <text x="64" y="64" text-anchor="middle" font-size="16" font-weight="800" fill="var(--va-orange)">·</text>
+     <rect x="74" y="0" width="60" height="118" rx="7" fill="var(--va-card)" stroke="var(--va-orange)" stroke-width="1.6"/>
+     <text x="104" y="44" text-anchor="middle" font-size="14" font-weight="800" fill="var(--va-orange-tx)">K</text>
+     <text x="104" y="64" text-anchor="middle" font-size="10.2" fill="var(--va-orange-tx)">P(r)·K<tspan baseline-shift="sub" font-size="8">rot</tspan></text>
+     <text x="104" y="81" text-anchor="middle" font-size="9.2" fill="var(--va-sub)">6×4×9×64</text>
+     <text x="104" y="136" text-anchor="middle" font-size="10.2" font-weight="600" fill="var(--va-orange-tx)">Rot-Mixed</text>
+     <line x1="134" y1="59" x2="156" y2="59" stroke="var(--va-orange)" stroke-width="2" marker-end="url(#va-o)"/>
+     <g transform="translate(162, 0)">
+      <rect x="0" y="0" width="176" height="54" rx="9" fill="var(--va-card)" stroke="var(--va-orange)" stroke-width="1.8"/>
+      <text x="88" y="23" text-anchor="middle" font-size="12.2" font-weight="800" fill="var(--va-orange-tx)">Cross-Attention Weights</text>
+      <text x="88" y="42" text-anchor="middle" font-size="11" font-family="monospace" font-weight="700" fill="var(--va-orange)">A = softmax(30·Q̂K̂ᵀ)</text>
+      <line x1="88" y1="54" x2="88" y2="70" stroke="var(--va-orange)" stroke-width="1.8" marker-end="url(#va-o)"/>
+      <rect x="0" y="74" width="176" height="52" rx="9" fill="var(--va-orange)"/>
+      <text x="88" y="96" text-anchor="middle" font-size="12.2" font-weight="700" fill="#ffffff">Direct Weighted Readout</text>
+      <text x="88" y="114" text-anchor="middle" font-size="11.2" font-family="monospace" fill="#fff7ed">ŷ = A · V ∈ ℝ⁵⁴ˣ⁶</text>
+     </g>
+    </g>
+    <text x="188" y="218" text-anchor="middle" font-size="10.8" font-weight="600" fill="var(--va-orange-tx)">Differentiable Soft Routing · Zero Hardcoded Address Table</text>
+   </g>
+   <line x1="1216" y1="262" x2="1282" y2="262" stroke="var(--va-line)" stroke-width="2.4" marker-end="url(#va-k)"/>
+   <text x="1249" y="250" text-anchor="middle" font-size="12.5" font-style="italic" font-weight="700" fill="var(--va-ink)">ŷ</text>
+   <g transform="translate(1288, 192)">
+    <g transform="translate(64, 0)">
+     <polygon points="56,8 104,34 56,60 8,34" fill="#f8fafc" stroke="#0f172a" stroke-width="1.5"/>
+     <polygon points="8,34 56,60 56,116 8,90" fill="#22c55e" stroke="#0f172a" stroke-width="1.5"/>
+     <polygon points="104,34 56,60 56,116 104,90" fill="#ef4444" stroke="#0f172a" stroke-width="1.5"/>
+     <g stroke="#0f172a" stroke-width="1"><line x1="24" y1="25.3" x2="72" y2="51.3"/><line x1="40" y1="16.7" x2="88" y2="42.7"/><line x1="40" y1="51.3" x2="88" y2="25.3"/><line x1="24" y1="42.7" x2="72" y2="16.7"/><line x1="24" y1="42.7" x2="24" y2="98.7"/><line x1="40" y1="51.3" x2="40" y2="107.3"/><line x1="8" y1="52.7" x2="56" y2="78.7"/><line x1="8" y1="71.3" x2="56" y2="97.3"/><line x1="72" y1="51.3" x2="72" y2="107.3"/><line x1="88" y1="42.7" x2="88" y2="98.7"/><line x1="56" y1="78.7" x2="104" y2="52.7"/><line x1="56" y1="97.3" x2="104" y2="71.3"/></g>
+    </g>
+    <text x="120" y="140" text-anchor="middle" font-size="14" font-weight="800" fill="var(--va-ink)">Direct 54-Slot State</text>
+    <text x="120" y="158" text-anchor="middle" font-size="11.5" font-weight="700" fill="#34d399">No 4⁶ Search · No Edits</text>
+    <rect x="26" y="178" width="188" height="48" rx="9" fill="var(--va-frozen-bg)" stroke="var(--va-frozen-bd)" stroke-width="1.3" stroke-dasharray="4 3"/>
+    <text x="120" y="199" text-anchor="middle" font-size="12" font-weight="700" fill="var(--va-ink)">Optional Kociemba</text>
+    <text x="120" y="216" text-anchor="middle" font-size="10.5" fill="var(--va-sub)">(Move Replay Only)</text>
+   </g>
+   <path d="M 1028 380 L 1028 508 L 634 508 L 634 386" fill="none" stroke="var(--va-red)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#va-r)"/>
+   <rect x="686" y="494" width="290" height="28" rx="14" fill="var(--va-bg)" stroke="var(--va-red)" stroke-width="1.3"/>
+   <text x="831" y="512" text-anchor="middle" font-size="12.2" font-weight="700" fill="var(--va-red)">L = L<tspan baseline-shift="sub" font-size="8.8">addr</tspan> + 0.2 L<tspan baseline-shift="sub" font-size="8.8">rot</tspan> + L<tspan baseline-shift="sub" font-size="8.8">state</tspan></text>
+  </svg>
+ </div>
+ <p class="vlmArchCap"><b>图解说明（Cross54-Faces · 19.5K 可训练参数）：</b>冻结 Qwen3-VL 提取按中心块分组的局部颜色观测 V；蓝色模块（<b>2.2K</b>）从 12,288 个打乱共现统计中自发现 12 棱 + 8 角因子图并执行 9 轮软消息传递输出各面旋转概率 P(r<sub>f</sub>)；橙色模块（<b>17.3K</b>）由 54 个可学习查询 Q 与旋转混合键 K 做 Cross-Attention 直接加权读出 54 格标准展开图 ŷ——<b>全程关闭 4⁶ 穷举、关闭合法性过滤与求解器修格</b>（4,096 局新打乱直接全对 3,989/4,096，去三元角块跌至 2/4,096；10 段原始真实 WebM 录像结束 10/10，且已在浏览器 JS 中与 PyTorch 逐格对齐实跑）。</p>
+</dialog>
+<dialog id="unetArchModal" aria-labelledby="unetArchTitle">
+ <header>
+  <div><div class="small">2.5D DEPTH ARCHITECTURE · TINYDEPTHNET V3 (2.81M PARAMS · 119× SMALLER THAN DA2)</div><h2 id="unetArchTitle">TinyDepthNetV3 轻量 5 级 U-Net 编码器–解码器架构</h2></div>
+  <button id="unetArchClose" aria-label="关闭 U-Net 架构介绍">×</button>
+ </header>
+ <div class="vlmArchWrap">
+  <svg class="vlmArchSvg" viewBox="22 10 1502 504" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="TinyDepthNetV3 5-Stage Encoder-Decoder U-Net Architecture">
+   <defs>
+    <marker id="um-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="var(--va-line)"/></marker>
+    <marker id="um-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="var(--va-blue)"/></marker>
+    <marker id="um-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="var(--va-orange)"/></marker>
+    <marker id="um-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="var(--va-red)"/></marker>
+    <marker id="um-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="var(--va-mute)"/></marker>
+    <linearGradient id="umSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#bae6fd"/></linearGradient>
+    <linearGradient id="umDep" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#475569"/><stop offset="100%" stop-color="#e2e8f0"/></linearGradient>
+   </defs>
+   <rect width="1560" height="525" rx="14" fill="var(--va-bg)"/>
+   <g transform="translate(886, 18)" font-size="12" fill="var(--va-sub)">
+    <rect x="0" y="0" width="14" height="14" rx="3" fill="#3b82f6"/>
+    <text x="20" y="11.5" fill="var(--va-blue-tx)" font-weight="600">Encoder (Conv s2 + ResBlock)</text>
+    <rect x="218" y="0" width="14" height="14" rx="3" fill="#f97316"/>
+    <text x="238" y="11.5" fill="var(--va-orange-tx)" font-weight="600">Decoder (Up2× + Conv3)</text>
+    <line x1="406" y1="7" x2="432" y2="7" stroke="var(--va-mute)" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#um-g)"/>
+    <text x="440" y="11.5">Skip Add (⊕)</text>
+    <line x1="538" y1="7" x2="564" y2="7" stroke="var(--va-red)" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#um-r)"/>
+    <text x="572" y="11.5" fill="var(--va-red)" font-style="italic">∇ L</text>
+   </g>
+   <rect x="192" y="42" width="980" height="384" rx="18" fill="var(--va-core-bg)" stroke="var(--va-core-bd)" stroke-width="1.3" stroke-dasharray="6 4"/>
+   <text x="682" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--va-blue-tx)">TinyDepthNetV3 · 5-Stage Encoder–Decoder U-Net (2.81M Params · 119× Smaller than DA2)</text>
+   <g transform="translate(36, 94)">
+    <rect x="0" y="0" width="112" height="112" rx="10" fill="url(#umSky)" stroke="var(--va-ink)" stroke-width="1.6"/>
+    <path d="M 6 88 L 6 58 Q 34 45 56 43 Q 78 45 106 58 L 106 88 L 81 88 A 25 25 0 0 0 31 88 Z" fill="#d97706" stroke="#78350f" stroke-width="1.3"/>
+    <path d="M 31 88 A 25 25 0 0 1 81 88 Z" fill="#1e3a5f" opacity="0.72"/>
+    <rect x="6" y="88" width="100" height="18" rx="4" fill="#0284c7" opacity="0.82"/>
+    <text x="56" y="135" text-anchor="middle" font-size="14" font-weight="800" fill="var(--va-ink)">RGB Input</text>
+    <text x="56" y="153" text-anchor="middle" font-size="11.5" font-style="italic" fill="var(--va-sub)">192 × 192 × 3</text>
+   </g>
+   <line x1="148" y1="150" x2="212" y2="150" stroke="var(--va-line)" stroke-width="2.2" marker-end="url(#um-k)"/>
+   <g>
+    <polygon points="220,86 230,78 252,78 242,86" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.2"/>
+    <polygon points="242,86 252,78 252,214 242,222" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.2"/>
+    <rect x="220" y="86" width="22" height="136" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.2"/>
+    <text x="236" y="71" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--va-blue-tx)">96²×24</text>
+   </g>
+   <path d="M 231 222 L 231 236 L 304 236" fill="none" stroke="var(--va-blue)" stroke-width="2" marker-end="url(#um-b)"/>
+   <g>
+    <polygon points="312,150 322,142 352,142 342,150" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.2"/>
+    <polygon points="342,150 352,142 352,246 342,254" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.2"/>
+    <rect x="312" y="150" width="30" height="104" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.2"/>
+    <text x="332" y="135" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--va-blue-tx)">48²×48</text>
+   </g>
+   <path d="M 327 254 L 327 272 L 400 272" fill="none" stroke="var(--va-blue)" stroke-width="2" marker-end="url(#um-b)"/>
+   <g>
+    <polygon points="408,216 418,208 460,208 450,216" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.2"/>
+    <polygon points="450,216 460,208 460,284 450,292" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.2"/>
+    <rect x="408" y="216" width="42" height="76" fill="#3b82f6" stroke="#1d4ed8" stroke-width="1.2"/>
+    <text x="434" y="201" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--va-blue-tx)">24²×96</text>
+   </g>
+   <path d="M 429 292 L 429 314 L 504 314" fill="none" stroke="var(--va-blue)" stroke-width="2" marker-end="url(#um-b)"/>
+   <g>
+    <polygon points="512,278 522,270 576,270 566,278" fill="#93c5fd" stroke="#1d4ed8" stroke-width="1.2"/>
+    <polygon points="566,278 576,270 576,326 566,334" fill="#1d4ed8" stroke="#1e3a8a" stroke-width="1.2"/>
+    <rect x="512" y="278" width="54" height="56" fill="#2563eb" stroke="#1e40af" stroke-width="1.2"/>
+    <text x="539" y="310" text-anchor="middle" font-size="10.2" font-weight="700" fill="#dbeafe">d=2</text>
+    <text x="544" y="263" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--va-blue-tx)">12²×160</text>
+   </g>
+   <path d="M 539 334 L 539 369 L 634 369" fill="none" stroke="var(--va-blue)" stroke-width="2" marker-end="url(#um-b)"/>
+   <g>
+    <polygon points="642,348 652,340 726,340 716,348" fill="#60a5fa" stroke="#1e3a8a" stroke-width="1.3"/>
+    <polygon points="716,348 726,340 726,382 716,390" fill="#172554" stroke="#1e3a8a" stroke-width="1.3"/>
+    <rect x="642" y="348" width="74" height="42" fill="#1e40af" stroke="#1e3a8a" stroke-width="1.3"/>
+    <text x="679" y="373" text-anchor="middle" font-size="11" font-weight="800" fill="#ffffff">6²×208</text>
+    <text x="682" y="410" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--va-blue-tx)">Bottleneck (E5)</text>
+   </g>
+   <path d="M 726 369 L 819 369 L 819 341" fill="none" stroke="var(--va-orange)" stroke-width="2" marker-end="url(#um-o)"/>
+   <g>
+    <polygon points="792,278 802,270 856,270 846,278" fill="#fdba74" stroke="#c2410c" stroke-width="1.2"/>
+    <polygon points="846,278 856,270 856,326 846,334" fill="#c2410c" stroke="#9a3412" stroke-width="1.2"/>
+    <rect x="792" y="278" width="54" height="56" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+    <text x="824" y="263" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--va-orange-tx)">12²×160</text>
+   </g>
+   <path d="M 856 314 L 929 314 L 929 299" fill="none" stroke="var(--va-orange)" stroke-width="2" marker-end="url(#um-o)"/>
+   <g>
+    <polygon points="908,216 918,208 960,208 950,216" fill="#fdba74" stroke="#c2410c" stroke-width="1.2"/>
+    <polygon points="950,216 960,208 960,284 950,292" fill="#c2410c" stroke="#9a3412" stroke-width="1.2"/>
+    <rect x="908" y="216" width="42" height="76" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+    <text x="934" y="201" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--va-orange-tx)">24²×96</text>
+   </g>
+   <path d="M 960 272 L 1031 272 L 1031 261" fill="none" stroke="var(--va-orange)" stroke-width="2" marker-end="url(#um-o)"/>
+   <g>
+    <polygon points="1016,150 1026,142 1056,142 1046,150" fill="#fdba74" stroke="#c2410c" stroke-width="1.2"/>
+    <polygon points="1046,150 1056,142 1056,246 1046,254" fill="#c2410c" stroke="#9a3412" stroke-width="1.2"/>
+    <rect x="1016" y="150" width="30" height="104" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+    <text x="1036" y="135" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--va-orange-tx)">48²×48</text>
+   </g>
+   <path d="M 1056 236 L 1127 236 L 1127 229" fill="none" stroke="var(--va-orange)" stroke-width="2" marker-end="url(#um-o)"/>
+   <g>
+    <polygon points="1116,86 1126,78 1148,78 1138,86" fill="#fdba74" stroke="#c2410c" stroke-width="1.2"/>
+    <polygon points="1138,86 1148,78 1148,214 1138,222" fill="#c2410c" stroke="#9a3412" stroke-width="1.2"/>
+    <rect x="1116" y="86" width="22" height="136" fill="#f97316" stroke="#c2410c" stroke-width="1.2"/>
+    <text x="1132" y="71" text-anchor="middle" font-size="11.2" font-weight="700" fill="var(--va-orange-tx)">96²×24</text>
+   </g>
+   <g stroke="var(--va-mute)" stroke-width="1.6" stroke-dasharray="5 3">
+    <line x1="255" y1="112" x2="1110" y2="112" marker-end="url(#um-g)"/>
+    <line x1="355" y1="176" x2="1010" y2="176" marker-end="url(#um-g)"/>
+    <line x1="463" y1="240" x2="902" y2="240" marker-end="url(#um-g)"/>
+    <line x1="579" y1="302" x2="786" y2="302" marker-end="url(#um-g)"/>
+   </g>
+   <g text-anchor="middle" font-size="12" font-weight="800" fill="var(--va-sub)">
+    <circle cx="682" cy="112" r="10.5" fill="var(--va-card)" stroke="var(--va-mute)" stroke-width="1.3"/><text x="682" y="116.5">+</text>
+    <circle cx="682" cy="176" r="10.5" fill="var(--va-card)" stroke="var(--va-mute)" stroke-width="1.3"/><text x="682" y="180.5">+</text>
+    <circle cx="682" cy="240" r="10.5" fill="var(--va-card)" stroke="var(--va-mute)" stroke-width="1.3"/><text x="682" y="244.5">+</text>
+    <circle cx="682" cy="302" r="10.5" fill="var(--va-card)" stroke="var(--va-mute)" stroke-width="1.3"/><text x="682" y="306.5">+</text>
+   </g>
+   <text x="682" y="94" text-anchor="middle" font-size="10.8" font-weight="600" fill="var(--va-sub)">Multi-Scale Skip Connections</text>
+   <line x1="1148" y1="150" x2="1192" y2="150" stroke="var(--va-orange)" stroke-width="2.2" marker-end="url(#um-o)"/>
+   <g transform="translate(1198, 108)">
+    <polygon points="0,14 96,0 96,84 0,70" fill="var(--va-orange-bg)" stroke="var(--va-orange)" stroke-width="1.8"/>
+    <text x="48" y="37" text-anchor="middle" font-size="11.8" font-weight="800" fill="var(--va-orange-tx)">PixelShuffle</text>
+    <text x="48" y="54" text-anchor="middle" font-size="10.4" fill="var(--va-orange)">×2 + σ</text>
+   </g>
+   <line x1="1294" y1="150" x2="1334" y2="150" stroke="var(--va-line)" stroke-width="2.2" marker-end="url(#um-k)"/>
+   <g transform="translate(1340, 94)">
+    <rect x="0" y="0" width="112" height="112" rx="10" fill="url(#umDep)" stroke="var(--va-ink)" stroke-width="1.6"/>
+    <path d="M 6 88 L 6 58 Q 34 45 56 43 Q 78 45 106 58 L 106 88 L 81 88 A 25 25 0 0 0 31 88 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.1"/>
+    <path d="M 31 88 A 25 25 0 0 1 81 88 Z" fill="#0f172a"/>
+    <text x="56" y="133" text-anchor="middle" font-size="13.5" font-weight="800" fill="var(--va-ink)">Depth Map p</text>
+    <text x="56" y="150" text-anchor="middle" font-size="11" font-style="italic" fill="var(--va-sub)">192 × 192 × 1</text>
+   </g>
+   <line x1="1396" y1="252" x2="1396" y2="278" stroke="var(--va-mute)" stroke-width="1.8" marker-end="url(#um-g)"/>
+   <g transform="translate(1332, 286)">
+    <rect x="0" y="0" width="128" height="106" rx="10" fill="var(--va-card)" stroke="var(--va-frozen-bd)" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <g transform="translate(14, 12)">
+     <path d="M 4 44 L 30 30 L 50 10 L 70 30 L 96 44 L 72 58 L 50 38 L 28 58 Z" fill="var(--va-blue-bg)" stroke="var(--va-blue)" stroke-width="1.4"/>
+     <path d="M 16 51 L 40 36 L 50 22 L 60 36 L 84 51" fill="none" stroke="var(--va-blue)" stroke-width="1" opacity="0.6"/>
+     <line x1="50" y1="10" x2="50" y2="38" stroke="var(--va-blue)" stroke-width="1" stroke-dasharray="2 2"/>
+    </g>
+    <text x="64" y="83" text-anchor="middle" font-size="11.2" font-weight="800" fill="var(--va-ink)">2.5D Height Sheet</text>
+    <text x="64" y="98" text-anchor="middle" font-size="9.8" fill="var(--va-sub)">z = f(x,y) · no back-face</text>
+   </g>
+   <path d="M 1452 150 L 1492 150 L 1492 478 L 682 478 L 682 432" fill="none" stroke="var(--va-red)" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#um-r)"/>
+   <rect x="206" y="460" width="446" height="34" rx="17" fill="var(--va-blue-bg)" stroke="var(--va-blue)" stroke-width="1.4"/>
+   <text x="429" y="481" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--va-blue-tx)">Scratch (GLB Z-Buf + NYU/DIODE, r=0.918) → Distill (+9K DA2-S, r=0.743)</text>
+   <rect x="742" y="460" width="456" height="34" rx="17" fill="var(--va-bg)" stroke="var(--va-red)" stroke-width="1.4"/>
+   <text x="970" y="481" text-anchor="middle" font-size="12" font-weight="700" fill="var(--va-red)">L = L<tspan baseline-shift="sub" font-size="8.8">1</tspan>(p, y) + 0.12 L<tspan baseline-shift="sub" font-size="8.8">normal</tspan>(n̂<tspan baseline-shift="sub" font-size="8.5">p</tspan>, n̂<tspan baseline-shift="sub" font-size="8.5">y</tspan>) + 0.36 ∑<tspan baseline-shift="sub" font-size="8.5">s∈{1,4,12}</tspan> L<tspan baseline-shift="sub" font-size="8.8">grad</tspan>(s)</text>
+  </svg>
+ </div>
+ <p class="vlmArchCap"><b>图解说明（TinyDepthNetV3 · 2.81M 参数）：</b>经典对称 5 级编码器–解码器（U-Net）架构——蓝色编码器逐级下采样（192→96→48→24→12→6）同时扩宽通道（含 d=2 空洞残差块获取全局透视），橙色解码器对称上采样并通过 4 级跳跃连接（⊕）融合浅层锐利轮廓，经 PixelShuffle 输出 192×192 相对深度图并顶点位移为 2.5D 浮雕。<b>自训版</b>零预训练仅靠 GLB Z-Buffer + NYU/DIODE 监督（27 处未见建筑 r = 0.918）；<b>蒸馏版</b>追加 9,000+ DA2-S 伪标签微调（图库 r = 0.743、实拍照片 r = 0.859）。因单目深度仅表达单值表面 z = f(x, y)，无法看见遮挡背面，自然引出第 05/06 章的多视角真 3D 重建。</p>
+</dialog>
 <dialog id="spinLab" aria-labelledby="spinTitle">
  <header><div><div class="small">01　/　CV × VLM · 变速仿真回放</div><h2 id="spinTitle">翻转魔方，找回 54 格</h2></div><button id="spinClose" aria-label="关闭仿真">×</button></header>
  <div class="spinBody"><div class="spinView"><div class="spinCamera"><img id="spinFrame" alt="有局部遮挡的仿真相机画面"><canvas id="spinTrace" width="640" height="640" aria-hidden="true"></canvas><span id="spinStamp"></span></div><div id="spinNote"></div></div>
@@ -186,7 +479,7 @@ setCubeTheme(new URLSearchParams(location.search).get('theme')||savedMode)
  <div class="cityTitle"><b>镜像长廊</b><span id="cityNames"></span></div>
  <div class="cityBar"><button id="flyCity">暂停穿行</button><button id="spinCity">旋转 90°</button><label>折叠角度 <input id="bendCity" type="range" min="0" max="90" value="90"></label><button id="exitCity" class="main">返回魔方</button></div>
 </dialog>
-<div id="theater" hidden><video id="movie" lang="en" playsinline preload="none" aria-label="CUBE · Worlds Within"></video><div id="player"><button id="pauseFilm">Pause</button><span id="clock"></span><select id="filmSection" aria-label="Jump to chapter" title="Jump to chapter"></select><input type="range" id="timeline" min="0" max="102" value="0" step=".05" aria-label="Playback position"><button id="mute">Mute</button><button id="exitFilm">Back</button></div></div>
+<div id="theater" hidden><video id="movie" lang="en" playsinline preload="none" aria-label="CUBE · Worlds Within"></video><div id="player"><button id="pauseFilm">Pause</button><span id="clock"></span><select id="filmSection" aria-label="Jump to chapter" title="Jump to chapter"></select><input type="range" id="timeline" min="0" max="106" value="0" step=".05" aria-label="Playback position"><button id="mute">Mute</button><button id="exitFilm">Back</button></div></div>
 <div id="notify" role="status" hidden></div>
 <!--BODY-->
 </body></html>

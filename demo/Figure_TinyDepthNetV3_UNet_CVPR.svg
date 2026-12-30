@@ -1,0 +1,200 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1560 590" width="1560" height="590" font-family="'Liberation Sans', 'Helvetica Neue', Arial, 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+  <defs>
+    <marker id="ua-k" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#334155"/></marker>
+    <marker id="ua-b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#2563EB"/></marker>
+    <marker id="ua-o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#EA580C"/></marker>
+    <marker id="ua-r" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#DC2626"/></marker>
+    <marker id="ua-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 1.2 L 8.5 5 L 0 8.8 z" fill="#64748B"/></marker>
+    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#BAE6FD"/></linearGradient>
+    <linearGradient id="depG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0F172A"/><stop offset="55%" stop-color="#475569"/><stop offset="100%" stop-color="#E2E8F0"/></linearGradient>
+  </defs>
+
+  <rect width="1560" height="590" fill="#FFFFFF"/>
+
+  <!-- Minimal top-right legend -->
+  <g transform="translate(886, 18)" font-size="12" fill="#475569">
+    <rect x="0" y="0" width="14" height="14" rx="3" fill="#3B82F6"/>
+    <text x="20" y="11.5" fill="#1E40AF" font-weight="600">Encoder (Conv s2 + ResBlock)</text>
+    <rect x="218" y="0" width="14" height="14" rx="3" fill="#F97316"/>
+    <text x="238" y="11.5" fill="#C2410C" font-weight="600">Decoder (Up2× + Conv3)</text>
+    <line x1="406" y1="7" x2="432" y2="7" stroke="#64748B" stroke-width="1.6" stroke-dasharray="4 3" marker-end="url(#ua-g)"/>
+    <text x="440" y="11.5">Skip Add (⊕)</text>
+    <line x1="538" y1="7" x2="564" y2="7" stroke="#DC2626" stroke-width="1.8" stroke-dasharray="4 3" marker-end="url(#ua-r)"/>
+    <text x="572" y="11.5" fill="#B91C1C" font-style="italic">∇ L</text>
+  </g>
+
+  <!-- Subtle outer boundary for the U-Net -->
+  <rect x="192" y="42" width="980" height="384" rx="18" fill="#FAFCFF" stroke="#CBD5E1" stroke-width="1.3" stroke-dasharray="6 4"/>
+  <text x="682" y="64" text-anchor="middle" font-size="13.5" font-weight="800" fill="#1E3A8A">TinyDepthNetV3 · 5-Stage Encoder–Decoder U-Net (2.81M Params · 119× Smaller than DA2)</text>
+
+  <!-- ==================== 1. LEFT: RGB INPUT ==================== -->
+  <g transform="translate(36, 94)">
+    <rect x="0" y="0" width="112" height="112" rx="10" fill="url(#skyG)" stroke="#1E293B" stroke-width="1.8"/>
+    <path d="M 6 88 L 6 58 Q 34 45 56 43 Q 78 45 106 58 L 106 88 L 81 88 A 25 25 0 0 0 31 88 Z" fill="#D97706" stroke="#78350F" stroke-width="1.3"/>
+    <path d="M 31 88 A 25 25 0 0 1 81 88 Z" fill="#1E3A5F" opacity="0.72"/>
+    <rect x="6" y="88" width="100" height="18" rx="4" fill="#0284C7" opacity="0.82"/>
+    <text x="56" y="135" text-anchor="middle" font-size="14" font-weight="800" fill="#0F172A">RGB Input</text>
+    <text x="56" y="153" text-anchor="middle" font-size="11.5" font-style="italic" fill="#475569">192 × 192 × 3</text>
+  </g>
+  <line x1="148" y1="150" x2="212" y2="150" stroke="#334155" stroke-width="2.2" marker-end="url(#ua-k)"/>
+
+  <!-- ==================== 2. ENCODER 3D TENSOR SLABS (BLUE, SHRINKING H, GROWING C) ==================== -->
+  <!-- E1: 96^2 x 24 -->
+  <g>
+    <polygon points="220,86 230,78 252,78 242,86" fill="#93C5FD" stroke="#1D4ED8" stroke-width="1.2"/>
+    <polygon points="242,86 252,78 252,214 242,222" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.2"/>
+    <rect x="220" y="86" width="22" height="136" fill="#3B82F6" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="236" y="71" text-anchor="middle" font-size="11.2" font-weight="700" fill="#1E3A8A">96²×24</text>
+  </g>
+  <path d="M 231 222 L 231 236 L 304 236" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#ua-b)"/>
+
+  <!-- E2: 48^2 x 48 -->
+  <g>
+    <polygon points="312,150 322,142 352,142 342,150" fill="#93C5FD" stroke="#1D4ED8" stroke-width="1.2"/>
+    <polygon points="342,150 352,142 352,246 342,254" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.2"/>
+    <rect x="312" y="150" width="30" height="104" fill="#3B82F6" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="332" y="135" text-anchor="middle" font-size="11.2" font-weight="700" fill="#1E3A8A">48²×48</text>
+  </g>
+  <path d="M 327 254 L 327 272 L 400 272" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#ua-b)"/>
+
+  <!-- E3: 24^2 x 96 -->
+  <g>
+    <polygon points="408,216 418,208 460,208 450,216" fill="#93C5FD" stroke="#1D4ED8" stroke-width="1.2"/>
+    <polygon points="450,216 460,208 460,284 450,292" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.2"/>
+    <rect x="408" y="216" width="42" height="76" fill="#3B82F6" stroke="#1D4ED8" stroke-width="1.2"/>
+    <text x="434" y="201" text-anchor="middle" font-size="11.2" font-weight="700" fill="#1E3A8A">24²×96</text>
+  </g>
+  <path d="M 429 292 L 429 314 L 504 314" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#ua-b)"/>
+
+  <!-- E4: 12^2 x 160 (Dilated d=2) -->
+  <g>
+    <polygon points="512,278 522,270 576,270 566,278" fill="#93C5FD" stroke="#1D4ED8" stroke-width="1.2"/>
+    <polygon points="566,278 576,270 576,326 566,334" fill="#1D4ED8" stroke="#1E3A8A" stroke-width="1.2"/>
+    <rect x="512" y="278" width="54" height="56" fill="#2563EB" stroke="#1E40AF" stroke-width="1.2"/>
+    <text x="539" y="310" text-anchor="middle" font-size="10.2" font-weight="700" fill="#DBEAFE">d=2</text>
+    <text x="544" y="263" text-anchor="middle" font-size="11.2" font-weight="700" fill="#1E3A8A">12²×160</text>
+  </g>
+  <path d="M 539 334 L 539 369 L 634 369" fill="none" stroke="#2563EB" stroke-width="2" marker-end="url(#ua-b)"/>
+
+  <!-- E5 Bottleneck: 6^2 x 208 -->
+  <g>
+    <polygon points="642,348 652,340 726,340 716,348" fill="#60A5FA" stroke="#1E3A8A" stroke-width="1.3"/>
+    <polygon points="716,348 726,340 726,382 716,390" fill="#172554" stroke="#1E3A8A" stroke-width="1.3"/>
+    <rect x="642" y="348" width="74" height="42" fill="#1E40AF" stroke="#1E3A8A" stroke-width="1.3"/>
+    <text x="679" y="373" text-anchor="middle" font-size="11" font-weight="800" fill="#FFFFFF">6²×208</text>
+    <text x="682" y="410" text-anchor="middle" font-size="11.2" font-weight="700" fill="#1E3A8A">Bottleneck (E5)</text>
+  </g>
+  <path d="M 726 369 L 819 369 L 819 341" fill="none" stroke="#EA580C" stroke-width="2" marker-end="url(#ua-o)"/>
+
+  <!-- ==================== 3. DECODER 3D TENSOR SLABS (ORANGE, EXACT MIRROR) ==================== -->
+  <!-- D4: 12^2 x 160 -->
+  <g>
+    <polygon points="792,278 802,270 856,270 846,278" fill="#FDBA74" stroke="#C2410C" stroke-width="1.2"/>
+    <polygon points="846,278 856,270 856,326 846,334" fill="#C2410C" stroke="#9A3412" stroke-width="1.2"/>
+    <rect x="792" y="278" width="54" height="56" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>
+    <text x="824" y="263" text-anchor="middle" font-size="11.2" font-weight="700" fill="#9A3412">12²×160</text>
+  </g>
+  <path d="M 856 314 L 929 314 L 929 299" fill="none" stroke="#EA580C" stroke-width="2" marker-end="url(#ua-o)"/>
+
+  <!-- D3: 24^2 x 96 -->
+  <g>
+    <polygon points="908,216 918,208 960,208 950,216" fill="#FDBA74" stroke="#C2410C" stroke-width="1.2"/>
+    <polygon points="950,216 960,208 960,284 950,292" fill="#C2410C" stroke="#9A3412" stroke-width="1.2"/>
+    <rect x="908" y="216" width="42" height="76" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>
+    <text x="934" y="201" text-anchor="middle" font-size="11.2" font-weight="700" fill="#9A3412">24²×96</text>
+  </g>
+  <path d="M 960 272 L 1031 272 L 1031 261" fill="none" stroke="#EA580C" stroke-width="2" marker-end="url(#ua-o)"/>
+
+  <!-- D2: 48^2 x 48 -->
+  <g>
+    <polygon points="1016,150 1026,142 1056,142 1046,150" fill="#FDBA74" stroke="#C2410C" stroke-width="1.2"/>
+    <polygon points="1046,150 1056,142 1056,246 1046,254" fill="#C2410C" stroke="#9A3412" stroke-width="1.2"/>
+    <rect x="1016" y="150" width="30" height="104" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>
+    <text x="1036" y="135" text-anchor="middle" font-size="11.2" font-weight="700" fill="#9A3412">48²×48</text>
+  </g>
+  <path d="M 1056 236 L 1127 236 L 1127 229" fill="none" stroke="#EA580C" stroke-width="2" marker-end="url(#ua-o)"/>
+
+  <!-- D1: 96^2 x 24 -->
+  <g>
+    <polygon points="1116,86 1126,78 1148,78 1138,86" fill="#FDBA74" stroke="#C2410C" stroke-width="1.2"/>
+    <polygon points="1138,86 1148,78 1148,214 1138,222" fill="#C2410C" stroke="#9A3412" stroke-width="1.2"/>
+    <rect x="1116" y="86" width="22" height="136" fill="#F97316" stroke="#C2410C" stroke-width="1.2"/>
+    <text x="1132" y="71" text-anchor="middle" font-size="11.2" font-weight="700" fill="#9A3412">96²×24</text>
+  </g>
+
+  <!-- ==================== 4. HORIZONTAL SKIP CONNECTIONS WITH CLEAN ⊕ ==================== -->
+  <g stroke="#64748B" stroke-width="1.6" stroke-dasharray="5 3">
+    <line x1="255" y1="112" x2="1110" y2="112" marker-end="url(#ua-g)"/>
+    <line x1="355" y1="176" x2="1010" y2="176" marker-end="url(#ua-g)"/>
+    <line x1="463" y1="240" x2="902" y2="240" marker-end="url(#ua-g)"/>
+    <line x1="579" y1="302" x2="786" y2="302" marker-end="url(#ua-g)"/>
+  </g>
+  <g text-anchor="middle" font-size="12" font-weight="800" fill="#475569">
+    <circle cx="682" cy="112" r="10.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/><text x="682" y="116.5">+</text>
+    <circle cx="682" cy="176" r="10.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/><text x="682" y="180.5">+</text>
+    <circle cx="682" cy="240" r="10.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/><text x="682" y="244.5">+</text>
+    <circle cx="682" cy="302" r="10.5" fill="#FFFFFF" stroke="#64748B" stroke-width="1.3"/><text x="682" y="306.5">+</text>
+  </g>
+  <text x="682" y="94" text-anchor="middle" font-size="10.8" font-weight="600" fill="#64748B">Multi-Scale Skip Connections</text>
+
+  <!-- ==================== 5. RIGHT: PIXELSHUFFLE -> DEPTH MAP -> 2.5D RELIEF ==================== -->
+  <line x1="1148" y1="150" x2="1192" y2="150" stroke="#EA580C" stroke-width="2.2" marker-end="url(#ua-o)"/>
+
+  <!-- PixelShuffle trapezoid (expanding 96^2 -> 192^2) -->
+  <g transform="translate(1198, 108)">
+    <polygon points="0,14 96,0 96,84 0,70" fill="#FFF7ED" stroke="#EA580C" stroke-width="1.8"/>
+    <text x="48" y="37" text-anchor="middle" font-size="11.8" font-weight="800" fill="#9A3412">PixelShuffle</text>
+    <text x="48" y="54" text-anchor="middle" font-size="10.4" fill="#EA580C">×2 + σ</text>
+  </g>
+
+  <line x1="1294" y1="150" x2="1334" y2="150" stroke="#334155" stroke-width="2.2" marker-end="url(#ua-k)"/>
+
+  <!-- Predicted Depth Map -->
+  <g transform="translate(1340, 94)">
+    <rect x="0" y="0" width="112" height="112" rx="10" fill="url(#depG)" stroke="#1E293B" stroke-width="1.8"/>
+    <path d="M 6 88 L 6 58 Q 34 45 56 43 Q 78 45 106 58 L 106 88 L 81 88 A 25 25 0 0 0 31 88 Z" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.1"/>
+    <path d="M 31 88 A 25 25 0 0 1 81 88 Z" fill="#0F172A"/>
+    <text x="56" y="133" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0F172A">Depth Map p</text>
+    <text x="56" y="150" text-anchor="middle" font-size="11" font-style="italic" fill="#475569">192 × 192 × 1</text>
+  </g>
+
+  <!-- Arrow down to 2.5D Relief Wireframe -->
+  <line x1="1396" y1="252" x2="1396" y2="278" stroke="#64748B" stroke-width="1.8" marker-end="url(#ua-g)"/>
+
+  <!-- 2.5D Displaced Relief Sheet Icon (shows raised single sheet, no back!) -->
+  <g transform="translate(1332, 286)">
+    <rect x="0" y="0" width="128" height="106" rx="10" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.4" stroke-dasharray="4 3"/>
+    <!-- Isometric raised height-field surface -->
+    <g transform="translate(14, 12)">
+      <path d="M 4 44 L 30 30 L 50 10 L 70 30 L 96 44 L 72 58 L 50 38 L 28 58 Z" fill="#DBEAFE" stroke="#2563EB" stroke-width="1.4"/>
+      <path d="M 16 51 L 40 36 L 50 22 L 60 36 L 84 51" fill="none" stroke="#60A5FA" stroke-width="1"/>
+      <line x1="50" y1="10" x2="50" y2="38" stroke="#2563EB" stroke-width="1" stroke-dasharray="2 2"/>
+    </g>
+    <text x="64" y="83" text-anchor="middle" font-size="11.2" font-weight="800" fill="#0F172A">2.5D Height Sheet</text>
+    <text x="64" y="98" text-anchor="middle" font-size="9.8" fill="#64748B">z = f(x,y) · no back-face</text>
+  </g>
+
+  <!-- ==================== 6. SLEEK BOTTOM TRAINING & LOSS BAR ==================== -->
+  <path d="M 1452 150 L 1492 150 L 1492 478 L 682 478 L 682 432" fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#ua-r)"/>
+
+  <!-- Clean Supervision Pill (Left of Loss) -->
+  <rect x="206" y="460" width="446" height="34" rx="17" fill="#EFF6FF" stroke="#2563EB" stroke-width="1.4"/>
+  <text x="429" y="481" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1E3A8A">
+    Scratch (GLB Z-Buf + NYU/DIODE, r=0.918) → Distill (+9K DA2-S, r=0.743)
+  </text>
+
+  <!-- Clean Loss Pill (On red gradient line) -->
+  <rect x="742" y="460" width="456" height="34" rx="17" fill="#FFFFFF" stroke="#DC2626" stroke-width="1.4"/>
+  <text x="970" y="481" text-anchor="middle" font-size="12" font-weight="700" fill="#B91C1C">
+    L = L<tspan baseline-shift="sub" font-size="8.8">1</tspan>(p, y) + 0.12 L<tspan baseline-shift="sub" font-size="8.8">normal</tspan>(n̂<tspan baseline-shift="sub" font-size="8.5">p</tspan>, n̂<tspan baseline-shift="sub" font-size="8.5">y</tspan>) + 0.36 ∑<tspan baseline-shift="sub" font-size="8.5">s∈{1,4,12}</tspan> L<tspan baseline-shift="sub" font-size="8.8">grad</tspan>(s)
+  </text>
+
+  <!-- ==================== CLASSIC CVPR CAPTION ==================== -->
+  <text x="36" y="544" font-size="12.5" fill="#1E293B">
+    <tspan font-weight="800">Figure 3.</tspan>
+    <tspan> TinyDepthNetV3 (2.81M params) symmetric 5-stage U-Net for monocular 2.5D relief estimation. Blue encoder slabs downsample spatial resolution while expanding channels (with</tspan>
+  </text>
+  <text x="36" y="564" font-size="12.5" fill="#1E293B">
+    <tspan>dilated d=2 context at 12²); orange decoder slabs upsample with multi-scale skip additions into a PixelShuffle head. Trained from scratch on GLB Z-buffers + NYU/DIODE, then distilled.</tspan>
+  </text>
+</svg>

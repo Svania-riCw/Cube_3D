@@ -1,0 +1,281 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>CUBE · 空间记忆与旋转基准</title>
+<style>
+:root{color-scheme:dark;--a:#9ce8d2;--mut:#adb3ba;--line:#ffffff23;--ink:#f4f6f6}
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:var(--ink);background:#0b0c0e;font:16px/1.78 Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif}header{background:radial-gradient(ellipse 55% 75% at 74% 46%,#27292c,#111214 70%,#090a0b);border-bottom:1px solid var(--line)}
+.wrap,main{width:min(1120px,90%);margin:auto}nav,.row,.spread,.badge,.tabs{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.spread,nav{justify-content:space-between}nav{padding:24px 0;border-bottom:1px solid var(--line)}nav b{font-size:23px;letter-spacing:-1px}nav b span{font-weight:400;font-size:10px;letter-spacing:3px;color:var(--mut);margin-left:14px}nav .row{gap:25px}
+a{color:#d7dcdf;text-decoration:none;font-size:14px}a:hover{color:var(--a)}.hero,.two,.three{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}.hero{padding:45px 0 54px;grid-template-columns:1.09fr 1fr}.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:stretch}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(41px,5.25vw,76px);line-height:1.19;letter-spacing:-.05em;margin:16px 0 24px}h2{font-size:clamp(28px,3.4vw,46px);line-height:1.28;letter-spacing:-.038em;margin:10px 0 19px}h3{font-size:20px;margin:0 0 9px;line-height:1.5}p{color:#c6cbd0;margin:10px 0 16px}p b,li b{color:white}small,.sub{font-size:13px;line-height:1.7;color:var(--mut)}.label{font:bold 11px/1.6 Arial,sans-serif;letter-spacing:.2em;color:var(--a)}section{padding:60px 0;border-bottom:1px solid var(--line)}section>p{max-width:880px}strong{color:var(--a)}
+button{cursor:pointer;border:1px solid #ffffff35;background:#ffffff05;color:var(--ink);border-radius:24px;font:inherit;font-size:14px;padding:8px 16px;line-height:1.5;transition:background .15s}
+button:hover{background:#ffffff1c}button[aria-pressed=true],button.main{background:white;color:#101114;border-color:transparent}button:focus-visible,a:focus-visible{outline:3px solid var(--a);outline-offset:3px}.panel,.call{background:#15171a;border:1px solid var(--line);border-radius:20px;padding:24px;min-width:0}.call{margin-top:20px;border:0;background:#132522;color:#d1eee8}.call b{color:var(--a)}code,.mono{font-family:"SFMono-Regular",Consolas,monospace;font-size:.94em;overflow-wrap:anywhere}code{color:#c1e7e0}#solid{display:block;width:min(95%,420px);margin:auto;filter:drop-shadow(0 17px 19px #0007)}.badge{justify-content:center;gap:20px;font-size:14px;font-weight:600}.dot{display:inline-block;vertical-align:middle;height:12px;width:12px;border-radius:50%;margin-right:6px}
+#poseNotes{min-height:3.5em;margin-bottom:0}.steps{border-top:1px solid var(--line);padding:24px 0 30px;display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}.steps b{font-size:26px;display:inline-block;margin-right:8px}.steps span{font-size:14px;color:var(--mut)}
+.center{text-align:center}.sheet{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;max-width:174px;margin:16px auto}.sheet i,.cell{display:grid;place-items:center;aspect-ratio:1;border-radius:12%;background:var(--col,#34373b);font:600 15px/1 Arial;color:#17191b;min-width:0;padding:0;border:0;position:relative}
+.sheet i.track{box-shadow:inset 0 0 0 3px #fff}.track:after{content:"";position:absolute;border:2px solid #1a1c20;inset:4px;border-radius:10%}.choices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:18px 0}.choices button{border-radius:12px;padding:12px 6px}.choices b{display:block;font-size:19px}.choices button[aria-pressed=true]{background:var(--a)}#matchStatus{min-height:3em}
+details{border-bottom:1px solid var(--line);padding:15px 0}summary{cursor:pointer;font-weight:600}summary:hover{color:var(--a)}details p,li{color:#c5cbd0}li{margin:10px 0}ul,ol{padding-left:1.3em}.formula{background:#080a0b;padding:14px;border-radius:10px;overflow-wrap:anywhere;color:#e4f3f1}
+.replay{display:grid;grid-template-columns:1fr 1.34fr 1.05fr;gap:24px;align-items:center;margin:18px 0 12px}.replay>*{min-width:0}#frame{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:12px}
+.net{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:10px auto;width:100%;max-width:475px}.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;min-width:0}
+.cell{font-size:clamp(10px,1vw,14px);cursor:pointer}.cell:hover{background:var(--col,#41454a);filter:brightness(1.14)}.cell.selected{outline:2px solid #fff;outline-offset:2px;z-index:1}.cell.mark{box-shadow:inset 0 0 0 2px #0009}.cell.idle{color:#b3b7bc;cursor:default}.tiles .cell[data-center=true]{font-weight:900;text-decoration:underline;text-underline-offset:2px}
+#clock,#known,.big{font:bold 24px/1.4 Arial;letter-spacing:-.035em;font-variant-numeric:tabular-nums}#clock{font-size:18px}.range{display:flex;align-items:center;gap:14px;margin-top:16px}input{width:100%;accent-color:var(--a);cursor:pointer;min-width:0}#play{min-width:76px}#ticks{gap:6px}#ticks button,.mini button{font-size:13px;padding:6px 11px}.bar{display:grid;grid-template-columns:31px 1fr 66px;align-items:center;gap:9px;font-size:13px;height:28px;font-variant-numeric:tabular-nums}.bar div{height:8px;border-radius:5px;background:#2c3034}.bar i{display:block;height:100%;border-radius:5px}.bar span:last-child{text-align:right}#cellTitle{font-size:17px;margin:0}#index{font-size:13px;display:block;margin-bottom:8px}#readout{margin-bottom:0;min-height:3em}
+#align button{min-width:68px;padding:8px 10px;border-radius:10px}#align{display:grid;grid-template-columns:repeat(3,1fr)}#align span{display:block;font-size:12px}#align b{font-size:18px}#verdict{margin-top:14px;min-height:5em}#auditNet{max-width:400px}.stats{margin:20px auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}.stats div{padding:12px 5px;background:#ffffff07;border-radius:12px}.stats strong{display:block;font-size:25px}.twin{grid-template-columns:1fr 1fr;gap:16px}.twin .net{max-width:380px}.twin b{display:block;margin-top:6px}.contrast{font-size:22px;line-height:1.7;color:white;margin-bottom:0}footer{padding:34px 0 60px;color:var(--mut);font-size:13px;overflow-wrap:anywhere}footer a{display:block;color:var(--a);margin:14px 0}
+@media(max-width:920px){.replay{grid-template-columns:1fr 1.3fr}.replay>div:last-child{grid-column:1/-1}.hero{gap:14px}.two{gap:18px}.panel{padding:18px}.badge{gap:10px}.steps span{display:block}}
+@media(max-width:730px){nav{gap:6px;padding:16px 0;align-items:flex-start}nav .row{gap:14px}nav a{font-size:13px}.hero,.two,.three,.replay{grid-template-columns:minmax(0,1fr)}.hero{padding:24px 0}.hero figure{grid-row:2}.hero #solid{max-width:265px}.steps{gap:9px;padding:15px 0}.steps b{font-size:22px}.steps span{font-size:12px}section{padding:35px 0}.panel,.call{padding:16px}.label{font-size:10px}.three{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.three .panel{padding:10px 5px;border-radius:12px}.three h3{font-size:14px}.three small{font-size:11px}.sheet{gap:2px}.sheet i{font-size:12px}.sheet i.track{box-shadow:inset 0 0 0 2px #fff}.track:after{inset:2px}.row{gap:6px}button{padding:8px 12px}.replay{gap:10px}#frame{max-width:210px;margin:auto}.stats strong{font-size:21px}#poseNotes,#matchStatus,#readout,#verdict{min-height:0}.contrast{font-size:18px}.choices button{padding:8px 3px;font-size:12px}.choices b{font-size:16px}.cell{font-size:11px}body{font-size:15px}h1{font-size:42px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header id="top"><div class="wrap">
+<nav><b>CUBE<span>SPATIAL MEMORY</span></b><div class="row"><a href="#local">面内对齐</a><a href="#memory">记忆矩阵</a><a href="#global">六面校验</a><a href="#ambiguous">多解反例</a><a href="#train">训练</a></div></nav>
+<div class="hero"><div><div class="label">01　 /　 REFERENCE FRAME</div><h1>绿面朝前，<br>哪一边朝上？</h1>
+<p><b>只指定一个面，还剩四种可能。</b>固定绿色中心朝前，把整颗魔方绕视线转动。绿色中心一直在前面，朝上的中心却会依次改变。</p>
+<div class="row"><button class="main" id="turn">整颗顺时针转 90° ↻</button><button id="reset">回到白上绿前</button></div>
+<p id="poseNotes" class="sub" aria-live="polite"></p></div>
+<figure><svg viewBox="0 0 420 365" id="solid" role="img" aria-label="实拍第17局的三维魔方，保持绿色中心朝前"></svg><figcaption class="badge" id="axes"></figcaption></figure></div>
+<div class="steps"><div><b>6 × 4</b><span>任选一面朝前，共 24 种正交姿态</span></div><div><b>4</b><span>固定绿色中心朝前，仍可绕它转</span></div><div><b>1</b><span>再指定白色中心朝上，坐标系确定</span></div></div></div></header>
+<main>
+<div class="call"><b>需要的是参考坐标系。</b>项目约定白 U 在上、绿 F 在前，按这套中心配色，红 R 就在右边。你可以从任意一面开拍。这个约定规定最终答案怎么写，程序还要推断每张照片的哪条边朝上。若只关心魔方内部状态，把整颗魔方换个拿法，答案保持不变。</div>
+<section id="local"><div class="label">02　 /　 LOCAL ALIGNMENT</div><h2>第一张画面也可能是歪的</h2>
+<p>先把同一面几次观察拼到一起。系统给每个中心色保存一组观测，挑出和其他观测匹配得最好的一张作为<b>临时基准</b>。新的高质量画面加入后，基准也可能换。只要同组观测一起对齐，就能把同一张贴纸投到同一个位置。</p>
+<div class="spread"><h3>试着让右图对齐左图</h3><div class="tabs"><button id="pattern" aria-pressed="true">实拍绿面</button><button id="uniform" aria-pressed="false">纯色反例</button></div></div>
+<div class="three center">
+<div class="panel"><h3>临时基准</h3><div id="ref" class="sheet"></div><small>原坐标</small></div>
+<div class="panel"><h3>再次观察</h3><div id="seen" class="sheet"></div><small>顺时针转了 90°</small></div>
+<div class="panel"><h3>尝试转回</h3><div id="restored" class="sheet"></div><small id="resultAngle"></small></div>
+</div><div id="scores" class="choices"></div><div id="matchStatus" aria-live="polite"></div>
+<div class="row"><button class="main" id="autoMatch">按得分对齐</button><button id="changeRef">把第二张当基准</button></div>
+<p class="sub">为单独演示配准，第二张由第一张的九格数据旋转得到。白框追踪的是同一张贴纸，不参与评分。这里用颜色相同的格数计分，真实模型还会比较颜色概率和外观特征。</p>
+<details><summary>展开真实模型的匹配公式</summary>
+<p>四角透视校正把斜拍的面拉成正方形。对两个候选面 i、j，依次把 j 的九个格子重新排列成四种方向 r。每格有六色概率向量 p，以及由训练头产生并拼接的外观向量 z。</p>
+<div class="formula">S(i,j,r) = Σₖ [ pᵢₖ · pⱼ,Rᵣ₍ₖ₎ + 0.2 × zᵢₖ · zⱼ,Rᵣ₍ₖ₎ ]</div>
+<p>内积越大，证据越一致。每对观测取最高分，配合观测质量 q 得到权重 wᵢⱼ = clip((maxᵣ S − 2.4) / 3, 0, 1)² × qⱼ。对每个 i 加总一行权重，选和最大的 i 为锚点。再将其他观测转到锚点方向，保留权重大于 0.012 的观测。至少两份通过时才融合。若图案有旋转对称性，颜色信息可能无法区分多个方向。</p>
+</details></section>
+<section id="memory"><div class="label">03　 /　 REAL CAPTURE　 ·　 TAKE 03</div><h2>记忆矩阵到底怎么填？</h2>
+<p>把它想成六个抽屉，每个抽屉九个格子，每格放六种颜色的概率。<strong>6 面 × 9 格 × 6 色 = 324 个数。</strong>另有历史观测缓存，保存特征和置信度。下面是原始第 17 局的实拍回放。拖动时间轴，再点展开图里任一格，查看该时刻真实的融合概率。</p>
+<div class="panel"><div class="spread"><span id="known">0 / 54</span><b id="stage"></b><span id="clock">0.000 s</span></div>
+<div class="replay"><img id="frame" alt="与本次观察时间最接近的实拍画面"><div><div class="net" id="board"></div><div class="center sub">每面按自身临时方向显示</div></div>
+<div><h3 id="cellTitle"></h3><code id="index"></code><div id="bars"></div><div class="sub" id="counts"></div></div></div>
+<div class="range"><button id="play" class="main">播放</button><input type="range" id="seek" min="0" max="5936" step="1" value="0" aria-label="实拍进度"></div>
+<div class="row" id="ticks"></div><p id="readout"></p></div>
+<p class="sub">展开图的位置标识以中心色为准。字母表示每格的预测颜色，带下划线的是中心。深灰格表示尚未显色。初始六个数都为零表示没有证据。颜色概率达到 0.5 才显示贴纸，概率条显示四个头平均后的输出，百分比经过四舍五入。</p>
+<h3>跟着一格走一遍</h3>
+<ol>
+<li><b>先找抽屉。</b>原图、镜像和居中裁剪竞争，每个时间点最多选一份观测。用中心格预测选择面，中心最高颜色概率低于 0.36 或整体质量低于 0.10 时跳过。每面最多保留 20 份观测。</li>
+<li><b>再找格子。</b>例如相机里左上角的贴纸旋转后到了右上角。经过上一步的方向配准，先把它转回锚点的左上格，才允许和历史上的左上格合并。</li>
+<li><b>最后更新六个数。</b>融合网络按格比较每次观测的特征、颜色概率与跨帧一致性，结合质量先验，在观测维度做 softmax。加权合并颜色分数，再用特征修正。四个模型的概率取平均，重算这一个面。中心格固定为对应颜色，其他面保留上次结果。</li></ol>
+<details><summary>为什么一帧被手挡住，之前的颜色还能保留？</summary><p>用简化的加权平均手算。过去红色概率 0.9，权重 3。新帧被手遮住，红色概率 0.1，权重只有 0.2。融合后红色概率为 (3 × 0.9 + 0.2 × 0.1) / 3.2 = 0.85。实际网络会学习给多少权重，还会融合隐藏特征。第七类“遮挡”用于判断可靠性，最终矩阵里只存六种颜色。</p></details>
+<p class="sub">本页从主片同一份 Qwen 缓存特征重新执行四头融合，保留全部 65 个时间点（含初始状态）。该片手工设定 0.60 秒入镜，前面不写入。相机图像取自 24 fps 展示素材，时间数字来自推理输入的录像时间戳。这里显示的是离线记录，无法据此推算现场推理耗时。</p>
+</section>
+<section id="global"><div class="label">04　 /　 GLOBAL ALIGNMENT</div><h2>六个抽屉都有了，怎样拼成魔方？</h2>
+<p>同面配准只能保证各自内部一致。把六张照片摆进展开图时，每张仍有四种朝向。比如 U 面最下排中间的一格和 F 面最上排中间的一格必须属于同一条棱。只旋转一张照片，两个位置的颜色组合就可能在真实魔方上根本不存在。</p>
+<div class="panel">
+<div class="two"><div><div id="auditNet" class="net"></div><div class="sub center">点任一面内的格子，将整张面图顺时针旋转 90°</div></div>
+<div><h3>旋转的是照片，实物保持不动</h3>
+<div id="align" class="row"></div><div id="verdict" aria-live="polite"></div><div class="row"><button class="main" id="fix">应用求解器方向</button><button id="raw">退回局部记忆</button></div></div></div>
+<div class="stats"><div><strong>4⁶ = 4,096</strong><small>每套镜像假设的方向组合上限</small></div><div><strong id="normal"></strong><small>原图合法状态</small></div><div><strong id="mirror"></strong><small>镜像合法状态</small></div></div>
+<p class="sub">统计来自项目朝向求解器对第 17 局末次局部记忆的搜索。上面的按钮只改变当前尝试的组合。旋转任一输入照片不改变完整候选集合。两种镜像假设分别搜索，最终按完整的 54 格状态去重。</p></div>
+<p>这局的最终修正是 U 顺时针 90°、R 不动、F 不动、D 顺时针 90°、L 转 180°、B 顺时针 270°。<b>这是六张照片的坐标修正，零格改色。</b>程序把局部记忆拼成标准顺序的状态字符串，后续才计算实物复原步骤。这里保留了校正前的矩阵，方便看清两个阶段的差异。</p>
+<details><summary>程序用哪些规则剪枝？为什么不会接受看似合理的错解？</summary>
+<p>先去掉每张面图因旋转对称而重复的方向，再按 U、F、R、L、B、D 顺序回溯。每加入一面，就检查已经能确定的棱和角。相同颜色或相对中心色不能组成一条棱，每个实体块只能出现一次。角块的三色环绕顺序也必须正确，镜像颠倒的顺序不能通过。</p>
+<p>剩余候选还要满足棱翻转之和为偶数、角扭转之和是 3 的倍数、棱与角排列奇偶性相同。只有一种合法状态时才通过直接校验。若失败，实拍管线还可尝试受限的最多两格纠错，并要求重复确认和动作回放。合法性只能检验内部一致，仍须独立参考来判断是否与实物相符。</p>
+<p>本局首个完整候选在 5.868 秒出现，5.936 秒再次确认。首次输出后与参考逐格一致。20 步回放也通过了验证。</p><div class="formula mono" id="moves"></div></details>
+</section>
+<section id="ambiguous"><div class="label">05　 /　 AMBIGUITY</div><h2>你的直觉，在这两颗魔方上成立</h2>
+<p>从复原状态出发，一颗只做 <b>R</b>，另一颗只做 <b>L′</b>。保持白上绿前，左边魔方的绿面右列是黄色，右边魔方的绿面左列是黄色。它们是两种不同的内部状态。</p>
+<div class="two twin center"><figure class="panel"><h3>状态 A　·　R</h3><div class="net" id="caseA"></div><small>从右侧看，右层顺时针 90°</small></figure><figure class="panel"><h3 id="caseTitle">状态 B　·　L′</h3><div class="net" id="caseB"></div><small id="caseCaption">从左侧看，左层逆时针 90°</small></figure></div>
+<div class="row" style="margin-top:16px"><button id="compare" class="main">把 B 的四张照片各转 180°</button><b id="same"></b></div>
+<div class="call" id="ambiguity"></div>
+<p>要排除这种歧义，可以让操作者把绿面正对镜头，白色中心明确朝上，再看黄色列位于左侧还是右侧。也可以在同一画面里看到白绿两个中心及其公共边，并把这条相邻关系纳入推断。只重复拍同一张缺少方向的正面图，不一定会增加新信息。</p>
+<p class="sub">这是两组由项目魔方模型生成并验证的对照。当前独立实拍分支没有把任意两个可见面的公共边自动当作方向标签。带方向观测是区分该反例的额外条件。若已知约束仍不足，应该保留歧义并请求补证。</p>
+</section>
+<section id="train"><div class="label">06　 /　 TRAINING</div><h2>哪些能力是学出来的？</h2>
+<div class="two"><div class="panel"><h3>训练得到</h3><p>角点定位、六色和遮挡分类、跨视角对应特征、同格不同帧的融合权重。它们决定“看到了什么、两次观察像不像、该相信哪一帧”。</p></div><div class="panel"><h3>程序与几何提供</h3><p>中心配色与坐标约定、单应变换、记忆表结构、四个方向的重排、棱角约束和求解回放。它们决定“证据放在哪里、六个面能否同时成立”。</p></div></div>
+<h3 style="margin-top:25px">当前独立实拍路径</h3>
+<p>冻结 Qwen3-VL-4B-Instruct 的视觉编码器，先用定位头在 320 × 320 图上找四角。透视校正得到 96 × 96 的面图，再次编码，得到 3 × 3 个视觉位置。每格拼接浅层和末层共 5,120 维特征，投影到 96 维，分别输出 7 类分数和 32 维的匹配向量。融合网络把对齐的多份观察变成九格六色输出。</p>
+<p>原始 7、10、11、12、13 局提供 540 张真实训练面图。用核验状态和旧 CNN 离线辅助标注方向和遮挡。另有 2,304 张仿真面图，每个候选用其中 1,152 张。每步采 16 组同面真实观测，每组 4 次，再加 32 张仿真图。8 张 A40 并行训练 8 个配置，各 1,000 步，按第 14 局的验证损失保留四个头。</p>
+<div class="formula">总损失 = 单格七分类交叉熵 + 0.65 × 融合六色交叉熵 + λ × 相对旋转损失</div>
+<p>已对齐的同面观测做正例，另外三种旋转做负例，训练九格平均特征相似度在正确方向上更高。融合损失监督四次观察合成的九格结果。λ 在不同配置中取 0、0.05、0.20 或 0.35。系统的存储结构是预先定义的，训练优化读、匹配和融合的能力。</p>
+<details><summary>和早期 LoRA、仿真空间记忆是什么关系？</summary><p>早期 LoRA 单独探索颜色词读色。仿真路线用 8,192 条视频训练时序姿态，用 18,432 条轨迹、571,392 帧训练固定位置的记忆写入和读出，网页里的 45 + 9 格补看属于该路线。本页复现的是后来的实拍 TokenMemory 路线，用视觉特征和任务头处理同面配准，语言生成模块没有参与本次训练或状态推断。</p></details>
+<details><summary>“六面都看到了”就能宣称准确率 100% 吗？</summary><p>原始录像回归集的 10 局最终状态全部对上参考，其中 7 局直接正确、3 局经过规则纠错。相同三种输入下，置信度加权对照也达到 10/10。部分失败录像推动过迭代，这些数据既不能证明学习式融合一定更好，也不能代表新环境盲测表现。</p></details>
+</section>
+<section id="pre"><div class="label">07　 /　 30-SECOND ANSWER</div><h2>答辩时，可以这样说</h2>
+<p class="contrast">“我们允许从任意面开始拍。看到绿色中心，只能确定是哪一面，还不知道哪条边朝上。所以先给每个面选一张临时参考图，把后来的观察旋转对齐，按格融合成六色概率。六面收齐后，再按白上绿前的约定，利用真实棱块和角块的关系确定各面方向。若还有两种合法解释，就需要额外的方向证据。”</p>
+<p>拍摄期间可以随意翻动整颗魔方。拧动其中一层会改变真实状态，过去的记忆需要随动作一起更新，当前模式要求先打乱，再保持各层相对固定。</p></section>
+<footer>项目证据　<code>scripts/spatial_tokens.py</code> · <code>scripts/train_token_memory.py</code> · <code>scripts/eval_token_memory.py</code> · <code>scripts/stream_cube.py</code> · <code>src/orientation_solver.py</code> · <code>src/cube_model.py</code> · <code>continuum/launch/memory_lab.py</code>
+<a href="#top">↑ 返回开头</a></footer></main>
+<script>
+const data=/*DATA*/null
+const $=id=>document.getElementById(id),order='URFDLB',names='白红绿黄橙蓝',palette=['#f7f6eb','#ef3946','#12bc8c','#ffd23f','#ff872f','#4885ff']
+const rgb=c=>palette[order.indexOf(c)]||'#32353b',nameOf=c=>names[order.indexOf(c)]
+function rot(s,k){
+ for(let i=0;i<k%4;i++)s=[6,3,0,7,4,1,8,5,2].map(j=>s[j]).join('')
+ return s
+}
+const get=(s,f)=>s.slice(order.indexOf(f)*9,order.indexOf(f)*9+9)
+const rotateFaces=(s,angles)=>[...order].map((f,i)=>rot(get(s,f),angles[i])).join('')
+const icon=c=>'<i class="dot" style="background:'+rgb(c)+'"></i>'+nameOf(c)+' '+c
+let pose=0
+function solid(){
+ const def=[[0,1,0],[1,0,0],[0,0,1],[0,-1,0],[-1,0,0],[0,0,-1]]
+ let panels=[]
+ function move([x,y,z]){for(let k=0;k<pose;k++)[x,y]=[y,-x];return [x,y,z]}
+ function project(v){const [x,y,z]=move(v);return (210+32*x-27*z)+','+(178+11*x-32*y+15*z)}
+ function point(f,x,y){return [[x,3,y],[3,-y,-x],[x,-y,3],[x,-3,-y],[-3,-y,x],[-x,-y,-3]][f]}
+ const axes=[]
+ for(let f=0;f<6;f++){
+  const [x,y,z]=move(def[f]);if(Math.max(x,y,z)!==1)continue
+  axes[z?0:y?1:2]=order[f]
+  for(let j=0;j<9;j++){
+   const c=data.solution[f*9+j],a=j%3*2-2,b=Math.floor(j/3)*2-2
+   const poly=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,k])=>project(point(f,a+i,b+k))).join(' ')
+   panels.push('<polygon points="'+poly+'" fill="'+rgb(c)+'" stroke="#090b0d" stroke-width="4" stroke-linejoin="round"/>')
+  }
+  const pos=project(point(f,0,0)).split(',')
+  panels.push('<text x="'+pos[0]+'" y="'+pos[1]+'" font-family="Arial" font-weight="bold" font-size="17" text-anchor="middle" dominant-baseline="central" fill="#111">'+order[f]+'</text>')
+ }
+ $('solid').innerHTML=panels.join('')
+ $('axes').innerHTML=axes.map((c,i)=>'<span>'+['朝前　','朝上　','朝右　'][i]+icon(c)+'</span>').join('')
+ $('poseNotes').textContent=pose?'已转 '+pose*90+'°。现在'+nameOf(axes[1])+'色中心朝上。相机里的方向变了，54 格在魔方上的相对位置没有变化。':'当前为白上、绿前、红右。试着转一次，看哪一面来到上方。'
+}
+$('turn').onclick=()=>{pose=(pose+1)%4;solid()}
+$('reset').onclick=()=>{pose=0;solid()}
+solid()
+let flat=false,invert=false,angle=0
+function sheet(id,s,mark){
+ $(id).innerHTML=[...s].map((c,i)=>'<i style="--col:'+rgb(c)+'" class="'+(mark===i?'track':'')+'">'+c+'</i>').join('')
+}
+function local(){
+ const base=flat?'FFFFFFFFF':get(data.solution,'F'),second=rot(base,1),a=invert?second:base,b=invert?base:second
+ sheet('ref',a,flat?-1:invert?2:0);sheet('seen',b,flat?-1:invert?0:2)
+ sheet('restored',rot(b,angle),flat?-1:rot('012345678',angle).indexOf(invert?'0':'2'))
+ $('ref').nextElementSibling.textContent=invert?'第二张作为基准':'第一张作为基准'
+ $('seen').previousElementSibling.textContent=invert?'第一张':'再次观察'
+ $('seen').nextElementSibling.textContent=invert?'相对新基准逆转 90°':'顺时针转了 90°'
+ $('resultAngle').textContent='顺时针 '+angle*90+'°'
+ const scores=[0,1,2,3].map(k=>[...rot(b,k)].filter((c,i)=>a[i]===c).length)
+ const best=Math.max(...scores),ok=scores[angle]===best
+ $('scores').replaceChildren()
+ scores.forEach((n,i)=>{
+  const btn=document.createElement('button')
+  btn.innerHTML='转回 '+i*90+'°<b>'+n+' / 9</b>'
+  btn.setAttribute('aria-pressed',angle===i);btn.onclick=()=>{angle=i;local()}
+  $('scores').append(btn)
+ })
+ $('pattern').setAttribute('aria-pressed',!flat);$('uniform').setAttribute('aria-pressed',flat)
+ $('changeRef').textContent=invert?'把第一张当基准':'把第二张当基准'
+ $('autoMatch').onclick=()=>{angle=scores.indexOf(best);local()}
+ $('matchStatus').textContent=flat?'四种方向都匹配 9 格。纯色面能确定九格的颜色，却无法仅凭图案判断某张贴纸转到了哪儿。':ok?'已对齐。两张图的同一张红贴纸现在落在同一格。换一个临时基准再试，所需转角会反过来。':'当前有 '+scores[angle]+' 格相同。试着选得分最高的方向，观察白框标记的那张红贴纸。'
+}
+$('pattern').onclick=()=>{flat=false;angle=0;local()}
+$('uniform').onclick=()=>{flat=true;angle=0;local()}
+$('changeRef').onclick=()=>{invert=!invert;angle=0;local()}
+local()
+function net(id,s,action,pick=-1,other=null){
+ const node=$(id);node.replaceChildren()
+ ;[2,7,6,10,5,8].forEach((slot,i)=>{
+  const face=document.createElement('div')
+  face.style.gridArea=(Math.floor((slot-1)/4)+1)+' / '+(1+(slot-1)%4)
+  face.className='tiles'
+  for(let j=0;j<9;j++){
+   const k=i*9+j,c=s[k],tile=document.createElement(action?'button':'span')
+   tile.className='cell'+(k===pick?' selected':'')+(other&&other[k]!==c?' mark':'')+(c==='?'?' idle':'')
+   tile.style.setProperty('--col',rgb(c));tile.textContent=c==='?'?(j===4?order[i]:''):c
+   tile.dataset.center=j===4
+   tile.title=order[i]+' 面第 '+(j+1)+' 格，'+(c==='?'?'未知':nameOf(c)+'色')
+   if(action){
+    tile.setAttribute('aria-label',tile.title)
+    tile.onclick=()=>action(k)
+   }else tile.style.cursor='default'
+   face.append(tile)
+  }
+  node.append(face)
+ })
+}
+const events=data.events,last=events.at(-1)
+let cell=27,animation=0,ms=0,current=-1
+const markers=[0,600,800,1031,1300,3300,4132,5868,5936]
+for(const [i,t] of markers.entries()){
+ const b=document.createElement('button')
+ b.textContent=['归零','首帧','9 格','18 格','27 格','36 格','45 格','54 格','确认'][i]
+ b.value=t;b.title=(t/1000).toFixed(3)+' s'
+ b.onclick=()=>{cell=[27,9,27,18,9,0,45,38,38][i];draw(t,true);pause()}
+ $('ticks').append(b)
+}
+function draw(t,force=false){
+ ms=Math.min(5936,Math.round(t));$('seek').value=ms
+ const idx=events.findLastIndex(e=>e.t<=ms),e=events[idx]
+ $('clock').textContent=(ms/1000).toFixed(3)+' s'
+ if(!force&&current===idx)return
+ current=idx
+ const n=54-e.code.split('?').length+1
+ $('frame').src='data:image/jpeg;base64,'+e.img
+ $('known').textContent=n+' / 54'
+ $('stage').textContent=ms===5936?'再次确认通过':n===54?'等待再次确认':n?'正在逐面累积':ms>=600?'已有观测，尚未融合':'空白记忆'
+ net('board',e.code,k=>{pause();cell=k;draw(ms,true)},cell)
+ const f=Math.floor(cell/9),j=cell%9
+ $('cellTitle').textContent=nameOf(order[f])+'面 '+order[f]+'　'+(Math.floor(j/3)+1)+' 行 '+(j%3+1)+' 列'
+ $('index').textContent='memory['+f+']['+j+']'
+ $('counts').textContent='该面缓存 '+e.views[f]+' 份，参与融合 '+e.n[f]+' 份'
+ $('bars').innerHTML=e.p[cell].map((v,i)=>'<div class="bar"><span>'+names[i]+'</span><div><i style="background:'+palette[i]+';width:'+100*v+'%"></i></div><span>'+(100*v).toFixed(2)+'%</span></div>').join('')
+ for(const b of $('ticks').children)b.setAttribute('aria-pressed',+b.value===e.t)
+ $('readout').textContent=ms===5936?'第 3 份有效橙面观测加入，第二次得到同一合法状态。局部概率表保留在本区，向下看它如何被重排成标准展开图。':n===54?'六面首次填满。选中橙面第 3 格，比较这一次和下一次观测加入后的概率变化。':n===0?ms<600?'初始时每格的六个值全为 0。点击「首帧」查看第一份缓存。':'已经看到候选面，但同面的一致观测还不够，暂时不填概率。':n===9?'黄面最先积累到两份有效观测。左上格预测为红色，存进 memory[3][0]。后续观察可能修正它。':'展开图的每个面都有自己的参考方向。可暂停后点击任意格，查看该格的六个概率。'
+}
+function pause(){cancelAnimationFrame(animation);animation=0;$('play').textContent=ms===5936?'重播':'播放'}
+$('play').onclick=()=>{
+ if(animation){pause();return}
+ if(ms===5936){cell=27;draw(0,true)}
+ const start=performance.now()-ms
+ $('play').textContent='暂停'
+ const tick=now=>{draw(Math.max(0,now-start));if(ms<5936)animation=requestAnimationFrame(tick);else pause()}
+ animation=requestAnimationFrame(tick)
+}
+$('seek').oninput=()=>{pause();draw(+$('seek').value);pause()}
+draw(0)
+function check(s){
+ const at=(f,i)=>get(s,f)[i],pairs=new Set(),corners=new Set()
+ const key=(a,b)=>[a,b].sort().join(''),valid=new Set(data.edges.map(([f,i,g,j])=>key(f,g)))
+ for(const [f,i,g,j] of data.edges){
+  const a=at(f,i),b=at(g,j),k=key(a,b)
+  const hint=f+' 面第 '+(i+1)+' 格与 '+g+' 面第 '+(j+1)+' 格拼成了'+nameOf(a)+nameOf(b)+'棱。'
+  if(!valid.has(k))return hint+(a===b?'实体棱块的两种颜色不能相同。':'这两种中心色相对，不可能在同一棱块上。')
+  if(pairs.has(k))return hint+'这条实体棱已经出现过一次。'
+  pairs.add(k)
+ }
+ const ids=data.corners.map(([a,i,b,j,c,k])=>a+b+c)
+ for(const [a,i,b,j,c,k] of data.corners){
+  const t=at(a,i)+at(b,j)+at(c,k)
+  const u=ids.findIndex(v=>(v+v).includes(t))
+  if(u<0||corners.has(u))return a+b+c+' 角出现了错误的三色组合、环绕方向或重复角块。'
+  corners.add(u)
+ }
+ return '棱和角的局部检查通过，但方向总和或排列奇偶性不满足全局条件。'
+}
+const correct=[...order].map(f=>data.stats[0].rotations[f])
+let angles=Array(6).fill(0)
+function audit(){
+ const s=rotateFaces(last.code,angles),ok=s===data.solution
+ function spin(i){angles[i]=(angles[i]+1)%4;audit()}
+ net('auditNet',s,k=>spin(Math.floor(k/9)))
+ $('align').replaceChildren()
+ ;[...order].forEach((f,i)=>{
+  const b=document.createElement('button')
+  b.innerHTML='<span>'+icon(f)+'</span><b>'+90*angles[i]+'° ↻</b>'
+  b.onclick=()=>spin(i);$('align').append(b)
+ })
+ $('verdict').innerHTML=ok?'<strong>唯一合法状态，54 格与参考完全一致。</strong><br>试着再转一张面图。颜色数没变，棱角关系却可能被破坏。':'<b>当前拼法不成立。</b><br>'+check(s)
+}
+$('normal').textContent=data.stats[0].num_valid_candidates
+$('mirror').textContent=data.stats[1].num_valid_candidates
+$('moves').textContent=data.moves.join('　')
+$('fix').onclick=()=>{angles=correct.slice();audit()}
+$('raw').onclick=()=>{angles.fill(0);audit()}
+audit()
+let aligned=false
+const ca=data.example,cb=data.multi[0].states.find(s=>s!==ca)
+function compare(){
+ const current=aligned?rotateFaces(cb,[2,0,2,2,0,2]):cb
+ net('caseA',ca,null,-1,current);net('caseB',current,null,-1,ca)
+ $('same').textContent=[...ca].filter((c,i)=>current[i]===c).length+' / 54 格相同'
+ $('caseTitle').textContent=aligned?'B 的照片　·　转向后':'状态 B　·　L′'
+ $('caseCaption').textContent=aligned?'U、F、D、B 各转 180°，R、L 保持原样':'从左侧看，左层逆时针 90°'
+ $('compare').textContent=aligned?'恢复 B 的标准方向':'把 B 的四张照片各转 180°'
+ $('ambiguity').textContent=aligned?'现在六张面图完全相同，但两颗实物没有转动。项目求解器对这套无方向面图找到了两种不同的合法状态。规定白上绿前只给了表达方式，输入照片还缺一条可信的方向线索。':'黑色细框标出不一样的格子。想象拍完六张单面照片后，不小心把每张照片的上方标记丢了。请点击按钮，看看 B 能否伪装成 A。'
+}
+$('compare').onclick=()=>{aligned=!aligned;compare()}
+compare()
+</script></body></html>

@@ -1,0 +1,132 @@
+[
+  {
+    "frames": 232,
+    "compute_sec": 10.325,
+    "group": 15,
+    "first": {
+      "correct": 54,
+      "sec": 8.832
+    },
+    "last": {
+      "correct": 54,
+      "sec": 16.432
+    }
+  },
+  {
+    "frames": 111,
+    "compute_sec": 4.779,
+    "group": 17,
+    "first": {
+      "correct": 54,
+      "sec": 5.936
+    },
+    "last": {
+      "correct": 54,
+      "sec": 7.868
+    }
+  },
+  {
+    "frames": 786,
+    "compute_sec": 36.051,
+    "group": 18,
+    "first": {
+      "correct": 52,
+      "sec": 13.268
+    },
+    "last": {
+      "correct": 54,
+      "sec": 56.076
+    }
+  },
+  {
+    "frames": 123,
+    "compute_sec": 5.37,
+    "group": 19,
+    "first": {
+      "correct": 54,
+      "sec": 6.164
+    },
+    "last": {
+      "correct": 54,
+      "sec": 8.632
+    }
+  },
+  {
+    "frames": 560,
+    "compute_sec": 25.619,
+    "group": 20,
+    "first": {
+      "correct": 54,
+      "sec": 7.7
+    },
+    "last": {
+      "correct": 54,
+      "sec": 39.972
+    }
+  },
+  {
+    "frames": 97,
+    "compute_sec": 4.177,
+    "group": 21,
+    "first": {
+      "correct": 47,
+      "sec": 5.768
+    },
+    "last": {
+      "correct": 54,
+      "sec": 6.9
+    }
+  },
+  {
+    "frames": 483,
+    "compute_sec": 21.418,
+    "group": 22,
+    "first": {
+      "correct": 54,
+      "sec": 15.872
+    },
+    "last": {
+      "correct": 54,
+      "sec": 34.472
+    }
+  },
+  {
+    "frames": 236,
+    "compute_sec": 9.677,
+    "group": 23,
+    "first": {
+      "correct": 54,
+      "sec": 16.732
+    },
+    "last": {
+      "correct": 54,
+      "sec": 16.8
+    }
+  },
+  {
+    "frames": 213,
+    "compute_sec": 9.148,
+    "group": 24,
+    "first": {
+      "correct": 54,
+      "sec": 15.1
+    },
+    "last": {
+      "correct": 54,
+      "sec": 15.168
+    }
+  },
+  {
+    "frames": 87,
+    "compute_sec": 3.583,
+    "group": 25,
+    "first": {
+      "correct": 54,
+      "sec": 6.2
+    },
+    "last": {
+      "correct": 54,
+      "sec": 6.2
+    }
+  }
+]

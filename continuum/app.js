@@ -513,6 +513,12 @@ on('themeToggle',()=>{
  dirty=true
 })
 on('spinDemo',openSpin);on('campusHome',visitCampus)
+function openVlmArch(){const d=$('vlmArchModal');if(d&&!d.open)d.showModal()}
+on('vlmArchClose',()=>$('vlmArchModal')?.close())
+$('vlmArchModal')?.addEventListener('click',e=>{if(e.target===$('vlmArchModal'))$('vlmArchModal').close()})
+function openUnetArch(){const d=$('unetArchModal');if(d&&!d.open)d.showModal()}
+on('unetArchClose',()=>$('unetArchModal')?.close())
+$('unetArchModal')?.addEventListener('click',e=>{if(e.target===$('unetArchModal'))$('unetArchModal').close()})
 document.addEventListener('click',e=>{if(!e.target.closest('#more summary'))$('more').open=false})
 on('brand',()=>go(0));on('leaveScan',()=>go(0))
 
@@ -665,6 +671,8 @@ function buildUI(){
   button(work,ch===2?'计算解法':ch===5?'回放求解':ch===6?'三维盲拼':'现场盲拼',compute).id='solve'
   if(ch===2)button(work,'Qwen 独立试拍',openQwen,'main').id='qwenTrial'
   if(ch===2)button(work,'VLM 空间记忆',openVlm).id='vlmDemo'
+  if(ch===2)button(work,'VLM 架构介绍',openVlmArch).id='vlmArchBtn'
+  if(ch===4)button(work,'U-Net 架构介绍',openUnetArch).id='unetArchBtn'
   if(ch===2)button(work,'实拍双片复原',()=>loadRecordedCube(realCase.state,[...realCase.moves],'两段实拍 · 54 格一致')).id='realCapture'
   if(ch===2&&location.pathname==='/exhibit'){
    button(work,'实时扫描',()=>location.assign('/')).id='openLive'
@@ -1010,7 +1018,7 @@ function frame(t){
  requestAnimationFrame(frame)
  if(t-prev<15.5)return
  const dt=Math.min(.12,(t-prev)/1000);prev=t
- if(document.hidden||filmOpen||$('vlmLab').open||$('studio').hidden||$('mirrorRoom').open||!$('vaultModal').hidden)return
+ if(document.hidden||filmOpen||$('vlmLab').open||$('vlmArchModal')?.open||$('unetArchModal')?.open||$('studio').hidden||$('mirrorRoom').open||!$('vaultModal').hidden)return
  let v=+$('speed').value
 
  // Free-Roam 3D Explorer physics & dive-in camera
@@ -1352,6 +1360,7 @@ function exitFilm(){
  filmOpen=false;film.pause();show('theater',false);dirty=true
  if(ch===1&&ready)scanner().scanResume()
 }
+film.onloadedmetadata=()=>{if(Number.isFinite(film.duration)&&film.duration>0)$('timeline').max=film.duration}
 film.ontimeupdate=()=>{
  const t=film.currentTime
  $('timeline').value=t

@@ -23,7 +23,8 @@ def heads(root=OUT,n=4):
     return models,ranks
 
 class SpatialVotes:
-    def __init__(self,models,mode='learned'):
+    def __init__(self,models,mode='learned',*,solve=True):
+        self.solve=solve
         self.models=models
         self.mode=mode
         self.bank=[[] for _ in range(6)]
@@ -65,7 +66,7 @@ class SpatialVotes:
         self.board[f]=vote
         self.board[f,4]=np.eye(6)[f]
         self.counts[f]=len(keep)
-        if not min(self.counts):return
+        if not self.solve or not min(self.counts):return
         scores=self.board.reshape(54,6)
         text=''.join(ORDER[c] for c in scores.argmax(1))
         result=exact(text)

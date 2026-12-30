@@ -1,7 +1,65 @@
-html[data-theme=cinema]{--bg:#0b0c0e;--panel:#1a1d20;--panel-soft:#212529;--border:#474b4e;--text:#fff;--text-secondary:#cacecf;--muted:#b6bbbf;--primary:#e7eaed;--primary-hover:#fff;--accent:#9be3ce;color-scheme:dark}
-[data-theme=cinema] body{background:#0b0d0f!important;color:white;animation:none}
-[data-theme=cinema] body::before,[data-theme=cinema] body::after{display:none}
-[data-theme=cinema] body *{font-family:Arial,"Microsoft YaHei","Noto Sans CJK SC",sans-serif!important;text-shadow:none!important;box-shadow:none!important}
-[data-theme=cinema] :is(.topbar,.card,.btn,.panel-title,.card-title,#shotArea,.warped-box,.wide #shotArea,select){border:1px solid #ffffff26!important;background:#1a1d20!important;color:#eee!important;border-radius:10px!important}
-[data-theme=cinema] :is(h1,h2,h3,#localHint,#orient,.card h2,.card-header,.card p,label){color:#e2e5e8!important;background:none!important}
-[data-theme=cinema] :is(.btn-primary,.btn:hover){background:#eef1f4!important;color:#111!important}
+html[data-theme=cinema]{--bg:#0b0c0e;--panel:#14171a;--panel-soft:#1b1f24;--border:#ffffff24;--border-strong:#ffffff38;--text:#f4f6f8;--text-secondary:#c4c9cf;--muted:#9aa1aa;--primary:#f2f4f7;--primary-hover:#ffffff;--accent:#6ee7b7;color-scheme:dark}
+[data-theme=cinema] body{background:radial-gradient(ellipse 65% 75% at 62% 40%,#1d2024,#0d0f12 62%,#08090b)!important;color:#f4f6f8!important;animation:none!important;image-rendering:auto!important}
+[data-theme=cinema] body::before,[data-theme=cinema] body::after{display:none!important}
+[data-theme=cinema] body *{font-family:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif!important;text-shadow:none!important;box-shadow:none!important}
+
+/* Panels, cards, topbar & controls */
+[data-theme=cinema] :is(.topbar,.card,.panel-title,.card-title,#shotArea,.warped-box,.wide #shotArea,select){border:1px solid #ffffff22!important;background:#14171a!important;color:#eef1f4!important;border-radius:12px!important}
+[data-theme=cinema] .topbar{background:#101215f0!important;border-radius:0!important;border:0!important;border-bottom:1px solid #ffffff1c!important}
+[data-theme=cinema] :is(h1,h2,h3,#localHint,#orient,.card h2,.card-header,.card p,label,.step-dir-icon,.step-progress,.speed-control){color:#e2e6eb!important;background:none!important}
+
+/* 3D Cube Viewport: cinematic dark studio spotlight (replaces pixel sky & grass) */
+[data-theme=cinema] .cube-3d-container{
+  background:radial-gradient(ellipse 58% 66% at 50% 45%,#282c31 0%,#121417 62%,#090a0c 100%)!important;
+  border:1px solid #ffffff24!important;
+  border-radius:12px!important;
+  animation:none!important;
+}
+[data-theme=cinema] .stage-floating-views{
+  background:#111417d9!important;
+  border:1px solid #ffffff28!important;
+  border-radius:10px!important;
+  backdrop-filter:blur(8px);
+}
+[data-theme=cinema] .btn-view{background:transparent!important;color:#d6dbe0!important;border:0!important;border-radius:7px!important}
+[data-theme=cinema] .btn-view:hover,[data-theme=cinema] .btn-view.active{background:#ffffff22!important;color:#ffffff!important}
+
+/* Camera frame, telemetry strip & net grid */
+[data-theme=cinema] .video-wrap{border:1px solid #ffffff26!important;border-radius:10px!important;background:#090b0e!important}
+[data-theme=cinema] .video-placeholder{background:#111418f2!important;color:#c8cdd4!important}
+[data-theme=cinema] .card-header{border-bottom:1px solid #ffffff1c!important}
+[data-theme=cinema] .cv-pipeline-strip{background:#191d22!important;border:1px solid #ffffff22!important;border-radius:10px!important;color:#d8dde2!important}
+[data-theme=cinema] .stability-bar-wrap{background:#0b0d10!important;border:1px solid #ffffff26!important;border-radius:99px!important;overflow:hidden}
+[data-theme=cinema] .stability-bar-fill{background:linear-gradient(90deg,#34d399,#9ee3d7)!important}
+[data-theme=cinema] .mini-grid-3x3,[data-theme=cinema] .net-face{border:1px solid #ffffff2c!important;background:#0c0e11!important;border-radius:6px!important}
+[data-theme=cinema] .mini-cell,[data-theme=cinema] .net-sticker{border-radius:2px!important}
+
+/* Buttons, badges, solver bar & manual turn keys */
+[data-theme=cinema] :is(.btn,.btn-ctrl,.turn-btn,.move-pill,.stage-pill,.count-chip,.brush-icon-wrap,.brush-btn){
+  border:1px solid #ffffff28!important;
+  background:#1c2025!important;
+  color:#e8ecef!important;
+  border-radius:8px!important;
+}
+[data-theme=cinema] :is(.btn:hover,.btn-ctrl:hover,.turn-btn:hover,.move-pill:hover,.brush-btn:hover){
+  background:#2a3038!important;
+  color:#ffffff!important;
+  border-color:#ffffff52!important;
+}
+[data-theme=cinema] :is(.btn-primary,.btn-ctrl-main,.move-pill.current,.stage-pill.current,.brush-btn.active){
+  background:#f2f4f7!important;
+  color:#0e1013!important;
+  border-color:transparent!important;
+}
+[data-theme=cinema] .btn-autoscan.active{background:#14532d!important;color:#dcfce7!important;border-color:#22c55e88!important}
+[data-theme=cinema] .btn-detector{background:#1e3a5f!important;color:#dbeafe!important;border-color:#60a5fa66!important}
+[data-theme=cinema] .topbar .btn-secondary{background:#ffffff14!important;color:#f1f4f8!important;border:1px solid #ffffff2c!important}
+[data-theme=cinema] .topbar .btn-secondary:hover{background:#ffffff28!important;color:#ffffff!important}
+[data-theme=cinema] .player-bar,[data-theme=cinema] .move-pills{background:#171b20!important;border:1px solid #ffffff22!important;border-radius:10px!important}
+[data-theme=cinema] .badge{border:1px solid #ffffff26!important;border-radius:6px!important;background:#20252b!important;color:#e5e9ee!important}
+[data-theme=cinema] .badge-warn{background:#2d2616!important;color:#fde68a!important;border-color:#f59e0b55!important}
+[data-theme=cinema] .badge-ok,[data-theme=cinema] .count-chip.exact,[data-theme=cinema] .stage-pill.done{background:#122b22!important;color:#6ee7b7!important;border-color:#34d39966!important}
+[data-theme=cinema] .step-badge,[data-theme=cinema] .stage-divider{background:#f2f4f7!important;color:#0e1013!important;border:0!important;border-radius:6px!important}
+[data-theme=cinema] kbd{background:#0e1114!important;color:#c8cdd3!important;border:1px solid #ffffff2a!important;border-radius:4px!important}
+[data-theme=cinema] .speed-control input[type="range"]{accent-color:#e3e7eb!important}
+[data-theme=cinema] .brush-btn .dot{border-radius:3px!important}

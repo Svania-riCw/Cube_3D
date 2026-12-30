@@ -258,7 +258,26 @@ h1,.home h1{font-weight:400;font-size:clamp(36px,3.35vw,68px);line-height:1.2;le
 .depthMeta b{font:12px Pixel;color:#3d1d07}
 .depthMeta small{color:#78461c;font-size:11px}
 
-/* Recorded free-spin scan and orientation check. */
+/* Recorded free-spin scan and architecture modals. */
+#vlmArchModal,#unetArchModal{
+ --va-bg:#fffdf8;--va-card:#ffffff;--va-core-bg:#f8fafc;--va-core-bd:#cbd5e1;
+ --va-ink:#0f172a;--va-sub:#475569;--va-mute:#94a3b8;--va-line:#334155;
+ --va-frozen-bg:#e2e8f0;--va-frozen-bd:#64748b;
+ --va-blue:#2563eb;--va-blue-bg:#dbeafe;--va-blue-tx:#1e3a8a;--va-mem-top:#eff6ff;--va-mem-mid:#93c5fd;--va-mem-side:#bfdbfe;
+ --va-orange:#ea580c;--va-orange-bg:#fff7ed;--va-orange-tx:#c2410c;
+ --va-red:#dc2626;--va-cube-u:#ffffff;--va-cube-f:#f1f5f9;--va-cube-r:#e2e8f0;
+ width:97vw;max-width:none;max-height:97dvh;overflow:auto;padding:12px 18px 14px;
+ background:#fff1c9;color:#542a0a;border:4px solid #542a0a;border-radius:14px;
+}
+#vlmArchModal::backdrop,#unetArchModal::backdrop{background:#0b2023c7}
+#vlmArchModal header,#unetArchModal header{display:flex;gap:14px;align-items:center;justify-content:space-between;margin-bottom:10px}
+#vlmArchModal h2,#unetArchModal h2{margin:2px 0 0;font-size:clamp(22px,2.2vw,34px)}
+#vlmArchModal .small,#unetArchModal .small{font-size:12px;letter-spacing:.16em;opacity:.82}
+#vlmArchModal #vlmArchClose,#unetArchModal #unetArchClose{width:40px;height:40px;font-size:22px;line-height:1;padding:0;flex-shrink:0}
+#vlmArchModal .vlmArchWrap,#unetArchModal .vlmArchWrap{padding:4px 6px;border-radius:12px;border:2px solid #542a0a33;background:var(--va-bg)}
+#vlmArchModal .vlmArchSvg,#unetArchModal .vlmArchSvg{width:100%;height:auto;max-height:82dvh;display:block}
+#vlmArchModal .vlmArchSvg text,#vlmArchModal .vlmArchSvg tspan,#unetArchModal .vlmArchSvg text,#unetArchModal .vlmArchSvg tspan{stroke:none!important}
+#vlmArchModal .vlmArchCap,#unetArchModal .vlmArchCap{margin:10px 4px 0;font-size:clamp(14px,1.05vw,18px);line-height:1.65;color:#542a0a}
 #spinLab{width:min(850px,94vw);max-height:94dvh;overflow:auto;background:#fff1c9;color:#542a0a;border:4px solid #542a0a;padding:clamp(16px,3vw,30px);box-shadow:inset 0 0 0 3px #bc7037,inset 0 0 0 6px #f5bf6a,0 10px #3a210b73}
 #spinLab::backdrop{background:#0b2023c7}
 #spinLab header,#spinLab footer{display:flex;gap:14px;align-items:center;justify-content:space-between}
