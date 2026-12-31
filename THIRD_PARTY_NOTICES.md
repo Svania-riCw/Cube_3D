@@ -1,6 +1,6 @@
 # Third-Party Notices, Open-Source Weights & Asset Attributions
 
-This project (**CUBE · 方寸世界**) is developed for academic coursework and research demonstration (ShanghaiTech CS172). In accordance with open-source community norms, this file explicitly lists all **open-source pretrained weights**, **upstream codebases & libraries**, **public datasets**, and **3D/visual assets** used in this repository, along with their licenses and modification scope.
+This project (**CUBE · 方寸世界**) is developed as an academic **IML & CV Project** for research and coursework demonstration. In accordance with open-source community norms, this file explicitly lists all **open-source pretrained weights**, **upstream codebases & libraries**, **public datasets**, and **3D/visual assets** used in this repository, along with their licenses and modification scope.
 
 > **Important Usage & Non-Commercial Notice**
 > Our original source code is released under the **MIT License** (see [LICENSE](LICENSE)). However, several third-party dependencies, pretrained models, and 3D heritage datasets carry **non-commercial (`CC BY-NC 4.0`, NVIDIA non-commercial)** or **copyleft (`AGPL-3.0`, `GPL-2.0`, `ODbL 1.0`)** terms. Any redistribution or derivative use must comply with the licenses of the respective components listed below.

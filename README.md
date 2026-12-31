@@ -2,13 +2,13 @@
 
 # CUBE · 方寸世界
 
-**把 147 座真实三维世界建筑折叠进一颗魔方 — 端到端计算机视觉 × VLM 空间记忆 × WebGL 2 交互系统**
+**IML & CV Project · 把 147 座真实三维世界建筑折叠进一颗魔方 — 端到端机器学习 × 计算机视觉 × VLM 空间记忆 × WebGL 2 交互系统**
 
-*From a single physical Rubik's Cube to 2D blind jigsaw, 2.5D neural relief, real 3D photogrammetry & pure clay geometry solving.*
+*An IML & CV Project: from a single physical Rubik's Cube to 2D blind jigsaw, 2.5D neural relief, real 3D photogrammetry & pure clay geometry solving.*
 
 [![License: MIT](https://img.shields.io/badge/Code_License-MIT-blue.svg)](LICENSE)
 [![Third-Party Notices](https://img.shields.io/badge/Third--Party-Attributions_%26_Licenses-orange.svg)](THIRD_PARTY_NOTICES.md)
-[![Course](https://img.shields.io/badge/ShanghaiTech-CS172_CV_Project-0F766E.svg)](#)
+[![Project](https://img.shields.io/badge/ShanghaiTech-IML%26CV_Project-0F766E.svg)](#)
 [![WebGL 2](https://img.shields.io/badge/Demo-Offline_Single--File_HTML-7C3AED.svg)](demo/CUBE.md)
 
 <br/>
